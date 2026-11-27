@@ -391,6 +391,41 @@
     }
   }
 
+  /* ── 신청 양식 복사 (회원 가입 및 참여 신청서) ───────── */
+  var copyBtn = $('#apply-copy');
+  if (copyBtn) {
+    var copyLabel = copyBtn.textContent;
+    var copyTimer = null;
+    var copyDone = function (ok) {
+      copyBtn.textContent = ok ? '복사되었습니다' : '양식을 선택해 복사해 주세요';
+      copyBtn.classList.toggle('is-copied', !!ok);
+      if (copyTimer) window.clearTimeout(copyTimer);
+      copyTimer = window.setTimeout(function () {
+        copyBtn.textContent = copyLabel;
+        copyBtn.classList.remove('is-copied');
+      }, 2200);
+    };
+    copyBtn.addEventListener('click', function () {
+      var tpl = document.getElementById(copyBtn.getAttribute('data-copy-target') || 'apply-template');
+      if (!tpl) return;
+      var text = tpl.textContent || '';
+      var fallback = function () {
+        var range = document.createRange();
+        range.selectNodeContents(tpl);
+        var sel = window.getSelection();
+        if (sel) { sel.removeAllRanges(); sel.addRange(range); }
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        copyDone(ok);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { copyDone(true); }, fallback);
+      } else {
+        fallback();
+      }
+    });
+  }
+
   /* ── background music (음량 조절 바 + 켜기/끄기) ──────── */
   /* 자동재생을 한 번 시도하고, 브라우저가 막으면 방문자의 첫 제스처에서 시작합니다.
      방문자가 직접 끈 뒤에는 (이 탭이 열려 있는 동안) 다시 저절로 재생하지 않습니다.
