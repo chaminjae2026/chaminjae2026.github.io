@@ -1236,11 +1236,14 @@ svg{display:block}
   font-weight:500;
   color:var(--ink);
   margin-bottom:5px;
+  word-break:keep-all;
 }
 .notice-body{
   font-size:.85rem;
   line-height:1.82;
   color:var(--muted);
+  word-break:keep-all;
+  overflow-wrap:break-word;
 }
 .notice-tag{
   padding:4px 10px;
