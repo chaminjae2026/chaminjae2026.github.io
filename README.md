@@ -1,0 +1,184 @@
+# 참인재미래교육협회 홈페이지
+
+무료 호스팅(GitHub Pages)으로 운영하는 정적 홈페이지입니다.
+따뜻한 아이보리·세이지 그린 톤의 에디토리얼 디자인으로, 협회 블로그(`human_first_kr`)의
+소식과 칼럼을 그대로 이어 받습니다.
+
+- 주소(도메인 연결 후): **https://chaminjae.or.kr**
+- 네이버 블로그: https://blog.naver.com/human_first_kr
+- 문의: 02-493-8899 · kimchitouch@gmail.com
+
+## 화면 구성
+
+| 순서 | 섹션 | 내용 |
+| --- | --- | --- |
+| – | 공지 배너 | 가장 최근 공지가 상단에 한 줄로 표시 |
+| – | 첫 화면 | 대표 인사말, 핵심 철학, 노을 사진(손을 맞잡은 여섯 사람) |
+| – | 빠른 바로가기 | 협회 소개 · 주요 사업 · 활동 갤러리 · 네이버 블로그 · 회원·후원 |
+| 01 | 협회 소개 | 철학, 협회 개요(대표·고유번호·소재지) |
+| 02 | 주요 사업 | 참부모 교실 · 차세대 참교사 운동 · 마음성장·참인재 캠페인 + 「필사 365」 캠페인 노트 |
+| 03 | 인사말 | 회장 인사말 발췌와 서명, 노을 사진(두 사람) |
+| 04 | 활동 갤러리 | 활동 사진 카드(사진이 준비되지 않은 자리는 ‘사진 준비 중’ 카드) |
+| 05 | 소식·블로그 | 네이버 블로그 글 카드 + 공지사항 목록 |
+| 06 | 공인 협력 기관 | 협력 학원·기관 카드(클릭 시 기관 블로그로 이동) + 모집 안내 |
+| 07 | FAQ | 자주 묻는 질문 아코디언 |
+| 08 | 회원이 되는 방법 | 정회원·후원회원 안내와 3단계 절차 |
+| 09 | 후원 안내 | 정기·일시·재능 나눔, 후원 계좌 자리 |
+| 10 | 문의·오시는 길 | 전화·이메일·블로그·주소, 약도 링크, 홈페이지 QR |
+
+## 폴더 구성
+
+| 경로 | 설명 |
+| --- | --- |
+| `index.html` | 홈페이지 첫 화면 (모든 섹션) |
+| `assets/style.css` | 색·글꼴·레이아웃 |
+| `assets/app.js` | 갤러리·소식·공지·FAQ·협력 기관·연락처를 JSON에서 그리는 스크립트 |
+| `assets/hero-hands.jpg` · `.webp` | 첫 화면 사진 – 노을 아래 손을 맞잡은 여섯 사람 |
+| `assets/greeting-together.jpg` · `.webp` | 인사말 사진 – 노을을 바라보는 두 사람 |
+| `assets/campaign-writing365.jpg` · `.webp` | 주요 사업 캠페인 패널 – 「필사 365」 노트 |
+| `assets/gallery-hands.jpg` · `.webp` | 갤러리 – 손을 맞잡은 노을 (4:3) |
+| `assets/gallery-together.jpg` · `.webp` | 갤러리 – 노을 아래 두 사람 (4:3) |
+| `assets/gallery-writing365.jpg` · `.webp` | 갤러리 – 「필사 365」 노트 (3:4) |
+| `assets/gallery-reading.jpg` · `.webp` | 갤러리 – 노란 책과 함께한 아침 (4:3, 흰 여백 제거) |
+| `assets/hero-warmth.*` · `program-empathy.*` · `gallery-*.png` | 이전에 쓰던 수채화 일러스트 (지금은 화면에 쓰지 않고 보관만 함) |
+| `assets/og-image.jpg` | 카카오톡·SNS 공유 미리보기 이미지 |
+| `assets/qr-chaminjae.svg` | 홈페이지 QR 코드 (chaminjae.or.kr) |
+| `data/site-data.json` | **공지 · 블로그 글 · 갤러리 · 협력 기관 · FAQ · 후원 계좌 · 연락처** |
+| `CNAME` | 사용자 도메인 `chaminjae.or.kr` |
+| `404.html` | 없는 주소로 들어왔을 때 보이는 화면 |
+| `robots.txt` · `sitemap.xml` | 검색엔진 안내 |
+| `tools/prepare-photos.py` | 제공받은 사진을 다듬어 `assets/` 에 저장 (여백 자르기·비율 맞추기·webp 생성) |
+| `tools/preview.py` | 로컬 서버로 띄워 콘솔 오류·깨진 이미지·가로 넘침을 점검하고 미리보기 PNG 를 만듦 |
+| `tools/sync-static.py` | JSON 내용을 `index.html` 기본 마크업에도 반영하는 도우미 |
+
+---
+
+## 1. 자주 고치는 곳 — `data/site-data.json`
+
+글자만 바꾸면 홈페이지에 바로 반영됩니다. 저장 후 새로고침하면 됩니다.
+
+### 공지사항 · 블로그 글
+```json
+"notices": [
+  { "tag": "공지", "date": "2026-11-27", "title": "제목", "body": "내용" }
+],
+"posts": [
+  { "category": "칼럼", "date": "2026-11-20", "title": "글 제목",
+    "excerpt": "미리보기 한두 문장", "url": "https://blog.naver.com/human_first_kr/글번호" }
+]
+```
+- `posts`의 첫 번째 글이 큰 카드로 보입니다.
+- `date`는 `YYYY-MM-DD` 형식으로 적어 주세요.
+- `notices`의 첫 항목이 화면 맨 위 공지 배너에 표시됩니다.
+
+### 활동 갤러리
+```json
+"gallery": [
+  { "image": "assets/활동사진.jpg", "webp": "", "badge": "2026 워크숍",
+    "title": "참부모 감정코칭 워크숍", "meta": "2026. 11. 12.",
+    "description": "사진 설명", "alt": "사진을 설명하는 한 문장" }
+]
+```
+- 사진 파일을 `assets/` 폴더에 넣고 `image` 경로만 적으면 됩니다.
+- `image`를 비워 두면 “사진 준비 중” 카드로 표시됩니다.
+- `webp`가 비어 있으면 PNG/JPG를 그대로 사용합니다. (용량을 줄이고 싶을 때만 사용)
+
+### 공인 협력 기관
+```json
+"partners": [
+  { "name": "○○학원", "logo": "assets/partner-○○.png", "category": "학원 · 교육 기관",
+    "region": "서울 중랑구", "description": "기관 소개 한두 문장",
+    "url": "https://blog.naver.com/기관블로그" }
+]
+```
+- `name`과 `url`을 채우면 카드를 누를 때 기관 블로그·홈페이지로 이동합니다.
+- `logo`를 비우면 기관 이름의 첫 글자가 표시됩니다.
+- `name`을 비워 두면 “협력 기관 등록 예정” 안내 카드로 남습니다.
+
+### 자주 묻는 질문(FAQ)
+```json
+"faq": [ { "q": "질문", "a": "답변" } ]
+```
+첫 번째 항목은 펼쳐진 상태로 시작합니다.
+
+### 후원 계좌
+```json
+"support": {
+  "bank": "○○은행", "accountNumber": "000-000-000000", "accountHolder": "참인재미래교육협회",
+  "placeholder": "[협회 후원 계좌 정보 입력 예정]", "note": "안내 문구"
+}
+```
+`bank`와 `accountNumber`를 채우면 `[협회 후원 계좌 정보 입력 예정]` 자리에
+실제 계좌가 표시됩니다. 비워 두면 준비 중 안내가 그대로 보입니다.
+
+### 연락처 · 주소 · 이메일
+`contact`의 `phone` · `email` · `address` · `blog`를 고치면
+문의 섹션과 화면 맨 아래에 함께 반영됩니다.
+(나중에 `@chaminjae.or.kr` 메일로 바꾸실 때도 이곳만 고치면 됩니다.)
+
+> `index.html` 안에도 같은 내용의 기본 마크업이 들어 있습니다. 자바스크립트가 꺼졌거나
+> 파일을 직접 열었을 때를 위한 것입니다. JSON을 고친 뒤
+> `python3 tools/sync-static.py`를 실행하면 두 곳이 함께 맞춰집니다.
+
+---
+
+## 2. 미리보기
+
+```bash
+cd chaminjae-site
+python3 -m http.server 8000
+```
+브라우저에서 `http://localhost:8000` 을 엽니다.
+(GitHub Pages에 올리면 이 과정 없이 바로 동작합니다.)
+
+화면 점검과 미리보기 이미지는 아래 한 줄로 한 번에 할 수 있습니다.
+(데스크톱 1280px·태블릿 768px·모바일 390px에서 깨진 이미지, 콘솔 오류, 가로 넘침을 확인하고
+`preview-desktop.png` · `preview-mobile.png` · 섹션별 PNG를 새로 만듭니다. playwright 필요)
+
+```bash
+python3 tools/preview.py
+```
+
+---
+
+## 3. GitHub Pages 에 올리기
+
+1. GitHub에서 새 저장소를 만듭니다. (예: `chaminjae-site`, Public)
+2. 이 폴더의 파일을 모두 올립니다. `CNAME` 파일도 꼭 포함하세요.
+3. 저장소 **Settings → Pages** 에서 Source를 `Deploy from a branch`,
+   Branch를 `main` / `/ (root)` 로 지정하고 Save.
+4. 1~2분 뒤 `https://<아이디>.github.io/<저장소>/` 에서 화면을 확인합니다.
+5. 같은 화면의 **Custom domain** 에 `chaminjae.or.kr` 을 입력하고 Save.
+6. 도메인 관리(아이네임즈)에서 DNS를 아래처럼 설정합니다.
+
+   | 종류 | 이름 | 값 |
+   | --- | --- | --- |
+   | A | `@` | `185.199.108.153` |
+   | A | `@` | `185.199.109.153` |
+   | A | `@` | `185.199.110.153` |
+   | A | `@` | `185.199.111.153` |
+   | AAAA | `@` | `2606:50c0:8000::153` |
+   | AAAA | `@` | `2606:50c0:8001::153` |
+   | AAAA | `@` | `2606:50c0:8002::153` |
+   | AAAA | `@` | `2606:50c0:8003::153` |
+   | CNAME | `www` | `<아이디>.github.io` |
+
+7. **Enforce HTTPS** 를 체크합니다. 인증서 발급까지 몇 시간이 걸릴 수 있습니다.
+
+> 아이네임즈의 비영리법인 서류 심사가 끝나 `chaminjae.or.kr` 이 활성화된 뒤에
+> DNS를 설정해 주세요. 그전에는 위 4번 주소로 미리 확인하실 수 있습니다.
+
+---
+
+## 4. 참고
+
+- QR 코드(`assets/qr-chaminjae.svg`)는 `https://chaminjae.or.kr` 로 연결됩니다.
+  주소가 바뀌면 아래처럼 새로 만들 수 있습니다.
+  ```bash
+  pip install segno
+  python3 -c "import segno; segno.make('https://새주소').save('assets/qr-chaminjae.svg', scale=12, border=2, dark='#3B5249', light='#FFFDF9', xmldecl=False)"
+  ```
+- 글꼴은 Google Fonts(Noto Serif KR)와 Pretendard(무료 CDN)를 사용합니다.
+- 모든 내용은 협회 블로그와 고유번호증에 기재된 사실만 담았습니다.
+  확인되지 않은 수치·경력·계좌는 넣지 않았고, 준비 중인 항목은 안내 문구와
+  플레이스홀더로 두었습니다.

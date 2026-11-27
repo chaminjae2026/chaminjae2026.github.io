@@ -1,0 +1,410 @@
+/* ============================================================
+   참인재미래교육협회 — 화면 동작
+   data/site-data.json 의 내용으로 갤러리·소식·공지·FAQ·연락처를 그립니다.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var DATA_URL = 'data/site-data.json';
+  var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var ICONS = {
+    phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h3l1.5 4.5-2 1.5a12 12 0 0 0 5 5l1.5-2L20 14.5v3A2.5 2.5 0 0 1 17.5 20 14.5 14.5 0 0 1 4 6.5 2.5 2.5 0 0 1 6.5 4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v11H4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m4.5 7 7.5 6 7.5-6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+    blog: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h9.5L19 9v10.5H5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 4.5V9h4.5M8 13h8M8 16.5h5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    building: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V8.5L12 4l8 4.5V20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 20v-4h6v4M8 10h2M14 10h2M8 13.5h2M14 13.5h2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+    arrow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    leaf: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 52c0-14 6.5-22.5 19-26.5C50 40 43 48.5 32 52z" fill="currentColor" opacity=".85"/><path d="M32 52c0-9.5-5.4-17-16-20 1.2 11.5 6.4 17.5 16 20z" fill="currentColor" opacity=".5"/><path d="M32 52V31" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".75"/></svg>'
+  };
+
+  /* ── helpers ──────────────────────────────────────────── */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function make(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
+  }
+  function fmtDate(iso) {
+    if (!iso) return '';
+    var p = String(iso).split('-');
+    if (p.length < 3) return iso;
+    return p[0] + '. ' + Number(p[1]) + '. ' + Number(p[2]) + '.';
+  }
+  function telHref(phone) { return 'tel:' + String(phone || '').replace(/[^0-9+]/g, ''); }
+
+  /* ── reveal on scroll ─────────────────────────────────── */
+  var observer = null;
+  if ('IntersectionObserver' in window && !prefersReduced) {
+    observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -6% 0px' });
+  }
+  function observeReveals(scope) {
+    var items = (scope || document).querySelectorAll('.reveal:not(.is-in)');
+    Array.prototype.forEach.call(items, function (el, i) {
+      if (!observer) { el.classList.add('is-in'); return; }
+      el.style.transitionDelay = (i % 3) * 70 + 'ms';
+      observer.observe(el);
+    });
+  }
+  observeReveals(document);
+
+  /* ── header, mobile nav ───────────────────────────────── */
+  var header = $('#site-header');
+  function onScroll() {
+    if (!header) return;
+    header.classList.toggle('is-scrolled', window.scrollY > 8);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  var navToggle = $('#nav-toggle');
+  var siteNav = $('#site-nav');
+  var navScrim = $('#nav-scrim');
+  function setScrim(show) {
+    if (!navScrim) return;
+    navScrim.hidden = !show;
+  }
+  function closeNav() {
+    if (!navToggle || !siteNav) return;
+    navToggle.setAttribute('aria-expanded', 'false');
+    navToggle.setAttribute('aria-label', '메뉴 열기');
+    siteNav.classList.remove('is-open');
+    setScrim(false);
+  }
+  if (navToggle && siteNav) {
+    navToggle.addEventListener('click', function () {
+      var open = navToggle.getAttribute('aria-expanded') === 'true';
+      navToggle.setAttribute('aria-expanded', String(!open));
+      navToggle.setAttribute('aria-label', open ? '메뉴 열기' : '메뉴 닫기');
+      siteNav.classList.toggle('is-open', !open);
+      setScrim(!open);
+    });
+    if (navScrim) navScrim.addEventListener('click', closeNav);
+    siteNav.addEventListener('click', function (e) {
+      if (e.target.tagName === 'A') closeNav();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeNav();
+    });
+    document.addEventListener('click', function (e) {
+      if (!siteNav.classList.contains('is-open')) return;
+      if (siteNav.contains(e.target) || navToggle.contains(e.target)) return;
+      closeNav();
+    });
+  }
+
+  /* ── renderers ────────────────────────────────────────── */
+  function renderGallery(items) {
+    var grid = $('#gallery-grid');
+    if (!grid || !items || !items.length) return;
+    grid.innerHTML = '';
+    items.forEach(function (item, index) {
+      var card = make('figure', 'g-card reveal');
+      card.style.margin = '0';
+
+      var media = make('div', 'g-media');
+      if (item.image) {
+        var picture = document.createElement('picture');
+        if (item.webp) {
+          var source = document.createElement('source');
+          source.srcset = item.webp;
+          source.type = 'image/webp';
+          picture.appendChild(source);
+        }
+        var img = document.createElement('img');
+        img.src = item.image;
+        img.alt = item.alt || item.title || '';
+        img.loading = index < 2 ? 'eager' : 'lazy';
+        picture.appendChild(img);
+        media.appendChild(picture);
+      } else {
+        var ph = make('div', 'g-placeholder');
+        ph.innerHTML = ICONS.leaf;
+        ph.setAttribute('role', 'img');
+        ph.setAttribute('aria-label', (item.title || '활동') + ' 사진 준비 중');
+        media.appendChild(ph);
+      }
+      var badge = make('span', 'g-badge', item.badge || (item.image ? '' : '사진 준비 중'));
+      if (badge.textContent) media.appendChild(badge);
+      card.appendChild(media);
+
+      var body = make('figcaption', 'g-body');
+      body.appendChild(make('p', 'g-title', item.title));
+      if (item.meta) body.appendChild(make('p', 'g-meta', item.meta));
+      if (item.description) body.appendChild(make('p', 'g-desc', item.description));
+      card.appendChild(body);
+
+      grid.appendChild(card);
+    });
+    observeReveals(grid);
+  }
+
+  function renderPosts(posts) {
+    var grid = $('#post-grid');
+    if (!grid || !posts || !posts.length) return;
+    grid.innerHTML = '';
+    posts.forEach(function (post, index) {
+      var card = make('article', 'post-card reveal' + (index === 0 ? ' is-featured' : ''));
+      var link = document.createElement('a');
+      link.className = 'post-link';
+      link.href = post.url;
+      link.target = '_blank';
+      link.rel = 'noopener';
+
+      link.appendChild(make('span', 'post-cat', post.category || '협회 소식'));
+      link.appendChild(make('h3', 'post-title', post.title));
+      if (post.excerpt) link.appendChild(make('p', 'post-excerpt', post.excerpt));
+
+      var foot = make('span', 'post-foot');
+      var time = document.createElement('time');
+      time.dateTime = post.date || '';
+      time.textContent = fmtDate(post.date);
+      foot.appendChild(time);
+      var arrow = make('span', 'post-arrow');
+      arrow.innerHTML = '블로그에서 읽기 ' + ICONS.arrow;
+      foot.appendChild(arrow);
+      link.appendChild(foot);
+
+      card.appendChild(link);
+      grid.appendChild(card);
+    });
+    observeReveals(grid);
+  }
+
+  function renderNotices(notices) {
+    var list = $('#notice-list');
+    if (!list || !notices) return;
+    list.innerHTML = '';
+    notices.forEach(function (notice) {
+      var li = make('li', 'notice-item');
+      var time = document.createElement('time');
+      time.className = 'notice-date';
+      time.dateTime = notice.date || '';
+      time.textContent = fmtDate(notice.date);
+      li.appendChild(time);
+
+      var box = make('div', 'notice-content');
+      box.appendChild(make('p', 'notice-title', notice.title));
+      if (notice.body) box.appendChild(make('p', 'notice-body', notice.body));
+      li.appendChild(box);
+
+      if (notice.tag) li.appendChild(make('span', 'notice-tag', notice.tag));
+      list.appendChild(li);
+    });
+  }
+
+  function renderPartners(partners) {
+    var grid = $('#partner-grid');
+    if (!grid || !partners) return;
+    grid.innerHTML = '';
+    partners.forEach(function (item) {
+      var name = (item.name || '').trim();
+      var url = (item.url || '').trim();
+      var card = document.createElement(url ? 'a' : 'article');
+      card.className = 'partner-card reveal' + (name ? '' : ' is-placeholder');
+      if (url) {
+        card.href = url;
+        card.target = '_blank';
+        card.rel = 'noopener';
+      }
+
+      var logo = make('span', 'partner-logo');
+      if (item.logo) {
+        var img = document.createElement('img');
+        img.src = item.logo;
+        img.alt = name ? name + ' 로고' : '';
+        img.loading = 'lazy';
+        logo.appendChild(img);
+      } else if (name) {
+        logo.textContent = name.slice(0, 1);
+      } else {
+        logo.innerHTML = ICONS.building;
+        logo.setAttribute('aria-hidden', 'true');
+      }
+      card.appendChild(logo);
+
+      var body = make('div', 'partner-body');
+      if (item.category) body.appendChild(make('p', 'partner-cat', item.category));
+      body.appendChild(make('h3', 'partner-name', name || '협력 기관 등록 예정'));
+      if (item.description) body.appendChild(make('p', 'partner-desc', item.description));
+      if (item.region) body.appendChild(make('p', 'partner-region', item.region));
+
+      if (url) {
+        var link = make('span', 'partner-link');
+        link.innerHTML = '활동 보러 가기 ' + ICONS.arrow;
+        body.appendChild(link);
+      }
+      card.appendChild(body);
+      grid.appendChild(card);
+    });
+    observeReveals(grid);
+  }
+
+  function renderFaq(items) {
+    var list = $('#faq-list');
+    if (!list || !items || !items.length) return;
+    list.innerHTML = '';
+    items.forEach(function (item, index) {
+      var details = document.createElement('details');
+      details.className = 'faq-item';
+      if (index === 0) details.open = true;
+
+      var summary = document.createElement('summary');
+      summary.appendChild(make('span', 'faq-q', 'Q'));
+      summary.appendChild(make('span', 'faq-text', item.q));
+      var icon = make('span', 'faq-icon');
+      icon.setAttribute('aria-hidden', 'true');
+      summary.appendChild(icon);
+      details.appendChild(summary);
+
+      details.appendChild(make('div', 'faq-a', item.a));
+      list.appendChild(details);
+    });
+
+    list.addEventListener('toggle', function (e) {
+      var target = e.target;
+      if (!target || target.tagName !== 'DETAILS' || !target.open) return;
+      Array.prototype.forEach.call(list.querySelectorAll('details'), function (other) {
+        if (other !== target) other.open = false;
+      });
+    }, true);
+  }
+
+  function renderSupport(support) {
+    if (!support) return;
+    var placeholder = $('#account-placeholder');
+    var note = $('#account-note');
+    var bank = (support.bank || '').trim();
+    var number = (support.accountNumber || '').trim();
+    var holder = (support.accountHolder || '').trim();
+
+    if (placeholder) {
+      if (bank && number) {
+        placeholder.textContent = bank + ' ' + number + (holder ? ' (예금주 ' + holder + ')' : '');
+        placeholder.classList.remove('account-placeholder');
+        placeholder.classList.add('account-number');
+      } else {
+        placeholder.textContent = support.placeholder || '[협회 후원 계좌 정보 입력 예정]';
+      }
+    }
+    if (note && support.note) note.textContent = support.note;
+  }
+
+  function buildContactItem(opts) {
+    var node = document.createElement(opts.href ? 'a' : 'div');
+    node.className = 'contact-item';
+    if (opts.href) {
+      node.href = opts.href;
+      if (/^https?:/.test(opts.href)) {
+        node.target = '_blank';
+        node.rel = 'noopener';
+      }
+    }
+    var icon = make('span', 'contact-icon');
+    icon.innerHTML = opts.icon;
+    node.appendChild(icon);
+
+    var body = make('div', 'contact-body');
+    body.appendChild(make('span', 'contact-label', opts.label));
+    body.appendChild(make('span', 'contact-value' + (opts.address ? ' is-address' : ''), opts.value));
+    if (opts.sub) body.appendChild(make('span', 'contact-sub', opts.sub));
+    node.appendChild(body);
+    return node;
+  }
+
+  function renderContact(contact) {
+    var list = $('#contact-list');
+    if (!contact) return;
+    if (list) {
+      list.innerHTML = '';
+      list.appendChild(buildContactItem({
+        icon: ICONS.phone, label: '전화', value: contact.phone,
+        sub: '상담 · 연수 · 회원 문의', href: telHref(contact.phone)
+      }));
+      list.appendChild(buildContactItem({
+        icon: ICONS.mail, label: '이메일', value: contact.email,
+        sub: '강연 · 후원 · 협업 문의', href: 'mailto:' + contact.email
+      }));
+      list.appendChild(buildContactItem({
+        icon: ICONS.pin, label: '주소', value: contact.address, address: true,
+        sub: contact.postcode ? '(우편번호 ' + contact.postcode + ')' : '',
+        href: 'https://map.naver.com/p/search/' + encodeURIComponent(contact.address)
+      }));
+      list.appendChild(buildContactItem({
+        icon: ICONS.blog, label: '네이버 블로그', value: 'blog.naver.com/human_first_kr',
+        sub: '협회의 소식과 칼럼', href: contact.blog
+      }));
+    }
+
+    var address = $('#visit-address');
+    if (address && contact.address) address.textContent = contact.address;
+    var note = $('#visit-note');
+    if (note && contact.note) note.textContent = contact.note;
+    var map = $('#map-link');
+    if (map && contact.address) {
+      map.href = 'https://map.naver.com/p/search/' + encodeURIComponent(contact.address);
+    }
+
+    var footer = $('#footer-contact');
+    if (footer) {
+      footer.innerHTML = '';
+      [['tel:' + String(contact.phone || '').replace(/[^0-9]/g, ''), contact.phone],
+       ['mailto:' + contact.email, contact.email],
+       [contact.blog, '네이버 블로그']].forEach(function (pair) {
+        if (!pair[1]) return;
+        var a = document.createElement('a');
+        a.href = pair[0];
+        a.textContent = pair[1];
+        if (/^https?:/.test(pair[0])) { a.target = '_blank'; a.rel = 'noopener'; }
+        footer.appendChild(a);
+      });
+    }
+  }
+
+  function renderError() {
+    var grid = $('#post-grid');
+    if (grid) {
+      grid.innerHTML = '';
+      var p = make('p', 'load-error');
+      p.innerHTML = '소식 목록을 불러오지 못했습니다. <a href="https://blog.naver.com/human_first_kr" target="_blank" rel="noopener">네이버 블로그</a>에서 확인해 주세요.';
+      p.style.gridColumn = '1 / -1';
+      p.style.padding = '22px 4px';
+      p.style.fontSize = '.92rem';
+      p.style.color = 'var(--muted)';
+      grid.appendChild(p);
+    }
+  }
+
+  /* ── boot ─────────────────────────────────────────────── */
+  var year = $('#footer-year');
+  if (year) year.textContent = String(new Date().getFullYear());
+
+  if (window.fetch && location.protocol !== 'file:') {
+    fetch(DATA_URL, { cache: 'no-cache' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        renderGallery(data.gallery);
+        renderPosts(data.posts);
+        renderNotices(data.notices);
+        renderPartners(data.partners);
+        renderFaq(data.faq);
+        renderSupport(data.support);
+        renderContact(data.contact);
+      })
+      .catch(function (err) {
+        console.warn('site-data.json을 불러오지 못했습니다.', err);
+        renderError();
+      });
+  }
+})();

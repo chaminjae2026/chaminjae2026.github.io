@@ -1,0 +1,10 @@
+# Custom domain is not live yet — DNS for chaminjae.or.kr does not point to GitHub Pages.
+# Keep CNAME out of this repo until DNS is switched, otherwise
+# https://chaminjae2026.github.io/ redirects to chaminjae.or.kr and fails.
+CNAME
+CNAME.pending
+
+# Local development / preview artifacts
+preview-*.png
+tools/
+__pycache__/
