@@ -2789,3 +2789,602 @@ a.contact-item:hover{background:rgba(255,253,249,.5)}
   .apply-template{font-size:.79rem;padding:16px}
   .apply-actions .btn{flex:1 1 auto}
 }
+
+/* ============================================================
+   보드게임 지도사 24시간 커리큘럼
+   ============================================================ */
+.curriculum-panel{
+  position:relative;
+  margin-top:22px;
+  padding:clamp(24px,3vw,38px);
+  border:1px solid rgba(78,107,94,.2);
+  border-radius:26px;
+  background:
+    radial-gradient(76% 116% at 100% 0%, rgba(78,107,94,.1), transparent 60%),
+    radial-gradient(60% 100% at 0% 100%, rgba(198,125,83,.07), transparent 64%),
+    var(--paper);
+  box-shadow:var(--shadow-sm);
+}
+.curriculum-panel::before{
+  content:"";
+  position:absolute;
+  top:0;left:0;right:0;
+  height:2px;
+  border-radius:26px 26px 0 0;
+  background:linear-gradient(90deg, rgba(198,125,83,.8), var(--sage) 62%, transparent);
+}
+.curriculum-head{max-width:56em}
+.curriculum-head .section-label{margin-bottom:12px}
+.curriculum-head h3{
+  font-family:var(--serif);
+  font-weight:600;
+  font-size:clamp(1.24rem,2.2vw,1.56rem);
+  line-height:1.48;
+  letter-spacing:-.02em;
+  color:var(--ink);
+  margin-bottom:10px;
+  word-break:keep-all;
+}
+.curriculum-lead{
+  font-size:.92rem;
+  line-height:2;
+  color:var(--muted);
+  word-break:keep-all;
+}
+.curriculum-hours{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:14px;
+}
+.curriculum-hours span{
+  padding:5px 13px 6px;
+  border-radius:999px;
+  background:rgba(78,107,94,.09);
+  font-size:.74rem;
+  font-weight:500;
+  letter-spacing:.02em;
+  color:var(--forest);
+}
+.module-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  align-items:start;
+  gap:16px;
+  margin-top:22px;
+}
+.module-card{
+  display:flex;
+  flex-direction:column;
+  padding:20px 22px 22px;
+  border:1px solid var(--line-soft);
+  border-radius:18px;
+  background:rgba(250,247,242,.72);
+  transition:border-color .35s, background .35s, transform .35s var(--ease);
+}
+.module-card:hover{
+  border-color:rgba(78,107,94,.22);
+  background:rgba(255,253,249,.95);
+  transform:translateY(-3px);
+}
+.module-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:10px;
+}
+.module-num{
+  font-family:var(--serif);
+  font-size:.76rem;
+  letter-spacing:.1em;
+  color:var(--terra);
+}
+.module-hours{
+  padding:3px 10px 4px;
+  border-radius:999px;
+  border:1px solid rgba(78,107,94,.2);
+  font-size:.71rem;
+  letter-spacing:.02em;
+  color:var(--sage);
+  white-space:nowrap;
+}
+.module-card h4{
+  font-family:var(--serif);
+  font-size:1.02rem;
+  font-weight:600;
+  line-height:1.6;
+  letter-spacing:-.012em;
+  color:var(--ink);
+  margin:0 0 10px;
+  word-break:keep-all;
+}
+.cur-items{display:grid;gap:6px}
+.cur-items li{
+  position:relative;
+  padding-left:13px;
+  font-size:.855rem;
+  line-height:1.9;
+  color:var(--muted);
+  word-break:keep-all;
+}
+.cur-items li::before{
+  content:"";
+  position:absolute;
+  left:2px;top:.78em;
+  width:4px;height:4px;
+  border-radius:50%;
+  background:rgba(198,125,83,.7);
+}
+.cur-area-list{display:grid;gap:10px}
+.cur-area-list li{display:grid;gap:2px}
+.cur-area-name{
+  font-size:.83rem;
+  font-weight:600;
+  color:var(--forest);
+  letter-spacing:-.005em;
+}
+.cur-area-desc{
+  font-size:.83rem;
+  line-height:1.85;
+  color:var(--muted);
+  word-break:keep-all;
+}
+.synergy-block{
+  margin-top:22px;
+  padding-top:20px;
+  border-top:1px dashed rgba(59,82,73,.16);
+}
+.synergy-label{
+  margin-bottom:12px;
+  font-size:.74rem;
+  font-weight:500;
+  letter-spacing:.13em;
+  color:var(--sage);
+}
+.synergy-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:14px;
+}
+.synergy{
+  padding:16px 20px 17px;
+  border-left:2px solid var(--terra);
+  border-radius:0 14px 14px 0;
+  background:rgba(198,125,83,.06);
+}
+.synergy-num{
+  font-family:var(--serif);
+  font-size:.72rem;
+  letter-spacing:.1em;
+  color:var(--terra);
+}
+.synergy h5{
+  margin:4px 0 7px;
+  font-family:var(--serif);
+  font-size:.96rem;
+  font-weight:600;
+  line-height:1.6;
+  color:var(--ink);
+  word-break:keep-all;
+}
+.synergy p{
+  font-size:.85rem;
+  line-height:1.9;
+  color:var(--muted);
+  word-break:keep-all;
+}
+.curriculum-note{
+  margin-top:18px;
+  padding:14px 18px 15px;
+  border-radius:14px;
+  background:rgba(78,107,94,.07);
+  font-size:.83rem;
+  line-height:1.9;
+  color:var(--forest);
+  word-break:keep-all;
+}
+
+/* ============================================================
+   정관 · 내부 규정
+   ============================================================ */
+.gov-panel{
+  position:relative;
+  margin-top:6px;
+  padding:clamp(24px,3vw,36px);
+  border:1px solid rgba(59,82,73,.16);
+  border-radius:26px;
+  background:
+    radial-gradient(80% 120% at 0% 0%, rgba(78,107,94,.09), transparent 58%),
+    var(--paper);
+  box-shadow:var(--shadow-sm);
+}
+.gov-card-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  align-items:start;
+  gap:16px;
+}
+.gov-card{
+  display:flex;
+  flex-direction:column;
+  padding:20px 22px 21px;
+  border:1px solid var(--line-soft);
+  border-radius:18px;
+  background:rgba(250,247,242,.7);
+}
+.gov-num{
+  font-family:var(--serif);
+  font-size:.76rem;
+  letter-spacing:.1em;
+  color:var(--terra);
+}
+.gov-card h3{
+  margin:7px 0 11px;
+  font-family:var(--serif);
+  font-size:1.04rem;
+  font-weight:600;
+  letter-spacing:-.012em;
+  color:var(--ink);
+  word-break:keep-all;
+}
+.gov-card ul{display:grid;gap:5px}
+.gov-card li{
+  position:relative;
+  padding-left:13px;
+  font-size:.85rem;
+  line-height:1.88;
+  color:var(--muted);
+  word-break:keep-all;
+}
+.gov-card li::before{
+  content:"";
+  position:absolute;
+  left:2px;top:.8em;
+  width:4px;height:4px;
+  border-radius:50%;
+  background:rgba(78,107,94,.55);
+}
+.gov-foot{
+  margin-top:12px;
+  padding-top:11px;
+  border-top:1px dashed rgba(59,82,73,.14);
+  font-size:.78rem;
+  line-height:1.8;
+  color:var(--sage);
+  word-break:keep-all;
+}
+.doc-detail{
+  margin-top:18px;
+  border:1px solid rgba(59,82,73,.16);
+  border-radius:18px;
+  background:rgba(255,253,249,.9);
+  overflow:hidden;
+}
+.doc-detail summary{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:17px 22px;
+  cursor:pointer;
+  list-style:none;
+  color:var(--forest);
+  transition:background .3s;
+}
+.doc-detail summary::-webkit-details-marker{display:none}
+.doc-detail summary:hover{background:rgba(78,107,94,.055)}
+.doc-tag{
+  flex:none;
+  padding:3px 10px 4px;
+  border-radius:999px;
+  background:rgba(59,82,73,.1);
+  font-size:.71rem;
+  font-weight:500;
+  letter-spacing:.06em;
+  color:var(--forest);
+}
+.doc-summary-text{
+  font-family:var(--serif);
+  font-size:.97rem;
+  font-weight:600;
+  letter-spacing:-.01em;
+  word-break:keep-all;
+}
+.doc-meta{
+  margin-left:auto;
+  font-size:.76rem;
+  color:var(--muted);
+  white-space:nowrap;
+}
+.doc-icon{
+  position:relative;
+  flex:none;
+  width:22px;height:22px;
+  border-radius:50%;
+  border:1px solid rgba(59,82,73,.24);
+}
+.doc-icon::before,
+.doc-icon::after{
+  content:"";
+  position:absolute;
+  top:50%;left:50%;
+  background:var(--forest);
+  transform:translate(-50%,-50%);
+  transition:transform .3s var(--ease), opacity .3s;
+}
+.doc-icon::before{width:9px;height:1.4px}
+.doc-icon::after{width:1.4px;height:9px}
+.doc-detail[open] .doc-icon::after{transform:translate(-50%,-50%) scaleY(0)}
+.doc-detail[open] summary{background:rgba(78,107,94,.05);border-bottom:1px solid rgba(59,82,73,.1)}
+.doc-body{
+  padding:6px 22px 22px;
+  background:rgba(250,247,242,.55);
+}
+.doc-chapter{margin-top:18px}
+.doc-chapter:first-child{margin-top:14px}
+.doc-chapter > h4{
+  padding-bottom:8px;
+  border-bottom:1px solid rgba(59,82,73,.18);
+  font-family:var(--serif);
+  font-size:.92rem;
+  font-weight:600;
+  letter-spacing:.02em;
+  color:var(--forest);
+}
+.doc-article{padding:12px 0 13px;border-bottom:1px dashed rgba(59,82,73,.1)}
+.doc-article:last-child{border-bottom:none;padding-bottom:2px}
+.doc-art{
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+  margin-bottom:5px;
+  font-family:var(--serif);
+  font-size:.88rem;
+  font-weight:600;
+  color:var(--ink);
+  word-break:keep-all;
+}
+.doc-art-no{flex:none;color:var(--terra);letter-spacing:.01em}
+.doc-para{
+  margin-top:4px;
+  font-size:.868rem;
+  line-height:2;
+  color:var(--muted);
+  word-break:keep-all;
+}
+.doc-para.is-item{padding-left:2px}
+.doc-para.is-bullet{padding-left:14px;font-size:.848rem}
+.doc-para.is-bullet::before{
+  content:"";
+  display:inline-block;
+  width:3px;height:3px;
+  margin:0 7px 3px 0;
+  border-radius:50%;
+  background:rgba(198,125,83,.6);
+}
+.doc-note{
+  margin-top:14px;
+  padding:12px 16px;
+  border-radius:12px;
+  background:rgba(198,125,83,.07);
+  font-size:.8rem;
+  line-height:1.85;
+  color:var(--muted);
+  word-break:keep-all;
+}
+
+/* ── 임원 선임·전문강사 위촉 내부 규정 ───────────────────── */
+.rule-panel{
+  position:relative;
+  margin-top:20px;
+  padding:clamp(24px,3vw,36px);
+  border:1px solid rgba(198,125,83,.22);
+  border-radius:26px;
+  background:
+    radial-gradient(80% 120% at 100% 0%, rgba(198,125,83,.1), transparent 58%),
+    var(--paper);
+  box-shadow:var(--shadow-sm);
+}
+.rule-head{max-width:58em}
+.rule-head .section-label{margin-bottom:12px}
+.rule-head h3{
+  font-family:var(--serif);
+  font-weight:600;
+  font-size:clamp(1.16rem,2vw,1.44rem);
+  line-height:1.5;
+  letter-spacing:-.018em;
+  color:var(--ink);
+  margin-bottom:8px;
+  word-break:keep-all;
+}
+.rule-meta{
+  margin-bottom:14px;
+  font-size:.78rem;
+  letter-spacing:.01em;
+  color:var(--terra);
+}
+.rule-intro{
+  font-size:.9rem;
+  line-height:1.95;
+  color:var(--muted);
+  word-break:keep-all;
+}
+.rule-sub-label{
+  margin:22px 0 11px;
+  font-size:.74rem;
+  font-weight:500;
+  letter-spacing:.13em;
+  color:var(--sage);
+}
+.rule-principles{display:grid;gap:7px}
+.rule-principles li{
+  position:relative;
+  padding-left:16px;
+  font-size:.875rem;
+  line-height:1.92;
+  color:var(--muted);
+  word-break:keep-all;
+}
+.rule-principles li::before{
+  content:"";
+  position:absolute;
+  left:3px;top:.82em;
+  width:5px;height:5px;
+  border-radius:50%;
+  background:var(--terra);
+}
+.rule-columns{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px 26px;
+}
+.rule-col{
+  padding:18px 22px 20px;
+  border:1px solid var(--line-soft);
+  border-radius:18px;
+  background:rgba(250,247,242,.7);
+}
+.rule-col .rule-sub-label{margin-top:0}
+.rule-list{display:grid;gap:6px}
+.rule-list li{
+  position:relative;
+  padding-left:13px;
+  font-size:.845rem;
+  line-height:1.88;
+  color:var(--muted);
+  word-break:keep-all;
+}
+.rule-list li::before{
+  content:"";
+  position:absolute;
+  left:2px;top:.8em;
+  width:4px;height:4px;
+  border-radius:50%;
+  background:rgba(78,107,94,.5);
+}
+.tier-list{display:grid;gap:11px}
+.tier-list li{
+  display:grid;
+  gap:3px;
+  padding-bottom:10px;
+  border-bottom:1px dashed rgba(59,82,73,.12);
+}
+.tier-list li:last-child{border-bottom:none;padding-bottom:0}
+.tier-name{
+  font-size:.84rem;
+  font-weight:600;
+  color:var(--forest);
+}
+.tier-list p{
+  font-size:.82rem;
+  line-height:1.85;
+  color:var(--muted);
+  word-break:keep-all;
+}
+.rule-steps{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+}
+.rule-step{
+  position:relative;
+  padding:17px 18px 18px;
+  border:1px solid var(--line-soft);
+  border-radius:16px;
+  background:rgba(250,247,242,.7);
+}
+.rule-step-num{
+  display:block;
+  margin-bottom:8px;
+  font-family:var(--serif);
+  font-size:.74rem;
+  letter-spacing:.1em;
+  color:var(--terra);
+}
+.rule-step h5{
+  margin-bottom:5px;
+  font-family:var(--serif);
+  font-size:.92rem;
+  font-weight:600;
+  letter-spacing:-.01em;
+  color:var(--ink);
+  word-break:keep-all;
+}
+.rule-step p{
+  font-size:.79rem;
+  line-height:1.8;
+  color:var(--muted);
+  word-break:keep-all;
+}
+.rule-term{
+  margin-top:13px;
+  font-size:.82rem;
+  line-height:1.88;
+  color:var(--sage);
+  word-break:keep-all;
+}
+.field-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+}
+.field{
+  padding:15px 18px 16px;
+  border:1px solid var(--line-soft);
+  border-radius:16px;
+  background:rgba(250,247,242,.7);
+}
+.field-name{
+  display:block;
+  margin-bottom:4px;
+  font-size:.865rem;
+  font-weight:600;
+  letter-spacing:-.005em;
+  color:var(--forest);
+  word-break:keep-all;
+}
+.field-desc{
+  font-size:.82rem;
+  line-height:1.82;
+  color:var(--muted);
+  word-break:keep-all;
+}
+.rule-fields-note{
+  margin-top:11px;
+  font-size:.8rem;
+  line-height:1.85;
+  color:var(--muted);
+  word-break:keep-all;
+}
+.rule-contact{
+  margin-top:18px;
+  padding:14px 18px 15px;
+  border-radius:14px;
+  background:rgba(78,107,94,.07);
+  font-size:.83rem;
+  line-height:1.9;
+  color:var(--forest);
+  word-break:keep-all;
+}
+
+@media (max-width:860px){
+  .module-grid{grid-template-columns:1fr}
+  .synergy-grid{grid-template-columns:1fr}
+  .gov-card-grid{grid-template-columns:1fr}
+  .rule-columns{grid-template-columns:1fr}
+  .rule-steps{grid-template-columns:repeat(2,1fr)}
+  .field-grid{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .curriculum-panel,
+  .gov-panel,
+  .rule-panel{padding:22px 18px;border-radius:20px}
+  .module-card,
+  .gov-card{padding:17px 16px 18px}
+  .doc-detail summary{padding:15px 16px;gap:9px}
+  .doc-meta{display:none}
+  .doc-body{padding:4px 16px 18px}
+  .rule-steps{grid-template-columns:1fr}
+  .rule-col{padding:16px 16px 18px}
+  .synergy{padding:14px 16px 15px}
+}
