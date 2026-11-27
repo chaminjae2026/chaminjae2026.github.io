@@ -384,17 +384,26 @@
     }
   }
 
-  /* ── background music ────────────────────────────────── */
+  /* ── background music (음량 조절 바 + 켜기/끄기) ──────── */
   /* 자동재생을 한 번 시도하고, 브라우저가 막으면 방문자의 첫 제스처에서 시작합니다.
-     방문자가 직접 끈 뒤에는 (이 탭이 열려 있는 동안) 다시 저절로 재생하지 않습니다. */
+     방문자가 직접 끈 뒤에는 (이 탭이 열려 있는 동안) 다시 저절로 재생하지 않습니다.
+     음량은 기본 28% 이고, 슬라이더로 바꾸면 audio.volume 에 바로 반영해 이 탭 세션에 기억합니다. */
   var BGM_VOLUME = 0.28;
   var BGM_OFF_KEY = 'chaminjae.bgmOff';
+  var BGM_VOLUME_KEY = 'chaminjae.bgmVolume';
   var bgm = $('#site-bgm');
+  var bgmControl = $('#bgm-control');
   var bgmButton = $('#bgm-toggle');
+  var bgmSlider = $('#bgm-volume');
   var bgmLabel = $('#bgm-label');
   var bgmIcon = bgmButton ? bgmButton.querySelector('.bgm-icon') : null;
-  var bgmStopped = false;
+  var bgmRoot = bgmControl || bgmButton;      /* 숨김은 바깥 컨트롤 전체에 겁니다 */
+  var BGM_ICON_ON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z" fill="currentColor"/><path d="M15.2 9.2a4 4 0 0 1 0 5.6M17.8 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+  var BGM_ICON_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z" fill="currentColor"/><path d="m15.4 9.6 4.8 4.8M20.2 9.6l-4.8 4.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+  var bgmStopped = false;      /* 방문자가 직접 껐음 (이 탭에서 자동재생 안 함) */
+  var bgmMuted = false;        /* 슬라이더를 0으로 내려 잠시 멈춘 상태 (직접 끈 것과 구분) */
   var bgmArmed = false;
+  var bgmLastVolume = BGM_VOLUME;
   var bgmGestureEvents = ['pointerdown', 'touchstart', 'keydown', 'wheel', 'scroll'];
 
   function bgmRemember(off) {
@@ -405,6 +414,27 @@
   }
   function bgmWasStopped() {
     try { return sessionStorage.getItem(BGM_OFF_KEY) === '1'; } catch (e) { return false; }
+  }
+  function bgmSavedVolume() {
+    try {
+      var raw = sessionStorage.getItem(BGM_VOLUME_KEY);
+      if (raw === null) return null;
+      var n = parseInt(raw, 10);
+      if (isNaN(n)) return null;
+      return Math.min(100, Math.max(0, n));
+    } catch (e) { return null; }
+  }
+  function bgmRememberVolume(percent) {
+    try { sessionStorage.setItem(BGM_VOLUME_KEY, String(percent)); } catch (e) { /* 무시 */ }
+  }
+
+  /* 슬라이더 값·실제 음량·채워진 트랙 표시를 한 곳에서 맞춥니다. */
+  function bgmApplyVolume(percent) {
+    var p = Math.min(100, Math.max(0, Math.round(percent)));
+    if (bgmSlider && String(bgmSlider.value) !== String(p)) bgmSlider.value = String(p);
+    if (bgmSlider) bgmSlider.style.setProperty('--fill', p + '%');
+    if (bgm) { try { bgm.volume = p / 100; } catch (e) { /* 무시 */ } }
+    if (p > 0) bgmLastVolume = p / 100;
   }
 
   function bgmIsPlaying() {
@@ -419,7 +449,7 @@
     bgmButton.setAttribute('aria-pressed', playing ? 'true' : 'false');
     bgmButton.setAttribute('aria-label', playing ? '배경음악 끄기' : '배경음악 켜기');
     if (bgmLabel) bgmLabel.textContent = playing ? '음악 끄기' : '배경음악 켜기';
-    if (bgmIcon) bgmIcon.textContent = playing ? '🎵' : '🔇';
+    if (bgmIcon) bgmIcon.innerHTML = playing ? BGM_ICON_ON : BGM_ICON_OFF;
   }
 
   function bgmDisarmGesture() {
@@ -430,15 +460,16 @@
   }
 
   function bgmOnGesture(e) {
-    if (e && e.target && e.target.closest && e.target.closest('.bgm-toggle')) return;
+    /* 컨트롤(버튼·슬라이더) 안에서의 조작은 각자의 처리에 맡깁니다. */
+    if (e && e.target && e.target.closest && e.target.closest('.bgm-control, .bgm-toggle')) return;
     bgmDisarmGesture();
-    if (bgmStopped || bgmIsPlaying()) return;
+    if (bgmStopped || bgmMuted || bgmIsPlaying()) return;
     bgmPlay();
   }
 
   /* 자동재생이 막힌 경우를 대비해 첫 클릭·터치·스크롤·키 입력을 한 번만 기다립니다. */
   function bgmArmGesture() {
-    if (bgmArmed || bgmStopped || !bgm) return;
+    if (bgmArmed || bgmStopped || bgmMuted || !bgm) return;
     bgmArmed = true;
     bgmGestureEvents.forEach(function (type) {
       window.addEventListener(type, bgmOnGesture, { capture: true, passive: true, once: false });
@@ -453,18 +484,49 @@
     }
   }
 
-  if (bgm && bgmButton) {
-    try { bgm.volume = BGM_VOLUME; } catch (e) { /* 무시 */ }
+  /* 슬라이더: 0이면 멈추고(직접 끈 것과 구분), 0보다 크면 일시정지 상태일 때 이어서 재생합니다. */
+  function bgmOnVolumeInput() {
+    if (!bgmSlider) return;
+    var p = parseInt(bgmSlider.value, 10);
+    if (isNaN(p)) p = 0;
+    bgmApplyVolume(p);
+    bgmRememberVolume(p);
+    if (p === 0) {
+      bgmMuted = true;
+      bgmDisarmGesture();
+      if (bgm && bgmIsPlaying()) bgm.pause();
+    } else {
+      bgmMuted = false;
+      if (bgm && bgm.paused && !bgmStopped) bgmPlay();
+    }
+    bgmSync();
+  }
+
+  if (bgm && bgmButton && bgmRoot) {
+    var startPercent = bgmSavedVolume();
+    if (startPercent === null) startPercent = Math.round(BGM_VOLUME * 100);
+    bgmApplyVolume(startPercent);
     bgmStopped = bgmWasStopped();
-    bgmButton.hidden = false;
+    bgmMuted = startPercent === 0;
+    /* 스크립트가 붙기 전에 이미 로드에 실패했다면(error) 조절 바를 띄우지 않습니다. */
+    var bgmBroken = !!bgm.error;
+    bgmRoot.hidden = bgmBroken;
     bgmSync();
 
-    bgm.addEventListener('play', function () { bgmStopped = false; bgmRemember(false); bgmSync(); });
+    bgm.addEventListener('play', function () {
+      bgmStopped = false;
+      bgmRemember(false);
+      bgmDisarmGesture();
+      bgmSync();
+    });
     bgm.addEventListener('playing', bgmSync);
     bgm.addEventListener('pause', bgmSync);
     bgm.addEventListener('ended', bgmSync);
-    bgm.addEventListener('error', function () { bgmButton.hidden = true; });
+    /* 오디오를 불러오지 못하면 조절 바까지 통째로 숨깁니다. */
+    bgm.addEventListener('error', function () { bgmRoot.hidden = true; });
     document.addEventListener('visibilitychange', bgmSync);
+
+    if (bgmSlider) bgmSlider.addEventListener('input', bgmOnVolumeInput);
 
     bgmButton.addEventListener('click', function () {
       if (bgmIsPlaying()) {
@@ -475,12 +537,22 @@
       } else {
         bgmStopped = false;
         bgmRemember(false);
+        /* 0%로 맞춰 둔 채 켜면 무음이 되므로 마지막 음량(기본 28%)으로 되돌립니다. */
+        if (bgm && bgm.volume <= 0) {
+          var restored = Math.round(bgmLastVolume * 100) || Math.round(BGM_VOLUME * 100);
+          bgmApplyVolume(restored);
+          bgmRememberVolume(restored);
+        }
+        bgmMuted = false;
         bgmPlay();
       }
       bgmSync();
     });
 
-    if (bgmStopped) {
+    if (bgmBroken) {
+      /* 오디오를 불러오지 못한 채로는 조절 바를 숨긴 채 둡니다. */
+      bgmRoot.hidden = true;
+    } else if (bgmStopped || bgmMuted) {
       bgmSync();
     } else {
       bgmPlay();        /* 페이지가 열릴 때 한 번 시도 */

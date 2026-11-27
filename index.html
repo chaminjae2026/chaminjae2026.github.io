@@ -923,12 +923,16 @@
   </div>
 </footer>
 
-<!-- 배경음악: 자동재생이 막히면 방문자의 첫 클릭·터치·스크롤·키 입력에서 시작됩니다 -->
+<!-- 배경음악: 자동재생이 막히면 방문자의 첫 클릭·터치·스크롤·키 입력에서 시작됩니다.
+     음량 조절 바와 켜기/끄기 버튼은 JS가 준비될 때 함께 나타납니다(스크립트·오디오 실패 시 숨김). -->
 <audio id="site-bgm" src="assets/bgm.mp3" loop preload="metadata" title="모차르트 피아노 소나타 16번 K.545 · Musopen Public Domain"></audio>
-<button class="bgm-toggle" id="bgm-toggle" type="button" aria-pressed="false" aria-controls="site-bgm" aria-label="배경음악 켜기" title="모차르트 피아노 소나타 16번 K.545 · Musopen Public Domain" hidden>
-  <span class="bgm-icon" aria-hidden="true">🔇</span>
-  <span class="bgm-label" id="bgm-label">배경음악 켜기</span>
-</button>
+<div class="bgm-control" id="bgm-control" hidden>
+  <input class="bgm-volume" id="bgm-volume" type="range" min="0" max="100" step="1" value="28" aria-label="배경음악 음량" title="배경음악 음량">
+  <button class="bgm-toggle" id="bgm-toggle" type="button" aria-pressed="false" aria-controls="site-bgm" aria-label="배경음악 켜기" title="모차르트 피아노 소나타 16번 K.545 · Musopen Public Domain">
+    <span class="bgm-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z" fill="currentColor"/><path d="m15.4 9.6 4.8 4.8M20.2 9.6l-4.8 4.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+    <span class="bgm-label" id="bgm-label">배경음악 켜기</span>
+  </button>
+</div>
 
 <script src="assets/app.js" defer></script>
 </body>
