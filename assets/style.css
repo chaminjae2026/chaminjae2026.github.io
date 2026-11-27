@@ -672,6 +672,46 @@ svg{display:block}
 .campaign-copy .program-tags{margin:16px 0 4px}
 .campaign-copy .text-link{margin-top:16px}
 
+/* ── 참스승 표창 안내 패널 ───────────────────────────────── */
+.award-panel{
+  position:relative;
+  margin-top:20px;
+  padding:clamp(24px,3vw,36px);
+  border:1px solid rgba(198,125,83,.24);
+  border-radius:24px;
+  background:
+    radial-gradient(78% 120% at 98% 0%, rgba(198,125,83,.13), transparent 62%),
+    var(--paper);
+  box-shadow:var(--shadow-sm);
+}
+.award-copy{max-width:60em}
+.award-copy .section-label{margin-bottom:12px}
+.award-copy h3{
+  font-family:var(--serif);
+  font-weight:600;
+  font-size:clamp(1.16rem,1.9vw,1.42rem);
+  line-height:1.5;
+  letter-spacing:-.018em;
+  color:var(--ink);
+  margin-bottom:12px;
+}
+.award-copy > p{
+  font-size:.9rem;
+  line-height:1.95;
+  color:var(--muted);
+  max-width:52em;
+}
+.award-facts{margin-top:18px;max-width:48em}
+.award-facts > div{grid-template-columns:6.4em 1fr}
+.award-facts a{
+  color:var(--forest);
+  text-decoration:none;
+  border-bottom:1px solid rgba(59,82,73,.28);
+  transition:color .25s, border-color .25s;
+}
+.award-facts a:hover{color:var(--terra);border-color:rgba(198,125,83,.5)}
+.award-copy .text-link{margin-top:18px}
+
 /* ── Quote band ────────────────────────────────────────── */
 .quote-band{
   position:relative;
@@ -1524,6 +1564,10 @@ a.contact-item:hover{background:rgba(255,253,249,.5)}
   .campaign-panel{padding:16px;border-radius:22px;gap:18px}
   .campaign-copy h3{font-size:1.18rem}
   .campaign-copy p{font-size:.89rem;line-height:1.9}
+  .award-panel{padding:22px 18px;border-radius:20px}
+  .award-copy h3{font-size:1.12rem}
+  .award-copy > p{font-size:.87rem;line-height:1.9}
+  .award-facts > div{grid-template-columns:5.2em 1fr;gap:9px;font-size:.82rem}
   .values-inner{grid-template-columns:1fr;padding:6px 0}
   .value{
     flex-direction:row;

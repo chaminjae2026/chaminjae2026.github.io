@@ -4,9 +4,15 @@
     "nameEn": "Chaminjae Future Education Association",
     "url": "https://chaminjae.or.kr",
     "blog": "https://blog.naver.com/human_first_kr",
-    "updated": "2026-11-27"
+    "updated": "2026-11-28"
   },
   "notices": [
+    {
+      "tag": "공고",
+      "date": "2026-11-28",
+      "title": "[공고] 참인재미래교육협회 '참스승 표창' 후보자 추천 안내",
+      "body": "아이들의 자존감과 배움의 방향을 묵묵히 지켜온 현장 교육자를 기리기 위해 '참스승 표창' 후보자 추천을 접수합니다. 원장·동료·학부모 등 추천인은 후보자 정보(성명, 소속 및 직위, 추천인 성명·소속)와 추천사(교육 철학 및 실제 지도 일화)를 작성하여 협회 공식 이메일(chaminjae.office@gmail.com)로 접수해 주시기 바랍니다. (문의: 02-493-8899 / chaminjae.office@gmail.com)"
+    },
     {
       "tag": "공지",
       "date": "2026-11-27",
@@ -138,9 +144,10 @@
     "postcode": "02067",
     "address": "서울특별시 중랑구 봉화산로 218, 7층 (신내동, 영창빌딩)",
     "phone": "02-493-8899",
-    "email": "kimchitouch@gmail.com",
+    "email": "chaminjae.office@gmail.com",
     "blog": "https://blog.naver.com/human_first_kr",
-    "note": "방문과 상담은 전화로 미리 예약해 주시면 더 편안하게 안내드릴 수 있습니다."
+    "note": "방문과 상담은 전화로 미리 예약해 주시면 더 편안하게 안내드릴 수 있습니다.",
+    "emailAlt": "kimchitouch@gmail.com"
   },
   "partners": [
     {

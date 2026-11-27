@@ -332,8 +332,14 @@
       }));
       list.appendChild(buildContactItem({
         icon: ICONS.mail, label: '이메일', value: contact.email,
-        sub: '강연 · 후원 · 협업 문의', href: 'mailto:' + contact.email
+        sub: '참스승 표창 추천 · 강연 · 후원 · 협업 문의', href: 'mailto:' + contact.email
       }));
+      if (contact.emailAlt) {
+        list.appendChild(buildContactItem({
+          icon: ICONS.mail, label: '이메일 (대표)', value: contact.emailAlt,
+          sub: '회원 · 연수 문의', href: 'mailto:' + contact.emailAlt
+        }));
+      }
       list.appendChild(buildContactItem({
         icon: ICONS.pin, label: '주소', value: contact.address, address: true,
         sub: contact.postcode ? '(우편번호 ' + contact.postcode + ')' : '',
@@ -359,6 +365,7 @@
       footer.innerHTML = '';
       [['tel:' + String(contact.phone || '').replace(/[^0-9]/g, ''), contact.phone],
        ['mailto:' + contact.email, contact.email],
+       ['mailto:' + (contact.emailAlt || ''), contact.emailAlt || ''],
        [contact.blog, '네이버 블로그']].forEach(function (pair) {
         if (!pair[1]) return;
         var a = document.createElement('a');
