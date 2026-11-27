@@ -384,6 +384,110 @@
     }
   }
 
+  /* ── background music ────────────────────────────────── */
+  /* 자동재생을 한 번 시도하고, 브라우저가 막으면 방문자의 첫 제스처에서 시작합니다.
+     방문자가 직접 끈 뒤에는 (이 탭이 열려 있는 동안) 다시 저절로 재생하지 않습니다. */
+  var BGM_VOLUME = 0.28;
+  var BGM_OFF_KEY = 'chaminjae.bgmOff';
+  var bgm = $('#site-bgm');
+  var bgmButton = $('#bgm-toggle');
+  var bgmLabel = $('#bgm-label');
+  var bgmIcon = bgmButton ? bgmButton.querySelector('.bgm-icon') : null;
+  var bgmStopped = false;
+  var bgmArmed = false;
+  var bgmGestureEvents = ['pointerdown', 'touchstart', 'keydown', 'wheel', 'scroll'];
+
+  function bgmRemember(off) {
+    try {
+      if (off) sessionStorage.setItem(BGM_OFF_KEY, '1');
+      else sessionStorage.removeItem(BGM_OFF_KEY);
+    } catch (e) { /* 사생활 보호 모드 등 저장소를 못 쓰면 무시 */ }
+  }
+  function bgmWasStopped() {
+    try { return sessionStorage.getItem(BGM_OFF_KEY) === '1'; } catch (e) { return false; }
+  }
+
+  function bgmIsPlaying() {
+    return !!bgm && !bgm.paused && !bgm.ended;
+  }
+
+  /* 버튼 문구·아이콘·aria-pressed 를 실제 재생 상태와 항상 맞춥니다. */
+  function bgmSync() {
+    if (!bgmButton) return;
+    var playing = bgmIsPlaying();
+    bgmButton.classList.toggle('is-playing', playing);
+    bgmButton.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    bgmButton.setAttribute('aria-label', playing ? '배경음악 끄기' : '배경음악 켜기');
+    if (bgmLabel) bgmLabel.textContent = playing ? '음악 끄기' : '배경음악 켜기';
+    if (bgmIcon) bgmIcon.textContent = playing ? '🎵' : '🔇';
+  }
+
+  function bgmDisarmGesture() {
+    bgmGestureEvents.forEach(function (type) {
+      window.removeEventListener(type, bgmOnGesture, true);
+    });
+    bgmArmed = false;
+  }
+
+  function bgmOnGesture(e) {
+    if (e && e.target && e.target.closest && e.target.closest('.bgm-toggle')) return;
+    bgmDisarmGesture();
+    if (bgmStopped || bgmIsPlaying()) return;
+    bgmPlay();
+  }
+
+  /* 자동재생이 막힌 경우를 대비해 첫 클릭·터치·스크롤·키 입력을 한 번만 기다립니다. */
+  function bgmArmGesture() {
+    if (bgmArmed || bgmStopped || !bgm) return;
+    bgmArmed = true;
+    bgmGestureEvents.forEach(function (type) {
+      window.addEventListener(type, bgmOnGesture, { capture: true, passive: true, once: false });
+    });
+  }
+
+  function bgmPlay() {
+    if (!bgm) return;
+    var attempt = bgm.play();
+    if (attempt && typeof attempt.catch === 'function') {
+      attempt.catch(function () { bgmArmGesture(); });
+    }
+  }
+
+  if (bgm && bgmButton) {
+    try { bgm.volume = BGM_VOLUME; } catch (e) { /* 무시 */ }
+    bgmStopped = bgmWasStopped();
+    bgmButton.hidden = false;
+    bgmSync();
+
+    bgm.addEventListener('play', function () { bgmStopped = false; bgmRemember(false); bgmSync(); });
+    bgm.addEventListener('playing', bgmSync);
+    bgm.addEventListener('pause', bgmSync);
+    bgm.addEventListener('ended', bgmSync);
+    bgm.addEventListener('error', function () { bgmButton.hidden = true; });
+    document.addEventListener('visibilitychange', bgmSync);
+
+    bgmButton.addEventListener('click', function () {
+      if (bgmIsPlaying()) {
+        bgmStopped = true;
+        bgmRemember(true);
+        bgmDisarmGesture();
+        bgm.pause();
+      } else {
+        bgmStopped = false;
+        bgmRemember(false);
+        bgmPlay();
+      }
+      bgmSync();
+    });
+
+    if (bgmStopped) {
+      bgmSync();
+    } else {
+      bgmPlay();        /* 페이지가 열릴 때 한 번 시도 */
+      bgmArmGesture();  /* 막혔다면 첫 제스처에서 이어서 재생 */
+    }
+  }
+
   /* ── boot ─────────────────────────────────────────────── */
   var year = $('#footer-year');
   if (year) year.textContent = String(new Date().getFullYear());

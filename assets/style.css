@@ -1963,3 +1963,69 @@ a.contact-item:hover{background:rgba(255,253,249,.5)}
 @media (min-width:961px){
   .nav-scrim{display:none}
 }
+
+/* ── Background music toggle (오른쪽 아래 플로팅 버튼) ──── */
+.bgm-toggle{
+  position:fixed;
+  right:clamp(14px,2.2vw,28px);
+  bottom:calc(clamp(14px,2.2vw,28px) + env(safe-area-inset-bottom,0px));
+  z-index:60;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin:0;
+  padding:11px 17px 11px 14px;
+  border:1px solid rgba(59,82,73,.2);
+  border-radius:999px;
+  background:rgba(250,247,242,.92);
+  -webkit-backdrop-filter:blur(14px) saturate(1.1);
+  backdrop-filter:blur(14px) saturate(1.1);
+  color:var(--forest);
+  font-family:var(--sans);
+  font-size:.84rem;
+  font-weight:600;
+  letter-spacing:-.01em;
+  line-height:1;
+  justify-content:center;
+  min-width:138px;
+  cursor:pointer;
+  box-shadow:0 16px 34px -20px rgba(44,42,41,.5), inset 0 0 0 1px rgba(255,255,255,.55);
+  transition:background .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease),
+             transform .3s var(--ease), box-shadow .3s var(--ease);
+  -webkit-tap-highlight-color:transparent;
+}
+.bgm-toggle[hidden]{display:none}
+.bgm-toggle:hover{
+  background:var(--paper);
+  border-color:rgba(59,82,73,.34);
+  transform:translateY(-2px);
+  box-shadow:0 20px 38px -20px rgba(44,42,41,.55), inset 0 0 0 1px rgba(255,255,255,.7);
+}
+.bgm-toggle:active{transform:translateY(0)}
+.bgm-toggle:focus-visible{outline:2px solid var(--terra);outline-offset:3px}
+.bgm-toggle.is-playing{
+  background:var(--forest);
+  border-color:rgba(59,82,73,.9);
+  color:#FBF8F2;
+  box-shadow:0 18px 36px -18px rgba(59,82,73,.6), inset 0 0 0 1px rgba(255,255,255,.12);
+}
+.bgm-toggle.is-playing:hover{
+  background:var(--forest-deep);
+  color:#FBF8F2;
+}
+.bgm-icon{font-size:1rem;line-height:1;display:inline-block}
+.bgm-label{white-space:nowrap}
+.bgm-toggle.is-playing .bgm-icon{animation:bgm-note 2.8s ease-in-out infinite}
+@keyframes bgm-note{
+  0%,100%{transform:translateY(0) scale(1)}
+  50%{transform:translateY(-2px) scale(1.12)}
+}
+@media (prefers-reduced-motion:reduce){
+  .bgm-toggle,.bgm-toggle:hover{transform:none;transition:none}
+  .bgm-toggle.is-playing .bgm-icon{animation:none}
+}
+/* 버튼이 바닥글 맨 아랫줄 글자를 가리지 않게 아래 여유를 둡니다. */
+.site-footer{padding-bottom:82px}
+@media (max-width:720px){
+  .bgm-toggle{font-size:.8rem;padding:10px 14px 10px 12px;gap:6px;min-width:112px}
+}
