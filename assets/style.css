@@ -685,6 +685,17 @@ svg{display:block}
   box-shadow:var(--shadow-sm);
 }
 .award-copy{max-width:60em}
+.award-mark{
+  position:absolute;
+  top:clamp(20px,2.4vw,30px);
+  right:clamp(20px,2.6vw,34px);
+  width:clamp(58px,7vw,92px);
+  height:auto;
+  color:var(--terra);
+  opacity:.36;
+  pointer-events:none;
+}
+@media (max-width:760px){.award-mark{display:none}}
 .award-copy .section-label{margin-bottom:12px}
 .award-copy h3{
   font-family:var(--serif);
