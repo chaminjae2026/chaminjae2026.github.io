@@ -723,6 +723,166 @@ svg{display:block}
 .award-facts a:hover{color:var(--terra);border-color:rgba(198,125,83,.5)}
 .award-copy .text-link{margin-top:18px}
 
+/* ── 느린학습자 평생동행 프로젝트 ─────────────────────────── */
+.companion-panel{
+  position:relative;
+  margin-top:20px;
+  padding:clamp(26px,3.2vw,42px);
+  border:1px solid rgba(78,107,94,.24);
+  border-radius:26px;
+  background:
+    radial-gradient(78% 120% at 100% 0%, rgba(78,107,94,.11), transparent 60%),
+    radial-gradient(64% 110% at 0% 100%, rgba(198,125,83,.09), transparent 62%),
+    var(--paper);
+  box-shadow:var(--shadow-sm);
+  overflow:hidden;
+}
+.companion-panel::before{
+  content:"";
+  position:absolute;
+  top:0;left:0;right:0;
+  height:2px;
+  background:linear-gradient(90deg, var(--sage), rgba(198,125,83,.75) 58%, transparent);
+}
+.companion-panel p,
+.companion-panel dt,
+.companion-panel dd{
+  word-break:keep-all;
+  overflow-wrap:break-word;
+}
+.companion-mark{
+  position:absolute;
+  top:clamp(22px,2.6vw,34px);
+  right:clamp(22px,2.8vw,40px);
+  width:clamp(78px,9vw,118px);
+  height:auto;
+  color:var(--sage);
+  opacity:.34;
+  pointer-events:none;
+}
+.companion-head{position:relative;max-width:56em}
+.companion-head .section-label{margin-bottom:12px}
+.companion-head h3{
+  font-family:var(--serif);
+  font-weight:600;
+  font-size:clamp(1.32rem,2.5vw,1.78rem);
+  line-height:1.46;
+  letter-spacing:-.02em;
+  color:var(--ink);
+  margin-bottom:10px;
+  word-break:keep-all;
+}
+.companion-tagline{
+  font-family:var(--serif);
+  font-size:clamp(.98rem,1.6vw,1.12rem);
+  line-height:1.7;
+  letter-spacing:-.01em;
+  color:var(--terra);
+  margin-bottom:16px;
+  word-break:keep-all;
+}
+.companion-lead{
+  font-size:.93rem;
+  line-height:2.02;
+  color:var(--muted);
+  max-width:54em;
+}
+.companion-lead strong{color:var(--forest);font-weight:600}
+.companion-facts{margin:18px 0 0;max-width:56em}
+.companion-facts > div{grid-template-columns:4em 1fr;gap:14px;padding:13px 0}
+.companion-facts dt{color:var(--sage);font-weight:500}
+.companion-facts dd{font-size:.885rem}
+
+.pillar-intro{
+  margin:24px 0 16px;
+  font-size:.9rem;
+  line-height:1.9;
+  color:var(--forest);
+  max-width:54em;
+}
+.pillar-grid{
+  list-style:none;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+  margin:0;
+  padding:0;
+}
+.pillar{
+  display:flex;
+  flex-direction:column;
+  padding:22px 22px 24px;
+  border:1px solid var(--line-soft);
+  border-radius:18px;
+  background:rgba(250,247,242,.72);
+  transition:border-color .35s, background .35s, transform .35s var(--ease);
+}
+.pillar:hover{
+  border-color:rgba(78,107,94,.22);
+  background:rgba(255,253,249,.95);
+  transform:translateY(-3px);
+}
+.pillar-num{
+  font-family:var(--serif);
+  font-size:.76rem;
+  letter-spacing:.09em;
+  color:var(--terra);
+}
+.pillar-who{
+  align-self:flex-start;
+  margin:7px 0 10px;
+  padding:4px 11px 5px;
+  border-radius:999px;
+  background:rgba(78,107,94,.09);
+  font-size:.72rem;
+  font-weight:500;
+  letter-spacing:.1em;
+  color:var(--forest);
+}
+.pillar h4{
+  font-family:var(--serif);
+  font-size:1.04rem;
+  font-weight:600;
+  line-height:1.62;
+  letter-spacing:-.012em;
+  color:var(--ink);
+  margin:0 0 9px;
+  word-break:keep-all;
+}
+.pillar p{margin:0;font-size:.865rem;line-height:1.94;color:var(--muted)}
+
+.companion-vision{
+  margin-top:20px;
+  padding:18px 22px 19px;
+  border-left:2px solid var(--terra);
+  border-radius:0 16px 16px 0;
+  background:rgba(198,125,83,.065);
+}
+.companion-vision-label{
+  margin:0 0 6px;
+  font-size:.74rem;
+  font-weight:500;
+  letter-spacing:.13em;
+  color:var(--sage);
+}
+.companion-vision p:last-child{
+  margin:0;
+  font-size:.885rem;
+  line-height:1.95;
+  color:var(--muted);
+  max-width:54em;
+}
+.companion-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px 26px;
+  margin-top:22px;
+}
+@media (max-width:860px){
+  .pillar-grid{grid-template-columns:1fr}
+  .companion-mark{display:none}
+}
+
 /* ── Quote band ────────────────────────────────────────── */
 .quote-band{
   position:relative;
@@ -1579,6 +1739,19 @@ a.contact-item:hover{background:rgba(255,253,249,.5)}
   .award-copy h3{font-size:1.12rem}
   .award-copy > p{font-size:.87rem;line-height:1.9}
   .award-facts > div{grid-template-columns:5.2em 1fr;gap:9px;font-size:.82rem}
+  .companion-panel{padding:22px 18px;border-radius:20px}
+  .companion-head h3{font-size:1.22rem;line-height:1.5}
+  .companion-tagline{font-size:.95rem;margin-bottom:14px}
+  .companion-lead{font-size:.875rem;line-height:1.94}
+  .companion-facts > div{grid-template-columns:3.4em 1fr;gap:10px;padding:11px 0;font-size:.83rem}
+  .companion-facts dd{font-size:.83rem}
+  .pillar{padding:19px 17px 21px;border-radius:16px}
+  .pillar h4{font-size:1rem}
+  .pillar p{font-size:.84rem;line-height:1.9}
+  .pillar-intro{font-size:.86rem;margin:20px 0 13px}
+  .companion-vision{padding:15px 17px 16px;border-radius:0 14px 14px 0}
+  .companion-vision p:last-child{font-size:.85rem}
+  .companion-actions{gap:10px 20px;margin-top:18px}
   .values-inner{grid-template-columns:1fr;padding:6px 0}
   .value{
     flex-direction:row;
