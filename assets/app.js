@@ -239,7 +239,8 @@
 
       if (url) {
         var link = make('span', 'partner-link');
-        link.innerHTML = '활동 보러 가기 ' + ICONS.arrow;
+        link.textContent = (item.linkLabel || '활동 보러 가기') + ' ';
+        link.insertAdjacentHTML('beforeend', ICONS.arrow);
         body.appendChild(link);
       }
       card.appendChild(body);

@@ -144,12 +144,13 @@
   },
   "partners": [
     {
-      "name": "",
+      "name": "CLS에듀케이션학원",
       "logo": "",
       "category": "학원 · 교육 기관",
-      "region": "",
-      "description": "블로그/활동 연동 지원",
-      "url": ""
+      "region": "서울 중랑구 신내동 · 공인 협력 교육기관",
+      "description": "초·중·고 맞춤형 학습 관리와 내신·진로 멘토링을 함께하는 참인재미래교육협회 공인 협력 기관입니다.",
+      "url": "https://blog.naver.com/clsjn",
+      "linkLabel": "학원 블로그 보기"
     },
     {
       "name": "",
