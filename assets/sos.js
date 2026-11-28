@@ -189,10 +189,14 @@
       ctrl = new AbortController();
       timer = window.setTimeout(function () { ctrl.abort(); }, 20000);
     }
+    var form = new URLSearchParams();
+    Object.keys(payload).forEach(function (key) {
+      var v = payload[key];
+      form.append(key, v === undefined || v === null ? '' : String(v));
+    });
     return fetch(MAIL_ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload),
+      body: form,
       redirect: 'follow',
       signal: ctrl ? ctrl.signal : undefined
     }).then(function (res) {
