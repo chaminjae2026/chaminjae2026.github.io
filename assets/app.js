@@ -55,6 +55,12 @@
       el.style.transitionDelay = (i % 3) * 70 + 'ms';
       observer.observe(el);
     });
+    /* 핵심 큰 제목 — 위에서 아래로 천천히 내려오는 등장 */
+    var drops = (scope || document).querySelectorAll('.title-drop:not(.is-in)');
+    Array.prototype.forEach.call(drops, function (el) {
+      if (!observer) { el.classList.add('is-in'); return; }
+      observer.observe(el);
+    });
   }
   observeReveals(document);
 

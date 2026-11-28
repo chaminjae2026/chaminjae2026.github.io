@@ -6672,3 +6672,59 @@ table tr:nth-child(even){background:#FAFBFC}
   .sos-step-body strong{font-size:.83rem}
   .sos-step-body span{font-size:.71rem}
 }
+
+/* ============================================================
+   2026-11-29 · 대문 글씨의 숨결 · 핵심 제목의 천천히 내려오기
+   · 대문 카피는 한 줄씩 가볍게 떠오른 뒤, 제목과 금색 문구만 아주 잔잔히 숨 쉽니다
+   · #about · #programs · #join 의 큰 제목만 위에서 아래로 천천히 내려와 자리 잡습니다
+   · prefers-reduced-motion 에서는 모두 멈춥니다
+   ============================================================ */
+
+/* ── 1) 대문 카피 — 부드럽게 한 줄씩 떠오르는 등장 ── */
+@keyframes heroCopyIn{
+  from{opacity:0;transform:translateY(18px)}
+  to{opacity:1;transform:none}
+}
+.hero-inner > .eyebrow{animation:heroCopyIn .9s var(--ease) .1s both}
+.hero-inner > .hero-title{animation:heroCopyIn 1.15s var(--ease) .26s both, heroTitleFloat 13s ease-in-out 1.7s infinite alternate}
+.hero-inner > .hero-lead{animation:heroCopyIn 1s var(--ease) .5s both}
+.hero-inner > .hero-actions{animation:heroCopyIn 1s var(--ease) .64s both}
+.hero-inner > .hero-foot{animation:heroCopyIn 1s var(--ease) .76s both}
+.hero-inner > .hero-quote{animation:heroCopyIn 1s var(--ease) .88s both}
+
+/* 제목의 미세한 부유감 — 등장 transform 과 겹치지 않게 translate 로만 움직입니다 */
+@keyframes heroTitleFloat{
+  from{translate:0 1px}
+  to{translate:0 -5px}
+}
+
+/* 금색 문구 뒤 — 아주 잔잔하게 숨 쉬는 빛 (경계가 보이지 않게 넓게 흐립니다) */
+.hero-title .accent{position:relative;z-index:0;display:inline-block}
+.hero-title .accent::before{
+  content:"";
+  position:absolute;
+  inset:-16% -7%;
+  z-index:-1;
+  border-radius:50%;
+  background:radial-gradient(58% 56% at 50% 52%, rgba(240,208,138,.4) 0%, rgba(240,208,138,.14) 46%, rgba(240,208,138,0) 76%);
+  filter:blur(16px);
+  opacity:0;
+  animation:heroAccentBreath 11s ease-in-out 1.8s infinite;
+  pointer-events:none;
+}
+@keyframes heroAccentBreath{
+  0%,100%{opacity:0}
+  50%{opacity:.7}
+}
+
+/* ── 2) 핵심 큰 제목 — 위에서 아래로 천천히 내려오기 (JS 가 살아 있을 때만) ── */
+.title-drop{transition:opacity 1.15s var(--ease), transform 1.15s var(--ease)}
+.js-motion .title-drop{opacity:0;transform:translateY(-34px)}
+.js-motion .title-drop.is-in{opacity:1;transform:none}
+
+/* ── 3) 모션을 줄여 달라는 설정에서는 모두 멈춤 ── */
+@media (prefers-reduced-motion:reduce){
+  .hero-inner > *{animation:none !important;opacity:1 !important;transform:none !important;translate:none !important}
+  .hero-title .accent::before{animation:none !important;opacity:0 !important}
+  .title-drop{opacity:1 !important;transform:none !important;transition:none !important}
+}
