@@ -5863,11 +5863,17 @@ body::before{display:none}
 .worry-list li:nth-child(2n)::after{left:auto;right:24px}
 .worry-foot{grid-column:1/-1;margin-top:clamp(24px,3vw,34px)}
 .worry-link{
-  display:inline-flex;align-items:center;gap:8px;
-  padding-bottom:4px;border-bottom:1px solid rgba(22,43,77,.35);
-  font-size:.9rem;font-weight:700;color:var(--navy);text-decoration:none;
+  display:inline-flex;align-items:center;gap:9px;
+  padding:12px 20px;
+  border:1px solid #D9DEE5;border-radius:8px;
+  background:#FFFFFF;
+  font-size:.88rem;font-weight:700;letter-spacing:-.01em;color:var(--navy);text-decoration:none;
+  box-shadow:0 14px 26px -26px rgba(22,32,46,.5);
+  transition:background .28s var(--ease),border-color .28s var(--ease),transform .28s var(--ease);
 }
-.worry-link svg{width:15px;height:15px;transition:transform .3s var(--ease)}
+.worry-link:hover{background:#F5F6F7;border-color:#C7CED8;transform:translateY(-1px)}
+.worry-link:focus-visible{outline:2px solid var(--navy);outline-offset:3px}
+.worry-link svg{width:16px;height:16px;flex:none;transition:transform .3s var(--ease)}
 .worry-link:hover svg{transform:translateX(4px)}
 
 /* ── SOS 나눔 상담 (흰 바탕 · 깔끔한 카드) ─────────────── */
@@ -6607,36 +6613,15 @@ table tr:nth-child(even){background:#FAFBFC}
 .g-meta,.quick-sub,.org-pending-text,.g-placeholder,.news-blog,.partner-region,.join-fee-sub,.join-fee-year{color:#6B7686}
 .brand-en{color:#77828F}
 
-/* ── 사전 기초 설문 연결 (2026-11-28) ─────────────────────
-   · 고민 공감 띠 하단: 눈에 띄는 설문 버튼 + 기존 시간 확인 링크
+/* ── 사전 기초 설문 연결 ──────────────────────────────────
    · 나눔 상담 위젯: Step 1 설문 → Step 2 시간 확인 → 신청 흐름
+   · 고민 공감 띠 하단: 설문 버튼은 예약 단계와 겹쳐 2026-11-29 제거,
+     시간 확인 링크 한 줄만 남겨 조용한 외곽선 버튼으로 정리
    ──────────────────────────────────────────────────────── */
 .worry-foot{
   display:flex;flex-wrap:wrap;align-items:center;
   gap:14px 24px;
 }
-.worry-survey{
-  display:inline-flex;align-items:center;gap:14px;
-  padding:14px 22px;
-  border-radius:10px;
-  background:var(--navy);
-  color:#FFFDF7;
-  text-decoration:none;
-  box-shadow:0 18px 32px -24px rgba(15,31,56,.85);
-  transition:background .3s var(--ease),transform .3s var(--ease),box-shadow .3s var(--ease);
-}
-.worry-survey:hover{
-  background:#1E3A63;
-  transform:translateY(-2px);
-  box-shadow:0 22px 36px -24px rgba(15,31,56,.9);
-}
-.worry-survey:focus-visible{outline:2px solid var(--navy);outline-offset:3px}
-.worry-survey-text{display:flex;flex-direction:column;gap:3px;min-width:0}
-.worry-survey-title{font-size:.95rem;font-weight:800;letter-spacing:-.025em;line-height:1.35}
-.worry-survey-sub{font-size:.755rem;font-weight:600;letter-spacing:-.005em;color:var(--gold-light);line-height:1.4}
-.worry-survey svg{width:17px;height:17px;flex:none;transition:transform .3s var(--ease)}
-.worry-survey:hover svg{transform:translateX(4px)}
-.worry-survey-text,.worry-survey-title,.worry-survey-sub{word-break:keep-all}
 
 .sos-step{
   display:flex;align-items:center;gap:12px;
@@ -6679,9 +6664,7 @@ table tr:nth-child(even){background:#FAFBFC}
 
 @media (max-width:720px){
   .worry-foot{gap:14px 18px}
-  .worry-survey{width:100%;justify-content:space-between;padding:13px 16px;gap:12px}
-  .worry-survey-title{font-size:.9rem}
-  .worry-survey-sub{font-size:.73rem}
+  .worry-link{padding:12px 16px;font-size:.85rem}
 }
 @media (max-width:420px){
   .sos-step{gap:9px;padding:11px 12px}
