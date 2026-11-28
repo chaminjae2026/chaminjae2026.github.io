@@ -159,6 +159,26 @@
       link.target = '_blank';
       link.rel = 'noopener';
 
+      if (post.image) {
+        var thumb = make('span', 'post-thumb');
+        var pic = document.createElement('picture');
+        if (post.webp) {
+          var src = document.createElement('source');
+          src.srcset = post.webp;
+          src.type = 'image/webp';
+          pic.appendChild(src);
+        }
+        var img = document.createElement('img');
+        img.src = post.image;
+        img.alt = post.alt || '';
+        img.loading = 'lazy';
+        img.width = 1200;
+        img.height = 750;
+        pic.appendChild(img);
+        thumb.appendChild(pic);
+        link.appendChild(thumb);
+      }
+
       link.appendChild(make('span', 'post-cat', post.category || '협회 소식'));
       link.appendChild(make('h3', 'post-title', post.title));
       if (post.excerpt) link.appendChild(make('p', 'post-excerpt', post.excerpt));

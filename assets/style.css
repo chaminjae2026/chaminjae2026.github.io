@@ -7,6 +7,14 @@
   --cream:#FFFFFF;
   --cream-2:#F3F0E9;
   --cream-3:#FAF8F3;
+  /* ── 영역별 은은한 파스텔 톤 (아주 옅게, 글씨 대비는 그대로) ── */
+  --tone-white:#FFFFFF;
+  --tone-ivory:#F7F3EB;
+  --tone-sage:#F1F6F2;
+  --tone-sky:#F0F5FA;
+  --tone-peach:#FAF3ED;
+  --tone-lavender:#F5F2F8;
+  --tone-mint:#F3F7F3;
   /* ── 카드 표면: 반투명 화이트 (뒤 바탕이 은은히 비칩니다) ── */
   --paper:rgba(255,255,255,.8);
   --paper-solid:#FFFFFF;
@@ -262,6 +270,11 @@ svg{display:block}
   position:relative;
   padding:clamp(52px,7.5vw,108px) 0 clamp(48px,6vw,84px);
   z-index:1;
+  /* 첫 화면은 해가 드는 창가처럼 아주 옅은 웜 샌드로 시작합니다 */
+  background:
+    radial-gradient(62% 56% at 88% 4%, rgba(198,125,83,.055), transparent 66%),
+    radial-gradient(56% 46% at 4% 92%, rgba(78,107,94,.05), transparent 64%),
+    #FCF9F3;
 }
 .hero-grid{
   display:grid;
@@ -430,22 +443,36 @@ svg{display:block}
   padding:clamp(64px,7.6vw,104px) 0;
   /* 머리 높이는 html 의 scroll-padding-top 으로 이미 비워 두므로 여기서 또 더하지 않습니다. */
   scroll-margin-top:0;
-  /* 두 톤의 첫째 — 깨끗한 화이트 */
-  background:#FFFFFF;
-  /* 화이트 섹션에서는 카드가 은은한 아이보리 판으로 놓입니다 */
-  --surface:rgba(243,240,233,.74);
-  --surface-2:rgba(255,255,255,.76);
-}
-/* 두 톤의 둘째 — 은은한 웜 아이보리 미스트. 무거운 경계선 없이 톤만 바뀝니다. */
-.section--cream{
+  /* 영역마다 아주 옅은 파스텔 톤 — 무거운 경계선 없이 톤만 바뀝니다 */
   background:
-    radial-gradient(64% 48% at 92% 0%, rgba(78,107,94,.045), transparent 64%),
-    radial-gradient(54% 40% at 2% 96%, rgba(198,125,83,.035), transparent 62%),
-    var(--tone);
-  /* 아이보리 섹션에서는 카드가 화이트로 놓입니다 */
+    radial-gradient(64% 48% at 92% 0%, rgba(78,107,94,.05), transparent 64%),
+    radial-gradient(54% 40% at 2% 96%, rgba(198,125,83,.04), transparent 62%),
+    var(--tone, var(--tone-white));
+  /* 톤이 깔린 바탕 위에서는 카드가 화이트 판으로 놓입니다 */
   --surface:rgba(255,255,255,.86);
   --surface-2:rgba(243,240,233,.62);
 }
+/* 이전 두 톤 클래스는 호환용으로 남겨 둡니다 (바탕은 위 규칙을 그대로 따릅니다) */
+.section--cream{
+  --surface:rgba(255,255,255,.86);
+  --surface-2:rgba(243,240,233,.62);
+}
+
+/* ── 영역별 파스텔 톤 배정 ───────────────────────────────
+   눈이 편안한 정도로만 아주 옅게. 이웃한 영역끼리 톤이 겹치지 않게
+   웜(아이보리·피치) 과 쿨(세이지·스카이·라벤더)을 번갈아 놓았습니다. */
+#about{--tone:var(--tone-ivory)}          /* 01 협회 소개 — 웜 아이보리 */
+#governance{--tone:var(--tone-sage)}     /* 02 정관과 규정 — 세이지 미스트 */
+#programs{--tone:var(--tone-peach)}      /* 03 주요 사업 — 웜 피치 샌드 */
+#greeting{--tone:var(--tone-sky)}        /* 04 인사말 — 스카이 미스트 */
+#gallery{--tone:var(--tone-ivory)}       /* 05 활동 갤러리 — 웜 아이보리 */
+#news{--tone:var(--tone-lavender)}       /* 06 소식·블로그 — 라벤더 미스트 */
+#partners{--tone:var(--tone-sage)}       /* 07 공인 협력 기관 — 세이지 미스트 */
+#faq{--tone:var(--tone-peach)}           /* 08 FAQ — 웜 피치 샌드 */
+#join{--tone:var(--tone-mint)}           /* 09 회원 가입 — 민트 아이보리 */
+#membership{--tone:var(--tone-sky)}      /* 10 회원이 되는 방법 — 스카이 미스트 */
+#support{--tone:var(--tone-ivory)}       /* 11 후원 안내 — 웜 아이보리 */
+#contact{--tone:var(--tone-sage)}        /* 12 문의·오시는 길 — 세이지 미스트 */
 /* 화이트 섹션에도 아주 옅은 안개를 깔아, 반투명 카드 뒤가 밋밋하지 않게 */
 .section::before{
   content:"";
@@ -497,12 +524,12 @@ svg{display:block}
   padding:6px 14px 6px 12px;
   border:1px solid var(--hairline-soft);
   border-radius:999px;
-  background:rgba(246,244,239,.9);
+  background:rgba(255,255,255,.78);
   letter-spacing:.1em;
   margin-bottom:18px;
 }
 .section--cream .section-head .section-label{
-  background:rgba(255,255,255,.8);
+  background:rgba(255,255,255,.78);
   border-color:rgba(59,82,73,.07);
 }
 .section-label span{
@@ -1203,6 +1230,26 @@ svg{display:block}
   color:inherit;
 }
 .post-card.is-featured .post-link{position:relative;z-index:1;padding:38px 42px 32px}
+/* 카드 상단 실제 사진 — 카드 모서리를 따라 꽉 차게 */
+.post-thumb{
+  display:block;
+  margin:-30px -32px 18px;
+  aspect-ratio:16/10;
+  border-radius:19px 19px 0 0;
+  overflow:hidden;
+  background:var(--tone-ivory);
+}
+.post-thumb img{
+  width:100%;height:100%;
+  object-fit:cover;
+  transition:transform .7s var(--ease);
+}
+.post-card:hover .post-thumb img{transform:scale(1.035)}
+.post-card.is-featured .post-thumb{
+  margin:-38px -42px 22px;
+  aspect-ratio:16/6;
+  border-radius:21px 21px 0 0;
+}
 .post-card.is-featured::after{
   content:"”";
   position:absolute;
@@ -1531,7 +1578,6 @@ svg{display:block}
 
 /* ── Support ───────────────────────────────────────────── */
 .support{
-  background:#FFFFFF;
   border-top:0;
 }
 .support-grid{
@@ -4461,3 +4507,15 @@ a.contact-item:hover{background:rgba(255,255,255,.5)}
 }
 .program-card .program-num{color:var(--accent,#C67D53);opacity:.85}
 .program-card:hover::before{opacity:.8}
+
+/* ── 소식 카드 사진 — 화면 폭에 맞춰 여백·비율 조정 ──── */
+@media (max-width:1080px){
+  .post-card.is-featured .post-thumb{margin:-32px -34px 20px}
+}
+@media (max-width:960px){
+  .post-card.is-featured .post-thumb{aspect-ratio:16/7}
+}
+@media (max-width:720px){
+  .post-thumb{margin:-26px -24px 16px;aspect-ratio:16/9}
+  .post-card.is-featured .post-thumb{margin:-28px -24px 18px;aspect-ratio:16/9}
+}
