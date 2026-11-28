@@ -331,7 +331,7 @@
   function bindAccountCopy(button, number) {
     if (!button || !number || button.getAttribute('data-bound') === '1') return;
     button.setAttribute('data-bound', '1');
-    var labelEl = document.getElementById('account-copy-label') || button;
+    var labelEl = document.getElementById(button.getAttribute('data-label-id') || 'account-copy-label') || button;
     var label = labelEl.textContent;
     var timer = null;
     button.addEventListener('click', function () {
@@ -482,6 +482,10 @@
       grid.appendChild(p);
     }
   }
+
+  /* ── 가입 코너 계좌번호 복사 ─────────────────────────── */
+  var joinCopyBtn = $('#join-account-copy');
+  if (joinCopyBtn) bindAccountCopy(joinCopyBtn, (joinCopyBtn.getAttribute('data-account') || '').trim());
 
   /* ── 신청 양식 복사 (회원 가입 및 참여 신청서) ───────── */
   var copyBtn = $('#apply-copy');

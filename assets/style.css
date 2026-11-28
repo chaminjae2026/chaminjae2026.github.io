@@ -417,7 +417,8 @@ svg{display:block}
   position:relative;
   z-index:1;
   padding:clamp(64px,7.6vw,104px) 0;
-  scroll-margin-top:calc(var(--header-h) + 8px);
+  /* 머리 높이는 html 의 scroll-padding-top 으로 이미 비워 두므로 여기서 또 더하지 않습니다. */
+  scroll-margin-top:0;
 }
 .section--cream{
   background:linear-gradient(180deg, rgba(243,237,226,.72), rgba(243,237,226,.42));
@@ -3919,3 +3920,259 @@ a.contact-item:hover{background:rgba(255,253,249,.5)}
 
 /* 공인 협력 기관 모집 CTA — 제목이 단어 중간에서 끊기지 않도록 */
 .partner-cta-title{word-break:keep-all}
+
+/* ============================================================
+   2026-11-28 회원가입 코너(#join) 분리
+   회비 요약 · 온라인 신청서 3종 · 입금 계좌를 한눈에, 회원 유형 안내는 아래 섹션으로
+   ============================================================ */
+
+/* 상단 메뉴의 '가입하기' 버튼 */
+.site-nav a.nav-join{
+  padding:7px 15px;
+  border-radius:999px;
+  background:var(--forest);
+  color:var(--cream);
+  font-weight:600;
+  letter-spacing:.01em;
+}
+.site-nav a.nav-join::after{display:none}
+.site-nav a.nav-join:hover{background:var(--forest-deep);color:var(--cream)}
+
+/* 섹션 머리말 안의 링크 */
+.section-lead a{
+  color:var(--forest);
+  text-decoration:underline;
+  text-underline-offset:3px;
+  text-decoration-color:rgba(78,107,94,.35);
+}
+.section-lead a:hover{color:var(--terra)}
+
+/* 가입 코너 — 머리를 조금 넉넉히 줄여 회비표와 신청 버튼이 첫 화면에 들어오도록 */
+.section--join{padding-top:clamp(48px,5vw,72px)}
+.section--join .section-head{margin-bottom:clamp(26px,3vw,40px)}
+
+/* 가입 코너 카드 */
+.join-panel{
+  display:grid;
+  gap:clamp(20px,2.6vw,28px);
+  padding:clamp(22px,3vw,34px);
+  border:1px solid var(--line);
+  border-radius:26px;
+  background:
+    radial-gradient(120% 120% at 0% 0%,rgba(198,125,83,.06),transparent 55%),
+    var(--paper);
+  box-shadow:var(--shadow-sm);
+}
+.join-block-label{
+  margin-bottom:12px;
+  font-family:var(--serif);
+  font-size:.9rem;
+  font-weight:600;
+  letter-spacing:-.01em;
+  color:var(--forest);
+}
+.join-block--fees + .join-block--forms{
+  padding-top:clamp(18px,2.4vw,24px);
+  border-top:1px solid var(--line-soft);
+}
+
+/* 회비 요약 카드 */
+.join-fees{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+}
+.join-fee{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  padding:15px 16px 16px;
+  border:1px solid var(--line-soft);
+  border-radius:16px;
+  background:rgba(250,247,242,.85);
+}
+.join-fee-head{display:block}
+.join-fee-price{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  margin-top:auto;
+  padding-top:12px;
+}
+.join-fee-name{
+  font-family:var(--serif);
+  font-size:.86rem;
+  font-weight:600;
+  line-height:1.45;
+  color:var(--ink);
+  word-break:keep-all;
+}
+.join-fee-sub{
+  display:block;
+  margin-top:3px;
+  font-family:var(--sans);
+  font-size:.7rem;
+  font-weight:400;
+  letter-spacing:.01em;
+  color:var(--muted);
+}
+.join-fee-amount{
+  font-size:1.02rem;
+  font-weight:600;
+  letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums;
+  color:var(--terra);
+}
+.join-fee-year{
+  font-size:.74rem;
+  font-variant-numeric:tabular-nums;
+  color:var(--muted);
+}
+.join-fee-early{
+  align-self:flex-start;
+  display:inline-block;
+  margin-top:8px;
+  padding:4px 8px;
+  border-radius:8px;
+  background:rgba(198,125,83,.13);
+  color:#9c5334;
+  font-size:.68rem;
+  font-weight:600;
+  line-height:1.5;
+  word-break:keep-all;
+}
+.join-fees-note{
+  margin-top:12px;
+  font-size:.78rem;
+  line-height:1.8;
+  color:var(--muted);
+  word-break:keep-all;
+}
+.join-early{
+  margin-top:10px;
+  padding:12px 15px;
+  border-left:3px solid var(--terra);
+  border-radius:0 12px 12px 0;
+  background:rgba(243,237,226,.75);
+  font-size:.79rem;
+  line-height:1.82;
+  color:var(--ink);
+  word-break:keep-all;
+}
+.join-early strong{color:var(--terra);font-weight:600}
+
+/* 온라인 신청서 3종 */
+.join-form-actions{display:flex;flex-wrap:wrap;gap:10px}
+.join-forms-note{
+  margin-top:11px;
+  font-size:.76rem;
+  line-height:1.8;
+  color:var(--muted);
+  word-break:keep-all;
+}
+
+/* 입금 계좌 */
+.join-block--account{
+  display:grid;
+  grid-template-columns:1fr auto;
+  align-items:center;
+  gap:10px 18px;
+  padding:16px 18px 17px;
+  border:1px solid rgba(78,107,94,.22);
+  border-radius:18px;
+  background:rgba(243,237,226,.55);
+}
+.join-account-main{min-width:0}
+.join-block--account .join-block-label{margin-bottom:6px}
+.join-account-number{
+  font-size:.9rem;
+  color:var(--muted);
+  word-break:keep-all;
+}
+.join-account-number strong{
+  font-size:1.02rem;
+  letter-spacing:.01em;
+  font-variant-numeric:tabular-nums;
+  color:var(--ink);
+}
+.join-account-holder{margin-top:3px;font-size:.76rem;color:var(--muted)}
+.join-account-note{
+  grid-column:1 / -1;
+  margin:0;
+  font-size:.74rem;
+  line-height:1.75;
+  color:var(--muted);
+  word-break:keep-all;
+}
+.join-account-btn{white-space:nowrap}
+.join-account-btn.is-copied{border-color:rgba(198,125,83,.5);color:var(--terra)}
+
+/* 신청서 양식은 가입 코너 카드 아래 이어지는 보조 카드 */
+.section--join .apply-panel{
+  margin-top:clamp(20px,2.6vw,26px);
+  background:rgba(250,247,242,.62);
+}
+
+/* 아래 회원 유형 안내로 이어지는 링크 */
+.join-more{margin-top:4px;text-align:right}
+.join-more .text-link{display:inline-flex}
+
+/* 회원이 되는 방법 — 가입 코너로 돌아가는 짧은 안내 */
+.member-shortcut{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px 18px;
+  margin-bottom:clamp(22px,2.8vw,30px);
+  padding:14px 20px;
+  border:1px dashed rgba(78,107,94,.26);
+  border-radius:16px;
+  background:rgba(255,253,249,.72);
+}
+.member-shortcut p{
+  margin:0;
+  font-size:.84rem;
+  line-height:1.75;
+  color:var(--muted);
+  word-break:keep-all;
+}
+.member-shortcut strong{color:var(--forest);font-weight:600}
+
+@media (max-width:1080px){
+  .site-nav{gap:clamp(10px,1.4vw,18px)}
+  .site-nav a{font-size:.83rem}
+  .site-nav a.nav-join{padding:6px 12px;font-size:.79rem}
+}
+
+@media (max-width:960px){
+  .join-fees{grid-template-columns:repeat(2,1fr)}
+  .site-nav a.nav-join{
+    margin-top:10px;
+    padding:14px 16px;
+    border-radius:14px;
+    border-bottom:none;
+    background:var(--forest);
+    color:var(--cream);
+    text-align:center;
+    font-weight:600;
+  }
+  .site-nav a.nav-join:hover{background:var(--forest-deep);color:var(--cream)}
+}
+
+@media (max-width:720px){
+  .join-panel{padding:20px 18px;border-radius:20px}
+  .join-more{text-align:left}
+  .join-block--account{grid-template-columns:1fr;gap:10px}
+  .join-account-btn{justify-self:start}
+  .member-shortcut{padding:13px 16px}
+}
+
+@media (max-width:560px){
+  .join-fees{gap:8px}
+  .join-fee{padding:13px 13px 14px;border-radius:14px}
+  .join-fee-name{font-size:.8rem}
+  .join-fee-amount{font-size:.94rem}
+  .join-fee-year{font-size:.71rem}
+  .join-form-actions .apply-online-btn{flex:1 1 100%}
+}

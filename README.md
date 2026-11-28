@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | – | 공지 배너 | 가장 최근 공지가 상단에 한 줄로 표시 |
 | – | 첫 화면 | 대표 인사말, 핵심 철학, 노을 사진(손을 맞잡은 여섯 사람) |
-| – | 빠른 바로가기 | 협회 소개 · 주요 사업 · 활동 갤러리 · 네이버 블로그 · 회원·후원 |
+| – | 빠른 바로가기 | 협회 소개 · 주요 사업 · 활동 갤러리 · 네이버 블로그 · 가입하기 |
 | 01 | 협회 소개 | 철학, 협회 개요(대표·고유번호·소재지), **협회 조직도**(회장 → 총괄이사 → 지역본부·전문강사진 → 지역별 협업기관), 비전 로드맵 4단계 |
 | 02 | 정관과 규정 | 정관 요약 카드(명칭·사무소, 6대 목적사업, 임원 구성, 회계 투명성) + 정관 전문(제1조~제21조, 접기/펼치기) + 임원 선임·전문강사 위촉 내부 규정(기본 원칙·자격·직책별 기준·선임 절차·4개 강사 분야, 규정 제1조~제7조 전문) |
 | 03 | 주요 사업 | 4대 핵심 프로그램(인성·필사, 보드게임, 부모교육·인성캠프 및 진로 코칭, 교육 공익) + 보드게임 지도사 24시간 커리큘럼(4개 모듈) + 「필사 365」 캠페인 노트 + 참스승 표창 + 느린학습자 평생동행 프로젝트 |
@@ -23,9 +23,10 @@
 | 06 | 소식·블로그 | 네이버 블로그 글 카드 + 공지사항 목록 |
 | 07 | 공인 협력 기관 | 협력 학원·기관 카드(클릭 시 기관 블로그로 이동) + 공식 인증 교육관 5대 혜택 + 협약 3단계 + 모집 안내 |
 | 08 | FAQ | 자주 묻는 질문 아코디언 |
-| 09 | 회원이 되는 방법 | 네 가지 참여 유형(일반·정회원·공식 인증 교육관·임원) 연간 회비표 + 3단계 절차 + 회원 가입 및 참여 신청서 |
-| 10 | 후원 안내 | 정기·일시·재능 나눔, 후원 계좌 자리 |
-| 11 | 문의·오시는 길 | 전화·이메일·블로그·주소, 약도 링크, 홈페이지 QR |
+| 09 | 회원 가입 | 회비 요약(네 가지 유형) + 온라인 신청서 3종(회원 가입·협업 기관·일시·특별 후원) + 입금 계좌 + 이메일·출력용 신청서 양식 |
+| 10 | 회원이 되는 방법 | 네 가지 참여 유형(일반·정회원·공식 인증 교육관·임원) 연간 회비표·역할·혜택 + 3단계 절차 |
+| 11 | 후원 안내 | 정기·일시·재능 나눔, 후원 계좌 자리 |
+| 12 | 문의·오시는 길 | 전화·이메일·블로그·주소, 약도 링크, 홈페이지 QR |
 
 ## 폴더 구성
 
@@ -105,18 +106,14 @@
 "certification": { "label": "공식 인증 교육관", "title": "제목", "lead": "설명",
                    "benefits": [ { "num": "01", "title": "혜택", "desc": "설명" } ],
                    "processLabel": "협약 및 시작 절차", "processTitle": "제목", "processLead": "설명",
-                   "process": [ { "num": "1단계", "title": "제목", "desc": "설명" } ],
-                   "processNote": { "label": "강조 라벨", "text": "절차 아래 강조 안내" } },
+                   "process": [ { "num": "1단계", "title": "제목", "desc": "설명" } ] },
 "membership": { "types": [ { "name": "일반회원", "sub": "후원회원", "fee": "월 3,000원",
-                             "feeYear": "연 36,000원", "roles": ["역할"], "benefits": ["혜택"],
-                             "early": "회비 칸 아래 강조 배지(선택)" } ],
-                "earlyBenefit": { "label": "강조 라벨", "text": "표 아래 강조 안내(선택)" },
+                             "feeYear": "연 36,000원", "roles": ["역할"], "benefits": ["혜택"] } ],
                 "notes": ["안내 문구"], "apply": { "fields": ["신청 항목"], "form": "신청 양식",
                              "email": "chaminjae.office@gmail.com", "phone": "02-493-8899" } }
 ```
 - `programs[].icon`은 `writing` · `dice` · `chat` · `hand` 중 하나입니다.
 - 회비표의 `fee`(월 환산)와 `feeYear`(연간) 자리에 금액이 그대로 들어갑니다.
-- `types[].early`는 회비 칸 아래 작은 강조 배지로, `membership.earlyBenefit`은 표 아래 강조 안내로, `certification.processNote`는 협약 절차 3단계 아래 강조 안내로 그려집니다(모두 선택 항목).
 - `membership.apply.form`은 화면의 신청 양식과 ‘신청서 이메일로 보내기’ 메일 본문에 함께 쓰입니다.
 - 이 네 가지는 `python3 tools/sync-static.py`를 실행해야 `index.html`에도 반영됩니다.
 
@@ -155,9 +152,10 @@
 "support": { "donationForm": { "label": "일시 · 특별 후원 신청서 작성하기", "url": "https://naver.me/xzH1pb1u",
                                 "desc": "안내 문구" } }
 ```
-- 세 신청서는 모두 `target="_blank" rel="noopener"`로 새 창에서 열립니다. `#apply`(회원·기관), `#partners` 모집 CTA(기관), `#support`(후원)에 각각 연결됩니다.
-- `membership.apply.online` 배열에 항목을 더하면 `#apply`의 온라인 신청 버튼이 늘어나고, `primary: true`인 항목만 진한 버튼으로 표시됩니다.
-- `MEMBERSHIP`·`PARTNER-CTA`·`SUPPORT-APPLY` 세 표식이 `index.html`에 있으므로 `python3 tools/sync-static.py`로 정적 반영합니다.
+- 세 신청서는 모두 `target="_blank" rel="noopener"`로 새 창에서 열립니다. 가입 코너(`#join`)의 버튼 3종과 `#partners` 모집 CTA(기관), `#support`(후원)에 각각 연결됩니다.
+- 가입 코너(`#join`)는 `membership.join`에서 고칩니다. `join.forms` 배열(없으면 `apply.online`을 씀)의 항목이 `#join`의 온라인 신청 버튼이 되고, `feesLabel`·`feesNote`·`earlyBadge`·`formsLabel`·`formsNote`·`accountLabel`·`accountNote`로 문구를 바꿉니다. 회비 카드는 `membership.types`를 그대로 씁니다.
+- `#apply`의 온라인 신청 버튼은 가입 코너로 옮겼고, `#apply`에는 이메일·출력용 신청서 양식만 남겼습니다. `membership.apply.online` 배열은 가입 코너의 버튼 순서·문구를 고칠 때 함께 쓰입니다.
+- `JOIN-FEES`·`JOIN-FORMS`·`JOIN-ACCOUNT`·`MEMBERSHIP-TABLE`·`APPLY`·`PARTNER-CTA`·`SUPPORT-APPLY` 표식이 `index.html`에 있으므로 `python3 tools/sync-static.py`로 정적 반영합니다.
 
 ### 정관 · 내부 규정 · 보드게임 커리큘럼
 ```json
