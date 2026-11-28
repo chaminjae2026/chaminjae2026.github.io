@@ -217,7 +217,7 @@ p{margin:0 0 .7em}
 }
 
 /* ── 결과 ───────────────────────────────────────────── */
-.sv-result{max-width:820px;margin:0 auto;padding:6px 20px 40px}
+.sv-result{max-width:820px;margin:0 auto;padding:6px 20px 40px;scroll-margin-top:120px}
 .sv-result-top{
   background:var(--forest);color:#F6EFE3;border-radius:var(--radius);
   padding:26px 22px;margin:6px 0 18px;
