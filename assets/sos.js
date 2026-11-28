@@ -19,6 +19,10 @@
      회원가입·서버 없이 동작하며, 첫 전송 때 협회 메일로 오는 확인 메일로 활성화합니다. */
   var MAIL_ENDPOINT = 'https://formsubmit.co/ajax/chaminjae.office@gmail.com';
 
+  /* 시험 전송 표시 — 주소에 ?test=1 을 붙였을 때만 메일 제목 앞에 [테스트]를 답니다. */
+  var IS_TEST = /(?:^|[?&])test=1(?:&|$)/.test(location.search);
+  var TEST_TAG = IS_TEST ? '[테스트] ' : '';
+
   var STORAGE_KEY = 'chaminjaeReservation';
   var WEEKDAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -520,7 +524,7 @@
       var info = reservationInfo('visit');
       state.ref = info.ref;
       return {
-        _subject: '[나눔상담 신청] ' + info.dateShort + ' ' + info.time + ' · ' + info.name + ' (' + info.category + ')',
+        _subject: TEST_TAG + '[나눔상담 신청] ' + info.dateShort + ' ' + info.time + ' · ' + info.name + ' (' + info.category + ')',
         _template: 'table',
         _captcha: 'false',
         '접수 종류': '나눔 상담 신청 (방문 시 설문 작성)',

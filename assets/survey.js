@@ -379,6 +379,8 @@
   var MAIL_ENDPOINT = 'https://formsubmit.co/ajax/chaminjae.office@gmail.com';  /* 회원가입 없는 폼 전송 */
   var OFFICE_MAIL = 'chaminjae.office@gmail.com';
   var RESERVATION_KEY = 'chaminjaeReservation';
+  /* 시험 전송 표시 — 주소에 ?test=1 을 붙였을 때만 메일 제목 앞에 [테스트]를 답니다. */
+  var TEST_TAG = /(?:^|[?&])test=1(?:&|$)/.test(location.search) ? '[테스트] ' : '';
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function stampNow() {
@@ -629,7 +631,7 @@
     var r = state.reservation;
     var f = b.f;
     var fields = {
-      _subject: '[나눔상담 설문] ' + (r ? (r.dateLabel || '') + ' ' + (r.time || '') : '') +
+      _subject: TEST_TAG + '[나눔상담 설문] ' + (r ? (r.dateLabel || '') + ' ' + (r.time || '') : '') +
         ' · ' + (f.guardian || f.name || '신청자') + ' (' + b.L.name + ')',
       _template: 'table',
       _captcha: 'false',
