@@ -5144,28 +5144,6 @@ a.contact-item:hover{background:rgba(255,255,255,.5)}
 
 /* ── 3) 대문 타이틀 — 빛이 스쳐 지나가는 하이라이트 ── */
 .hero-title{position:relative;isolation:isolate}
-.hero-title::after{
-  content:"";
-  position:absolute;
-  inset:-6% 0;
-  z-index:2;
-  pointer-events:none;
-  background:rgba(255,252,244,.7);
-  mix-blend-mode:soft-light;
-  -webkit-mask-image:linear-gradient(100deg,transparent 0%,#000 50%,transparent 100%);
-  mask-image:linear-gradient(100deg,transparent 0%,#000 50%,transparent 100%);
-  -webkit-mask-size:30% 100%;
-  mask-size:30% 100%;
-  -webkit-mask-repeat:no-repeat;
-  mask-repeat:no-repeat;
-  -webkit-mask-position:145% 0;
-  mask-position:145% 0;
-  animation:titleSheen 13s 2.6s ease-in-out infinite;
-}
-@keyframes titleSheen{
-  0%{-webkit-mask-position:145% 0;mask-position:145% 0}
-  40%,100%{-webkit-mask-position:-45% 0;mask-position:-45% 0}
-}
 
 /* ── 3-1) 첫 화면 카피 — 아주 가볍게 한 줄씩 떠오르는 등장 ── */
 @keyframes heroIn{
@@ -5201,26 +5179,17 @@ a.contact-item:hover{background:rgba(255,255,255,.5)}
 }
 
 /* ── 5) 출범선언 띠 — 크림 글자 위로 빛이 지나갑니다 ── */
-.quote-text{position:relative}
-.quote-text::after{
-  content:"";
-  position:absolute;
-  inset:-10% 0;
-  pointer-events:none;
-  background:rgba(255,247,231,.34);
-  -webkit-mask-image:linear-gradient(100deg,transparent 0%,#000 50%,transparent 100%);
-  mask-image:linear-gradient(100deg,transparent 0%,#000 50%,transparent 100%);
-  -webkit-mask-size:26% 100%;
-  mask-size:26% 100%;
-  -webkit-mask-repeat:no-repeat;
-  mask-repeat:no-repeat;
-  -webkit-mask-position:150% 0;
-  mask-position:150% 0;
-  animation:quoteSheen 15s 1.6s ease-in-out infinite;
+/* 출범선언 띠의 따뜻한 빛과 세이지 그림자가 아주 천천히 흐릅니다.
+   글자 위에 상자를 얹지 않아 어떤 화면 크기에서도 경계선이 드러나지 않습니다. */
+.quote-band::before{
+  background-size:150% 160%, 130% 140%;
+  background-repeat:no-repeat;
+  background-position:0% 40%, 100% 60%;
+  animation:bandGlow 32s ease-in-out infinite alternate;
 }
-@keyframes quoteSheen{
-  0%{-webkit-mask-position:150% 0;mask-position:150% 0}
-  55%,100%{-webkit-mask-position:-40% 0;mask-position:-40% 0}
+@keyframes bandGlow{
+  from{background-position:0% 40%, 100% 60%}
+  to{background-position:16% 62%, 80% 32%}
 }
 
 /* ── 6) 핵심 가치가 천천히 흐르는 띠 ── */
@@ -5269,7 +5238,8 @@ a.contact-item:hover{background:rgba(255,255,255,.5)}
 /* ── 8) 모션을 줄여 달라는 설정에서는 모두 멈춤 ── */
 @media (prefers-reduced-motion:reduce){
   .hero-photo img{animation:none !important;transform:none}
-  .hero-title::after,.quote-text::after,.section-title::after{animation:none !important;display:none}
+  .section-title::after{animation:none !important;display:none}
+  .quote-band::before{animation:none !important}
   .marquee-track{animation:none !important;transform:none}
   .hero-copy > *{animation:none !important;opacity:1 !important;transform:none !important}
 }

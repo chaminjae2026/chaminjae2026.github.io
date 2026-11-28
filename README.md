@@ -280,8 +280,8 @@ python3 tools/preview.py
 | 이름 | 내용 |
 | --- | --- |
 | `heroBreathe` | 대문 사진이 24초 주기로 아주 천천히 다가갔다 물러나기(Ken Burns) |
-| `titleSheen` | 대문 타이틀 위로 13초마다 빛이 스침 (mask-position 이동) |
-| `quoteSheen` | 출범선언 크림 글자 위로 15초마다 빛이 스침 |
+| `heroIn` | 첫 화면 카피가 한 줄씩 0.1초 간격으로 떠오름 |
+| `bandGlow` | 출범선언 띠의 따뜻한 빛과 세이지 그림자가 32초 주기로 천천히 흐름 |
 | `titleWave` | 섹션 제목 밑줄의 색이 천천히 흐름 |
 | `marqueeFlow` | 가치 띠가 54초에 한 바퀴 (마우스를 올리면 잠시 멈춤) |
 
