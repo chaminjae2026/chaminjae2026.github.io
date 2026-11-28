@@ -403,7 +403,8 @@
       sum += risk;
       if (it.pol === 'strength' && v >= 4) strengths.push(it);
       if (it.pol !== 'strength' && v >= 4) flagged.push(it);
-      if (it.urgent && v >= (it.urgentAt || 4)) flagged.push(it);
+      /* 급한 항목은 위에서 이미 담겼을 수 있으므로 한 번만 넣습니다. */
+      if (it.urgent && v >= (it.urgentAt || 4) && flagged.indexOf(it) < 0) flagged.push(it);
     });
     if (!n) return { n: 0, score: null, band: null, flagged: [], strengths: [] };
     var mean = sum / n;
