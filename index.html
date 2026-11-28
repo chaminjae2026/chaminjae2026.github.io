@@ -214,7 +214,7 @@
           </span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
-        <a class="worry-link" href="#sos">나눔 상담 가능 시간 확인하기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="worry-link" href="#sos-time">나눔 상담 가능 시간 확인하기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </div>
       </div>
     </div>
@@ -227,45 +227,100 @@
         <div class="sos-copy">
           <p class="sos-badge"><svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></g></svg> 함께 걷는 참인재 나눔 상담</p>
           <h2 class="sos-title" id="sos-title">혼자 고민하지 마시고,<br><span class="sos-title-accent">편하게 문을 두드려 주세요.</span></h2>
-          <p class="sos-lead">자녀교육부터 부모님의 성장, 가족·부부 대화까지 — 어떤 이야기든 괜찮습니다. 1분이면 충분하니 편하게 남겨 주세요.</p>
-          <div class="sos-actions">
-            <a class="btn sos-cta" href="https://naver.me/5ulChSaK" target="_blank" rel="noopener">
-              함께 걷는 참인재 나눔 상담 신청하기
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </a>
-            <span class="sos-actions-note">로그인 없이 1분 접수 · 사무국에서 확인 후 연락드립니다</span>
-          </div>
+          <p class="sos-lead">자녀교육부터 부모님의 성장, 가족·부부 대화까지 — 어떤 이야기든 괜찮습니다. 오른쪽에서 상담 받으실 날짜와 시간을 고르시면 신청까지 한 번에 이어집니다.</p>
+          <ol class="sos-flow-note">
+            <li><b>1</b><span>비어 있는 <strong>상담 날짜·시간</strong>을 고르고</span></li>
+            <li><b>2</b><span><strong>연락받으실 정보</strong>를 남기시면</span></li>
+            <li><b>3</b><span>사전 설문을 <strong>지금</strong> 하거나 <strong>방문하실 때</strong> 함께 하실 수 있습니다</span></li>
+          </ol>
           <p class="sos-meta">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h3l1.5 4.5-2 1.5a12 12 0 0 0 5 5l1.5-2L20 14.5v3A2.5 2.5 0 0 1 17.5 20 14.5 14.5 0 0 1 4 6.5 2.5 2.5 0 0 1 6.5 4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
             전화로 바로 상담하시려면 <a href="tel:024938899">02-493-8899</a>
           </p>
         </div>
 
-        <div class="sos-widget" data-sos-widget>
-          <a class="sos-step" href="survey.html">
-            <span class="sos-step-badge">Step 1</span>
-            <span class="sos-step-body">
-              <strong>우리 아이 · 내 마음 먼저 살펴보기</strong>
-              <span>기초 설문 → 즉시 영역별 솔루션 (약 3분)</span>
-            </span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </a>
-          <p class="sos-widget-title"><span class="sos-widget-step">Step 2</span>협회 상담 가능 시간 확인</p>
-          <p class="sos-widget-note">CLS에듀케이션학원 상담 일정과 연동해 비어 있는 협회 상담 가능 시간만 표시됩니다.</p>
-          <div class="sos-tabs" role="group" aria-label="요일 선택">
-            <button class="sos-tab is-active" type="button" data-day-type="weekday" aria-pressed="true">평일<span>월~금</span></button>
-            <button class="sos-tab" type="button" data-day-type="saturday" aria-pressed="false">토요일</button>
-            <span class="sos-tab-closed">일요일 휴무</span>
+        <div class="sos-widget sos-flow" id="sos-time" data-sos-widget>
+          <ol class="sos-steps" aria-label="신청 단계">
+            <li class="is-active" data-sos-indicator="1"><span>1</span>날짜·시간</li>
+            <li data-sos-indicator="2"><span>2</span>신청 정보</li>
+            <li data-sos-indicator="3"><span>3</span>설문 선택</li>
+          </ol>
+
+          <div class="sos-panel" data-sos-panel="1">
+            <p class="sos-widget-title">상담 받으실 날짜와 시간</p>
+            <p class="sos-widget-note">CLS에듀케이션학원 상담 일정과 연동해 비어 있는 협회 상담 가능 시간만 표시됩니다.</p>
+            <div class="sos-tabs" role="group" aria-label="요일 선택">
+              <button class="sos-tab is-active" type="button" data-day-type="weekday" aria-pressed="true">평일<span>월~금</span></button>
+              <button class="sos-tab" type="button" data-day-type="saturday" aria-pressed="false">토요일</button>
+              <span class="sos-tab-closed">일요일 휴무</span>
+            </div>
+            <div class="sos-dates" data-sos-dates role="group" aria-label="날짜 선택"></div>
+            <div class="sos-slots" data-sos-slots role="group" aria-label="시간 선택"></div>
+            <p class="sos-summary" data-sos-summary aria-live="polite">날짜와 시간을 선택하시면 희망 일시가 여기에 정리됩니다.</p>
+            <div class="sos-widget-actions">
+              <button class="btn btn--sm sos-cta" type="button" data-sos-next disabled>다음 · 신청 정보 입력하기
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
           </div>
-          <div class="sos-dates" data-sos-dates role="group" aria-label="날짜 선택"></div>
-          <div class="sos-slots" data-sos-slots role="group" aria-label="시간 선택"></div>
-          <p class="sos-summary" data-sos-summary aria-live="polite">날짜와 시간을 선택하시면 희망 일시가 여기에 정리됩니다.</p>
-          <div class="sos-widget-actions">
-            <button class="btn btn--sm btn--line sos-copy" type="button" data-sos-copy disabled>희망 일시 복사</button>
-            <a class="btn btn--sm sos-cta sos-apply" data-sos-apply href="https://naver.me/5ulChSaK" target="_blank" rel="noopener">함께 걷는 참인재 나눔 상담 신청하기
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </a>
+
+          <div class="sos-panel" data-sos-panel="2" hidden>
+            <p class="sos-pick"><span>상담 희망 일시</span><strong data-sos-pick>—</strong></p>
+            <p class="sos-widget-title">신청하실 분의 정보를 남겨 주세요</p>
+            <label class="sos-field" for="sos-name">보호자(또는 신청자) 성함 <em>*</em>
+              <input class="sos-input" id="sos-name" data-sos-name type="text" autocomplete="name" placeholder="예: 홍길동">
+            </label>
+            <label class="sos-field" for="sos-phone">연락처(휴대폰) <em>*</em>
+              <input class="sos-input" id="sos-phone" data-sos-phone type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000">
+            </label>
+            <div class="sos-field" role="group" aria-labelledby="sos-cat-label">
+              <span class="sos-field-label" id="sos-cat-label">구분 <em>*</em></span>
+              <div class="sos-choices" data-sos-cats>
+                <button class="sos-choice" type="button" data-sos-cat="초등부" aria-pressed="false">초등부</button>
+                <button class="sos-choice" type="button" data-sos-cat="중등부" aria-pressed="false">중등부</button>
+                <button class="sos-choice" type="button" data-sos-cat="고등부" aria-pressed="false">고등부</button>
+                <button class="sos-choice" type="button" data-sos-cat="부모·가족·성인" aria-pressed="false">부모·가족·성인</button>
+              </div>
+            </div>
+            <label class="sos-field" for="sos-memo">간단히 나누고 싶은 이야기 <span>(선택)</span>
+              <textarea class="sos-textarea" id="sos-memo" data-sos-memo rows="2" placeholder="예: 초등 3학년인데 받아쓰기를 힘들어합니다"></textarea>
+            </label>
+            <div class="sos-consent">
+              <label class="sos-consent-check"><input type="checkbox" data-sos-consent><span>개인정보 수집·이용에 동의합니다. <em>*</em></span></label>
+              <details class="sos-consent-detail">
+                <summary>수집 항목과 이용 목적 보기</summary>
+                <p>수집 항목: 성함, 연락처, 구분, 상담 희망 일시, 나누고 싶은 이야기(선택), 사전 설문 응답(작성한 경우).<br>이용 목적: 나눔 상담 일정 확인과 상담 준비.<br>보유 기간: 상담 종료 후 1년(요청 시 즉시 파기).<br>동의를 거부하실 수 있으나 이 경우 신청이 어렵습니다.</p>
+              </details>
+            </div>
+            <p class="sos-status" data-sos-error hidden role="alert"></p>
+            <div class="sos-widget-actions">
+              <button class="btn btn--sm btn--line" type="button" data-sos-back="1">← 이전</button>
+              <button class="btn btn--sm sos-cta" type="button" data-sos-step3 disabled>다음 →</button>
+            </div>
           </div>
+
+          <div class="sos-panel" data-sos-panel="3" hidden>
+            <p class="sos-pick"><span>상담 희망 일시</span><strong data-sos-pick2>—</strong></p>
+            <p class="sos-widget-title">대면상담 전 설문, 언제 하시겠어요?</p>
+            <p class="sos-widget-note">설문은 약 3분이면 충분합니다. 작성하시면 상담에서 아이의 지금을 더 빠르게 이해할 수 있고, 결과지는 협회 메일로 함께 접수됩니다.</p>
+            <div class="sos-branches">
+              <button class="sos-branch sos-branch--recommend" type="button" data-sos-branch="now">
+                <span class="sos-branch-tag">권장</span>
+                <strong>지금 대면상담 전 설문 작성하기</strong>
+                <span>이어서 설문을 작성하고, 제출하면 결과지가 협회 메일로 접수됩니다.</span>
+              </button>
+              <button class="sos-branch" type="button" data-sos-branch="visit">
+                <strong>방문 시 설문 작성 (여기까지만 신청 완료)</strong>
+                <span>지금은 상담 신청만 접수하고, 설문은 방문하실 때 함께 합니다.</span>
+              </button>
+            </div>
+            <p class="sos-status" data-sos-status hidden role="status" aria-live="polite"></p>
+            <div class="sos-widget-actions">
+              <button class="btn btn--sm btn--line" type="button" data-sos-back="2">← 이전</button>
+            </div>
+          </div>
+
+          <div class="sos-panel sos-done" data-sos-panel="done" hidden></div>
         </div>
       </div>
     </div>
@@ -2105,14 +2160,14 @@
         <div class="sos-compact-copy">
           <p class="sos-badge"><svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></g></svg> 함께 걷는 참인재 나눔 상담</p>
           <p class="sos-compact-title">혼자 고민하지 마시고, 편하게 문을 두드려 주세요.</p>
-          <p class="sos-compact-lead">자녀교육부터 부모님의 성장, 가족·부부 대화까지. 1분이면 충분합니다. 상담 가능 시간은 페이지 위쪽 <a href="#sos">나눔 상담 박스</a>에서 날짜와 시간으로 확인하실 수 있습니다.</p>
+          <p class="sos-compact-lead">자녀교육부터 부모님의 성장, 가족·부부 대화까지. 1분이면 충분합니다. 페이지 위쪽 <a href="#sos">나눔 상담 신청</a>에서 상담 가능한 날짜와 시간을 고르시면 신청까지 한 번에 이어집니다.</p>
         </div>
         <div class="sos-compact-actions">
-          <a class="btn btn--sm sos-cta" href="https://naver.me/5ulChSaK" target="_blank" rel="noopener">함께 걷는 참인재 나눔 상담 신청하기
+          <a class="btn btn--sm sos-cta" href="#sos-time">나눔 상담 신청하기 (날짜·시간 선택)
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </a>
-          <a class="text-link sos-compact-link" href="#sos">상담 가능 시간 확인하기
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6.5 13 12 18.5 17.5 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <a class="text-link sos-compact-link" href="survey.html">상담 전 3분 기초 설문 해보기
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </a>
         </div>
       </div>
@@ -2305,6 +2360,6 @@
 </div>
 
 <script src="assets/app.js" defer></script>
-<script src="assets/sos.js" defer></script>
+<script src="assets/sos.js?v=20261129" defer></script>
 </body>
 </html>

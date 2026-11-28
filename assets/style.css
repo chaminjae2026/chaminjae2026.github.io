@@ -4881,6 +4881,10 @@ a.contact-item:hover{background:rgba(255,255,255,.5)}
 .sos-widget-title,.sos-widget-note,.sos-summary,
 .sos-compact-title,.sos-compact-lead{word-break:keep-all;overflow-wrap:break-word}
 
+/* 상단 메뉴(고정 헤더)에 가리지 않고 위젯으로 내려앉도록 */
+#sos-time{scroll-margin-top:96px}
+@media (max-width:960px){#sos-time{scroll-margin-top:84px}}
+
 /* ── 상담 가능 시간 위젯 ── */
 .sos-widget{
   position:relative;
@@ -5059,6 +5063,295 @@ a.contact-item:hover{background:rgba(255,255,255,.5)}
 .sos-copy.is-copied{color:#2F6B4F;border-color:rgba(47,107,79,.45);background:rgba(47,107,79,.07)}
 .sos-widget-actions .sos-apply{font-weight:600}
 
+/* ── 통합 3단계 신청 흐름 (2026-11-28) ───────────────────
+   시간 선택 → 신청 정보 → 설문 시점 선택을 한 위젯 안에서 잇습니다.
+   왼쪽에 있던 '바로 신청' 버튼은 시간을 고르지 않고 나갈 수 있어 없앴습니다. */
+.sos-flow-note{
+  display:grid;
+  gap:9px;
+  margin:20px 0 0;
+  padding:0;
+  list-style:none;
+  counter-reset:none;
+}
+.sos-flow-note li{
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  font-size:.85rem;
+  line-height:1.62;
+  color:#6E5B4C;
+  word-break:keep-all;
+}
+.sos-flow-note b{
+  flex:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:20px;height:20px;
+  margin-top:1px;
+  border-radius:50%;
+  border:1px solid rgba(198,125,83,.5);
+  background:rgba(251,248,243,.9);
+  color:#B4653C;
+  font-size:.72rem;
+  font-weight:700;
+  line-height:1;
+}
+.sos-flow-note strong{color:#8A5A34;font-weight:600}
+
+.sos-steps{
+  display:flex;
+  align-items:center;
+  gap:4px;
+  margin:0 0 15px;
+  padding:0;
+  list-style:none;
+}
+.sos-steps li{
+  flex:1 1 0;
+  min-width:0;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding-right:4px;
+  font-size:.72rem;
+  line-height:1.3;
+  color:#9A8C80;
+  white-space:nowrap;
+}
+.sos-steps li+li::before{
+  content:"";
+  flex:none;
+  width:100%;
+  max-width:18px;
+  height:1px;
+  margin-right:2px;
+  background:rgba(198,125,83,.3);
+}
+.sos-steps li span{
+  flex:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:19px;height:19px;
+  border-radius:50%;
+  border:1px solid rgba(59,82,73,.2);
+  background:rgba(250,247,242,.9);
+  color:#7B6A5E;
+  font-size:.68rem;
+  font-weight:700;
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+}
+.sos-steps li.is-active{color:#B4653C;font-weight:600}
+.sos-steps li.is-active span{background:var(--forest);border-color:var(--forest);color:#FBF8F2}
+.sos-steps li.is-done{color:#2F6B4F}
+.sos-steps li.is-done span{background:rgba(47,107,79,.12);border-color:rgba(47,107,79,.4);color:#2F6B4F}
+
+.sos-panel[hidden]{display:none}
+.sos-pick{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:4px 8px;
+  margin:0 0 12px;
+  padding:8px 12px;
+  border-radius:11px;
+  border:1px solid rgba(198,125,83,.4);
+  background:#FDF1E6;
+  line-height:1.5;
+}
+.sos-pick span{font-size:.7rem;letter-spacing:.02em;color:#8A6A55}
+.sos-pick strong{font-size:.86rem;font-weight:600;color:#A85F36;font-variant-numeric:tabular-nums}
+
+.sos-field{
+  display:block;
+  margin:12px 0 0;
+  font-size:.76rem;
+  font-weight:600;
+  line-height:1.5;
+  color:#5C5148;
+}
+.sos-field em,.sos-consent em{color:#B4653C;font-style:normal;font-weight:700}
+.sos-field span{font-weight:400;color:#8C7D70}
+.sos-field-label{display:block;margin-bottom:5px}
+.sos-input,.sos-textarea{
+  display:block;
+  width:100%;
+  margin-top:5px;
+  padding:10px 12px;
+  border-radius:11px;
+  border:1px solid rgba(59,82,73,.2);
+  background:#FFFDFA;
+  color:var(--forest-deep);
+  font-family:inherit;
+  font-size:16px;
+  font-weight:400;
+  line-height:1.45;
+  transition:border-color .2s, box-shadow .2s;
+}
+.sos-textarea{min-height:58px;resize:vertical}
+.sos-input:focus,.sos-textarea:focus{
+  outline:none;
+  border-color:rgba(198,125,83,.7);
+  box-shadow:0 0 0 3px rgba(198,125,83,.14);
+}
+.sos-choices{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.sos-choice{
+  padding:7px 12px;
+  border-radius:999px;
+  border:1px solid rgba(59,82,73,.2);
+  background:#FFFDFA;
+  color:#5C5148;
+  font-family:inherit;
+  font-size:.79rem;
+  font-weight:500;
+  line-height:1.2;
+  cursor:pointer;
+  transition:background .2s, color .2s, border-color .2s;
+}
+.sos-choice:hover{border-color:rgba(198,125,83,.6);background:#FFF7EF}
+.sos-choice[aria-pressed="true"]{
+  background:var(--forest);
+  border-color:var(--forest);
+  color:#FBF8F2;
+  box-shadow:0 8px 18px -14px rgba(59,82,73,.9);
+}
+.sos-consent{margin:14px 0 0}
+.sos-consent-check{
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+  font-size:.78rem;
+  line-height:1.55;
+  color:#5C5148;
+  cursor:pointer;
+}
+.sos-consent-check input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:var(--forest)}
+.sos-consent-detail{margin:6px 0 0 26px}
+.sos-consent-detail summary{
+  font-size:.72rem;
+  color:#8A6A55;
+  cursor:pointer;
+  text-decoration:underline;
+  text-underline-offset:2px;
+}
+.sos-consent-detail p{
+  margin:7px 0 0;
+  padding:9px 12px;
+  border-radius:10px;
+  background:rgba(70,54,42,.05);
+  font-size:.72rem;
+  line-height:1.65;
+  color:#6E5B4C;
+}
+
+.sos-branches{display:grid;gap:8px;margin-top:12px}
+.sos-branch{
+  position:relative;
+  display:block;
+  width:100%;
+  padding:12px 14px;
+  border-radius:13px;
+  border:1px solid rgba(59,82,73,.18);
+  background:#FFFDFA;
+  color:var(--forest-deep);
+  font-family:inherit;
+  text-align:left;
+  cursor:pointer;
+  transition:border-color .2s, background .2s, transform .15s, box-shadow .2s;
+}
+.sos-branch strong{
+  display:block;
+  font-size:.86rem;
+  font-weight:600;
+  line-height:1.45;
+  color:var(--forest-deep);
+}
+.sos-branch span{
+  display:block;
+  margin-top:3px;
+  font-size:.75rem;
+  line-height:1.55;
+  color:#7B6A5E;
+  word-break:keep-all;
+}
+.sos-branch:hover{border-color:rgba(198,125,83,.6);background:#FFF7EF;transform:translateY(-1px)}
+.sos-branch--recommend{
+  border-color:rgba(198,125,83,.6);
+  background:linear-gradient(150deg,#FFF9F2,#FDF1E6);
+  box-shadow:0 14px 24px -22px rgba(150,92,54,.7);
+}
+.sos-branch--recommend strong{color:#A85F36}
+.sos-branch-tag{
+  position:absolute;
+  top:12px;right:12px;
+  display:inline-block;
+  margin:0;
+  padding:2px 7px;
+  border-radius:999px;
+  background:rgba(198,125,83,.16);
+  color:#A85F36 !important;
+  font-size:.66rem !important;
+  font-weight:700;
+  letter-spacing:.02em;
+}
+.sos-branch[disabled]{opacity:.55;cursor:progress;transform:none}
+.sos-branch--recommend strong{padding-right:34px}
+
+.sos-status{
+  margin:11px 0 0;
+  padding:9px 12px;
+  border-radius:11px;
+  font-size:.76rem;
+  line-height:1.6;
+  word-break:keep-all;
+}
+.sos-status.is-info{background:rgba(59,82,73,.07);color:#41564C}
+.sos-status.is-error{background:rgba(198,125,83,.13);border:1px solid rgba(198,125,83,.4);color:#8A3B22}
+.sos-status.is-sent{background:rgba(47,107,79,.1);border:1px solid rgba(47,107,79,.32);color:#2F6B4F}
+.sos-status a{color:inherit;font-weight:700}
+
+.sos-done{text-align:center}
+.sos-done-mark{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:46px;height:46px;
+  margin:2px auto 10px;
+  border-radius:50%;
+  border:1px solid rgba(47,107,79,.35);
+  background:rgba(47,107,79,.1);
+  color:#2F6B4F;
+  font-size:1.3rem;
+  font-weight:700;
+}
+.sos-done h3{
+  margin:0;
+  font-family:var(--serif);
+  font-size:1.06rem;
+  font-weight:600;
+  line-height:1.5;
+  color:var(--forest-deep);
+}
+.sos-done > p{margin:7px 0 0;font-size:.8rem;line-height:1.65;color:#6E5B4C;word-break:keep-all}
+.sos-done-list{
+  margin:14px 0 0;
+  padding:11px 14px;
+  border-radius:12px;
+  border:1px solid rgba(198,125,83,.35);
+  background:#FDF6EE;
+  text-align:left;
+}
+.sos-done-list div{display:flex;gap:10px;font-size:.78rem;line-height:1.6;color:#5C5148}
+.sos-done-list div+div{margin-top:3px}
+.sos-done-list dt{flex:none;width:2.7em;color:#8A6A55}
+.sos-done-list dd{margin:0;color:var(--forest-deep);font-weight:500;word-break:break-all}
+.sos-done-note{margin:12px 0 0;font-size:.74rem;line-height:1.65;color:#7B6A5E}
+.sos-done-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.sos-done-actions .btn{font-size:.78rem}
+
 @media (max-width:340px){
   .hero-title{font-size:1.82rem}
 }
@@ -5105,6 +5398,14 @@ a.contact-item:hover{background:rgba(255,255,255,.5)}
   .sos-date{min-width:0;flex:1 1 62px}
   .sos-slot-grid{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}
   .sos-widget-actions .btn{flex:1 1 100%}
+  .sos-steps{gap:2px}
+  .sos-steps li{font-size:.66rem;gap:4px}
+  .sos-steps li span{width:17px;height:17px;font-size:.62rem}
+  .sos-steps li+li::before{max-width:8px}
+  .sos-flow-note li{font-size:.8rem}
+  .sos-branch strong{font-size:.82rem}
+  .sos-choices{gap:5px}
+  .sos-choice{padding:7px 10px;font-size:.76rem}
   .sos-compact{padding:18px 16px}
   .sos-compact-actions{width:100%}
 }

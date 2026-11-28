@@ -1,6 +1,12 @@
 /* ============================================================
-   참인재미래교육협회 — 함께 걷는 참인재 나눔 상담 박스
-   협회 상담 가능 시간(날짜·시간 슬롯)을 고객이 직접 확인하는 위젯.
+   참인재미래교육협회 — 함께 걷는 참인재 나눔 상담 신청 위젯
+
+   한 위젯 안에서 세 단계로 이어집니다.
+     1단계  상담 가능한 날짜·시간 선택 (학원 상담 일정과 연동)
+     2단계  보호자(신청자) 정보 입력 + 개인정보 동의
+     3단계  사전 설문을 '지금' 할지 '방문 시' 할지 선택
+            · 방문 시  → 신청 내용(일시·성함·연락처·구분·메모)을 협회 메일로 접수
+            · 지금     → 같은 내용을 들고 survey.html 로 이동 (제출 시 결과지까지 협회 메일로)
 
    · 학원(CLS에듀케이션) 상담 일정과 연동해 비어 있는 시간만 '가능'으로 표시합니다.
    · 이미 예약이 찼거나 열 수 없는 시간은 연한 회색 '마감' 버튼으로 보여 줍니다.
@@ -9,9 +15,12 @@
 (function () {
   'use strict';
 
-  var LINK = 'https://naver.me/5ulChSaK';
+  /* 협회 메일(chaminjae.office@gmail.com)로 접수 내용을 보내는 FormSubmit 엔드포인트.
+     회원가입·서버 없이 동작하며, 첫 전송 때 협회 메일로 오는 확인 메일로 활성화합니다. */
+  var MAIL_ENDPOINT = 'https://formsubmit.co/ajax/chaminjae.office@gmail.com';
+
+  var STORAGE_KEY = 'chaminjaeReservation';
   var WEEKDAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
-  var HOURS_NOTE = 'CLS에듀케이션학원 상담 일정과 연동해 비어 있는 협회 상담 가능 시간만 표시됩니다.';
 
   /* 협회 상담 운영 시간 — 30분 단위 */
   var HOURS = {
@@ -74,6 +83,22 @@
   function weekdayLong(date) { return WEEKDAY_NAMES[date.getDay()] + '요일'; }
   function dateLabelLong(date) {
     return date.getFullYear() + '년 ' + (date.getMonth() + 1) + '월 ' + date.getDate() + '일 ' + weekdayLong(date);
+  }
+  function dateLabelShort(date) {
+    return pad2(date.getMonth() + 1) + '/' + pad2(date.getDate()) + '(' + WEEKDAY_NAMES[date.getDay()] + ')';
+  }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function nowStamp() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' +
+      pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function newRef() {
+    return 'CJ' + Date.now().toString(36).toUpperCase();
   }
 
   var slotCache = {};
@@ -149,18 +174,66 @@
     return labels.join(', ') + ' ' + runs[0].reason + '으로 이 기간에는 상담을 받지 않습니다.';
   }
 
+  /* ── 접수 전송 ────────────────────────────────────────── */
+  function postToBackend(payload) {
+    if (!MAIL_ENDPOINT || MAIL_ENDPOINT.indexOf('https://') !== 0) {
+      return Promise.reject(new Error('endpoint-not-configured'));
+    }
+    var ctrl = null;
+    var timer = null;
+    if (typeof AbortController === 'function') {
+      ctrl = new AbortController();
+      timer = window.setTimeout(function () { ctrl.abort(); }, 20000);
+    }
+    return fetch(MAIL_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+      redirect: 'follow',
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      if (timer) window.clearTimeout(timer);
+      if (!res.ok) throw new Error('http-' + res.status);
+      return res.text();
+    }).then(function (text) {
+      var data;
+      try { data = JSON.parse(text); } catch (e) { throw new Error('bad-response'); }
+      var ok = !!data && (data.success === true || data.success === 'true');
+      if (!ok) throw new Error((data && (data.message || data.error)) || 'send-failed');
+      return data;
+    }, function (err) {
+      if (timer) window.clearTimeout(timer);
+      throw err;
+    });
+  }
+
   /* ── 위젯 하나 초기화 ──────────────────────────────────── */
   function initWidget(root) {
     var datesEl = root.querySelector('[data-sos-dates]');
     var slotsEl = root.querySelector('[data-sos-slots]');
     var summaryEl = root.querySelector('[data-sos-summary]');
-    var copyBtn = root.querySelector('[data-sos-copy]');
-    var applyLink = root.querySelector('[data-sos-apply]');
+    var nextBtn = root.querySelector('[data-sos-next]');
+    var pickEl = root.querySelector('[data-sos-pick]');
+    var pickEl2 = root.querySelector('[data-sos-pick2]');
+    var nameEl = root.querySelector('[data-sos-name]');
+    var phoneEl = root.querySelector('[data-sos-phone]');
+    var memoEl = root.querySelector('[data-sos-memo]');
+    var consentEl = root.querySelector('[data-sos-consent]');
+    var catsEl = root.querySelector('[data-sos-cats]');
+    var step3Btn = root.querySelector('[data-sos-step3]');
+    var errorEl = root.querySelector('[data-sos-error]');
+    var statusEl = root.querySelector('[data-sos-status]');
+    var doneEl = root.querySelector('[data-sos-panel="done"]');
     var tabs = root.querySelectorAll('[data-day-type]');
+    var panels = root.querySelectorAll('[data-sos-panel]');
+    var indicators = root.querySelectorAll('[data-sos-indicator]');
     if (!datesEl || !slotsEl || !summaryEl) return;
 
     var dates = buildDates();
-    var state = { type: 'weekday', date: null, time: null };
+    var state = {
+      type: 'weekday', date: null, time: null, step: 1,
+      category: '', name: '', phone: '', memo: '', consent: false, busy: false
+    };
 
     /* 학원 휴무일(겨울방학 휴강)이 앞에 있으면 날짜 목록 위에 알려 줍니다. */
     var notice = closedNotice();
@@ -191,16 +264,35 @@
       });
     }
 
-    function applyLabel() {
-      if (!applyLink) return;
-      var set = !!(state.date && state.time);
-      applyLink.setAttribute('href', LINK);
-      applyLink.setAttribute('aria-label', set
-        ? '선택한 시간(' + dateLabelLong(state.date) + ' ' + state.time + ')으로 나눔 상담 신청서 열기 (새 창)'
-        : '나눔 상담 신청서 열기 (새 창)');
-      var text = applyLink.firstChild;
-      if (text && text.nodeType === 3) {
-        text.nodeValue = (set ? '선택한 시간으로 나눔 상담 신청하기 ' : '나눔 상담 신청하기 ');
+    function fullLabel() {
+      return state.date ? dateLabelLong(state.date) + ' ' + state.time : '';
+    }
+
+    var lastStep = 1;
+    function setStep(step) {
+      var changed = String(step) !== String(lastStep);
+      lastStep = step;
+      state.step = step;
+      Array.prototype.forEach.call(panels, function (panel) {
+        panel.hidden = panel.getAttribute('data-sos-panel') !== String(step);
+      });
+      Array.prototype.forEach.call(indicators, function (li) {
+        var idx = Number(li.getAttribute('data-sos-indicator'));
+        li.classList.toggle('is-active', String(idx) === String(step));
+        li.classList.toggle('is-done', step !== 'done' ? idx < Number(step) : true);
+        if (String(idx) === String(step)) li.setAttribute('aria-current', 'step');
+        else li.removeAttribute('aria-current');
+      });
+      if (pickEl) pickEl.textContent = fullLabel() || '—';
+      if (pickEl2) pickEl2.textContent = fullLabel() || '—';
+      if (String(step) === '2' && nameEl) {
+        window.setTimeout(function () {
+          try { nameEl.focus({ preventScroll: true }); } catch (e) { /* 무시 */ }
+        }, 80);
+      }
+      var r = root.getBoundingClientRect();
+      if (changed && (r.top < 0 || r.bottom > window.innerHeight)) {
+        try { root.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { /* 무시 */ }
       }
     }
 
@@ -209,18 +301,16 @@
       summaryEl.classList.toggle('is-set', set);
       if (set) {
         summaryEl.innerHTML = '<strong>' + dateLabelLong(state.date) + ' ' + state.time + '</strong> ' +
-          '<span>선택하신 일시는 협회 상담 희망 일시로 접수됩니다. 신청서의 희망 시간 항목에 함께 적어 주세요.</span>';
+          '<span>선택하신 일시로 신청서를 이어서 작성하실 수 있습니다.</span>';
       } else if (state.date) {
         summaryEl.textContent = dateLabelLong(state.date) + '을 골랐습니다. 이어서 상담 시간을 선택해 주세요.';
       } else {
         summaryEl.textContent = '날짜와 시간을 선택하시면 희망 일시가 여기에 정리됩니다.';
       }
-      if (copyBtn) {
-        copyBtn.disabled = !set;
-        copyBtn.classList.remove('is-copied');
-        copyBtn.textContent = '희망 일시 복사';
+      if (nextBtn) {
+        nextBtn.disabled = !set;
+        nextBtn.setAttribute('aria-disabled', set ? 'false' : 'true');
       }
-      applyLabel();
     }
 
     function renderDates() {
@@ -326,51 +416,228 @@
       });
     });
 
-    /* 선택한 희망 일시 복사하기 */
-    function copyText(text) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        return navigator.clipboard.writeText(text);
-      }
-      return new Promise(function (resolve, reject) {
-        var area = document.createElement('textarea');
-        area.value = text;
-        area.setAttribute('readonly', '');
-        area.style.position = 'fixed';
-        area.style.top = '-200px';
-        document.body.appendChild(area);
-        area.select();
-        var ok = false;
-        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-        document.body.removeChild(area);
-        if (ok) resolve(); else reject(new Error('copy failed'));
-      });
+    /* ── 2단계: 신청자 정보 ─────────────────────────────── */
+    function collectApplicant() {
+      state.name = nameEl ? nameEl.value.trim() : '';
+      state.phone = phoneEl ? phoneEl.value.trim() : '';
+      state.memo = memoEl ? memoEl.value.trim() : '';
+      state.consent = !!(consentEl && consentEl.checked);
+      var problems = [];
+      if (!state.name) problems.push('보호자(신청자) 성함');
+      var digits = state.phone.replace(/[^0-9]/g, '');
+      if (!state.phone) problems.push('연락처');
+      else if (!/^0\d{8,10}$/.test(digits)) problems.push('연락처 형식(예: 010-1234-5678)');
+      if (!state.category) problems.push('구분');
+      if (!state.consent) problems.push('개인정보 수집·이용 동의');
+      return problems;
     }
 
-    if (copyBtn) {
-      copyBtn.addEventListener('click', function () {
-        if (!state.date || !state.time) return;
-        var text = '[참인재미래교육협회 나눔 상담 희망 일시]\n' +
-          dateLabelLong(state.date) + ' ' + state.time + '\n' +
-          '※ ' + HOURS_NOTE + '\n' +
-          '상담 신청서: ' + LINK;
-        copyText(text).then(function () {
-          copyBtn.classList.add('is-copied');
-          copyBtn.textContent = '복사했어요 ✓';
-          window.setTimeout(function () {
-            copyBtn.classList.remove('is-copied');
-            copyBtn.textContent = '희망 일시 복사';
-          }, 2400);
-        }).catch(function () {
-          copyBtn.textContent = '복사할 수 없습니다';
-          window.setTimeout(function () { copyBtn.textContent = '희망 일시 복사'; }, 2400);
+    function syncStep2() {
+      var ready = !collectApplicant().length;
+      if (step3Btn) {
+        step3Btn.disabled = !ready;
+        step3Btn.setAttribute('aria-disabled', ready ? 'false' : 'true');
+      }
+      if (errorEl && !errorEl.hidden) errorEl.hidden = true;
+    }
+
+    function showError(problems) {
+      if (!errorEl) return;
+      errorEl.hidden = false;
+      errorEl.className = 'sos-status is-error';
+      errorEl.textContent = '확인이 필요한 항목: ' + problems.join(', ') + '.';
+    }
+
+    function showStatus(text, tone) {
+      if (!statusEl) return;
+      statusEl.hidden = false;
+      statusEl.className = 'sos-status ' + (tone === 'error' ? 'is-error' : tone === 'sent' ? 'is-sent' : 'is-info');
+      statusEl.innerHTML = text;
+    }
+
+    function clearStatus() {
+      if (statusEl) { statusEl.hidden = true; statusEl.innerHTML = ''; }
+    }
+
+    if (nameEl) nameEl.addEventListener('input', syncStep2);
+    if (phoneEl) phoneEl.addEventListener('input', syncStep2);
+    if (memoEl) memoEl.addEventListener('input', syncStep2);
+    if (consentEl) consentEl.addEventListener('change', syncStep2);
+    if (catsEl) {
+      Array.prototype.forEach.call(catsEl.querySelectorAll('[data-sos-cat]'), function (btn) {
+        btn.addEventListener('click', function () {
+          state.category = btn.getAttribute('data-sos-cat') || '';
+          Array.prototype.forEach.call(catsEl.querySelectorAll('[data-sos-cat]'), function (b) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          syncStep2();
         });
       });
     }
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', function () {
+        if (!state.date || !state.time) return;
+        setStep(2);
+        syncStep2();
+      });
+    }
+    Array.prototype.forEach.call(root.querySelectorAll('[data-sos-back]'), function (btn) {
+      btn.addEventListener('click', function () {
+        var to = btn.getAttribute('data-sos-back');
+        clearStatus();
+        setStep(Number(to) || 1);
+      });
+    });
+    if (step3Btn) {
+      step3Btn.addEventListener('click', function () {
+        var problems = collectApplicant();
+        if (problems.length) { showError(problems); return; }
+        setStep(3);
+        clearStatus();
+      });
+    }
+
+    /* ── 접수 내용 만들기 ───────────────────────────────── */
+    function reservationInfo(surveyMode) {
+      return {
+        ref: newRef(),
+        submittedAt: nowStamp(),
+        date: state.date ? dateKey(state.date) : '',
+        time: state.time || '',
+        dateLabel: state.date ? dateLabelLong(state.date) : '',
+        dateShort: state.date ? dateLabelShort(state.date) : '',
+        category: state.category,
+        name: state.name,
+        phone: state.phone,
+        memo: state.memo,
+        surveyMode: surveyMode
+      };
+    }
+
+    /* 협회 메일로 보낼 접수 내용 — FormSubmit 은 이름 그대로 표(table)로 메일을 만듭니다. */
+    function buildBookingPayload() {
+      var info = reservationInfo('visit');
+      state.ref = info.ref;
+      return {
+        _subject: '[나눔상담 신청] ' + info.dateShort + ' ' + info.time + ' · ' + info.name + ' (' + info.category + ')',
+        _template: 'table',
+        _captcha: 'false',
+        '접수 종류': '나눔 상담 신청 (방문 시 설문 작성)',
+        '접수번호': info.ref,
+        '상담 희망 일시': info.dateLabel + ' ' + info.time,
+        '성함': info.name,
+        '연락처': info.phone,
+        '구분': info.category,
+        '나누고 싶은 이야기': info.memo || '(없음)',
+        '설문 방식': '방문 시 작성',
+        '접수 시각': info.submittedAt,
+        '접수 경로': location.href
+      };
+    }
+
+    /* ── 3단계: 설문 시점 선택 ──────────────────────────── */
+    function setBranchesDisabled(disabled) {
+      Array.prototype.forEach.call(root.querySelectorAll('[data-sos-branch]'), function (b) {
+        b.disabled = disabled;
+        b.setAttribute('aria-disabled', disabled ? 'true' : 'false');
+      });
+    }
+
+    function showDone(ref) {
+      if (!doneEl) return;
+      Array.prototype.forEach.call(panels, function (panel) {
+        panel.hidden = panel.getAttribute('data-sos-panel') !== 'done';
+      });
+      Array.prototype.forEach.call(indicators, function (li) {
+        li.classList.remove('is-active');
+        li.classList.add('is-done');
+        li.removeAttribute('aria-current');
+      });
+      doneEl.innerHTML =
+        '<div class="sos-done-mark" aria-hidden="true">✓</div>' +
+        '<h3>나눔 상담 신청이 접수되었습니다</h3>' +
+        '<p>사무국에서 확인한 뒤 남겨 주신 연락처로 연락드립니다.</p>' +
+        '<dl class="sos-done-list">' +
+          '<div><dt>일시</dt><dd>' + esc(fullLabel()) + '</dd></div>' +
+          '<div><dt>성함</dt><dd>' + esc(state.name) + '</dd></div>' +
+          '<div><dt>연락처</dt><dd>' + esc(state.phone) + '</dd></div>' +
+          '<div><dt>구분</dt><dd>' + esc(state.category) + '</dd></div>' +
+          '<div><dt>설문</dt><dd>방문 시 작성</dd></div>' +
+          (ref ? '<div><dt>접수</dt><dd>' + esc(ref) + '</dd></div>' : '') +
+        '</dl>' +
+        '<p class="sos-done-note">사전 설문은 방문하실 때 함께 작성하실 수 있습니다. 그때 결과지도 협회 메일로 접수됩니다.</p>' +
+        '<div class="sos-done-actions">' +
+          '<a class="btn btn--sm btn--line" href="tel:024938899">02-493-8899</a>' +
+          '<a class="btn btn--sm btn--line" href="survey.html">설문 미리 보기</a>' +
+        '</div>';
+      try { doneEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { /* 무시 */ }
+    }
+
+    function submitBooking() {
+      if (state.busy) return;
+      state.busy = true;
+      setBranchesDisabled(true);
+      showStatus('상담 신청을 보내고 있습니다…', 'info');
+      postToBackend(buildBookingPayload()).then(function (res) {
+        state.busy = false;
+        setBranchesDisabled(false);
+        if (statusEl) statusEl.hidden = true;
+        showDone(state.ref || '');
+      }, function (err) {
+        state.busy = false;
+        setBranchesDisabled(false);
+        var reason = err && err.message === 'endpoint-not-configured'
+          ? '접수 창구가 아직 연결되지 않았습니다.'
+          : '지금은 접수를 보내지 못했습니다.';
+        showStatus(esc(reason) + ' 잠시 후 위 버튼으로 다시 시도하시거나, 협회로 전화(<a href="tel:024938899">02-493-8899</a>)해 주세요. 입력하신 내용은 이 화면에 그대로 남아 있습니다.', 'error');
+      });
+    }
+
+    function goSurvey() {
+      var info = reservationInfo('now');
+      var payload = {
+        type: 'reservation',
+        version: 1,
+        savedAt: new Date().toISOString(),
+        reservation: info
+      };
+      var stored = false;
+      try {
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        stored = true;
+      } catch (e) { stored = false; }
+      if (!stored) {
+        var q = '?from=booking&d=' + encodeURIComponent(info.date) + '&t=' + encodeURIComponent(info.time) +
+          '&n=' + encodeURIComponent(info.name) + '&p=' + encodeURIComponent(info.phone) +
+          '&c=' + encodeURIComponent(info.category) + '&ref=' + encodeURIComponent(info.ref);
+        location.href = 'survey.html' + q;
+        return;
+      }
+      location.href = 'survey.html?from=booking';
+    }
+
+    Array.prototype.forEach.call(root.querySelectorAll('[data-sos-branch]'), function (btn) {
+      btn.addEventListener('click', function () {
+        if (state.busy) return;
+        var problems = collectApplicant();
+        if (problems.length) {
+          setStep(2);
+          showError(problems);
+          return;
+        }
+        var mode = btn.getAttribute('data-sos-branch');
+        if (mode === 'now') goSurvey();
+        else submitBooking();
+      });
+    });
 
     syncTabs();
     renderDates();
     renderSlots();
     renderSummary();
+    syncStep2();
+    setStep(1);
   }
 
   /* ── 시작 ─────────────────────────────────────────────── */

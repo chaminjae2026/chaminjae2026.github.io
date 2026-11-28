@@ -14,10 +14,10 @@
     joint: { name: '집중 동행 권장',    cls: 'joint', short: '함께 집중해서 도와주면 좋은 지점입니다' }
   };
 
-  var CONSULT_URL = 'https://naver.me/5ulChSaK';
+  var CONSULT_URL = 'index.html#sos';
   var PHONE = '02-493-8899';
 
-  var state = { level: 'elem', data: {} };
+  var state = { level: 'elem', data: {}, reservation: null, bundle: null, payload: null, mailStatus: null };
   DATA.order.forEach(function (k) { state.data[k] = { answers: {}, extras: {}, fields: {} }; });
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -51,7 +51,7 @@
     renderForm();
     var res = $('#sv-result');
     if (opts && opts.keepResult && res && !res.hidden) {
-      renderResult();
+      if (state.bundle) renderReport(state.bundle);
     } else {
       if (res) { res.hidden = true; res.innerHTML = ''; }
       $('#sv-form').hidden = false;
@@ -100,19 +100,59 @@
   }
 
   function basicSection(L) {
-    var card = el('section', 'sv-card');
+    var r = state.reservation;
+    var card = el('section', 'sv-card sv-card--basic');
     var head = el('div', 'sv-card-head');
     head.appendChild(el('span', 'sv-card-no', '기본 정보'));
-    head.appendChild(el('h2', 'sv-h2', '기본 정보와 희망 상담 일시'));
+    head.appendChild(el('h2', 'sv-h2', r ? '예약하신 상담 정보' : '기본 정보'));
     card.appendChild(head);
-    card.appendChild(el('p', 'sv-sec-intro', '상담 안내와 연락을 위해 필요한 최소한의 정보만 받습니다. 학생 이름은 가명으로 적으셔도 됩니다.'));
 
+    /* 예약 연동 모드 — #sos에서 이미 받은 일시·성함·연락처·구분을 그대로 보여 주고,
+       상담 방식(대면상담 / 설문작성 및 결과지 상담)만 고르게 합니다. */
+    if (r) {
+      card.appendChild(el('p', 'sv-sec-intro', '홈페이지에서 고르신 상담 일시와 신청 정보입니다. 상담 방식만 골라 주세요.'));
+      var list = el('dl', 'sv-summary-list');
+      [
+        ['예약 희망 일시', ((r.dateLabel || r.date || '') + (r.time ? ' ' + r.time : '')) || '-'],
+        ['신청자', r.name || '-'],
+        ['연락처', r.phone || '-'],
+        ['구분', r.category || L.name]
+      ].forEach(function (row) {
+        var div = el('div', 'sv-summary-row');
+        div.appendChild(el('dt', null, row[0]));
+        div.appendChild(el('dd', null, row[1]));
+        list.appendChild(div);
+      });
+      card.appendChild(list);
+      if (r.category === '부모·가족·성인') {
+        card.appendChild(el('p', 'sv-sec-intro', '이 설문은 초·중·고 자녀를 둔 보호자를 기준으로 만들어졌습니다. 성인 본인 상담은 문항에 얽매이지 마시고 편하게 답해 주세요.'));
+      }
+
+      var method = el('div', 'sv-choices');
+      method.id = 'f-method';
+      ['대면상담', '설문작성 및 결과지 상담'].forEach(function (m) {
+        var b = el('button', 'sv-choice', m);
+        b.type = 'button';
+        b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', function () {
+          $$('.sv-choice', method).forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+          b.setAttribute('aria-pressed', 'true');
+          store().fields.method = m;
+        });
+        method.appendChild(b);
+      });
+      card.appendChild(fieldWrap('희망 상담 방식', true, method, '설문 결과지를 함께 보며 이야기 나누시려면 ‘설문작성 및 결과지 상담’을 골라 주세요.'));
+      return card;
+    }
+
+    /* 셀프 확인 모드 — 부담 없이 이름과 학년만. */
+    card.appendChild(el('p', 'sv-sec-intro', '이름과 학년만 적으시면 됩니다. 응답은 이 브라우저에서만 계산되고 협회로 전송되지 않습니다.'));
     var name = input('f-name', '예: 김○○');
     card.appendChild(fieldWrap('학생 이름 (가명 가능)', true, name, '실명을 밝히기 어려우시면 별명이나 ○○로 적으셔도 됩니다.'));
 
     var grade = el('select', 'sv-select');
     grade.id = 'f-grade';
-    var opt0 = el('option', null, '학년을 선택해 주세요');
+    var opt0 = el('option', null, '학년 선택 안 함');
     opt0.value = '';
     grade.appendChild(opt0);
     L.grades.forEach(function (g) {
@@ -120,46 +160,7 @@
       o.value = g;
       grade.appendChild(o);
     });
-    card.appendChild(fieldWrap('학년', true, grade));
-
-    card.appendChild(fieldWrap('학교 (선택)', false, input('f-school', '예: 참인재초등학교')));
-
-    var row = el('div', 'sv-inline');
-    row.appendChild(fieldWrap('보호자 성함', true, input('f-guardian', '예: 이○○')));
-    var rel = el('select', 'sv-select');
-    rel.id = 'f-relation';
-    [['', '관계 선택'], ['어머니', '어머니'], ['아버지', '아버지'], ['조부모', '조부모'], ['그 외 보호자', '그 외 보호자']]
-      .forEach(function (p) { var o = el('option', null, p[1]); o.value = p[0]; rel.appendChild(o); });
-    row.appendChild(fieldWrap('학생과의 관계', true, rel));
-    card.appendChild(row);
-
-    var phone = input('f-phone', '010-0000-0000', 'tel');
-    phone.setAttribute('inputmode', 'tel');
-    card.appendChild(fieldWrap('보호자 연락처', true, phone, '상담 일정 조정에만 사용합니다.'));
-
-    var when = input('f-when', '예: 12월 3일 목요일 오후 2시');
-    card.appendChild(fieldWrap('희망 상담 날짜와 시간', true, when,
-      '홈페이지(chaminjae2026.github.io/#sos)에서 ‘가능’으로 표시된 날짜·시간 중 편하신 일시를 적어 주세요.'));
-
-    var method = el('div', 'sv-choices');
-    method.id = 'f-method';
-    ['대면 (협회·학원 방문)', '전화', '화상'].forEach(function (m) {
-      var b = el('button', 'sv-choice', m);
-      b.type = 'button';
-      b.setAttribute('aria-pressed', 'false');
-      b.addEventListener('click', function () {
-        $$('.sv-choice', method).forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
-        b.setAttribute('aria-pressed', 'true');
-        store().fields.method = m;
-      });
-      method.appendChild(b);
-    });
-    card.appendChild(fieldWrap('희망 상담 방식', true, method));
-
-    var first = el('textarea', 'sv-textarea');
-    first.id = 'f-first';
-    first.placeholder = '한두 줄이면 충분합니다.';
-    card.appendChild(fieldWrap('이번 상담에서 가장 먼저 다루고 싶은 것', false, first));
+    card.appendChild(fieldWrap('학년 (선택)', false, grade));
     return card;
   }
 
@@ -374,29 +375,184 @@
     return hit;
   }
 
+  /* ── 접수·메일 전송 ─────────────────────────────────── */
+  var MAIL_ENDPOINT = 'https://formsubmit.co/ajax/chaminjae.office@gmail.com';  /* 회원가입 없는 폼 전송 */
+  var OFFICE_MAIL = 'chaminjae.office@gmail.com';
+  var RESERVATION_KEY = 'chaminjaeReservation';
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function stampNow() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' +
+      pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function stampDate() {
+    var d = new Date();
+    return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate());
+  }
+  function newRef() { return 'CJ' + Date.now().toString(36).toUpperCase(); }
+
+  function postToBackend(payload) {
+    if (!MAIL_ENDPOINT || MAIL_ENDPOINT.indexOf('https://') !== 0) {
+      return Promise.reject(new Error('endpoint-not-configured'));
+    }
+    var ctrl = null;
+    var timer = null;
+    if (typeof AbortController === 'function') {
+      ctrl = new AbortController();
+      timer = window.setTimeout(function () { ctrl.abort(); }, 25000);
+    }
+    return fetch(MAIL_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+      redirect: 'follow',
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      if (timer) window.clearTimeout(timer);
+      if (!res.ok) throw new Error('http-' + res.status);
+      return res.text();
+    }).then(function (text) {
+      var data;
+      try { data = JSON.parse(text); } catch (e) { throw new Error('bad-response'); }
+      var ok = !!data && (data.success === true || data.success === 'true');
+      if (!ok) throw new Error((data && (data.message || data.error)) || 'send-failed');
+      return data;
+    }, function (err) {
+      if (timer) window.clearTimeout(timer);
+      throw err;
+    });
+  }
+
+  /* ── 예약 연동 정보 읽기 (sessionStorage → URL 파라미터) ── */
+  function readReservation() {
+    var raw = null;
+    try { raw = sessionStorage.getItem(RESERVATION_KEY); } catch (e) { raw = null; }
+    if (raw) {
+      try {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.reservation && parsed.reservation.date) return parsed.reservation;
+      } catch (e2) { /* 무시하고 URL 파라미터를 봅니다 */ }
+    }
+    var params = new URLSearchParams(location.search);
+    if (params.get('from') === 'booking' && params.get('d')) {
+      return {
+        date: params.get('d') || '',
+        time: params.get('t') || '',
+        dateLabel: (params.get('d') || '').replace(/-/g, '.'),
+        name: params.get('n') || '',
+        phone: params.get('p') || '',
+        category: params.get('c') || '',
+        memo: '',
+        ref: params.get('ref') || '',
+        surveyMode: 'now'
+      };
+    }
+    return null;
+  }
+
+  function levelFromCategory(cat) {
+    if (cat === '중등부') return 'mid';
+    if (cat === '고등부') return 'high';
+    return 'elem';
+  }
+
+  /* 예약 연동 모드: 넘겨받은 일시·성함·연락처·부서를 기본 정보란에 채웁니다. */
+  function applyReservation(r) {
+    if (!r) return;
+    state.level = levelFromCategory(r.category);
+    var f = state.data[state.level].fields;
+    f.guardian = r.name || '';
+    f.phone = r.phone || '';
+    f.when = (r.dateLabel || '') + (r.time ? ' ' + r.time : '');
+    f.method = '설문작성 및 결과지 상담';
+    if (r.category === '부모·가족·성인') f.relation = '그 외 보호자';
+  }
+
+  /* 모드 안내 — 셀프 확인(전송 없음) / 예약 연동(협회 메일 전송) */
+  function paintMode(r) {
+    var box = $('#sv-booking');
+    if (box) {
+      box.hidden = !r;
+      if (r) {
+        var whenEl = $('#sv-booking-when');
+        var whoEl = $('#sv-booking-who');
+        if (whenEl) whenEl.textContent = (r.dateLabel || r.date || '') + (r.time ? ' ' + r.time : '');
+        if (whoEl) {
+          var who = '신청자 ' + (r.name || '이름 미기재') + (r.category ? ' · ' + r.category : '');
+          if (r.ref) who += ' · 접수번호 ' + r.ref;
+          whoEl.textContent = who;
+        }
+        if (r.category === '부모·가족·성인' && !$('.sv-booking-note')) {
+          var note = document.createElement('p');
+          note.className = 'sv-booking-note';
+          note.textContent = '이 설문은 초·중·고 자녀를 둔 보호자를 기준으로 만들어졌습니다. 성인 본인 상담은 방문하실 때 대화로 진행하셔도 좋습니다.';
+          box.appendChild(note);
+        }
+      }
+    }
+
+    var mode = $('#sv-mode');
+    if (mode) {
+      if (r) {
+        mode.className = 'sv-mode is-booking';
+        mode.innerHTML = '<strong>예약 연동 모드</strong> — 제출하시면 결과지가 예약 일시·연락처와 함께 협회 메일(' + OFFICE_MAIL + ')로 전송됩니다.';
+      } else {
+        mode.className = 'sv-mode is-self';
+        mode.innerHTML = '<strong>셀프 확인 모드</strong> — 이 응답은 협회로 전송되지 않으며, 내 화면에서만 결과지를 확인하실 수 있습니다.';
+      }
+    }
+
+    /* 셀프 확인 모드에서는 협회로 보내는 정보가 없으므로 동의란을 감춥니다. */
+    var consentCard = $('.sv-consent-card');
+    if (consentCard) consentCard.hidden = !r;
+    var consentBody = $('#sv-consent-body');
+    if (consentBody && r) {
+      consentBody.innerHTML = '수집 항목: 신청자 성함·연락처·구분, 예약한 상담 일시, 이 설문의 응답 내용.<br>' +
+        '이용 목적: 나눔 상담 진행과 상담 기록 관리, 후속 안내.<br>' +
+        '보유 기간: 상담 종료 후 1년(보호자 요청 시 즉시 파기).<br>' +
+        '동의를 거부하실 수 있으나, 이 경우 상담 접수가 어렵습니다.';
+    }
+
+    var privacy = $('#sv-privacy');
+    if (privacy) {
+      privacy.innerHTML = r
+        ? '응답은 <strong>이 브라우저 안에서 계산됩니다.</strong> 제출하시면 결과지가 <strong>협회 메일(' + OFFICE_MAIL + ')</strong>로 한 번 전송되어 상담 준비에 쓰입니다. 별도 서버에 저장되지 않습니다.'
+        : '응답은 <strong>이 브라우저 안에서만 계산되고 어디에도 전송되지 않습니다.</strong> 결과지는 이 화면에서 확인·인쇄하실 수 있고, 상담을 신청하실 때 직접 협회로 전달하시면 됩니다.';
+    }
+
+    var submit = $('#sv-submit');
+    if (submit) submit.textContent = r ? '제출하기 및 결과지 보기' : '결과지 바로 확인하기';
+    var note2 = $('#sv-submit-note');
+    if (note2) {
+      note2.textContent = r
+        ? '제출하시면 결과지가 만들어지고, 신청 일시·개인정보와 함께 협회 메일로 전송됩니다.'
+        : '제출하면 세 영역의 결과와 영역별 실천 안내가 결과지로 바로 나옵니다. 이 응답은 협회로 전송되지 않습니다.';
+    }
+  }
+
   /* ── 제출 ───────────────────────────────────────────── */
   function onSubmit(e) {
     if (e) e.preventDefault();
     collectFields();
     var f = store().fields;
+    var booked = !!state.reservation;
     var missing = [];
-    if (!f.name) missing.push('학생 이름');
-    if (!f.grade) missing.push('학년');
-    if (!f.guardian) missing.push('보호자 성함');
-    if (!f.relation) missing.push('학생과의 관계');
-    if (!f.phone) missing.push('보호자 연락처');
-    if (!f.phone || !/^[0-9+\-\s()]{8,}$/.test(f.phone)) {
-      if (f.phone) missing.push('연락처 형식');
+    if (booked) {
+      if (!f.guardian) missing.push('신청자 성함');
+      if (!f.phone) missing.push('연락처');
+      if (f.phone && !/^[0-9+\-\s()]{8,}$/.test(f.phone)) missing.push('연락처 형식');
+      if (!f.method) missing.push('희망 상담 방식');
+    } else {
+      if (!f.name) missing.push('학생 이름');
     }
-    if (!f.when) missing.push('희망 상담 날짜와 시간');
-    if (!f.method) missing.push('희망 상담 방식');
     var consent = $('#sv-consent');
 
     var warn = $('#sv-warn');
     warn.hidden = true;
     var msgs = [];
     if (missing.length) msgs.push('확인이 필요한 항목: ' + missing.join(', ') + '.');
-    if (!consent.checked) msgs.push('개인정보 수집·이용에 동의해 주세요.');
+    if (booked && !consent.checked) msgs.push('개인정보 수집·이용에 동의해 주세요.');
 
     var answered = 0, total = 0;
     level().areas.forEach(function (a) {
@@ -405,17 +561,19 @@
     if (answered < total) {
       var left = total - answered;
       if (!$('#sv-submit').dataset.warned) {
-        msgs.push('아직 답하지 않은 문항이 ' + left + '개 있습니다. 답하지 않은 문항은 결과에서 제외됩니다. 한 번 더 누르면 그대로 결과를 보여 드립니다.');
+        msgs.push('아직 답하지 않은 문항이 ' + left + '개 있습니다. 답하지 않은 문항은 결과에서 제외됩니다. 한 번 더 누르면 그대로 결과지를 보여 드립니다.');
         $('#sv-submit').dataset.warned = '1';
       }
     }
     if (msgs.length) {
       warn.hidden = false;
       warn.innerHTML = msgs.map(esc).join('<br>');
-      if (missing.length || !consent.checked) {
-        var firstId = !f.name ? 'f-name' : !f.grade ? 'f-grade' : !f.guardian ? 'f-guardian'
-          : !f.relation ? 'f-relation' : !f.phone ? 'f-phone' : !f.when ? 'f-when' : null;
+      if (missing.length || (booked && !consent.checked)) {
+        var firstId = !booked && !f.name ? 'f-name' : !booked ? 'f-name' : null;
         if (firstId) { var n = $('#' + firstId); if (n) { n.focus(); n.scrollIntoView({ block: 'center' }); } }
+      } else if (booked && !consent.checked) {
+        consent.focus();
+        consent.scrollIntoView({ block: 'center' });
       }
       return;
     }
@@ -424,73 +582,305 @@
     showResult();
   }
 
-  /* ── 결과 ───────────────────────────────────────────── */
+  /* ── 결과지 ─────────────────────────────────────────── */
   function showResult() {
+    var b = buildBundle();
+    state.bundle = b;
     var form = $('#sv-form');
     form.hidden = true;
     var res = $('#sv-result');
     res.hidden = false;
-    renderResult();
+    renderReport(b);
     res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (state.reservation) sendReport(b);
+    else setMailStatus('self', '이 응답은 협회로 전송되지 않았습니다. 결과지는 이 화면에서만 보실 수 있습니다.');
   }
 
-  function renderResult() {
-    var res = $('#sv-result');
+  function collectExtras() {
+    var out = [];
+    level().areas.forEach(function (area) {
+      (area.extras || []).forEach(function (ex) {
+        var v = store().extras[ex.id];
+        if (!v) return;
+        if (ex.kind === 'multi') {
+          if (!v.length) return;
+          out.push({ area: area.title, q: ex.q, a: v.join(', ') });
+        } else {
+          out.push({ area: area.title, q: ex.q, a: String(v) });
+        }
+      });
+    });
+    return out;
+  }
+
+  function buildBundle() {
     var L = level();
     var f = store().fields;
     var areas = L.areas.map(function (a) { return { area: a, r: computeArea(a) }; });
-    var urgent = collectUrgent();
-    var html = '';
+    return {
+      L: L, f: f, areas: areas, urgent: collectUrgent(), extras: collectExtras(),
+      ref: newRef(), at: stampNow(), date: stampDate()
+    };
+  }
 
-    html += '<div class="sv-result-top">' +
-      '<p class="sv-eyebrow">기초 현황 결과</p>' +
-      '<h2>' + esc(f.name || '학생') + ' 학생의 지금 모습</h2>' +
-      '<p>이 결과는 정식 심리검사의 진단이 아니라, 나눔 상담을 준비하기 위한 <strong>기초 현황 체크</strong>입니다. 점수는 ‘아이의 상태를 평가한 성적’이 아니라 <strong>어디를 함께 살펴보면 좋은지</strong>를 보여 주는 표시입니다.</p>' +
-      '<div class="sv-result-meta">' +
-        '<span class="sv-chip">' + esc(L.name) + '</span>' +
-        (f.grade ? '<span class="sv-chip">' + esc(f.grade) + '</span>' : '') +
-        (f.school ? '<span class="sv-chip">' + esc(f.school) + '</span>' : '') +
-        '<span class="sv-chip">' + today() + '</span>' +
-      '</div>' +
-    '</div>';
+  function bandNameOf(band) { return band ? BANDS[band].name : '응답 없음'; }
 
-    if (urgent.length) {
-      var names = urgent.map(function (u) { return u.item.q.replace(/[.]$/, ''); });
-      html += '<div class="sv-alert">' +
-        '<h3>먼저 이야기 나누면 좋은 항목이 있습니다</h3>' +
-        '<p>' + names.map(esc).join(' · ') + '</p>' +
-        '<p>이 항목에 표시하셨다면, 혼자 두지 마시고 <a href="tel:' + PHONE.replace(/-/g, '') + '">' + PHONE + '</a>로 먼저 연락해 주세요. 급박한 위기 상황이라면 <strong>109</strong>(자살예방상담), <strong>1388</strong>(청소년상담), <strong>112</strong>로 바로 연락하시면 됩니다.</p>' +
-      '</div>';
-    }
+  function buildPayload(b) {
+    var r = state.reservation;
+    var f = b.f;
+    var fields = {
+      _subject: '[나눔상담 설문] ' + (r ? (r.dateLabel || '') + ' ' + (r.time || '') : '') +
+        ' · ' + (f.guardian || f.name || '신청자') + ' (' + b.L.name + ')',
+      _template: 'table',
+      _captcha: 'false',
+      '접수 종류': '나눔 상담 사전 설문 결과지',
+      '접수번호': b.ref,
+      '상담 희망 일시': (r ? ((r.dateLabel || '') + ' ' + (r.time || '')) : (f.when || '미정')),
+      '신청자': (f.guardian || '-') + (f.relation ? ' (' + f.relation + ')' : ''),
+      '연락처': f.phone || '-',
+      '구분': b.L.name,
+      '상담 방식': f.method || '-',
+      '학생': [f.name, f.grade, f.school].filter(Boolean).join(' · ') || '-',
+      '작성일': b.date
+    };
 
-    areas.forEach(function (o) {
-      html += areaCard(o.area, o.r, L);
+    b.areas.forEach(function (o) {
+      var sol = (b.L.solutions[String(o.area.key)] || {})[o.r.band || 'watch'] || null;
+      var lines = [];
+      if (o.r.n) {
+        lines.push(o.r.score + '점 / 100 · ' + bandNameOf(o.r.band) + ' (응답 ' + o.r.n + '문항)');
+        if (o.r.flagged.length) {
+          lines.push('· 상담에서 함께 볼 항목: ' + o.r.flagged.slice(0, 6).map(function (it) { return it.q; }).join(' / '));
+        }
+        if (o.r.strengths.length) {
+          lines.push('· 잘 되고 있는 것: ' + o.r.strengths.slice(0, 5).map(function (it) { return it.q; }).join(' / '));
+        }
+        if (sol) {
+          lines.push('· 가정에서: ' + sol.home.join(' '));
+          lines.push('· 상담에서: ' + sol.counsel.join(' '));
+        }
+      } else {
+        lines.push('응답 없음');
+      }
+      fields[o.area.no + ' · ' + o.area.title] = lines.join('\n');
     });
 
-    html += '<div class="sv-disclaimer">' +
-      '<p><strong>다시 한 번 알려 드립니다.</strong> 이 설문과 결과는 카우프만 아동용 지능검사(K-ABC) 등 정식 검사의 진단·판정을 대신하지 않습니다. 검사 문항 구성과 부모-자녀 관계·학습 성향에서 자주 관찰되는 항목을 참고해 만든 상담 준비용 체크리스트이며, 의학적 진단이나 등급을 내리지 않습니다. 아이의 변화가 걱정되시면 협회 상담에서 함께 살펴보시길 권합니다.</p>' +
-    '</div>';
+    if (b.urgent.length) {
+      fields['먼저 이야기 나눌 항목'] = b.urgent.map(function (u) { return u.item.q; }).join('\n');
+    }
+    if (b.extras.length) {
+      fields['직접 적어 주신 내용'] = b.extras.map(function (ex) { return ex.q + ': ' + ex.a; }).join('\n');
+    }
+    if (r && r.memo) fields['신청 시 남긴 이야기'] = r.memo;
+    fields['접수 시각'] = b.at;
+    fields['접수 경로'] = location.href;
+    return fields;
+  }
 
-    html += '<div class="sv-next">' +
-      '<h3>이제 이렇게 이어가시면 됩니다</h3>' +
-      '<ol>' +
-        '<li>아래 <strong>결과 요약 복사하기</strong>로 내용을 저장해 두세요.</li>' +
-        '<li><strong>나눔 상담을 신청</strong>하시면 담당자가 이 결과를 미리 읽고 상담을 준비합니다.</li>' +
-        '<li>상담에서 인지·정서·학습 세 영역을 함께 짚고, 가정에서 할 일을 구체적으로 정합니다.</li>' +
-      '</ol>' +
-    '</div>';
+  function setMailStatus(kind, text) {
+    state.mailStatus = kind;
+    ['#report-mail-top', '#report-mail-bottom'].forEach(function (sel) {
+      var n = $(sel);
+      if (!n) return;
+      n.hidden = false;
+      n.className = 'rp-mail is-' + kind;
+      var retry = kind === 'error'
+        ? '<button type="button" class="rp-mail-retry" data-mail-retry>다시 보내기</button>'
+        : '';
+      n.innerHTML = '<span class="rp-mail-dot" aria-hidden="true"></span><span class="rp-mail-text">' + text + '</span>' + retry;
+    });
+  }
 
-    html += '<div class="sv-actions">' +
-      '<a class="sv-btn sv-btn--primary" href="' + CONSULT_URL + '" target="_blank" rel="noopener">함께 걷는 참인재 나눔 상담 신청하기</a>' +
-      '<button type="button" class="sv-btn sv-btn--ghost" id="sv-copy">결과 요약 복사하기</button>' +
-      '<button type="button" class="sv-btn sv-btn--ghost" id="sv-edit">설문 수정하기</button>' +
+  function sendReport(b) {
+    var payload = buildPayload(b);
+    state.payload = payload;
+    setMailStatus('sending', '협회 메일(' + OFFICE_MAIL + ')로 결과지를 보내고 있습니다…');
+    postToBackend(payload).then(function () {
+      var ref = b.ref;
+      setMailStatus('sent', '협회 메일(' + OFFICE_MAIL + ')로 결과지가 전송되었습니다. ' + stampNow() + ' 전송 · 접수번호 ' + esc(ref));
+      try { sessionStorage.removeItem(RESERVATION_KEY); } catch (e) { /* 무시 */ }
+    }, function (err) {
+      var reason = err && err.message === 'endpoint-not-configured'
+        ? '협회 메일 접수 창구가 아직 연결되지 않았습니다.'
+        : '지금은 메일을 보내지 못했습니다.';
+      setMailStatus('error', esc(reason) + ' 결과지는 이 화면에 그대로 있으니 인쇄·PDF로 저장해 두시고, 협회(' + PHONE + ')로 알려 주세요.');
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('[data-mail-retry]') : null;
+    if (!t || !state.bundle) return;
+    sendReport(state.bundle);
+  });
+
+  function meterHtml(score, band) {
+    var width = Math.max(4, Math.min(100, score || 0));
+    return '<div class="rp-meter">' +
+      '<div class="rp-meter-track"><i></i><i></i><i></i>' +
+        '<span class="rp-meter-fill ' + (band === 'calm' ? '' : band === 'watch' ? 'is-watch' : 'is-joint') +
+        '" style="width:' + width + '%"></span>' +
+      '</div>' +
+      '<div class="rp-meter-legend"><span>안정</span><span>관심 필요</span><span>집중 동행 권장</span></div>' +
+    '</div>';
+  }
+
+  function infoRow(th1, td1, th2, td2) {
+    return '<tr><th>' + th1 + '</th><td>' + td1 + '</td>' +
+      (th2 ? '<th>' + th2 + '</th><td>' + td2 + '</td>' : '<td colspan="2"></td>') + '</tr>';
+  }
+
+  function renderReport(b) {
+    var res = $('#sv-result');
+    var L = b.L;
+    var f = b.f;
+    var r = state.reservation;
+    var titleName = f.name || f.guardian || '신청';
+    var sellerName = f.name ? esc(f.name) + ' 학생' : esc(f.guardian || '신청자') + ' 님';
+
+    var html = '';
+    html += '<article class="report-sheet" id="report-sheet">';
+
+    /* 머리 */
+    html += '<header class="rp-head">' +
+      '<div class="rp-brand">' +
+        '<svg class="rp-brand-mark" viewBox="0 0 64 64" aria-hidden="true">' +
+          '<path d="M32 50c0-13 6-21 18-25-1 14-7 22-18 25z" fill="#4E6B5E"/>' +
+          '<path d="M32 50c0-9-5-16-15-19 1 11 6 17 15 19z" fill="#C67D53"/>' +
+          '<path d="M32 50V30" stroke="#3B5249" stroke-width="2.4" stroke-linecap="round"/>' +
+        '</svg>' +
+        '<span><strong>참인재미래교육협회</strong><small>CHAMINJAE FUTURE EDUCATION ASSOCIATION</small></span>' +
+      '</div>' +
+      '<div class="rp-doc">' +
+        '<strong>나눔 상담 사전 기초 설문 결과지</strong>' +
+        '<span>발행일 ' + esc(b.date) + '</span>' +
+        '<span>접수번호 ' + esc(b.ref) + '</span>' +
+      '</div>' +
+    '</header>';
+
+    /* 메일 전송 상태 (상단) */
+    html += '<p class="rp-mail" id="report-mail-top" hidden></p>';
+
+    html += '<h1 class="rp-title">' + sellerName + '의 지금 모습</h1>' +
+      '<p class="rp-sub">이 결과지는 정식 심리검사의 진단이 아니라, 나눔 상담을 준비하기 위한 <strong>기초 현황 체크</strong>입니다. 점수는 아이를 평가한 성적이 아니라 <strong>어디를 함께 살펴보면 좋은지</strong>를 보여 주는 표시입니다.</p>';
+
+    /* 기본 정보 표 */
+    html += '<table class="rp-info"><tbody>';
+    html += infoRow('예약 희망 일시', esc((r && r.dateLabel ? r.dateLabel + ' ' + (r.time || '') : f.when) || '미정'),
+      '구분', esc(L.name));
+    html += infoRow('신청자', esc(f.guardian || '-') + (f.relation ? ' <span class="rp-dim">(' + esc(f.relation) + ')</span>' : ''),
+      '연락처', esc(f.phone || '-'));
+    html += infoRow('학생', esc(f.name || '-') + (f.grade ? ' · ' + esc(f.grade) : '') + (f.school ? ' · ' + esc(f.school) : ''),
+      '상담 방식', esc(f.method || '-'));
+    html += infoRow('작성일', esc(b.date), '응답 문항', esc(b.areas.reduce(function (n, o) { return n + o.r.n; }, 0) + '문항'));
+    html += '</tbody></table>';
+
+    /* 세 영역 요약 */
+    html += '<section class="rp-overview"><h2>세 영역 요약</h2><div class="rp-overview-grid">';
+    b.areas.forEach(function (o) {
+      var band = o.r.band;
+      html += '<div class="rp-ov-card is-' + (band || 'none') + '">' +
+        '<p class="rp-ov-no">' + esc(o.area.no) + '</p>' +
+        '<p class="rp-ov-title">' + esc(o.area.title) + '</p>' +
+        '<p class="rp-ov-score">' + (o.r.n ? o.r.score : '–') + '<span>/100</span></p>' +
+        '<p class="rp-ov-band">' + bandNameOf(band) + '</p>' +
+        (o.r.n ? meterHtml(o.r.score, band) : '') +
+      '</div>';
+    });
+    html += '</div></section>';
+
+    /* 급한 항목 */
+    if (b.urgent.length) {
+      html += '<section class="rp-urgent"><h2>먼저 이야기 나누면 좋은 항목</h2><ul>' +
+        b.urgent.map(function (u) { return '<li>' + esc(u.item.q.replace(/[.]$/, '')) + '</li>'; }).join('') +
+        '</ul><p>이 항목에 표시하셨다면 혼자 두지 마시고 <a href="tel:' + PHONE.replace(/-/g, '') + '">' + PHONE +
+        '</a>로 먼저 연락해 주세요. 급박한 위기 상황이라면 <strong>109</strong>(자살예방상담) · <strong>1388</strong>(청소년상담) · <strong>112</strong>로 연락하시면 됩니다.</p></section>';
+    }
+
+    /* 영역별 결과·솔루션 */
+    b.areas.forEach(function (o) {
+      var area = o.area;
+      var rr = o.r;
+      var sol = (L.solutions[String(area.key)] || {})[rr.band || 'watch'];
+      html += '<section class="rp-area">';
+      html += '<div class="rp-area-head"><div><p class="rp-area-no">' + esc(area.no) + '</p>' +
+        '<h2>' + esc(area.title) + '</h2></div><span class="rp-band is-' + (rr.band || 'none') + '">' +
+        bandNameOf(rr.band) + '</span></div>';
+      if (rr.n === 0) {
+        html += '<p class="rp-area-summary">이 영역에는 아직 응답이 없습니다.</p></section>';
+        return;
+      }
+      html += '<div class="rp-score"><strong>' + rr.score + '</strong><span>/ 100 · 다시 살펴볼 필요도</span></div>' +
+        meterHtml(rr.score, rr.band) +
+        '<p class="rp-area-summary">' + esc(sol ? sol.summary : '') + '</p>';
+
+      if (rr.flagged.length) {
+        html += '<div class="rp-flags"><p class="rp-flag-title">상담에서 함께 볼 항목</p>' +
+          rr.flagged.slice(0, 6).map(function (it) { return '<span class="rp-flag">' + esc(it.q) + '</span>'; }).join('') + '</div>';
+      }
+      if (rr.strengths.length) {
+        html += '<div class="rp-flags"><p class="rp-flag-title">이미 잘 되고 있는 것</p>' +
+          rr.strengths.slice(0, 5).map(function (it) { return '<span class="rp-flag rp-flag--good">' + esc(it.q) + '</span>'; }).join('') + '</div>';
+      }
+      if (sol) {
+        html += '<div class="rp-sol">' +
+          '<div><h3>가정에서 해 볼 수 있는 것</h3><ul>' +
+            sol.home.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
+          '<div><h3>상담에서 함께 볼 지점</h3><ul>' +
+            sol.counsel.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
+        '</div>';
+      }
+      html += '</section>';
+    });
+
+    /* 서술 답변 */
+    if (b.extras.length) {
+      html += '<section class="rp-extras"><h2>직접 적어 주신 내용</h2><table class="rp-info"><tbody>';
+      b.extras.forEach(function (ex) {
+        html += '<tr><th>' + esc(ex.q) + '</th><td>' + esc(ex.a).replace(/\n/g, '<br>') + '</td></tr>';
+      });
+      html += '</tbody></table></section>';
+    }
+
+    /* 안내문 */
+    html += '<section class="rp-note"><p><strong>다시 한 번 알려 드립니다.</strong> 이 설문과 결과지는 카우프만 아동용 지능검사(K-ABC) 등 정식 검사의 진단·판정을 대신하지 않습니다. 검사 문항 구성과 부모-자녀 관계·학습 성향에서 자주 관찰되는 항목을 참고해 만든 상담 준비용 체크리스트이며, 의학적 진단이나 등급을 내리지 않습니다.</p></section>';
+
+    /* 이어지는 안내 */
+    if (r) {
+      html += '<section class="rp-cta rp-cta--booked">' +
+        '<p><strong>예약하신 상담은 사무국에서 확인한 뒤 연락드립니다.</strong> 결과지는 협회 메일(' + OFFICE_MAIL + ')로 전송되어 담당 선생님이 상담 전에 미리 읽습니다.</p>' +
+        '<a class="rp-cta-btn rp-cta-btn--ghost" href="index.html#sos">홈페이지 나눔 상담 안내로</a>' +
+      '</section>';
+    } else {
+      html += '<section class="rp-cta">' +
+        '<p>이 결과를 가지고 나눔 상담을 예약하시면, 담당 선생님이 결과지를 미리 읽고 상담을 준비합니다. 날짜와 시간은 홈페이지에서 바로 고르실 수 있습니다.</p>' +
+        '<a class="rp-cta-btn" href="index.html#sos">이 결과로 나눔 상담 예약하러 가기 <span aria-hidden="true">→</span></a>' +
+      '</section>';
+    }
+
+    html += '<p class="rp-mail" id="report-mail-bottom" hidden></p>';
+
+    html += '<footer class="rp-foot">' +
+      '<p><strong>사단법인 참인재미래교육협회</strong> · 대표 최금란 · 고유번호 505-82-89976</p>' +
+      '<p>서울시 중랑구 봉화산로 218, 7층(영창빌딩) · 상담 ' + PHONE + ' · ' + OFFICE_MAIL + '</p>' +
+      '<p class="rp-foot-small">이 결과지는 교육·가정 내 안내를 위한 참고 자료이며 의학적 진단이 아닙니다. 급박한 위기 상황에서는 109(자살예방상담) · 1388(청소년상담) · 112로 연락해 주세요.</p>' +
+    '</footer>';
+
+    html += '</article>';
+
+    html += '<div class="rp-toolbar">' +
+      '<button type="button" class="rp-btn rp-btn--primary" id="rp-print">인쇄 · PDF로 저장</button>' +
+      '<button type="button" class="rp-btn" id="sv-copy">결과 요약 복사</button>' +
+      '<button type="button" class="rp-btn" id="sv-edit">설문 수정하기</button>' +
+      '<a class="rp-btn rp-btn--ghost" href="index.html#sos">나눔 상담 안내로</a>' +
     '</div>' +
-    '<p class="sv-copy-msg" id="sv-copy-msg" hidden>결과 요약을 복사했습니다. 상담 신청서에 붙여 넣으시면 됩니다.</p>';
+    '<p class="sv-copy-msg" id="sv-copy-msg" hidden>결과 요약을 복사했습니다.</p>';
 
     res.innerHTML = html;
 
+    var printBtn = $('#rp-print');
+    if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
     var copy = $('#sv-copy');
-    if (copy) copy.addEventListener('click', function () { copySummary(areas, urgent, L, f); });
+    if (copy) copy.addEventListener('click', function () { copySummary(b); });
     var edit = $('#sv-edit');
     if (edit) edit.addEventListener('click', function () {
       res.hidden = true;
@@ -499,89 +889,30 @@
     });
   }
 
-  function areaCard(area, r, L) {
-    var head, meter = '', body = '';
-    var sol = (L.solutions[String(area.key)] || {})[r.band || 'watch'];
-
-    if (r.n === 0) {
-      return '<div class="sv-area">' +
-        '<div class="sv-area-head"><div><p class="sv-area-title">' + esc(area.title) + '</p>' +
-        '<p class="sv-area-sub">' + esc(area.no) + '</p></div></div>' +
-        '<p class="sv-area-summary">이 영역에는 아직 응답이 없습니다. 몇 문항만 답하시면 결과를 보여 드릴 수 있습니다.</p>' +
-        '</div>';
-    }
-
-    var band = BANDS[r.band];
-    var width = Math.max(4, Math.min(100, r.score));
-    meter = '<div class="sv-meter">' +
-      '<div class="sv-meter-track">' +
-        '<i></i><i></i><i></i>' +
-        '<span class="sv-meter-fill ' + (r.band === 'calm' ? '' : r.band === 'watch' ? 'is-watch' : 'is-joint') + '" style="width:' + width + '%"></span>' +
-      '</div>' +
-      '<div class="sv-meter-legend"><span>안정</span><span>관심 필요</span><span>집중 동행 권장</span></div>' +
-    '</div>';
-
-    var scoreLine = '<div class="sv-score-line">' +
-      '<span class="sv-score-num">' + r.score + '</span>' +
-      '<span class="sv-score-unit">/ 100 · 다시 살펴볼 필요도</span>' +
-    '</div>';
-
-    body = '<div class="sv-area-head"><div>' +
-      '<p class="sv-area-title">' + esc(area.title) + '</p>' +
-      '<p class="sv-area-sub">' + esc(area.no) + ' · 응답 ' + r.n + '문항</p>' +
-      '</div><span class="sv-band sv-band--' + band.cls + '">' + band.name + '</span></div>' +
-      scoreLine + meter +
-      '<p class="sv-area-summary">' + esc(sol ? sol.summary : '') + '</p>';
-
-    if (r.flagged.length || r.strengths.length) {
-      body += '<div class="sv-flags">';
-      if (r.flagged.length) {
-        body += '<p class="sv-flag-title">상담에서 함께 볼 항목</p>';
-        r.flagged.slice(0, 5).forEach(function (it) {
-          body += '<span class="sv-flag">' + esc(it.q) + '</span>';
-        });
-      }
-      if (r.strengths.length) {
-        body += '<p class="sv-flag-title" style="margin-top:8px">이미 잘 되고 있는 것</p>';
-        r.strengths.slice(0, 4).forEach(function (it) {
-          body += '<span class="sv-flag sv-flag--good">' + esc(it.q) + '</span>';
-        });
-      }
-      body += '</div>';
-    }
-
-    if (sol) {
-      body += '<div class="sv-block"><h4><span></span>가정에서 해 볼 수 있는 것</h4><ul>' +
-        sol.home.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
-        '<div class="sv-block"><h4><span></span>상담에서 함께 볼 지점</h4><ul>' +
-        sol.counsel.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
-    }
-
-    return '<div class="sv-area">' + body + '</div>';
-  }
-
   /* ── 요약 복사 ──────────────────────────────────────── */
-  function copySummary(areas, urgent, L, f) {
+  function copySummary(b) {
+    var f = b.f;
     var lines = [];
     lines.push('[참인재 나눔 상담] 사전 기초 설문 결과 요약');
-    lines.push('- 학생: ' + (f.name || '') + ' (' + (f.grade || '') + ')');
-    lines.push('- 작성일: ' + today());
-    areas.forEach(function (o) {
+    lines.push('- 접수번호: ' + b.ref);
+    if (state.reservation) lines.push('- 예약 희망 일시: ' + (state.reservation.dateLabel || '') + ' ' + (state.reservation.time || ''));
+    lines.push('- 학생: ' + (f.name || f.guardian || '') + (f.grade ? ' (' + f.grade + ')' : ''));
+    lines.push('- 작성일: ' + b.date);
+    b.areas.forEach(function (o) {
       if (o.r.n === 0) { lines.push('- ' + o.area.title + ': 응답 없음'); return; }
       lines.push('- ' + o.area.title + ': ' + o.r.score + '점 · ' + BANDS[o.r.band].name);
     });
     var flagged = [];
-    areas.forEach(function (o) { o.r.flagged.forEach(function (it) { flagged.push(it.q); }); });
+    b.areas.forEach(function (o) { o.r.flagged.forEach(function (it) { flagged.push(it.q); }); });
     if (flagged.length) lines.push('- 눈에 띈 항목: ' + flagged.slice(0, 5).join(' / '));
-    if (urgent.length) lines.push('- 먼저 상담이 필요한 항목이 있습니다.');
+    if (b.urgent.length) lines.push('- 먼저 상담이 필요한 항목이 있습니다.');
     lines.push('※ 정식 심리검사가 아닌 상담 준비용 기초 체크리스트입니다.');
     lines.push('- 문의: ' + PHONE);
-    lines.push('- 상담 신청: ' + CONSULT_URL);
     var text = lines.join('\n');
 
     function done() {
       var msg = $('#sv-copy-msg');
-      if (msg) { msg.hidden = false; }
+      if (msg) msg.hidden = false;
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, fallback);
@@ -606,9 +937,17 @@
       b.addEventListener('click', function () { selectTab(b.getAttribute('data-level')); });
     });
     $('#sv-form').addEventListener('submit', onSubmit);
-    var params = new URLSearchParams(location.search);
-    var lv = params.get('level');
-    if (lv && DATA.levels[lv]) state.level = lv;
+
+    /* 예약 연동 모드인지 먼저 확인합니다 (#sos 위젯에서 넘어온 경우). */
+    state.reservation = readReservation();
+    if (state.reservation) {
+      applyReservation(state.reservation);
+    } else {
+      var params = new URLSearchParams(location.search);
+      var lv = params.get('level');
+      if (lv && DATA.levels[lv]) state.level = lv;
+    }
+    paintMode(state.reservation);
     selectTab(state.level);
   }
 
