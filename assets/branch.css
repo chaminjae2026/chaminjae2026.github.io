@@ -751,6 +751,9 @@
   .branch-contact-actions{justify-content:flex-start}
 }
 
+/* 이 페이지에는 배경음악 조절 바가 없으므로 바닥글 아래 여백을 줄입니다. */
+.site-footer{padding-bottom:30px}
+
 /* ── 바닥글 아래 예시 안내 ───────────────────────────── */
 .demo-foot-note{
   padding:22px 0 30px;
