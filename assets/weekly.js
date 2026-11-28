@@ -452,6 +452,8 @@
       note.innerHTML = '<strong>이름은 별칭으로만 표시됩니다.</strong> 실제 이름과 연락처는 이 화면과 링크에 담기지 않으며, 남겨 주신 기록은 ' +
         BRANCH.name + ' 원장님과 담당 선생님께 전달되어 상담 준비에만 쓰입니다.';
     }
+    var eb = $('.wk-eyebrow');
+    if (eb) eb.textContent = 'CHAMINJAE × ' + BRANCH.org + ' · ' + BRANCH.name + ' 주간 기록';
     var fine = $('.wk-fine');
     if (fine) fine.textContent = '이 화면은 예시입니다. 실제 운영에서는 기록이 원장님과 담당 선생님께 한 번 전달되며, 별도 서버에 저장되지 않습니다.';
     document.title = BRANCH.name + ' · ' + document.title;
