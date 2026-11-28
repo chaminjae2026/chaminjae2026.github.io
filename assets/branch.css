@@ -767,6 +767,127 @@
 .demo-foot-note .wrap{display:grid;gap:5px}
 .demo-foot-note b{color:rgba(255,255,255,.72);font-weight:600}
 
+/* ── 범용 지역본부 템플릿(branch/index.html) 덧붙임 ───────
+   2026-11-29 · 지역 코드만 바꿔 쓰는 공용 화면입니다. */
+.branch-card-note{
+  margin-top:14px;
+  padding-top:12px;
+  border-top:1px dashed var(--hairline);
+  font-size:.78rem;
+  line-height:1.75;
+  color:var(--muted);
+  word-break:keep-all;
+}
+
+/* 개통 안내 박스 — “세 값만 등록하면 같은 날 개통” */
+.branch-open-box{
+  margin-top:clamp(20px,2.6vw,30px);
+  padding:clamp(22px,2.6vw,30px);
+  border-radius:14px;
+  background:linear-gradient(150deg,#FFFFFF 0%,var(--cream-3) 100%);
+  border:1px solid var(--line);
+  box-shadow:var(--shadow-sm,0 16px 34px -30px rgba(44,42,41,.26));
+}
+.branch-open-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:4px 12px;
+  border-radius:999px;
+  background:rgba(22,43,77,.07);
+  color:var(--navy,#162B4D);
+  font-size:.7rem;
+  font-weight:700;
+  letter-spacing:.05em;
+}
+.branch-open-text{
+  margin-top:14px;
+  max-width:44em;
+  font-size:.9rem;
+  line-height:1.9;
+  color:var(--muted);
+  word-break:keep-all;
+}
+.branch-open-text b{color:var(--ink);font-weight:600}
+.branch-open-list{
+  display:grid;
+  gap:8px;
+  margin-top:16px;
+  padding-top:16px;
+  border-top:1px solid var(--hairline-soft);
+  font-size:.845rem;
+  line-height:1.8;
+  color:var(--muted);
+  word-break:keep-all;
+}
+.branch-open-list li{position:relative;padding-left:16px}
+.branch-open-list li::before{
+  content:"";
+  position:absolute;
+  left:0;top:.66em;
+  width:6px;height:6px;
+  border-radius:50%;
+  background:#C9A24A;
+}
+.branch-open-list b{color:var(--ink);font-weight:600}
+
+/* 브랜드 일관성 안내 — 디자인·컨셉·공통 문구는 협회 본부(회장) 권한 */
+.branch-brand-guard{
+  margin-top:18px;
+  padding:15px 18px;
+  border-radius:10px;
+  background:#F6F7F4;
+  border:1px solid var(--hairline);
+  border-left:3px solid var(--forest);
+  font-size:.815rem;
+  line-height:1.85;
+  color:var(--muted);
+  word-break:keep-all;
+}
+.branch-brand-guard b{color:var(--forest-deep);font-weight:700}
+
+/* 협약 후 실운영으로 바뀌면 예시용 안내는 감춥니다. */
+.is-live .demo-only{display:none}
+
+/* 없는 지역 코드 */
+.branch-missing{
+  padding:clamp(64px,9vw,120px) 0;
+  text-align:center;
+}
+.branch-missing-tag{
+  display:inline-block;
+  padding:4px 12px;
+  border-radius:999px;
+  background:rgba(22,43,77,.07);
+  color:var(--navy,#162B4D);
+  font-size:.7rem;
+  font-weight:700;
+  letter-spacing:.06em;
+}
+.branch-missing h1{
+  margin:16px 0 12px;
+  font-family:var(--serif);
+  font-size:clamp(1.5rem,2.6vw,2rem);
+  font-weight:500;
+  color:var(--ink);
+  letter-spacing:-.02em;
+}
+.branch-missing p{
+  max-width:36em;
+  margin-inline:auto;
+  font-size:.9rem;
+  line-height:1.9;
+  color:var(--muted);
+  word-break:keep-all;
+}
+.branch-missing-actions{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:10px;
+  margin-top:24px;
+}
+
 /* ── 인쇄 ─────────────────────────────────────────────── */
 @media print{
   .demo-bar,.branch-nav,.branch-hero-actions,.consult-actions,.branch-contact-actions{display:none}

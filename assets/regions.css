@@ -1,0 +1,186 @@
+/* ============================================================
+   참인재미래교육협회 — 본점 홈페이지 「전국 지역본부 미리보기」
+   index.html #regions 전용 (2026-11-29)
+   서울 25개 자치구 · 경기 10개 권역 · 부산 8개 권역
+   ============================================================ */
+
+#regions{ --tone:var(--sage-tint); }
+
+.region-board{
+  position:relative;
+  padding:clamp(18px,2.4vw,28px);
+  border-radius:var(--radius,22px);
+  background:var(--paper-solid,#FAF7F2);
+  border:1px solid var(--hairline);
+  box-shadow:var(--shadow-sm);
+}
+
+/* ── 지역 탭 ──────────────────────────────────────────── */
+.region-tabs{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  padding:5px;
+  border-radius:999px;
+  background:rgba(239,232,220,.78);
+  border:1px solid var(--hairline-soft);
+}
+.region-tab{
+  flex:1 1 auto;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-width:0;
+  padding:10px 18px;
+  border:0;
+  border-radius:999px;
+  background:transparent;
+  color:var(--muted);
+  font-family:var(--sans);
+  font-size:.895rem;
+  font-weight:600;
+  letter-spacing:-.01em;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:background .25s var(--ease),color .25s var(--ease),box-shadow .25s var(--ease);
+}
+.region-tab span{
+  font-size:.72rem;
+  font-weight:500;
+  color:#8B847B;
+  letter-spacing:0;
+}
+.region-tab:hover{color:var(--forest-deep);background:rgba(250,247,242,.6)}
+.region-tab.is-active{
+  background:var(--paper-solid,#FAF7F2);
+  color:var(--forest-deep);
+  box-shadow:0 1px 2px rgba(44,42,41,.05),0 10px 22px -18px rgba(44,42,41,.5);
+}
+.region-tab.is-active span{color:var(--terra-ink)}
+.region-tab:focus-visible{outline:2px solid var(--terra);outline-offset:2px}
+
+/* ── 지역 패널 ────────────────────────────────────────── */
+.region-panel{padding-top:clamp(16px,2.2vw,24px)}
+.region-panel[hidden]{display:none}
+.region-note{
+  font-size:.855rem;
+  line-height:1.85;
+  color:var(--muted);
+  word-break:keep-all;
+}
+.region-note b{color:var(--ink);font-weight:600}
+
+.region-chips{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(138px,1fr));
+  gap:8px;
+  margin-top:14px;
+}
+.region-chip{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  min-height:46px;
+  padding:10px 13px;
+  border-radius:10px;
+  border:1px solid var(--hairline);
+  background:#FFFFFF;
+  color:var(--ink);
+  font-size:.885rem;
+  font-weight:600;
+  letter-spacing:-.01em;
+  text-decoration:none;
+  word-break:keep-all;
+  transition:border-color .22s var(--ease),background .22s var(--ease),transform .22s var(--ease),box-shadow .22s var(--ease);
+}
+.region-chip:hover{
+  border-color:rgba(72,100,86,.5);
+  background:var(--cream-3);
+  transform:translateY(-1px);
+  box-shadow:0 12px 22px -20px rgba(44,42,41,.5);
+}
+.region-chip em{
+  flex:none;
+  padding:2px 8px;
+  border-radius:999px;
+  background:rgba(198,125,83,.14);
+  color:var(--terra-ink);
+  font-size:.645rem;
+  font-style:normal;
+  font-weight:700;
+  letter-spacing:.01em;
+  white-space:nowrap;
+}
+.region-chip--home em{background:rgba(72,100,86,.12);color:var(--forest-deep)}
+
+/* ── 아래쪽 안내 ──────────────────────────────────────── */
+.region-foot{
+  margin-top:clamp(18px,2.4vw,26px);
+  padding-top:clamp(16px,2vw,22px);
+  border-top:1px solid var(--hairline-soft);
+  display:grid;
+  gap:12px;
+}
+.region-foot-text{
+  font-size:.845rem;
+  line-height:1.85;
+  color:var(--muted);
+  word-break:keep-all;
+}
+.region-foot-text b{color:var(--ink);font-weight:600}
+
+.region-guard{
+  padding:14px 17px;
+  border-radius:10px;
+  background:#F6F7F4;
+  border:1px solid var(--hairline);
+  border-left:3px solid var(--forest);
+  font-size:.815rem;
+  line-height:1.85;
+  color:var(--muted);
+  word-break:keep-all;
+}
+.region-guard b{color:var(--forest-deep);font-weight:700}
+
+.region-foot-link{font-size:.86rem}
+.region-foot-link a{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  color:var(--forest);
+  font-weight:600;
+  text-decoration:none;
+  border-bottom:1px solid rgba(72,100,86,.28);
+  padding-bottom:2px;
+}
+.region-foot-link a:hover{color:var(--terra-ink);border-color:rgba(150,82,47,.45)}
+.region-foot-link svg{width:14px;height:14px;transition:transform .3s var(--ease)}
+.region-foot-link a:hover svg{transform:translateX(3px)}
+
+/* ── 좁은 화면 ────────────────────────────────────────── */
+@media (max-width:720px){
+  .region-tabs{
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    border-radius:16px;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  .region-tabs::-webkit-scrollbar{display:none}
+  .region-tab{padding:9px 14px;font-size:.85rem;flex:0 0 auto}
+  .region-chips{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:7px}
+  .region-chip{padding:9px 11px;font-size:.845rem;min-height:44px}
+  .region-chip em{font-size:.6rem;padding:2px 6px}
+}
+@media (max-width:400px){
+  .region-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* ── 인쇄 ─────────────────────────────────────────────── */
+@media print{
+  .region-tabs,.region-guard{display:none}
+  .region-panel[hidden]{display:block}
+  .region-chip{border-color:#D8D2C8}
+}

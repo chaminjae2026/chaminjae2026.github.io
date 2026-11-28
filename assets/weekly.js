@@ -29,6 +29,36 @@
     }
   };
 
+  /* 전국 지역본부 예시 미리보기 — branch/?id=gangnam 의 ‘주간 변화 설문’은
+     weekly.html?branch=demo&region=gangnam 으로 들어옵니다.
+     지역 이름은 assets/branch.js 의 BRANCH_REGISTRY 한 곳에서만 가져오고,
+     예시 화면이므로 실제 전송은 하지 않습니다. */
+  function demoBranch(key) {
+    var reg = window.BRANCH_REGISTRY || {};
+    var b = reg[key] || null;
+    var label = b ? b.label : '지역';
+    return {
+      key: key || 'demo',
+      name: b ? label + ' 지역본부' : '지역본부',
+      org: b ? (b.org || '') : '',
+      email: b ? (b.email || '') : '',
+      page: 'branch/?id=' + encodeURIComponent(key || ''),
+      demo: true,
+      line: label + ' 아이들의 이번 주를 3분으로 남겨 주세요. 실제 운영에서는 ' +
+        (b ? label + ' 지역본부 선생님이' : '지역본부 담당 선생님이') +
+        ' 이 기록으로 다음 주를 준비합니다.'
+    };
+  }
+  var DEMO_REGION = (function () {
+    try {
+      var q = new URLSearchParams(location.search);
+      var key = (q.get('branch') || '').trim().toLowerCase();
+      var region = (q.get('region') || '').trim().toLowerCase();
+      if (key === 'demo' || (!key && region)) return region || key;
+      return null;
+    } catch (e) { return null; }
+  })();
+
   var WEEK_THEMES = {
     1: '초기 적응과 기분',
     2: '작은 변화 포착',
@@ -159,7 +189,11 @@
   }
 
   var BRANCH_KEY = (params.get('branch') || '').trim().toLowerCase();
-  var BRANCH = BRANCHES[BRANCH_KEY] || (person && person.branch ? BRANCHES[person.branch] : null) || null;
+  var BRANCH = DEMO_REGION !== null
+    ? demoBranch(DEMO_REGION)
+    : (BRANCHES[BRANCH_KEY] || (person && person.branch ? BRANCHES[person.branch] : null) || null);
+  /* 지역본부 예시 미리보기에서는 별칭 ‘예시’로 화면을 열어 둡니다. */
+  if (!person && BRANCH && BRANCH.demo) person = { alias: '예시', honorific: '어머님' };
   var answers = {};
   var memo = '';
   var lastPayload = null;
@@ -391,7 +425,8 @@
       '</div>' +
       '<p class="wk-done-note">' + week + '주차 · ' + WEEK_THEMES[week] +
         (BRANCH
-          ? ' · 예시 화면입니다. 실제 운영에서는 ' + BRANCH.name + ' 원장님 메일(예시 ' + BRANCH.email + ')로 전달됩니다.'
+          ? ' · 예시 화면입니다. 실제 운영에서는 ' + BRANCH.name +
+            (BRANCH.email ? ' 원장님 메일(예시 ' + BRANCH.email + ')' : ' 본부장님 메일(협약 시 연결)') + '로 전달됩니다.'
           : (ok ? ' · 협회로 전달되었습니다.' : ' · 전송이 지연되고 있습니다. 아래 버튼으로 다시 보내 주세요.')) + '</p>' +
       '<div class="wk-done-actions">' +
         ((ok || BRANCH) ? '' : '<button type="button" class="wk-btn wk-btn--primary" id="wk-retry">다시 보내기</button>') +
@@ -453,29 +488,36 @@
   /* 지역본부 예시 화면 — 띠와 안내 문구를 지역 것으로 바꿉니다. */
   function paintBranch() {
     if (!BRANCH) return;
+    var title = BRANCH.name + (BRANCH.org ? ' × ' + BRANCH.org : '');
+    var mailWhere = BRANCH.email
+      ? BRANCH.name + ' 원장님 메일(예시 <b>' + BRANCH.email + '</b>)'
+      : '지역본부 본부장님 메일(협약 시 연결)';
     var bar = $('#wk-branch');
     if (bar) {
       var t = $('#wk-branch-text');
       if (t) {
-        t.innerHTML = '<b>' + escHtml(person.alias) + ' · ' + BRANCH.name + ' × ' + BRANCH.org + '</b> 예시 화면입니다. 실제 운영에서는 기록이 협회 메일과 함께 ' +
-          BRANCH.name + ' 원장님 메일(예시 <b>' + BRANCH.email + '</b>)로 전달됩니다. 지금은 아무것도 전송되지 않습니다.';
+        t.innerHTML = '<b>' + escHtml(person.alias) + ' · ' + title + '</b> 예시 화면입니다. 실제 운영에서는 기록이 협회 메일과 함께 ' +
+          mailWhere + '로 전달됩니다. 지금은 아무것도 전송되지 않습니다.';
       }
       var l = $('#wk-branch-link');
-      if (l) l.href = BRANCH.page;
+      if (l) {
+        l.href = BRANCH.page;
+        l.textContent = BRANCH.name + ' 페이지';
+      }
       bar.hidden = false;
     }
     var line = $('#wk-branch-line');
     if (line) {
-      line.innerHTML = '<strong>' + BRANCH.name + ' · ' + BRANCH.org + '</strong> — ' + BRANCH.line;
+      line.innerHTML = '<strong>' + title + '</strong> — ' + BRANCH.line;
       line.hidden = false;
     }
     var note = $('.wk-note');
     if (note) {
       note.innerHTML = '<strong>이름은 별칭으로만 표시됩니다.</strong> 실제 이름과 연락처는 이 화면과 링크에 담기지 않으며, 남겨 주신 기록은 ' +
-        BRANCH.name + ' 원장님과 담당 선생님께 전달되어 상담 준비에만 쓰입니다.';
+        (BRANCH.org ? BRANCH.name + ' 원장님' : '지역본부 본부장님') + '과 담당 선생님께 전달되어 상담 준비에만 쓰입니다.';
     }
     var eb = $('.wk-eyebrow');
-    if (eb) eb.textContent = 'CHAMINJAE × ' + BRANCH.org + ' · ' + BRANCH.name + ' 주간 기록';
+    if (eb) eb.textContent = 'CHAMINJAE · ' + BRANCH.name + ' 주간 기록';
     var fine = $('.wk-fine');
     if (fine) fine.textContent = '이 화면은 예시입니다. 실제 운영에서는 기록이 원장님과 담당 선생님께 한 번 전달되며, 별도 서버에 저장되지 않습니다.';
     document.title = BRANCH.name + ' · ' + document.title;

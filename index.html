@@ -32,6 +32,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700;800;900&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/regions.css?v=20261129a">
 <noscript><style>.reveal{opacity:1 !important;transform:none !important}</style></noscript>
 <noscript><style>.reveal{opacity:1;transform:none;transition:none}</style></noscript>
 </head>
@@ -1594,6 +1595,109 @@
   </section>
 
   <!-- ── 06 공인 협력 기관 ────────────────────────────────── -->
+  <!-- ── 지역본부 미리보기 (서울 · 경기 · 부산) ──────────────── -->
+  <section class="section" id="regions">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <p class="section-label">지역본부 미리보기</p>
+          <h2 class="section-title">전국 지역본부 미리보기</h2>
+        </div>
+        <p class="section-lead">
+          예비 협력기관과 본부장님께 보여 드리는 지역본부 예시입니다. 정식 협약 시 기관명·본부장 성함·이메일
+          하나만 등록하면 같은 날 전용 페이지가 열립니다.
+        </p>
+      </div>
+
+      <div class="region-board reveal">
+        <div class="region-tabs" role="tablist" aria-label="지역 선택">
+          <button class="region-tab is-active" type="button" role="tab" id="region-tab-seoul" data-region="seoul" aria-selected="true" aria-controls="region-seoul" tabindex="0">서울지역 <span>25개 자치구</span></button>
+          <button class="region-tab" type="button" role="tab" id="region-tab-gyeonggi" data-region="gyeonggi" aria-selected="false" aria-controls="region-gyeonggi" tabindex="-1">경기지역 <span>10개 권역</span></button>
+          <button class="region-tab" type="button" role="tab" id="region-tab-busan" data-region="busan" aria-selected="false" aria-controls="region-busan" tabindex="-1">부산지역 <span>8개 권역</span></button>
+        </div>
+
+        <div class="region-panels">
+          <div class="region-panel" id="region-seoul" role="tabpanel" aria-labelledby="region-tab-seoul" data-region="seoul">
+            <p class="region-note">서울 25개 자치구 — <b>협회 본부가 있는 중랑구</b>를 비롯해 구마다 하나의 지역본부가 서는 것을 목표로 합니다.</p>
+            <ul class="region-chips">
+              <li><a class="region-chip" href="branch/?id=gangnam">강남구</a></li>
+              <li><a class="region-chip" href="branch/?id=gangdong">강동구</a></li>
+              <li><a class="region-chip" href="branch/?id=gangbuk">강북구</a></li>
+              <li><a class="region-chip" href="branch/?id=gangseo">강서구</a></li>
+              <li><a class="region-chip" href="gwanak/"><span>관악구</span><em>쏘윌아이 예시</em></a></li>
+              <li><a class="region-chip" href="branch/?id=gwangjin">광진구</a></li>
+              <li><a class="region-chip" href="branch/?id=guro">구로구</a></li>
+              <li><a class="region-chip" href="branch/?id=geumcheon">금천구</a></li>
+              <li><a class="region-chip" href="branch/?id=nowon">노원구</a></li>
+              <li><a class="region-chip" href="branch/?id=dobong">도봉구</a></li>
+              <li><a class="region-chip" href="branch/?id=dongdaemun">동대문구</a></li>
+              <li><a class="region-chip" href="branch/?id=dongjak">동작구</a></li>
+              <li><a class="region-chip" href="branch/?id=mapo">마포구</a></li>
+              <li><a class="region-chip" href="branch/?id=seodaemun">서대문구</a></li>
+              <li><a class="region-chip" href="branch/?id=seocho">서초구</a></li>
+              <li><a class="region-chip" href="branch/?id=seongdong">성동구</a></li>
+              <li><a class="region-chip" href="branch/?id=seongbuk">성북구</a></li>
+              <li><a class="region-chip" href="branch/?id=songpa">송파구</a></li>
+              <li><a class="region-chip" href="branch/?id=yangcheon">양천구</a></li>
+              <li><a class="region-chip" href="branch/?id=yeongdeungpo">영등포구</a></li>
+              <li><a class="region-chip" href="branch/?id=yongsan">용산구</a></li>
+              <li><a class="region-chip" href="branch/?id=eunpyeong">은평구</a></li>
+              <li><a class="region-chip" href="branch/?id=jongno">종로구</a></li>
+              <li><a class="region-chip" href="branch/?id=junggu">중구</a></li>
+              <li><a class="region-chip region-chip--home" href="branch/?id=jungnang"><span>중랑구</span><em>협회 본부</em></a></li>
+            </ul>
+          </div>
+
+          <div class="region-panel" id="region-gyeonggi" role="tabpanel" aria-labelledby="region-tab-gyeonggi" data-region="gyeonggi" hidden>
+            <p class="region-note">경기 10개 대표 권역 — 생활권이 넓은 만큼, 아이와 가정이 오가기 쉬운 권역부터 지역본부를 엽니다.</p>
+            <ul class="region-chips">
+              <li><a class="region-chip" href="branch/?id=suwon">수원</a></li>
+              <li><a class="region-chip" href="branch/?id=seongnam">성남·분당</a></li>
+              <li><a class="region-chip" href="branch/?id=yongin">용인</a></li>
+              <li><a class="region-chip" href="branch/?id=goyang">고양·일산</a></li>
+              <li><a class="region-chip" href="branch/?id=bucheon">부천</a></li>
+              <li><a class="region-chip" href="branch/?id=anyang">안양</a></li>
+              <li><a class="region-chip" href="branch/?id=hwaseong">화성·동탄</a></li>
+              <li><a class="region-chip" href="branch/?id=namyangju">남양주</a></li>
+              <li><a class="region-chip" href="branch/?id=pyeongtaek">평택</a></li>
+              <li><a class="region-chip" href="branch/?id=uijeongbu">의정부</a></li>
+            </ul>
+          </div>
+
+          <div class="region-panel" id="region-busan" role="tabpanel" aria-labelledby="region-tab-busan" data-region="busan" hidden>
+            <p class="region-note">부산 8개 권역 — <b>최금옥 부산본부장님</b>이 부산·영남권 지역 사업을 총괄하며, 그 아래에서 지역본부가 아이와 가정을 만납니다.</p>
+            <ul class="region-chips">
+              <li><a class="region-chip" href="branch/?id=haeundae">해운대구</a></li>
+              <li><a class="region-chip" href="branch/?id=suyeong">수영구</a></li>
+              <li><a class="region-chip" href="branch/?id=dongnae">동래구</a></li>
+              <li><a class="region-chip" href="branch/?id=busanjin">부산진구</a></li>
+              <li><a class="region-chip" href="branch/?id=namgu">남구</a></li>
+              <li><a class="region-chip" href="branch/?id=yeonje">연제구</a></li>
+              <li><a class="region-chip" href="branch/?id=saha">사하구</a></li>
+              <li><a class="region-chip" href="branch/?id=bukgu">북구</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="region-foot">
+          <p class="region-foot-text">
+            지역 이름을 누르면 그 지역의 <b>지역본부 예시 페이지</b>가 열립니다. 관악구는 이미 만든
+            쏘윌아이 예시 페이지로 연결되고, 예시 화면에서는 상담·설문 모두 <b>실제로 전송되지 않습니다.</b>
+          </p>
+          <div class="region-guard">
+            <b>브랜드 운영 원칙</b> — 홈페이지 디자인·컨셉·공통 문구 수정 권한은 <b>협회 본부(회장)</b>에게만 있으며,
+            지역본부는 정식 협약 시 <b>기관명·본부장 성함·이메일</b>만 연결해 일관된 브랜드로 운영됩니다.
+          </div>
+          <p class="region-foot-link">
+            <a href="branch/?id=gangnam">강남구 지역본부 예시 열기
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="partners">
     <div class="wrap">
       <div class="section-head reveal">
@@ -2331,6 +2435,7 @@
       <a href="#join">가입하기</a>
       <a href="#membership">회원 안내</a>
       <a href="#support">후원 안내</a>
+      <a href="#regions">지역본부</a>
       <a href="#contact">문의</a>
     </nav>
 
@@ -2363,5 +2468,6 @@
 
 <script src="assets/app.js" defer></script>
 <script src="assets/sos.js?v=20261129b" defer></script>
+<script src="assets/regions.js?v=20261129a" defer></script>
 </body>
 </html>
