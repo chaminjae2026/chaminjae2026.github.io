@@ -187,25 +187,21 @@
     "label": "협회 조직도",
     "title": "한 사람의 마음을 세우는 사람들",
     "lead": "회장과 총괄이사를 중심으로 지역본부와 전문강사진이 한 방향을 바라봅니다. 지역본부와 지역별 협업기관은 정관 제3조에 따라 권역별로 계속 넓혀 갑니다.",
+    "chair": {
+      "label": "협회 대표",
+      "name": "최금란",
+      "role": "회장",
+      "desc": "협회 대표 · 제반 사무 총괄",
+      "quote": "“기술이 앞서갈수록, 결국 최고의 가치는 언제나 사람입니다.”",
+      "message": "아이가 흔들릴 때 손을 잡아줄 수 있는 단단한 어른들이 모이는 자리를 만들겠습니다. 학부모와 교육자, 지역 기관이 함께 걷는 협회의 문은 언제나 열려 있습니다.",
+      "photo": "assets/org-chair-portrait.jpg",
+      "photoWebp": "assets/org-chair-portrait.webp",
+      "photoAlt": "최금란 회장 프로필 사진"
+    },
     "note": "지역본부·전문강사진·협업기관은 이사회 의결과 내부 규정에 따라 순차적으로 위촉·확장됩니다.",
     "linkLabel": "지역별 협업기관 함께하기",
     "linkHref": "#partners",
     "levels": [
-      {
-        "id": "chair",
-        "label": "대표",
-        "layout": "single",
-        "members": [
-          {
-            "role": "회장",
-            "name": "최금란",
-            "desc": "협회 대표 · 제반 사무 총괄",
-            "photo": "assets/org-chair-choi.jpg",
-            "photoWebp": "assets/org-chair-choi.webp",
-            "accent": true
-          }
-        ]
-      },
       {
         "id": "director",
         "label": "총괄",
