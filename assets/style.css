@@ -4820,6 +4820,7 @@ a.contact-item:hover{background:rgba(255,255,255,.5)}
   line-height:1.65;
   color:var(--muted);
 }
+.sos-widget-note--alert{color:#A85F36;font-weight:500}
 .sos-tabs{
   display:flex;
   flex-wrap:wrap;
@@ -4899,7 +4900,11 @@ a.contact-item:hover{background:rgba(255,255,255,.5)}
   margin-top:7px;
 }
 .sos-slot{
-  padding:9px 6px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:1px;
+  padding:8px 6px;
   border-radius:11px;
   border:1px solid rgba(59,82,73,.16);
   background:#FFFDFA;
@@ -4911,6 +4916,8 @@ a.contact-item:hover{background:rgba(255,255,255,.5)}
   font-variant-numeric:tabular-nums;
   transition:background .25s, color .25s, border-color .25s, box-shadow .25s, transform .25s;
 }
+.sos-slot-time{font-size:.84rem;font-weight:500;line-height:1.25;font-variant-numeric:tabular-nums}
+.sos-slot-state{font-size:.64rem;letter-spacing:.02em;line-height:1.2;color:#A98A72}
 .sos-slot:hover{border-color:rgba(198,125,83,.55);background:#FFF7EF;transform:translateY(-1px)}
 .sos-slot.is-active{
   background:var(--forest);
@@ -4918,6 +4925,16 @@ a.contact-item:hover{background:rgba(255,255,255,.5)}
   color:#FBF8F2;
   box-shadow:0 10px 20px -16px rgba(59,82,73,.85);
 }
+.sos-slot.is-closed{
+  background:#F4F1EB;
+  border-color:rgba(59,82,73,.09);
+  color:#B0A79C;
+  cursor:not-allowed;
+  box-shadow:none;
+}
+.sos-slot.is-closed:hover{background:#F4F1EB;border-color:rgba(59,82,73,.09);transform:none}
+.sos-slot.is-closed .sos-slot-time{color:#B0A79C;text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:rgba(176,167,156,.7)}
+.sos-slot.is-closed .sos-slot-state{color:#B98E75}
 .sos-summary{
   margin-top:16px;
   padding:11px 14px;

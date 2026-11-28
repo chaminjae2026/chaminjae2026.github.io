@@ -1,45 +1,56 @@
 /* ============================================================
    참인재미래교육협회 — SOS 상담 박스
    협회 상담 가능 시간(날짜·시간 슬롯)을 고객이 직접 확인하는 위젯.
-   학원(CLS에듀케이션) 상담 시간을 피한 협회 상담 시간만 안내합니다.
+
+   · 학원(CLS에듀케이션) 상담 일정과 연동해 비어 있는 시간만 '가능'으로 표시합니다.
+   · 이미 예약이 찼거나 열 수 없는 시간은 연한 회색 '마감' 버튼으로 보여 줍니다.
+   · 오늘 날짜는 지금부터 3시간(180분) 뒤 시간부터 예약할 수 있습니다.
    ============================================================ */
 (function () {
   'use strict';
 
   var LINK = 'https://naver.me/5ulChSaK';
   var WEEKDAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
-  var HOURS_NOTE = 'CLS에듀케이션학원 상담 시간(평일 11:30~21:00 · 토 14:00~17:00)을 피해 협회 상담 가능 시간으로 안내드립니다.';
+  var HOURS_NOTE = 'CLS에듀케이션학원 상담 일정과 연동해 비어 있는 협회 상담 가능 시간만 표시됩니다.';
 
-  /* 열려 있는 협회 상담 시간 — 학원 네이버 예약 시간(평일 11:30~21:00 · 토 14:00~17:00) 제외 */
-  var SCHEDULE = {
-    weekday: {
-      name: '평일',
-      groups: [
-        { label: '오전 상담 (대면·전화)', times: ['09:30', '10:00', '10:30', '11:00'] },
-        { label: '야간 전화 상담', times: ['21:30'] }
-      ]
-    },
-    saturday: {
-      name: '토요일',
-      groups: [
-        { label: '오전·점심 상담', times: ['10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '13:00'] },
-        { label: '저녁 상담', times: ['17:30', '18:00', '18:30'] }
-      ]
-    }
+  /* 협회 상담 운영 시간 — 30분 단위 */
+  var HOURS = {
+    weekday: { label: '평일', start: '10:00', end: '19:00' },
+    saturday: { label: '토요일', start: '10:00', end: '17:00' }
   };
 
-  var HORIZON_DAYS = 21;                     /* 오늘부터 3주 안에서 고릅니다 */
+  /* 고정 제외 시간 — 학원 정규 수업·예약으로 협회 상담을 열 수 없는 시간 (요일: 0=일 … 6=토) */
+  var FIXED_BLOCKED = {
+    2: ['15:30', '16:00'],   /* 화요일 */
+    3: ['14:30', '15:00'],   /* 수요일 */
+    4: ['15:30', '16:00'],   /* 목요일 */
+    5: ['14:30', '15:00']    /* 금요일 */
+  };
+
+  /* 날짜별 예약(마감) 슬롯 — 학원 네이버 예약과 동기화할 때 이 객체에 날짜별로 넣고 빼면 됩니다.
+     예) '2026-12-03': ['10:00', '14:30'] */
+  var BOOKED_SLOTS = {
+    /* 'YYYY-MM-DD': ['HH:MM', ...] */
+  };
+
+  var LEAD_MINUTES = 180;      /* 오늘 예약은 지금부터 3시간 뒤 시간부터 */
+  var HORIZON_DAYS = 21;       /* 오늘부터 3주 안에서 고릅니다 */
   var MAX_DATES = { weekday: 6, saturday: 3 };
+  var STEP = 30;
 
   /* ── 작은 도우미 ──────────────────────────────────────── */
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
-  function minutesOf(time) {
+  function toMinutes(time) {
     var p = String(time).split(':');
     return Number(p[0]) * 60 + Number(p[1]);
+  }
+  function toTime(minutes) {
+    return pad2(Math.floor(minutes / 60)) + ':' + pad2(minutes % 60);
   }
   function startOfDay(date) {
     return new Date(date.getFullYear(), date.getMonth(), date.getDate());
   }
+  function isSameDay(a, b) { return dateKey(a) === dateKey(b); }
   function typeOfDate(date) {
     var w = date.getDay();
     if (w === 6) return 'saturday';
@@ -49,27 +60,37 @@
   function dateKey(date) {
     return date.getFullYear() + '-' + pad2(date.getMonth() + 1) + '-' + pad2(date.getDate());
   }
-  function dateLabel(date) {
-    return (date.getMonth() + 1) + '월 ' + date.getDate() + '일 (' + WEEKDAY_NAMES[date.getDay()] + ')';
-  }
+  function weekdayLong(date) { return WEEKDAY_NAMES[date.getDay()] + '요일'; }
   function dateLabelLong(date) {
-    return date.getFullYear() + '년 ' + (date.getMonth() + 1) + '월 ' + date.getDate() + '일 ' +
-      WEEKDAY_NAMES[date.getDay()] + '요일';
+    return date.getFullYear() + '년 ' + (date.getMonth() + 1) + '월 ' + date.getDate() + '일 ' + weekdayLong(date);
   }
 
-  /* 오늘 날짜라면 이미 지난 시간대는 빼고, 남은 시간대만 돌려줍니다. */
-  function groupsFor(date, type) {
-    var now = new Date();
-    var isToday = date.getTime() === startOfDay(now).getTime();
-    var nowMin = now.getHours() * 60 + now.getMinutes();
-    var out = [];
-    SCHEDULE[type].groups.forEach(function (group) {
-      var times = group.times.filter(function (time) {
-        return !isToday || minutesOf(time) > nowMin;
-      });
-      if (times.length) out.push({ label: group.label, times: times });
-    });
-    return out;
+  var slotCache = {};
+  function slotsOf(type) {
+    if (slotCache[type]) return slotCache[type];
+    var list = [];
+    for (var m = toMinutes(HOURS[type].start); m <= toMinutes(HOURS[type].end); m += STEP) {
+      list.push(toTime(m));
+    }
+    slotCache[type] = list;
+    return list;
+  }
+
+  /* 슬롯 상태: 'open' 가능 / 'booked' 예약 마감 / 'blocked' 고정 제외 / 'past' 이미 지난 시간 */
+  function slotState(date, type, time) {
+    var key = dateKey(date);
+    if ((BOOKED_SLOTS[key] || []).indexOf(time) >= 0) return 'booked';
+    if ((FIXED_BLOCKED[date.getDay()] || []).indexOf(time) >= 0) return 'blocked';
+    if (isSameDay(date, new Date())) {
+      var now = new Date();
+      var limit = now.getHours() * 60 + now.getMinutes() + LEAD_MINUTES;
+      if (toMinutes(time) < limit) return 'past';
+    }
+    return 'open';
+  }
+
+  function openSlots(date, type) {
+    return slotsOf(type).filter(function (time) { return slotState(date, type, time) === 'open'; });
   }
 
   /* ── 날짜 목록 만들기 ──────────────────────────────────── */
@@ -80,8 +101,9 @@
       var d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
       var type = typeOfDate(d);
       if (!type) continue;
-      if (!groupsFor(d, type).length) continue;      /* 오늘 남은 시간이 없으면 건너뜀 */
       if (list[type].length >= MAX_DATES[type]) continue;
+      /* 오늘은 남은 시간이 없어도 넣어 두고, '마감' 안내를 보여 줍니다. */
+      if (!isSameDay(d, today) && !openSlots(d, type).length) continue;
       list[type].push(d);
     }
     return list;
@@ -100,15 +122,17 @@
     var dates = buildDates();
     var state = { type: 'weekday', date: null, time: null };
 
-    /* 오늘 요일의 남은 시간이 있으면 그 요일부터 보여 줍니다. */
-    var todayType = typeOfDate(new Date());
-    if (todayType && dates[todayType].length && dateKey(dates[todayType][0]) === dateKey(new Date())) {
-      state.type = todayType;
-    }
+    /* 오늘 요일에 열린 시간이 있으면 그 요일부터 보여 줍니다. */
+    var today = new Date();
+    var todayType = typeOfDate(today);
+    if (todayType && openSlots(today, todayType).length) state.type = todayType;
     if (!dates[state.type].length) {
       state.type = dates.weekday.length ? 'weekday' : (dates.saturday.length ? 'saturday' : null);
     }
-    if (state.type) state.date = dates[state.type][0] || null;
+    if (state.type) {
+      state.date = dates[state.type].filter(function (d) { return openSlots(d, state.type).length; })[0] ||
+        dates[state.type][0] || null;
+    }
 
     function syncTabs() {
       Array.prototype.forEach.call(tabs, function (tab) {
@@ -123,7 +147,7 @@
       var set = !!(state.date && state.time);
       applyLink.setAttribute('href', LINK);
       applyLink.setAttribute('aria-label', set
-        ? '선택한 시간(' + dateLabel(state.date) + ' ' + state.time + ')으로 SOS 상담 신청서 열기 (새 창)'
+        ? '선택한 시간(' + dateLabelLong(state.date) + ' ' + state.time + ')으로 SOS 상담 신청서 열기 (새 창)'
         : 'SOS 상담 신청서 열기 (새 창)');
       var text = applyLink.firstChild;
       if (text && text.nodeType === 3) {
@@ -137,10 +161,10 @@
       if (set) {
         summaryEl.innerHTML = '<strong>' + dateLabelLong(state.date) + ' ' + state.time + '</strong> ' +
           '<span>선택하신 일시는 협회 상담 희망 일시로 접수됩니다. 신청서의 희망 시간 항목에 함께 적어 주세요.</span>';
+      } else if (state.date) {
+        summaryEl.textContent = dateLabelLong(state.date) + '을 골랐습니다. 이어서 상담 시간을 선택해 주세요.';
       } else {
-        summaryEl.textContent = state.date
-          ? dateLabelLong(state.date) + '을 골랐습니다. 이어서 상담 시간을 선택해 주세요.'
-          : '날짜와 시간을 선택하시면 희망 일시가 여기에 정리됩니다.';
+        summaryEl.textContent = '날짜와 시간을 선택하시면 희망 일시가 여기에 정리됩니다.';
       }
       if (copyBtn) {
         copyBtn.disabled = !set;
@@ -157,7 +181,7 @@
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'sos-date';
-        var active = state.date && dateKey(date) === dateKey(state.date);
+        var active = state.date && isSameDay(date, state.date);
         if (active) btn.classList.add('is-active');
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
         btn.setAttribute('data-date', dateKey(date));
@@ -167,8 +191,7 @@
         md.textContent = (date.getMonth() + 1) + '.' + date.getDate();
         var wd = document.createElement('span');
         wd.className = 'sos-date-wd';
-        wd.textContent = '(' + WEEKDAY_NAMES[date.getDay()] + ')' +
-          (dateKey(date) === dateKey(new Date()) ? ' 오늘' : '');
+        wd.textContent = '(' + WEEKDAY_NAMES[date.getDay()] + ')' + (isSameDay(date, new Date()) ? ' 오늘' : '');
         btn.appendChild(md);
         btn.appendChild(wd);
         btn.addEventListener('click', function () {
@@ -185,21 +208,25 @@
     function renderSlots() {
       slotsEl.innerHTML = '';
       if (!state.date) return;
-      var groups = groupsFor(state.date, state.type);
-      groups.forEach(function (group) {
-        var wrap = document.createElement('div');
-        wrap.className = 'sos-slot-group';
-        var label = document.createElement('span');
-        label.className = 'sos-slot-label';
-        label.textContent = group.label;
-        var grid = document.createElement('div');
-        grid.className = 'sos-slot-grid';
-        group.times.forEach(function (time) {
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'sos-slot';
-          btn.textContent = time;
-          btn.setAttribute('data-time', time);
+      var grid = document.createElement('div');
+      grid.className = 'sos-slot-grid';
+      var anyOpen = false;
+
+      slotsOf(state.type).forEach(function (time) {
+        var st = slotState(state.date, state.type, time);
+        if (st === 'past') return;            /* 이미 지난 시간은 보여 주지 않습니다 */
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sos-slot';
+        btn.setAttribute('data-time', time);
+
+        var timeEl = document.createElement('span');
+        timeEl.className = 'sos-slot-time';
+        timeEl.textContent = time;
+        btn.appendChild(timeEl);
+
+        if (st === 'open') {
+          anyOpen = true;
           var active = state.time === time;
           if (active) btn.classList.add('is-active');
           btn.setAttribute('aria-pressed', active ? 'true' : 'false');
@@ -208,17 +235,30 @@
             renderSlots();
             renderSummary();
           });
-          grid.appendChild(btn);
-        });
-        wrap.appendChild(label);
-        wrap.appendChild(grid);
-        slotsEl.appendChild(wrap);
+        } else {
+          btn.classList.add('is-closed');
+          btn.disabled = true;
+          btn.setAttribute('aria-disabled', 'true');
+          btn.setAttribute('title', st === 'booked'
+            ? time + ' — 이미 예약이 찬 시간입니다'
+            : time + ' — 학원 상담 일정으로 열 수 없는 시간입니다');
+          var stateEl = document.createElement('span');
+          stateEl.className = 'sos-slot-state';
+          stateEl.textContent = '마감';
+          btn.appendChild(stateEl);
+        }
+        grid.appendChild(btn);
       });
-      if (!groups.length) {
-        var empty = document.createElement('p');
-        empty.className = 'sos-widget-note';
-        empty.textContent = '이 날은 남은 상담 시간이 없습니다. 다음 날짜를 골라 주세요.';
-        slotsEl.appendChild(empty);
+
+      slotsEl.appendChild(grid);
+
+      if (!anyOpen) {
+        var msg = document.createElement('p');
+        msg.className = 'sos-widget-note sos-widget-note--alert';
+        msg.textContent = isSameDay(state.date, new Date())
+          ? '오늘 예약은 최소 3시간 전까지 가능해 마감되었습니다. 내일 이후 날짜를 선택해 주세요.'
+          : '이 날은 남은 상담 시간이 없습니다. 다른 날짜를 골라 주세요.';
+        slotsEl.appendChild(msg);
       }
     }
 
@@ -228,7 +268,7 @@
         if (!type || type === state.type) return;
         if (!dates[type].length) return;
         state.type = type;
-        state.date = dates[type][0];
+        state.date = dates[type].filter(function (d) { return openSlots(d, type).length; })[0] || dates[type][0];
         state.time = null;
         syncTabs();
         renderDates();
