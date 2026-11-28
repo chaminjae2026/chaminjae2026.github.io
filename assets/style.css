@@ -6305,3 +6305,86 @@ table tr:nth-child(even){background:#FAFBFC}
 /* 보조 글자 대비 보정 (AA) */
 .g-meta,.quick-sub,.org-pending-text,.g-placeholder,.news-blog,.partner-region,.join-fee-sub,.join-fee-year{color:#6B7686}
 .brand-en{color:#77828F}
+
+/* ── 사전 기초 설문 연결 (2026-11-28) ─────────────────────
+   · 고민 공감 띠 하단: 눈에 띄는 설문 버튼 + 기존 시간 확인 링크
+   · 나눔 상담 위젯: Step 1 설문 → Step 2 시간 확인 → 신청 흐름
+   ──────────────────────────────────────────────────────── */
+.worry-foot{
+  display:flex;flex-wrap:wrap;align-items:center;
+  gap:14px 24px;
+}
+.worry-survey{
+  display:inline-flex;align-items:center;gap:14px;
+  padding:14px 22px;
+  border-radius:10px;
+  background:var(--navy);
+  color:#FFFDF7;
+  text-decoration:none;
+  box-shadow:0 18px 32px -24px rgba(15,31,56,.85);
+  transition:background .3s var(--ease),transform .3s var(--ease),box-shadow .3s var(--ease);
+}
+.worry-survey:hover{
+  background:#1E3A63;
+  transform:translateY(-2px);
+  box-shadow:0 22px 36px -24px rgba(15,31,56,.9);
+}
+.worry-survey:focus-visible{outline:2px solid var(--navy);outline-offset:3px}
+.worry-survey-text{display:flex;flex-direction:column;gap:3px;min-width:0}
+.worry-survey-title{font-size:.95rem;font-weight:800;letter-spacing:-.025em;line-height:1.35}
+.worry-survey-sub{font-size:.755rem;font-weight:600;letter-spacing:-.005em;color:var(--gold-light);line-height:1.4}
+.worry-survey svg{width:17px;height:17px;flex:none;transition:transform .3s var(--ease)}
+.worry-survey:hover svg{transform:translateX(4px)}
+.worry-survey-text,.worry-survey-title,.worry-survey-sub{word-break:keep-all}
+
+.sos-step{
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:16px;
+  padding:13px 15px;
+  border:1px solid #DDE2E8;
+  border-radius:10px;
+  background:#fff;
+  text-decoration:none;
+  transition:border-color .25s var(--ease),box-shadow .25s var(--ease),transform .25s var(--ease);
+}
+.sos-step:hover{
+  border-color:rgba(22,43,77,.34);
+  box-shadow:0 18px 30px -26px rgba(22,32,46,.55);
+  transform:translateY(-2px);
+}
+.sos-step:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.sos-step-badge{
+  flex:none;
+  padding:4px 9px;border-radius:5px;
+  background:var(--navy);color:#fff;
+  font-size:.66rem;font-weight:800;letter-spacing:.06em;line-height:1.4;
+}
+.sos-step-body{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 auto}
+.sos-step-body strong{
+  font-size:.885rem;font-weight:800;letter-spacing:-.025em;line-height:1.4;
+  color:var(--navy);
+}
+.sos-step-body span{font-size:.75rem;font-weight:600;color:#6B7686;line-height:1.45}
+.sos-step-body strong,.sos-step-body span{word-break:keep-all}
+.sos-step svg{width:16px;height:16px;flex:none;color:var(--navy);transition:transform .3s var(--ease)}
+.sos-step:hover svg{transform:translateX(3px)}
+
+.sos-widget-step{
+  flex:none;
+  padding:2px 7px;border-radius:4px;
+  background:#EEF1F5;color:#46525F;
+  font-size:.64rem;font-weight:800;letter-spacing:.05em;
+}
+
+@media (max-width:720px){
+  .worry-foot{gap:14px 18px}
+  .worry-survey{width:100%;justify-content:space-between;padding:13px 16px;gap:12px}
+  .worry-survey-title{font-size:.9rem}
+  .worry-survey-sub{font-size:.73rem}
+}
+@media (max-width:420px){
+  .sos-step{gap:9px;padding:11px 12px}
+  .sos-step-badge{font-size:.62rem;padding:3px 7px}
+  .sos-step-body strong{font-size:.83rem}
+  .sos-step-body span{font-size:.71rem}
+}
