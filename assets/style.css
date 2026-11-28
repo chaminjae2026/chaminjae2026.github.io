@@ -6600,7 +6600,7 @@ table tr:nth-child(even){background:#FAFBFC}
 .org-chair-photo img{aspect-ratio:4 / 5;object-position:50% 18%}
 
 .worry-body{display:grid;gap:clamp(18px,2.2vw,26px);align-content:center}
-.worry-foot{margin-top:2px;padding-left:clamp(0px,2.4vw,26px)}
+.worry-foot{margin-top:clamp(16px,2vw,22px);padding-left:0}
 
 .worry-meta{
   margin-top:18px;
