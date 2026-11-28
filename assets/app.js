@@ -194,6 +194,28 @@
       var box = make('div', 'notice-content');
       box.appendChild(make('p', 'notice-title', notice.title));
       if (notice.body) box.appendChild(make('p', 'notice-body', notice.body));
+      if (notice.items && notice.items.length) {
+        var points = make('ul', 'notice-points');
+        notice.items.forEach(function (item) {
+          var point = document.createElement('li');
+          if (item.label) point.appendChild(make('span', 'notice-point-label', item.label + ' '));
+          point.appendChild(document.createTextNode(item.text || ''));
+          points.appendChild(point);
+        });
+        box.appendChild(points);
+      }
+      if (notice.url) {
+        var more = document.createElement('a');
+        more.className = 'notice-link';
+        more.href = notice.url;
+        more.target = '_blank';
+        more.rel = 'noopener';
+        more.appendChild(document.createTextNode((notice.linkLabel || '자세히 보기') + ' '));
+        var moreIcon = make('span', 'notice-link-icon');
+        moreIcon.innerHTML = ICONS.arrow;
+        more.appendChild(moreIcon);
+        box.appendChild(more);
+      }
       li.appendChild(box);
 
       if (notice.tag) li.appendChild(make('span', 'notice-tag', notice.tag));

@@ -1254,6 +1254,64 @@ svg{display:block}
   color:var(--sage);
   white-space:nowrap;
 }
+.notice-points{
+  display:grid;
+  gap:7px;
+  margin-top:12px;
+  padding:0;
+  list-style:none;
+}
+.notice-points li{
+  position:relative;
+  padding-left:15px;
+  font-size:.85rem;
+  line-height:1.75;
+  color:var(--muted);
+  word-break:keep-all;
+  overflow-wrap:break-word;
+}
+.notice-points li::before{
+  content:"";
+  position:absolute;
+  left:2px;
+  top:.78em;
+  width:4px;
+  height:4px;
+  border-radius:50%;
+  background:var(--sage);
+  opacity:.65;
+}
+.notice-point-label{
+  display:inline-block;
+  margin-right:2px;
+  font-weight:600;
+  color:var(--forest);
+}
+.notice-point-label::after{
+  content:"·";
+  margin:0 6px 0 4px;
+  color:var(--sage);
+  opacity:.6;
+  font-weight:400;
+}
+.notice-link{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  margin-top:14px;
+  padding-bottom:3px;
+  border-bottom:1px solid rgba(78,107,94,.35);
+  font-size:.845rem;
+  font-weight:600;
+  color:var(--forest);
+  transition:color .2s ease,border-color .2s ease;
+}
+.notice-link:hover{
+  color:var(--terra);
+  border-color:rgba(198,125,83,.45);
+}
+.notice-link-icon{display:inline-flex}
+.notice-link-icon svg{width:15px;height:15px}
 
 /* ── FAQ ───────────────────────────────────────────────── */
 .faq-grid{
@@ -1796,6 +1854,8 @@ a.contact-item:hover{background:rgba(255,253,249,.5)}
   .notice-date{order:2;padding-top:0;font-size:.74rem}
   .notice-title{font-size:.91rem}
   .notice-body{font-size:.83rem}
+  .notice-points li{font-size:.83rem;line-height:1.72}
+  .notice-link{font-size:.83rem}
 
   .faq-item summary{font-size:.92rem;padding:20px 2px;gap:12px}
   .faq-a{padding:0 30px 22px 32px;font-size:.875rem}
