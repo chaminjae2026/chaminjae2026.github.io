@@ -194,7 +194,9 @@
               {
                 "role": "부산본부장",
                 "name": "최금옥",
-                "desc": "부산·영남권 지역 사업 총괄"
+                "desc": "부산·영남권 지역 사업 총괄",
+                "photo": "assets/org-head-busan-choi.jpg",
+                "photoWebp": "assets/org-head-busan-choi.webp"
               }
             ],
             "pending": "권역 본부 순차 개설"
