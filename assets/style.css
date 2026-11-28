@@ -6290,3 +6290,7 @@ table tr:nth-child(even){background:#FAFBFC}
   letter-spacing:.01em;
   color:#7C6A48;
 }
+
+/* 보조 글자 대비 보정 (AA) */
+.g-meta,.quick-sub,.org-pending-text,.g-placeholder,.news-blog,.partner-region,.join-fee-sub,.join-fee-year{color:#6B7686}
+.brand-en{color:#77828F}
