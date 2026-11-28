@@ -226,7 +226,7 @@
       b.setAttribute('aria-checked', 'false');
       b.setAttribute('data-value', String(i + 1));
       b.appendChild(el('span', 'n', String(i + 1)));
-      b.appendChild(el('span', 't', low ? String(i + 1) : s));
+      b.appendChild(el('span', 't', low ? '' : s));
       b.addEventListener('click', function () {
         $$('.wk-opt', scale).forEach(function (x) { x.setAttribute('aria-checked', 'false'); });
         b.setAttribute('aria-checked', 'true');
