@@ -2665,7 +2665,7 @@ a.contact-item:hover{background:rgba(255,253,249,.5)}
   color:var(--muted);
   word-break:keep-all;
 }
-.fee-amount{width:15%}
+.fee-amount{width:17%}
 .fee-amount strong{
   display:block;
   font-size:.95rem;
