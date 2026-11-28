@@ -140,6 +140,21 @@
 - `accent: true`는 회장 카드처럼 진한 초록 강조 카드, `pending: true`는 점선 ‘추가 예정’ 카드입니다.
 - 조직도도 정적으로 그려지므로 `python3 tools/sync-static.py`를 실행해 `index.html`에 반영합니다(자바스크립트가 꺼져 있어도 보입니다).
 
+### 온라인 신청서(네이버 폼) 링크
+```json
+"membership": { "apply": { "onlineLabel": "온라인 신청서 (네이버 폼)", "onlineNote": "안내 문구",
+  "online": [ { "label": "회원 가입 신청서 작성하기", "url": "https://naver.me/5su7RoTT",
+                 "desc": "일반·정회원, 임원 위촉, 후원인", "primary": true } ],
+  "offlineLabel": "이메일·출력 접수" } },
+"certification": { "cta": { "label": "공식 인증 교육관 · 협업 기관 신청하기",
+                             "url": "https://naver.me/GvWI7PFZ", "note": "안내 문구" } },
+"support": { "donationForm": { "label": "일시 · 특별 후원 신청서 작성하기", "url": "https://naver.me/xzH1pb1u",
+                                "desc": "안내 문구" } }
+```
+- 세 신청서는 모두 `target="_blank" rel="noopener"`로 새 창에서 열립니다. `#apply`(회원·기관), `#partners` 모집 CTA(기관), `#support`(후원)에 각각 연결됩니다.
+- `membership.apply.online` 배열에 항목을 더하면 `#apply`의 온라인 신청 버튼이 늘어나고, `primary: true`인 항목만 진한 버튼으로 표시됩니다.
+- `MEMBERSHIP`·`PARTNER-CTA`·`SUPPORT-APPLY` 세 표식이 `index.html`에 있으므로 `python3 tools/sync-static.py`로 정적 반영합니다.
+
 ### 정관 · 내부 규정 · 보드게임 커리큘럼
 ```json
 "governance": { "num": "02", "label": "정관과 규정", "title": "섹션 제목", "lead": "섹션 설명",
