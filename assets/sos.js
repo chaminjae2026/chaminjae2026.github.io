@@ -531,16 +531,16 @@
         _subject: TEST_TAG + '[나눔상담 신청] ' + info.dateShort + ' ' + info.time + ' · ' + info.name + ' (' + info.category + ')',
         _template: 'table',
         _captcha: 'false',
-        '접수 종류': '나눔 상담 신청 (방문 시 설문 작성)',
+        '접수종류': '나눔 상담 신청 (방문 시 설문 작성)',
         '접수번호': info.ref,
-        '상담 희망 일시': info.dateLabel + ' ' + info.time,
+        '상담일시': info.dateLabel + ' ' + info.time,
         '성함': info.name,
         '연락처': info.phone,
         '구분': info.category,
-        '나누고 싶은 이야기': info.memo || '(없음)',
-        '설문 방식': '방문 시 작성',
-        '접수 시각': info.submittedAt,
-        '접수 경로': location.href
+        '상담메모': info.memo || '(없음)',
+        '설문방식': '방문 시 작성',
+        '접수시각': info.submittedAt,
+        '접수경로': location.href
       };
     }
 
@@ -622,7 +622,7 @@
         location.href = 'survey.html' + q;
         return;
       }
-      location.href = 'survey.html?from=booking';
+      location.href = 'survey.html?from=booking' + (IS_TEST ? '&test=1' : '');
     }
 
     Array.prototype.forEach.call(root.querySelectorAll('[data-sos-branch]'), function (btn) {

@@ -639,13 +639,13 @@
         ' · ' + (f.guardian || f.name || '신청자') + ' (' + b.L.name + ')',
       _template: 'table',
       _captcha: 'false',
-      '접수 종류': '나눔 상담 사전 설문 결과지',
+      '접수종류': '나눔 상담 사전 설문 결과지',
       '접수번호': b.ref,
-      '상담 희망 일시': (r ? ((r.dateLabel || '') + ' ' + (r.time || '')) : (f.when || '미정')),
+      '상담일시': (r ? ((r.dateLabel || '') + ' ' + (r.time || '')) : (f.when || '미정')),
       '신청자': (f.guardian || '-') + (f.relation ? ' (' + f.relation + ')' : ''),
       '연락처': f.phone || '-',
       '구분': b.L.name,
-      '상담 방식': f.method || '-',
+      '상담방식': f.method || '-',
       '학생': [f.name, f.grade, f.school].filter(Boolean).join(' · ') || '-',
       '작성일': b.date
     };
@@ -668,18 +668,18 @@
       } else {
         lines.push('응답 없음');
       }
-      fields[o.area.no + ' · ' + o.area.title] = lines.join('\n');
+      fields['영역' + o.area.key + '·' + o.area.title.replace(/\s*·\s*/g, '·').replace(/\s+/g, '')] = lines.join('\n');
     });
 
     if (b.urgent.length) {
-      fields['먼저 이야기 나눌 항목'] = b.urgent.map(function (u) { return u.item.q; }).join('\n');
+      fields['먼저볼항목'] = b.urgent.map(function (u) { return u.item.q; }).join('\n');
     }
     if (b.extras.length) {
-      fields['직접 적어 주신 내용'] = b.extras.map(function (ex) { return ex.q + ': ' + ex.a; }).join('\n');
+      fields['적어주신내용'] = b.extras.map(function (ex) { return ex.q + ': ' + ex.a; }).join('\n');
     }
-    if (r && r.memo) fields['신청 시 남긴 이야기'] = r.memo;
-    fields['접수 시각'] = b.at;
-    fields['접수 경로'] = location.href;
+    if (r && r.memo) fields['신청메모'] = r.memo;
+    fields['접수시각'] = b.at;
+    fields['접수경로'] = location.href;
     return fields;
   }
 
