@@ -3422,3 +3422,281 @@ a.contact-item:hover{background:rgba(255,253,249,.5)}
   .rule-col{padding:16px 16px 18px}
   .synergy{padding:14px 16px 15px}
 }
+
+/* ============================================================
+   2026-11-28 협회 조직도 (협회 소개 안)
+   organization 항목은 data/site-data.json → tools/sync-static.py 로 생성됩니다.
+   ============================================================ */
+.org-panel{
+  --org-line:rgba(78,107,94,.30);
+  --org-line-soft:rgba(78,107,94,.16);
+  margin-top:22px;
+  padding:clamp(24px,3vw,34px);
+  border:1px solid rgba(78,107,94,.18);
+  border-radius:24px;
+  background:
+    radial-gradient(88% 120% at 100% 0%, rgba(198,125,83,.08), transparent 58%),
+    var(--paper);
+  box-shadow:var(--shadow-sm);
+}
+.org-head h3{
+  font-family:var(--serif);
+  font-weight:600;
+  font-size:clamp(1.14rem,1.9vw,1.42rem);
+  line-height:1.5;
+  letter-spacing:-.018em;
+  color:var(--ink);
+  margin-bottom:10px;
+  word-break:keep-all;
+}
+.org-lead{
+  max-width:62em;
+  font-size:.9rem;
+  line-height:1.95;
+  color:var(--muted);
+  word-break:keep-all;
+}
+
+/* ── 조직도 뼈대 ─────────────────────────────────────────── */
+.org-chart{
+  display:flex;
+  flex-direction:column;
+  margin-top:26px;
+}
+.org-level{display:flex;justify-content:center}
+.org-level--single .org-card{width:min(440px,100%)}
+.org-level--pair{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+  align-items:stretch;
+}
+.org-level--wide{display:block}
+
+/* 연결선 */
+.org-link{position:relative;height:26px}
+.org-link::before{
+  content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;
+  transform:translateX(-1px);background:var(--org-line);
+}
+.org-branch{
+  position:relative;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+  height:38px;
+}
+.org-branch::before{
+  content:"";position:absolute;left:50%;top:0;height:19px;width:2px;
+  transform:translateX(-1px);background:var(--org-line);
+}
+.org-branch-arm{position:relative}
+.org-branch-arm::before{
+  content:"";position:absolute;left:50%;top:19px;bottom:0;width:2px;
+  transform:translateX(-1px);background:var(--org-line);
+}
+.org-branch-arm:first-child::after{
+  content:"";position:absolute;left:50%;right:-9px;top:19px;height:2px;
+  background:var(--org-line);
+}
+.org-branch-arm:last-child::after{
+  content:"";position:absolute;left:-9px;right:50%;top:19px;height:2px;
+  background:var(--org-line);
+}
+/* 위로 모으는 연결(분기 → 다음 단계) */
+.org-branch--merge::before{top:19px;bottom:0;height:auto}
+.org-branch--merge .org-branch-arm::before{top:0;height:19px;bottom:auto}
+
+/* ── 구성원 카드 ────────────────────────────────────────── */
+.org-card{
+  padding:15px 17px 16px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:rgba(255,253,249,.94);
+  box-shadow:var(--shadow-sm);
+}
+.org-person{display:flex;align-items:center;gap:14px}
+.org-person-body{min-width:0}
+.org-avatar{
+  flex:0 0 auto;
+  position:relative;
+  display:block;
+  width:56px;
+  height:70px;
+  border-radius:13px;
+  overflow:hidden;
+  border:1px solid rgba(78,107,94,.14);
+  background:rgba(78,107,94,.06);
+}
+.org-level--single .org-avatar{width:72px;height:90px;border-radius:15px}
+.org-card--lead .org-avatar{width:88px;height:110px;border-radius:16px;border-color:rgba(255,255,255,.34);box-shadow:0 12px 24px -14px rgba(0,0,0,.55)}
+.org-avatar picture,
+.org-avatar img{display:block;width:100%;height:100%}
+.org-avatar img{object-fit:cover;object-position:50% 18%}
+.org-avatar--initial{
+  display:grid;
+  place-items:center;
+  font-family:var(--serif);
+  font-size:1.05rem;
+  font-weight:600;
+  color:var(--forest);
+  background:linear-gradient(155deg, rgba(243,237,226,.95), rgba(78,107,94,.12));
+}
+.org-level--single .org-avatar--initial{font-size:1.3rem}
+.org-card--lead .org-avatar--initial{
+  color:#fff;
+  background:rgba(255,255,255,.16);
+  border-color:rgba(255,255,255,.3);
+}
+.org-role{
+  display:inline-block;
+  padding:2px 9px;
+  border-radius:999px;
+  background:rgba(198,125,83,.11);
+  color:var(--terra);
+  font-size:.66rem;
+  letter-spacing:.04em;
+  line-height:1.7;
+  white-space:nowrap;
+}
+.org-name{
+  margin-top:5px;
+  font-family:var(--serif);
+  font-size:1rem;
+  font-weight:600;
+  line-height:1.35;
+  color:var(--ink);
+  word-break:keep-all;
+}
+.org-desc{
+  margin-top:3px;
+  font-size:.76rem;
+  line-height:1.7;
+  color:var(--muted);
+  word-break:keep-all;
+}
+.org-card--lead{
+  border-color:transparent;
+  color:#fff;
+  background:linear-gradient(135deg,var(--forest) 0%, var(--sage) 100%);
+  box-shadow:0 24px 44px -28px rgba(44,61,53,.6);
+}
+.org-card--lead .org-role{background:rgba(255,255,255,.2);color:#fff}
+.org-card--lead .org-name{color:#fff;font-size:1.08rem}
+.org-card--lead .org-desc{color:rgba(255,255,255,.84)}
+
+/* ── 묶음(지역본부 · 전문강사진 · 협업기관) ─────────────── */
+.org-group{
+  display:flex;
+  flex-direction:column;
+  gap:11px;
+  padding:14px 14px 15px;
+  border:1px solid var(--org-line-soft);
+  border-radius:20px;
+  background:rgba(243,237,226,.5);
+}
+.org-group--wide{background:rgba(243,237,226,.42)}
+.org-group-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.org-group-label{
+  font-family:var(--serif);
+  font-size:.94rem;
+  font-weight:600;
+  color:var(--forest);
+  letter-spacing:.01em;
+}
+.org-group-note{
+  padding:2px 9px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:rgba(255,253,249,.9);
+  font-size:.68rem;
+  line-height:1.7;
+  color:var(--muted);
+}
+.org-group-body{display:flex;flex:1;flex-direction:column;gap:9px}
+.org-group-body--grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.org-card--pending{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  min-height:92px;
+  padding:14px 16px;
+  border-style:dashed;
+  border-color:rgba(78,107,94,.26);
+  background:rgba(255,253,249,.5);
+  box-shadow:none;
+  text-align:center;
+}
+.org-card--pending .org-role{background:rgba(78,107,94,.08);color:var(--forest)}
+.org-card--pending .org-name{font-size:.88rem;font-weight:500;color:var(--muted)}
+.org-pending-text{font-size:.76rem;line-height:1.7;color:var(--muted)}
+.org-card--partner{
+  display:block;
+  text-decoration:none;
+  transition:transform .35s var(--ease), box-shadow .35s var(--ease), border-color .35s var(--ease);
+}
+.org-card--partner:hover,
+.org-card--partner:focus-visible{
+  transform:translateY(-2px);
+  border-color:rgba(198,125,83,.4);
+  box-shadow:var(--shadow-md);
+}
+.org-card-link{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  margin-top:9px;
+  font-size:.74rem;
+  color:var(--terra);
+}
+.org-card-link svg{width:14px;height:14px}
+
+/* ── 패널 하단 안내 ─────────────────────────────────────── */
+.org-note{
+  margin-top:20px;
+  padding-top:16px;
+  border-top:1px solid var(--line-soft);
+  font-size:.79rem;
+  line-height:1.85;
+  color:var(--muted);
+  word-break:keep-all;
+}
+.org-foot{margin-top:10px}
+.org-more{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:.8rem;
+  color:var(--forest);
+  text-decoration:none;
+  border-bottom:1px solid rgba(78,107,94,.3);
+  padding-bottom:1px;
+}
+.org-more svg{width:15px;height:15px}
+.org-more:hover{color:var(--terra);border-color:rgba(198,125,83,.5)}
+
+@media (max-width:760px){
+  .org-level--pair{grid-template-columns:1fr;gap:12px}
+  .org-group-body--grid{grid-template-columns:1fr}
+  .org-branch{grid-template-columns:1fr;height:30px}
+  .org-branch-arm{display:none}
+  .org-branch::before{height:30px}
+  .org-branch--merge::before{top:0;bottom:0;height:auto}
+  .org-link{height:22px}
+  .org-level--single .org-avatar{width:64px;height:80px}
+  .org-card--lead .org-avatar{width:76px;height:95px}
+  .org-card--pending{min-height:74px}
+}
+@media (max-width:560px){
+  .org-panel{padding:22px 18px;border-radius:20px}
+  .org-card{padding:13px 14px 14px}
+  .org-group{padding:12px 12px 13px;border-radius:16px}
+  .org-person{gap:12px}
+  .org-desc{font-size:.74rem}
+}
