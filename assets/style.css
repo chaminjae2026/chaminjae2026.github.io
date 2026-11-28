@@ -5167,6 +5167,20 @@ a.contact-item:hover{background:rgba(255,255,255,.5)}
   40%,100%{-webkit-mask-position:-45% 0;mask-position:-45% 0}
 }
 
+/* ── 3-1) 첫 화면 카피 — 아주 가볍게 한 줄씩 떠오르는 등장 ── */
+@keyframes heroIn{
+  from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:none}
+}
+.hero-copy > *{animation:heroIn .95s var(--ease) both}
+.hero-copy > *:nth-child(1){animation-delay:.08s}
+.hero-copy > *:nth-child(2){animation-delay:.18s}
+.hero-copy > *:nth-child(3){animation-delay:.30s}
+.hero-copy > *:nth-child(4){animation-delay:.40s}
+.hero-copy > *:nth-child(5){animation-delay:.50s}
+.hero-copy > *:nth-child(6){animation-delay:.58s}
+.hero-copy > *:nth-child(7){animation-delay:.66s}
+
 /* ── 4) 섹션 제목 밑줄 — 아주 느리게 흐르는 물결 ── */
 .section-title{position:relative}
 .section-title::after{
@@ -5257,4 +5271,5 @@ a.contact-item:hover{background:rgba(255,255,255,.5)}
   .hero-photo img{animation:none !important;transform:none}
   .hero-title::after,.quote-text::after,.section-title::after{animation:none !important;display:none}
   .marquee-track{animation:none !important;transform:none}
+  .hero-copy > *{animation:none !important;opacity:1 !important;transform:none !important}
 }
