@@ -279,24 +279,94 @@
     }, true);
   }
 
+  /* 계좌번호 복사: 클립보드 API가 막힌 환경에서는 선택 후 execCommand 로 대신합니다. */
+  function copyText(text, done) {
+    var fallback = function () {
+      var area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', 'readonly');
+      area.style.position = 'fixed';
+      area.style.top = '-1000px';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      var ok = false;
+      try {
+        area.select();
+        ok = document.execCommand('copy');
+      } catch (e) {
+        ok = false;
+      }
+      document.body.removeChild(area);
+      done(ok);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function bindAccountCopy(button, number) {
+    if (!button || !number || button.getAttribute('data-bound') === '1') return;
+    button.setAttribute('data-bound', '1');
+    var labelEl = document.getElementById('account-copy-label') || button;
+    var label = labelEl.textContent;
+    var timer = null;
+    button.addEventListener('click', function () {
+      copyText(number, function (ok) {
+        labelEl.textContent = ok ? '계좌번호가 복사되었습니다' : '계좌번호를 선택해 주세요';
+        button.classList.toggle('is-copied', !!ok);
+        if (timer) window.clearTimeout(timer);
+        timer = window.setTimeout(function () {
+          labelEl.textContent = label;
+          button.classList.remove('is-copied');
+        }, 2400);
+      });
+    });
+  }
+
   function renderSupport(support) {
     if (!support) return;
+    var box = $('#account-box');
     var placeholder = $('#account-placeholder');
+    var bankLabel = $('#account-bank');
+    var holderLabel = $('#account-holder');
     var note = $('#account-note');
+    var copyBtn = $('#account-copy');
     var bank = (support.bank || '').trim();
     var number = (support.accountNumber || '').trim();
     var holder = (support.accountHolder || '').trim();
 
     if (placeholder) {
       if (bank && number) {
-        placeholder.textContent = bank + ' ' + number + (holder ? ' (예금주 ' + holder + ')' : '');
+        placeholder.textContent = number;
+        placeholder.hidden = false;
         placeholder.classList.remove('account-placeholder');
         placeholder.classList.add('account-number');
+        if (box) box.classList.remove('account-box--empty');
+        if (bankLabel) {
+          bankLabel.textContent = bank;
+          bankLabel.hidden = false;
+        }
+        if (holderLabel) {
+          holderLabel.textContent = holder ? '예금주 ' + holder : '';
+          holderLabel.hidden = !holder;
+        }
       } else {
         placeholder.textContent = support.placeholder || '[협회 후원 계좌 정보 입력 예정]';
+        placeholder.hidden = false;
+        placeholder.classList.remove('account-number');
+        placeholder.classList.add('account-placeholder');
+        if (box) box.classList.add('account-box--empty');
+        if (bankLabel) bankLabel.hidden = true;
+        if (holderLabel) holderLabel.hidden = true;
       }
     }
     if (note && support.note) note.textContent = support.note;
+    if (copyBtn) {
+      copyBtn.hidden = !(bank && number);
+      bindAccountCopy(copyBtn, number);
+    }
   }
 
   function buildContactItem(opts) {
