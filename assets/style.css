@@ -2682,6 +2682,20 @@ a.contact-item:hover{background:rgba(255,253,249,.5)}
   color:var(--muted);
   white-space:nowrap;
 }
+.fee-amount .fee-early{
+  display:block;
+  margin-top:8px;
+  padding:5px 8px;
+  border-radius:9px;
+  background:rgba(198,125,83,.12);
+  color:#9c5334;
+  font-size:.715rem;
+  font-weight:600;
+  line-height:1.6;
+  white-space:normal;
+  word-break:keep-all;
+  overflow-wrap:break-word;
+}
 .fee-list{display:grid;gap:7px}
 .fee-list li{
   position:relative;
@@ -2714,6 +2728,39 @@ a.contact-item:hover{background:rgba(255,253,249,.5)}
   left:2px;
   color:var(--terra);
 }
+.fee-notes li.fee-note--early{
+  padding:12px 14px;
+  border-left:3px solid var(--terra);
+  border-radius:0 10px 10px 0;
+  background:rgba(243,237,226,.7);
+  font-size:.8rem;
+  color:var(--ink);
+}
+.fee-notes li.fee-note--early::before{content:none}
+.fee-note--early strong{
+  font-weight:600;
+  color:var(--terra);
+}
+.process-note{
+  margin-top:20px;
+  padding:14px 18px;
+  border-left:3px solid var(--terra);
+  border-radius:0 14px 14px 0;
+  background:rgba(243,237,226,.72);
+  font-size:.82rem;
+  line-height:1.85;
+  color:var(--ink);
+  word-break:keep-all;
+}
+.process-note-label{
+  display:block;
+  margin-bottom:4px;
+  font-size:.74rem;
+  font-weight:600;
+  letter-spacing:.04em;
+  color:var(--terra);
+}
+.process-note-text{color:var(--muted)}
 
 /* ── 회원 가입 및 참여 신청서 ───────────────────────────── */
 .apply-panel{
@@ -2857,12 +2904,14 @@ a.contact-item:hover{background:rgba(255,253,249,.5)}
   .fee-name-main{font-size:1.04rem}
   .fee-amount{
     display:flex;
+    flex-wrap:wrap;
     align-items:baseline;
     gap:9px;
     margin-bottom:14px;
   }
   .fee-amount strong{font-size:1rem}
   .fee-amount span{margin:0}
+  .fee-amount .fee-early{flex:1 1 100%;margin-top:4px}
   .fee-table tbody td[data-label]::before{
     content:attr(data-label);
     display:block;

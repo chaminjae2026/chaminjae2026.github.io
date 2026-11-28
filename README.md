@@ -105,14 +105,18 @@
 "certification": { "label": "공식 인증 교육관", "title": "제목", "lead": "설명",
                    "benefits": [ { "num": "01", "title": "혜택", "desc": "설명" } ],
                    "processLabel": "협약 및 시작 절차", "processTitle": "제목", "processLead": "설명",
-                   "process": [ { "num": "1단계", "title": "제목", "desc": "설명" } ] },
+                   "process": [ { "num": "1단계", "title": "제목", "desc": "설명" } ],
+                   "processNote": { "label": "강조 라벨", "text": "절차 아래 강조 안내" } },
 "membership": { "types": [ { "name": "일반회원", "sub": "후원회원", "fee": "월 3,000원",
-                             "feeYear": "연 36,000원", "roles": ["역할"], "benefits": ["혜택"] } ],
+                             "feeYear": "연 36,000원", "roles": ["역할"], "benefits": ["혜택"],
+                             "early": "회비 칸 아래 강조 배지(선택)" } ],
+                "earlyBenefit": { "label": "강조 라벨", "text": "표 아래 강조 안내(선택)" },
                 "notes": ["안내 문구"], "apply": { "fields": ["신청 항목"], "form": "신청 양식",
                              "email": "chaminjae.office@gmail.com", "phone": "02-493-8899" } }
 ```
 - `programs[].icon`은 `writing` · `dice` · `chat` · `hand` 중 하나입니다.
 - 회비표의 `fee`(월 환산)와 `feeYear`(연간) 자리에 금액이 그대로 들어갑니다.
+- `types[].early`는 회비 칸 아래 작은 강조 배지로, `membership.earlyBenefit`은 표 아래 강조 안내로, `certification.processNote`는 협약 절차 3단계 아래 강조 안내로 그려집니다(모두 선택 항목).
 - `membership.apply.form`은 화면의 신청 양식과 ‘신청서 이메일로 보내기’ 메일 본문에 함께 쓰입니다.
 - 이 네 가지는 `python3 tools/sync-static.py`를 실행해야 `index.html`에도 반영됩니다.
 
