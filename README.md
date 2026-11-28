@@ -1,8 +1,8 @@
 # 참인재미래교육협회 홈페이지
 
 무료 호스팅(GitHub Pages)으로 운영하는 정적 홈페이지입니다.
-깨끗한 화이트와 은은한 웜 아이보리가 교차하는 심플한 투톤 배경에, 반투명 카드와
-얇은 헤어라인으로 정리한 디자인입니다. 협회 블로그(`human_first_kr`)의 소식과 칼럼을 그대로 이어 받습니다.
+영역마다 아주 옅은 파스텔 톤(웜 아이보리 · 세이지 미스트 · 스카이 미스트 · 웜 피치 · 라벤더 미스트)이
+은은하게 바뀌고, 반투명 카드와 얇은 헤어라인으로 정리한 디자인입니다. 협회 블로그(`human_first_kr`)의 소식과 칼럼을 그대로 이어 받습니다.
 
 - 주소(도메인 연결 후): **https://chaminjae.or.kr**
 - 네이버 블로그: https://blog.naver.com/human_first_kr
@@ -44,6 +44,7 @@
 | `assets/gallery-reading.jpg` · `.webp` | 갤러리 – 노란 책과 함께한 아침 (4:3, 흰 여백 제거) |
 | `assets/hero-warmth.*` · `program-empathy.*` · `gallery-*.png` | 이전에 쓰던 수채화 일러스트 (지금은 화면에 쓰지 않고 보관만 함) |
 | `assets/og-image.jpg` | 카카오톡·SNS 공유 미리보기 이미지 |
+| `assets/post-1-hands.jpg` · `post-2-study` · `post-3-boardgame` · `post-4-reading` | 소식·블로그 카드 사진 – 캔바 무료 실제 사진(가을 산책길 손잡은 손, 책상에서 공부하는 아이, 나무 보드게임 교구, 함께 책 읽는 어머니와 아이). 같은 이름의 `.webp` 동반 |
 | `assets/qr-chaminjae.svg` | 홈페이지 QR 코드 (chaminjae.or.kr) |
 | `data/site-data.json` | **공지 · 블로그 글 · 갤러리 · 비전 로드맵 · 정관·내부 규정 · 핵심 추진사업 인포그래픽 · 4대 프로그램 · 보드게임 커리큘럼 · 인증 교육관 혜택·절차 · 회원 유형/회비·신청서 · 협력 기관 · FAQ · 후원 계좌 · 연락처** |
 | `CNAME` | 사용자 도메인 `chaminjae.or.kr` |

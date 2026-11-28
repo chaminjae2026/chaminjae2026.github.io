@@ -1245,10 +1245,30 @@ svg{display:block}
   transition:transform .7s var(--ease);
 }
 .post-card:hover .post-thumb img{transform:scale(1.035)}
+/* 대표(첫) 카드 — 글은 왼쪽, 사진은 오른쪽에 크게 */
+.post-card.is-featured .post-link{
+  display:grid;
+  grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
+  grid-template-areas:"cat thumb" "title thumb" "excerpt thumb" "foot thumb";
+  column-gap:40px;
+  row-gap:0;
+  align-content:start;
+}
+.post-card.is-featured .post-cat{grid-area:cat}
+.post-card.is-featured .post-title{grid-area:title}
+.post-card.is-featured .post-excerpt{grid-area:excerpt}
+.post-card.is-featured .post-foot{grid-area:foot;margin-top:18px}
 .post-card.is-featured .post-thumb{
-  margin:-38px -42px 22px;
-  aspect-ratio:16/6;
-  border-radius:21px 21px 0 0;
+  grid-area:thumb;
+  margin:0;
+  aspect-ratio:auto;
+  min-height:100%;
+  border-radius:18px;
+}
+.post-card.is-featured::after{display:none}
+@media (max-width:960px){
+  .post-card.is-featured .post-link{grid-template-columns:1fr;grid-template-areas:"thumb" "cat" "title" "excerpt" "foot";column-gap:0}
+  .post-card.is-featured .post-thumb{aspect-ratio:16/8;min-height:0;margin-bottom:20px}
 }
 .post-card.is-featured::after{
   content:"”";
@@ -4510,12 +4530,12 @@ a.contact-item:hover{background:rgba(255,255,255,.5)}
 
 /* ── 소식 카드 사진 — 화면 폭에 맞춰 여백·비율 조정 ──── */
 @media (max-width:1080px){
-  .post-card.is-featured .post-thumb{margin:-32px -34px 20px}
+  .post-card.is-featured .post-thumb{margin:0}
 }
 @media (max-width:960px){
-  .post-card.is-featured .post-thumb{aspect-ratio:16/7}
+  .post-card.is-featured .post-thumb{aspect-ratio:16/8;min-height:0}
 }
 @media (max-width:720px){
   .post-thumb{margin:-26px -24px 16px;aspect-ratio:16/9}
-  .post-card.is-featured .post-thumb{margin:-28px -24px 18px;aspect-ratio:16/9}
+  .post-card.is-featured .post-thumb{margin:0 0 18px;aspect-ratio:16/9}
 }
