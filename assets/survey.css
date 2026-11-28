@@ -642,3 +642,251 @@ p{margin:0 0 .7em}
   .rp-cta-btn{box-shadow:none}
   a{color:inherit;text-decoration:none}
 }
+
+/* ── 희망 상담 방식 2택 (2026-11-29) ─────────────────── */
+.sv-label{display:block;font-size:14px;font-weight:500;color:#33322E;margin-bottom:6px}
+.sv-method-hint{
+  font-size:12.5px;line-height:1.7;color:var(--muted);
+  margin:0 0 10px;
+}
+.sv-method{display:grid;gap:10px}
+.sv-method-opt{
+  position:relative;display:flex;gap:12px;align-items:flex-start;
+  padding:14px 16px;border-radius:14px;cursor:pointer;
+  background:#fff;border:1px solid var(--line);
+  transition:border-color .16s ease,background .16s ease,box-shadow .16s ease;
+}
+.sv-method-opt:hover{border-color:#B9C6BC}
+.sv-method-opt input{
+  position:absolute;width:1px;height:1px;margin:0;padding:0;
+  opacity:0;pointer-events:none;
+}
+.sv-method-mark{
+  flex:none;width:19px;height:19px;margin-top:2px;border-radius:50%;
+  border:1.5px solid #BFB3A6;background:#fff;
+  display:flex;align-items:center;justify-content:center;
+  transition:border-color .16s ease,background .16s ease;
+}
+.sv-method-mark::after{
+  content:"";width:7px;height:7px;border-radius:50%;background:transparent;
+  transition:background .16s ease;
+}
+.sv-method-body{display:block;min-width:0}
+.sv-method-title{
+  display:block;font-size:14.5px;font-weight:600;color:var(--forest-deep);
+  line-height:1.45;letter-spacing:-.01em;
+}
+.sv-method-desc{
+  display:block;margin-top:3px;font-size:12.5px;line-height:1.68;color:var(--muted);
+  word-break:keep-all;
+}
+.sv-method-opt.is-on{
+  border-color:var(--sage);background:#F5F8F4;
+  box-shadow:0 0 0 1px rgba(72,100,86,.25) inset, 0 12px 24px -22px rgba(59,82,73,.8);
+}
+.sv-method-opt.is-on .sv-method-mark{border-color:var(--forest);background:var(--forest)}
+.sv-method-opt.is-on .sv-method-mark::after{background:#fff}
+.sv-method-opt input:focus-visible + .sv-method-mark{outline:2px solid var(--terra);outline-offset:2px}
+@media (min-width:640px){
+  .sv-method{grid-template-columns:1fr 1fr;align-items:stretch}
+}
+
+/* ── 편지형 결과지 (2026-11-29 개편) ───────────────── */
+.report-sheet{
+  background:#FFFCF7;
+  border:1px solid rgba(198,125,83,.3);
+  border-radius:20px;
+  box-shadow:0 30px 60px -46px rgba(44,42,41,.42), 0 1px 0 rgba(255,255,255,.9) inset;
+}
+.rp-head{border-bottom:1px solid rgba(198,125,83,.38);padding-bottom:12px}
+.rp-doc strong{font-family:var(--serif);font-size:12.5px;letter-spacing:.01em;color:var(--terra-ink)}
+.rp-doc span{font-size:10.5px}
+
+.letter{font-family:var(--serif);color:#2E2C28}
+.letter-meta{
+  display:flex;flex-wrap:wrap;gap:5px 18px;
+  margin:12px 0 24px;padding:0;font-family:var(--sans);
+}
+.letter-meta div{display:flex;gap:6px;align-items:baseline;font-size:11.5px;line-height:1.6}
+.letter-meta dt{font-size:10.5px;letter-spacing:.05em;color:#9A8574}
+.letter-meta dd{margin:0;color:#3A3832;font-weight:500;word-break:keep-all}
+.letter-date{font-family:var(--serif);font-size:12.5px;color:#7B6A5E;letter-spacing:.02em;margin:0 0 16px}
+.letter-to{font-family:var(--serif);font-size:15px;color:var(--forest-deep);margin:0 0 8px;letter-spacing:-.01em}
+.letter-title{
+  font-family:var(--serif);font-weight:600;
+  font-size:clamp(21px,4.6vw,26px);line-height:1.46;letter-spacing:-.02em;
+  color:var(--forest-deep);margin:0 0 10px;
+}
+.letter-kicker{
+  font-family:var(--sans);font-size:11px;letter-spacing:.09em;
+  color:var(--terra-ink);margin:0 0 20px;
+}
+.letter-prose p{
+  font-family:var(--serif);font-size:14.5px;line-height:1.95;
+  color:#33322E;margin:0 0 12px;letter-spacing:-.01em;word-break:keep-all;
+}
+
+/* 세 가지 이야기 한눈에 */
+.letter-overview{
+  margin:22px 0 6px;padding:15px 17px;border-radius:14px;
+  background:rgba(198,125,83,.07);border:1px solid rgba(198,125,83,.2);
+}
+.letter-overview-title{
+  font-family:var(--sans);font-size:12px;font-weight:600;color:var(--terra-ink);
+  letter-spacing:.01em;margin:0 0 10px;
+}
+.letter-overview-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.letter-overview-list li{display:flex;align-items:baseline;gap:8px;font-family:var(--sans);font-size:12.5px;line-height:1.6}
+.lo-dot{flex:none;width:7px;height:7px;border-radius:50%;background:#486456;margin-top:.55em}
+.letter-overview-list li.is-watch .lo-dot{background:#C67D53}
+.letter-overview-list li.is-joint .lo-dot{background:#96522F}
+.letter-overview-list li.is-none .lo-dot{background:#C4B8AB}
+.lo-title{font-weight:600;color:var(--forest-deep);word-break:keep-all}
+.lo-band{color:#6E5B4C;word-break:keep-all}
+
+/* 먼저 마음을 기울일 이야기 */
+.letter-urgent{
+  margin:22px 0 0;padding:15px 17px;border-radius:14px;
+  background:#FBEDE6;border:1px solid rgba(150,82,47,.35);border-left:4px solid var(--terra-ink);
+}
+.lu-eyebrow{
+  font-family:var(--sans);font-size:10.5px;letter-spacing:.1em;font-weight:700;
+  color:#96522F;margin:0 0 5px;
+}
+.letter-urgent h2{
+  font-family:var(--serif);font-size:16px;line-height:1.5;font-weight:600;
+  color:#7E3D1F;margin:0 0 8px;
+}
+.letter-urgent ul{margin:0 0 10px;padding-left:17px}
+.letter-urgent li{font-family:var(--serif);font-size:13px;line-height:1.75;color:#7E3D1F;margin:0 0 3px}
+.letter-urgent p{font-family:var(--sans);font-size:12px;line-height:1.72;color:#6B3A24;margin:0 0 5px}
+.letter-urgent a{color:#7E3D1F;font-weight:700}
+
+/* 영역별 이야기 */
+.letter-story{margin:26px 0 0;padding-top:20px;border-top:1px dashed rgba(198,125,83,.32)}
+.story-eyebrow{
+  font-family:var(--sans);font-size:10.5px;letter-spacing:.13em;font-weight:600;
+  color:var(--terra-ink);margin:0 0 4px;
+}
+.story-title{
+  font-family:var(--serif);font-size:17.5px;font-weight:600;line-height:1.5;
+  letter-spacing:-.01em;color:var(--forest-deep);margin:0 0 10px;word-break:keep-all;
+}
+.story-lead{font-family:var(--sans);font-size:12px;line-height:1.7;color:#8A6A55;margin:0 0 10px;word-break:keep-all}
+.story-body{
+  font-family:var(--serif);font-size:14.5px;line-height:1.95;color:#33322E;
+  margin:0 0 14px;letter-spacing:-.01em;word-break:keep-all;
+}
+.story-block{margin:14px 0 0}
+.story-block h3,.story-tips h3,.story-counsel h3{
+  font-family:var(--sans);font-size:12px;font-weight:700;color:var(--forest);
+  margin:0 0 7px;letter-spacing:.01em;
+}
+.story-block ul,.story-counsel ul{margin:0;padding:0;list-style:none}
+.story-block li,.story-counsel li{
+  position:relative;padding-left:13px;font-family:var(--sans);
+  font-size:12.5px;line-height:1.72;color:#3A3A34;margin:0 0 5px;word-break:keep-all;
+}
+.story-block li::before,.story-counsel li::before{
+  content:"";position:absolute;left:2px;top:.72em;width:4px;height:4px;
+  border-radius:50%;background:rgba(198,125,83,.72);
+}
+.story-block--good h3{color:#2F6B4F}
+.story-block--good li::before{background:rgba(72,100,86,.78)}
+.story-tips{
+  margin:16px 0 0;padding:14px 16px;border-radius:12px;
+  background:rgba(72,100,86,.075);border:1px solid rgba(72,100,86,.17);
+}
+.story-tips ol{margin:0;padding:0;list-style:none;counter-reset:svtip}
+.story-tips li{
+  counter-increment:svtip;position:relative;padding-left:23px;
+  font-family:var(--sans);font-size:12.5px;line-height:1.72;color:#2F3B33;
+  margin:0 0 8px;word-break:keep-all;
+}
+.story-tips li:last-child{margin-bottom:0}
+.story-tips li::before{
+  content:counter(svtip);
+  position:absolute;left:0;top:.16em;
+  width:16px;height:16px;border-radius:50%;
+  background:#486456;color:#fff;
+  font-family:var(--sans);font-size:9.5px;font-weight:700;line-height:16px;text-align:center;
+}
+.story-counsel{margin:14px 0 0}
+.story-mark{
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:5px;
+  margin:16px 0 0;font-family:var(--sans);font-size:10.5px;color:#9A8574;
+}
+.story-mark strong{font-family:var(--serif);font-size:13px;font-weight:600;color:#6E5B4C}
+.story-mark span{color:#8A6A55}
+
+/* 직접 적어 주신 이야기 */
+.letter-echo{margin:26px 0 0;padding-top:20px;border-top:1px dashed rgba(198,125,83,.32)}
+.letter-echo h2{font-family:var(--serif);font-size:16px;font-weight:600;color:var(--forest-deep);margin:0 0 12px}
+.echo-item{margin:0 0 13px}
+.echo-q{font-family:var(--sans);font-size:11px;letter-spacing:.03em;color:#9A8574;margin:0 0 3px}
+.echo-a{
+  font-family:var(--serif);font-size:13.5px;line-height:1.9;color:#33322E;
+  margin:0;padding-left:12px;border-left:2px solid rgba(198,125,83,.38);word-break:keep-all;
+}
+
+/* 맺음말 */
+.letter-closing{
+  margin:28px 0 0;padding:20px 18px 18px;border-radius:16px;text-align:center;
+  background:linear-gradient(160deg,#FFF7EE,#F8F1E4);
+  border:1px solid rgba(198,125,83,.3);
+}
+.letter-closing p{
+  font-family:var(--serif);font-size:14px;line-height:1.95;color:#5A4433;
+  margin:0 0 12px;word-break:keep-all;
+}
+.letter-closing .lc-note{
+  font-family:var(--sans);font-size:11.5px;line-height:1.72;color:#7B6A5E;margin:0 0 13px;
+}
+.letter-closing .lc-note strong{color:#6E4A33}
+.lc-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:14px 24px;border-radius:999px;
+  background:var(--terra);color:#fff;border:1px solid transparent;
+  font-family:var(--sans);font-size:14px;font-weight:600;line-height:1.35;
+  text-decoration:none;box-shadow:0 16px 28px -22px rgba(198,125,83,.9);
+}
+.lc-btn:hover{background:var(--terra-ink)}
+.lc-btn--ghost{
+  background:transparent;color:var(--forest);border-color:rgba(72,100,86,.42);
+  box-shadow:none;font-size:12.5px;padding:11px 20px;
+}
+.lc-btn--ghost:hover{background:rgba(72,100,86,.08);color:var(--forest-deep)}
+.lc-phone{font-family:var(--sans) !important;font-size:11.5px !important;color:#8A7A6C !important;margin:12px 0 0 !important}
+.lc-phone a{color:var(--forest);font-weight:600}
+.letter-sign{
+  margin:26px 0 0;font-family:var(--serif);font-size:13.5px;line-height:1.9;
+  color:#5E5A56;text-align:right;
+}
+.letter-sign strong{font-size:15px;color:var(--forest-deep);letter-spacing:-.01em}
+.letter-ps{
+  margin:18px 0 0;padding:12px 14px;border-radius:10px;
+  background:rgba(70,54,42,.045);
+  font-family:var(--sans);font-size:11px;line-height:1.78;color:#7B726A;word-break:keep-all;
+}
+.letter-ps strong{color:#5E5A56}
+
+@media (max-width:640px){
+  .report-sheet{padding:22px 16px 20px}
+  .letter-prose p,.story-body{font-size:14px}
+  .letter-closing{padding:18px 14px 16px}
+  .lc-btn{width:100%;font-size:13.5px;padding:13px 16px}
+}
+
+/* 편지형 결과지 인쇄 */
+@media print{
+  .letter-meta div{font-size:9.5px}
+  .letter-prose p,.story-body{font-size:11.5pt;line-height:1.85}
+  .letter-title{font-size:17pt}
+  .letter-story,.letter-urgent,.letter-closing,.letter-echo,.story-tips,.letter-ps{
+    break-inside:avoid;page-break-inside:avoid;
+  }
+  .letter-story{break-inside:auto;page-break-inside:auto}
+  .letter-closing,.story-tips,.letter-urgent{break-inside:avoid;page-break-inside:avoid}
+  .letter-sign,.letter-ps{margin-top:14px}
+  .lc-btn{border:1px solid #96522F;color:#96522F;background:transparent;box-shadow:none}
+}

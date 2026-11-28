@@ -17,7 +17,7 @@
   var CONSULT_URL = 'index.html#sos';
   var PHONE = '02-493-8899';
 
-  var state = { level: 'elem', data: {}, reservation: null, bundle: null, payload: null, mailStatus: null };
+  var state = { level: 'elem', data: {}, reservation: null, bundle: null, payload: null, mailStatus: null, method: '' };
   DATA.order.forEach(function (k) { state.data[k] = { answers: {}, extras: {}, fields: {} }; });
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -108,7 +108,7 @@
     card.appendChild(head);
 
     /* 예약 연동 모드 — #sos에서 이미 받은 일시·성함·연락처·구분을 그대로 보여 주고,
-       상담 방식(대면상담 / 설문작성 및 결과지 상담)만 고르게 합니다. */
+       희망 상담 방식(대면상담 / 설문만 참여 · 결과지 받아보기)만 고르게 합니다. */
     if (r) {
       card.appendChild(el('p', 'sv-sec-intro', '홈페이지에서 고르신 상담 일시와 신청 정보입니다. 상담 방식만 골라 주세요.'));
       var list = el('dl', 'sv-summary-list');
@@ -128,20 +128,7 @@
         card.appendChild(el('p', 'sv-sec-intro', '이 설문은 초·중·고 자녀를 둔 보호자를 기준으로 만들어졌습니다. 성인 본인 상담은 문항에 얽매이지 마시고 편하게 답해 주세요.'));
       }
 
-      var method = el('div', 'sv-choices');
-      method.id = 'f-method';
-      ['대면상담', '설문작성 및 결과지 상담'].forEach(function (m) {
-        var b = el('button', 'sv-choice', m);
-        b.type = 'button';
-        b.setAttribute('aria-pressed', 'false');
-        b.addEventListener('click', function () {
-          $$('.sv-choice', method).forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
-          b.setAttribute('aria-pressed', 'true');
-          store().fields.method = m;
-        });
-        method.appendChild(b);
-      });
-      card.appendChild(fieldWrap('희망 상담 방식', true, method, '설문 결과지를 함께 보며 이야기 나누시려면 ‘설문작성 및 결과지 상담’을 골라 주세요.'));
+      card.appendChild(methodField(true, 'booking'));
       return card;
     }
 
@@ -161,7 +148,65 @@
       grade.appendChild(o);
     });
     card.appendChild(fieldWrap('학년 (선택)', false, grade));
+    card.appendChild(methodField(false, 'self'));
     return card;
+  }
+
+  /* 희망 상담 방식 — 두 길을 설명과 함께 카드로 나란히 보여 줍니다.
+     · 대면상담            : 예약한 일시에 직접 만나 이야기 나누기
+     · 설문만 참여 · 결과지 : 아직 방문이 망설여질 때 결과지부터 받아 보기 */
+  var METHOD_OPTIONS = [
+    {
+      value: '대면상담',
+      title: '대면상담',
+      desc: '직접 만나 이야기를 나누며 맞춤 상담으로 이어집니다.'
+    },
+    {
+      value: '설문만 참여 · 결과지 받아보기',
+      title: '설문만 참여 · 결과지 받아보기',
+      desc: '아직 방문이 망설여지신다면, 온라인으로 먼저 결과지와 기본 솔루션을 받아 보세요. 나중에 마음이 열릴 때 이 결과지를 가지고 대면상담으로 이어가실 수 있습니다.'
+    }
+  ];
+
+  function methodField(required, mode) {
+    var wrap = el('div', 'sv-field sv-field--method');
+    var lab = el('span', 'sv-label', '희망 상담 방식');
+    if (required) lab.appendChild(el('em', 'sv-req', ' *'));
+    wrap.appendChild(lab);
+    wrap.appendChild(el('p', 'sv-method-hint', mode === 'booking'
+      ? '예약하신 일시로 직접 만나기를 바라시면 ‘대면상담’ 그대로 두시고, 지금은 결과지부터 받아 보시려면 ‘설문만 참여’를 골라 주세요.'
+      : '지금은 결과지만 받아 보시고 싶으시면 ‘설문만 참여’를, 바로 만나 이야기하고 싶으시면 ‘대면상담’을 골라 주세요. (선택)'));
+
+    var box = el('div', 'sv-method');
+    box.id = 'f-method';
+    box.setAttribute('role', 'radiogroup');
+    box.setAttribute('aria-label', '희망 상담 방식');
+    METHOD_OPTIONS.forEach(function (opt) {
+      var row = el('label', 'sv-method-opt');
+      var input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'f-method';
+      input.value = opt.value;
+      row.appendChild(input);
+      row.appendChild(el('span', 'sv-method-mark'));
+      var body = el('span', 'sv-method-body');
+      body.appendChild(el('strong', 'sv-method-title', opt.title));
+      body.appendChild(el('span', 'sv-method-desc', opt.desc));
+      row.appendChild(body);
+      input.checked = (opt.value === (state.method || store().fields.method || ''));
+      row.classList.toggle('is-on', input.checked);
+      input.addEventListener('change', function () {
+        state.method = opt.value;
+        store().fields.method = opt.value;
+        $$('.sv-method-opt', box).forEach(function (x) {
+          x.classList.toggle('is-on', x.querySelector('input').checked);
+        });
+        clearWarned();
+      });
+      box.appendChild(row);
+    });
+    wrap.appendChild(box);
+    return wrap;
   }
 
   function areaSection(area) {
@@ -264,11 +309,13 @@
       var node = $('#f-' + k);
       if (node && f[k]) node.value = f[k];
     });
-    if (f.method) {
-      $$('#f-method .sv-choice').forEach(function (b) {
-        b.setAttribute('aria-pressed', String(b.textContent === f.method));
-      });
-    }
+    var currentMethod = state.method || f.method || '';
+    $$('#f-method input[type="radio"]').forEach(function (i) {
+      var on = !!currentMethod && i.value === currentMethod;
+      i.checked = on;
+      var row = i.closest('.sv-method-opt');
+      if (row) row.classList.toggle('is-on', on);
+    });
     $$('.sv-items').forEach(function (list) {
       var levelAreas = level().areas;
       levelAreas.forEach(function (area) {
@@ -311,6 +358,7 @@
 
   function collectFields() {
     var f = store().fields;
+    if (state.method) f.method = state.method;
     ['name', 'grade', 'school', 'guardian', 'relation', 'phone', 'when', 'first'].forEach(function (k) {
       var node = $('#f-' + k);
       if (node) f[k] = node.value.trim();
@@ -471,7 +519,10 @@
     f.guardian = r.name || '';
     f.phone = r.phone || '';
     f.when = (r.dateLabel || '') + (r.time ? ' ' + r.time : '');
-    f.method = '설문작성 및 결과지 상담';
+    /* 예약한 일시로 만나기를 바라고 오셨으므로 ‘대면상담’을 미리 골라 두고,
+       결과지부터 받아 보기를 원하시면 ‘설문만 참여’로 바꾸실 수 있게 합니다. */
+    f.method = '대면상담';
+    state.method = '대면상담';
     if (r.category === '부모·가족·성인') f.relation = '그 외 보호자';
   }
 
@@ -502,10 +553,10 @@
     if (mode) {
       if (r) {
         mode.className = 'sv-mode is-booking';
-        mode.innerHTML = '<strong>예약 연동 모드</strong> — 제출하시면 결과지가 예약 일시·연락처와 함께 협회 메일(' + OFFICE_MAIL + ')로 전송됩니다.';
+        mode.innerHTML = '<strong>예약 연동 모드</strong> — 제출하시면 편지 형식의 결과지가 예약 일시·연락처와 함께 협회 메일(' + OFFICE_MAIL + ')로 전송됩니다. ‘설문만 참여’를 고르시면 결과지를 먼저 받아 보시고, 예약 일시는 사무국에서 확인한 뒤 다시 맞춰 드립니다.';
       } else {
         mode.className = 'sv-mode is-self';
-        mode.innerHTML = '<strong>셀프 확인 모드</strong> — 이 응답은 협회로 전송되지 않으며, 내 화면에서만 결과지를 확인하실 수 있습니다.';
+        mode.innerHTML = '<strong>셀프 확인 모드</strong> — 이 응답은 협회로 전송되지 않으며, 내 화면에서만 결과지 편지를 확인하실 수 있습니다. 마음이 열릴 때 이 결과지를 가지고 대면상담으로 이어가실 수 있습니다.';
       }
     }
 
@@ -528,12 +579,12 @@
     }
 
     var submit = $('#sv-submit');
-    if (submit) submit.textContent = r ? '제출하기 및 결과지 보기' : '결과지 바로 확인하기';
+    if (submit) submit.textContent = r ? '제출하고 결과지 편지 보기' : '결과지 편지 바로 보기';
     var note2 = $('#sv-submit-note');
     if (note2) {
       note2.textContent = r
-        ? '제출하시면 결과지가 만들어지고, 신청 일시·개인정보와 함께 협회 메일로 전송됩니다.'
-        : '제출하면 세 영역의 결과와 영역별 실천 안내가 결과지로 바로 나옵니다. 이 응답은 협회로 전송되지 않습니다.';
+        ? '제출하시면 편지 형식의 결과지가 만들어지고, 신청 일시·개인정보와 함께 협회 메일로 전송됩니다.'
+        : '제출하시면 세 영역의 결과를 편지로 정리해 바로 보여 드립니다. 이 응답은 협회로 전송되지 않습니다.';
     }
   }
 
@@ -574,7 +625,14 @@
     if (msgs.length) {
       warn.hidden = false;
       warn.innerHTML = msgs.map(esc).join('<br>');
-      if (missing.length || (booked && !consent.checked)) {
+      if (missing.indexOf('희망 상담 방식') >= 0) {
+        var mBox = $('#f-method');
+        if (mBox) {
+          mBox.scrollIntoView({ block: 'center' });
+          var firstRadio = $('input[type="radio"]', mBox);
+          if (firstRadio) firstRadio.focus({ preventScroll: true });
+        }
+      } else if (missing.length || (booked && !consent.checked)) {
         var firstId = !booked && !f.name ? 'f-name' : !booked ? 'f-name' : null;
         if (firstId) { var n = $('#' + firstId); if (n) { n.focus(); n.scrollIntoView({ block: 'center' }); } }
       } else if (booked && !consent.checked) {
@@ -599,7 +657,7 @@
     renderReport(b);
     res.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (state.reservation) sendReport(b);
-    else setMailStatus('self', '이 응답은 협회로 전송되지 않았습니다. 결과지는 이 화면에서만 보실 수 있습니다.');
+    else setMailStatus('self', '이 응답은 협회로 전송되지 않았습니다. 결과지는 이 화면에서만 보실 수 있습니다. 이 결과지를 가지고 나중에 대면상담으로 이어가실 수 있습니다.');
   }
 
   function collectExtras() {
@@ -632,21 +690,35 @@
 
   function bandNameOf(band) { return band ? BANDS[band].name : '응답 없음'; }
 
+  /* 메일에서 대면상담과 설문만 참여가 한눈에 구분되도록 짧은 표지를 만듭니다. */
+  function methodTagOf(method) {
+    if (method === '대면상담') return '대면상담';
+    if (method === METHOD_MAIL_ONLY) return '설문만·결과지';
+    return '방식 미선택';
+  }
+  function methodKindOf(method) {
+    if (method === '대면상담') return '나눔 상담 사전 설문 결과지 — 대면상담 희망';
+    if (method === METHOD_MAIL_ONLY) return '나눔 상담 사전 설문 결과지 — 설문만 참여 · 결과지 받아보기';
+    return '나눔 상담 사전 설문 결과지 — 상담 방식 미선택';
+  }
+
   function buildPayload(b) {
     var r = state.reservation;
     var f = b.f;
+    var method = f.method || '';
     var fields = {
-      _subject: TEST_TAG + '[나눔상담 설문] ' + (r ? (r.dateLabel || '') + ' ' + (r.time || '') : '') +
+      _subject: TEST_TAG + '[나눔상담 · ' + methodTagOf(method) + '] ' +
+        (r ? (r.dateLabel || '') + ' ' + (r.time || '') : (f.when || '일시 미정')) +
         ' · ' + (f.guardian || f.name || '신청자') + ' (' + b.L.name + ')',
       _template: 'table',
       _captcha: 'false',
-      '접수종류': '나눔 상담 사전 설문 결과지',
+      '접수종류': methodKindOf(method),
       '접수번호': b.ref,
       '상담일시': (r ? ((r.dateLabel || '') + ' ' + (r.time || '')) : (f.when || '미정')),
       '신청자': (f.guardian || '-') + (f.relation ? ' (' + f.relation + ')' : ''),
       '연락처': f.phone || '-',
       '구분': b.L.name,
-      '상담방식': f.method || '-',
+      '희망상담방식': method || '미선택',
       '학생': [f.name, f.grade, f.school].filter(Boolean).join(' · ') || '-',
       '작성일': b.date
     };
@@ -701,10 +773,10 @@
   function sendReport(b) {
     var payload = buildPayload(b);
     state.payload = payload;
-    setMailStatus('sending', '협회 메일(' + OFFICE_MAIL + ')로 결과지를 보내고 있습니다…');
+    setMailStatus('sending', '협회 메일(' + OFFICE_MAIL + ')로 결과지 편지를 보내고 있습니다…');
     postToBackend(payload).then(function () {
       var ref = b.ref;
-      setMailStatus('sent', '협회 메일(' + OFFICE_MAIL + ')로 결과지가 전송되었습니다. ' + stampNow() + ' 전송 · 접수번호 ' + esc(ref));
+      setMailStatus('sent', '협회 메일(' + OFFICE_MAIL + ')로 결과지 편지가 전송되었습니다. ' + stampNow() + ' 전송 · 접수번호 ' + esc(ref));
       try { sessionStorage.removeItem(RESERVATION_KEY); } catch (e) { /* 무시 */ }
     }, function (err) {
       var reason = err && err.message === 'endpoint-not-configured'
@@ -720,20 +792,20 @@
     sendReport(state.bundle);
   });
 
-  function meterHtml(score, band) {
-    var width = Math.max(4, Math.min(100, score || 0));
-    return '<div class="rp-meter">' +
-      '<div class="rp-meter-track"><i></i><i></i><i></i>' +
-        '<span class="rp-meter-fill ' + (band === 'calm' ? '' : band === 'watch' ? 'is-watch' : 'is-joint') +
-        '" style="width:' + width + '%"></span>' +
-      '</div>' +
-      '<div class="rp-meter-legend"><span>안정</span><span>관심 필요</span><span>집중 동행 권장</span></div>' +
-    '</div>';
-  }
+  /* ── 결과지 (따뜻한 편지 형식, 2026-11-29 개편) ─────── */
+  var AREA_LEADS = {
+    '2': '아이가 세상을 받아들이는 힘 — 읽고, 기억하고, 집중하는 기초 이야기입니다.',
+    '3': '아이의 마음과 하루의 리듬, 그리고 가정의 온도에 대한 이야기입니다.',
+    '4': '아이가 공부와 어떤 마음으로 마주하고 있는지에 대한 이야기입니다.'
+  };
+  var STORY_ORDINALS = ['첫 번째 이야기', '두 번째 이야기', '세 번째 이야기', '네 번째 이야기'];
+  var METHOD_MAIL_ONLY = '설문만 참여 · 결과지 받아보기';
 
-  function infoRow(th1, td1, th2, td2) {
-    return '<tr><th>' + th1 + '</th><td>' + td1 + '</td>' +
-      (th2 ? '<th>' + th2 + '</th><td>' + td2 + '</td>' : '<td colspan="2"></td>') + '</tr>';
+  function listHtml(items) {
+    return items.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+  }
+  function areaLead(key) {
+    return AREA_LEADS[String(key)] || '이 영역에서 보아 오신 모습을 이야기로 정리해 보았습니다.';
   }
 
   function renderReport(b) {
@@ -741,8 +813,11 @@
     var L = b.L;
     var f = b.f;
     var r = state.reservation;
-    var titleName = f.name || f.guardian || '신청';
-    var sellerName = f.name ? esc(f.name) + ' 학생' : esc(f.guardian || '신청자') + ' 님';
+    var method = f.method || '';
+    var toLine = f.guardian
+      ? esc(f.guardian) + ' 님께'
+      : (f.name ? esc(f.name) + ' 학생의 보호자님께' : '보호자님께');
+    var whenText = (r && r.dateLabel) ? (r.dateLabel + (r.time ? ' ' + r.time : '')) : (f.when || '');
 
     var html = '';
     html += '<article class="report-sheet" id="report-sheet">';
@@ -758,8 +833,7 @@
         '<span><strong>참인재미래교육협회</strong><small>CHAMINJAE FUTURE EDUCATION ASSOCIATION</small></span>' +
       '</div>' +
       '<div class="rp-doc">' +
-        '<strong>나눔 상담 사전 기초 설문 결과지</strong>' +
-        '<span>발행일 ' + esc(b.date) + '</span>' +
+        '<strong>나눔 상담 · 결과지 편지</strong>' +
         '<span>접수번호 ' + esc(b.ref) + '</span>' +
       '</div>' +
     '</header>';
@@ -767,103 +841,126 @@
     /* 메일 전송 상태 (상단) */
     html += '<p class="rp-mail" id="report-mail-top" hidden></p>';
 
-    html += '<h1 class="rp-title">' + sellerName + '의 지금 모습</h1>' +
-      '<p class="rp-sub">이 결과지는 정식 심리검사의 진단이 아니라, 나눔 상담을 준비하기 위한 <strong>기초 현황 체크</strong>입니다. 점수는 아이를 평가한 성적이 아니라 <strong>어디를 함께 살펴보면 좋은지</strong>를 보여 주는 표시입니다.</p>';
+    /* 편지지 위쪽의 작은 정보 */
+    html += '<dl class="letter-meta">';
+    if (f.guardian) {
+      html += '<div><dt>신청자</dt><dd>' + esc(f.guardian) + (f.relation ? ' (' + esc(f.relation) + ')' : '') + '</dd></div>';
+    }
+    if (f.name) {
+      html += '<div><dt>학생</dt><dd>' + esc([f.name, f.grade, f.school].filter(Boolean).join(' · ')) + '</dd></div>';
+    }
+    if (whenText) html += '<div><dt>예약 일시</dt><dd>' + esc(whenText) + '</dd></div>';
+    html += '<div><dt>구분</dt><dd>' + esc(L.name) + '</dd></div>';
+    if (method) html += '<div><dt>희망 상담 방식</dt><dd>' + esc(method) + '</dd></div>';
+    html += '<div><dt>작성일</dt><dd>' + esc(b.date) + '</dd></div>';
+    html += '</dl>';
 
-    /* 기본 정보 표 */
-    html += '<table class="rp-info"><tbody>';
-    html += infoRow('예약 희망 일시', esc((r && r.dateLabel ? r.dateLabel + ' ' + (r.time || '') : f.when) || '미정'),
-      '구분', esc(L.name));
-    html += infoRow('신청자', esc(f.guardian || '-') + (f.relation ? ' <span class="rp-dim">(' + esc(f.relation) + ')</span>' : ''),
-      '연락처', esc(f.phone || '-'));
-    html += infoRow('학생', esc(f.name || '-') + (f.grade ? ' · ' + esc(f.grade) : '') + (f.school ? ' · ' + esc(f.school) : ''),
-      '상담 방식', esc(f.method || '-'));
-    html += infoRow('작성일', esc(b.date), '응답 문항', esc(b.areas.reduce(function (n, o) { return n + o.r.n; }, 0) + '문항'));
-    html += '</tbody></table>';
+    /* ── 편지 ─────────────────────────────────────────── */
+    html += '<div class="letter">';
+    html += '<p class="letter-date">' + esc(b.date) + '</p>';
+    html += '<p class="letter-to">' + toLine + '</p>';
+    html += '<h1 class="letter-title">아이의 지금을 함께 이해하는<br>첫 번째 편지</h1>';
+    html += '<p class="letter-kicker">' + esc(L.name) + ' · 나눔 상담 사전 기초 설문</p>';
 
-    /* 세 영역 요약 */
-    html += '<section class="rp-overview"><h2>세 영역 요약</h2><div class="rp-overview-grid">';
+    html += '<div class="letter-prose">' +
+      '<p>안녕하세요. 참인재미래교육협회입니다.</p>' +
+      '<p>오늘 이 설문에 마음을 내어 주신 것만으로도 이미 큰 걸음이었습니다. 아이의 하루를 하나씩 떠올리며 답을 고르시는 동안, 마음이 무거워지는 순간도 있으셨을 것입니다. 그 마음까지 함께 받아 두었습니다.</p>' +
+      '<p>보내 주신 답을 하나하나 읽으며, 아이의 지금을 세 가지 이야기로 정리해 보았습니다. 점수는 아이를 평가하려고 매긴 것이 아니라, 어디를 함께 살펴보면 좋을지 알려 드리기 위한 작은 표시입니다. 편안한 마음으로 읽어 주세요.</p>' +
+    '</div>';
+
+    /* 세 이야기 한눈에 */
+    html += '<section class="letter-overview">' +
+      '<p class="letter-overview-title">오늘은 세 가지 이야기로 정리해 보았습니다</p>' +
+      '<ul class="letter-overview-list">';
     b.areas.forEach(function (o) {
       var band = o.r.band;
-      html += '<div class="rp-ov-card is-' + (band || 'none') + '">' +
-        '<p class="rp-ov-no">' + esc(o.area.no) + '</p>' +
-        '<p class="rp-ov-title">' + esc(o.area.title) + '</p>' +
-        '<p class="rp-ov-score">' + (o.r.n ? o.r.score : '–') + '<span>/100</span></p>' +
-        '<p class="rp-ov-band">' + bandNameOf(band) + '</p>' +
-        (o.r.n ? meterHtml(o.r.score, band) : '') +
-      '</div>';
+      html += '<li class="is-' + (band || 'none') + '">' +
+        '<span class="lo-dot" aria-hidden="true"></span>' +
+        '<span class="lo-title">' + esc(o.area.title) + '</span>' +
+        '<span class="lo-band">' + (o.r.n ? esc(BANDS[band].short) : '아직 답하지 않으신 영역입니다') + '</span>' +
+      '</li>';
     });
-    html += '</div></section>';
+    html += '</ul></section>';
 
-    /* 급한 항목 */
+    /* 먼저 마음을 기울일 이야기 */
     if (b.urgent.length) {
-      html += '<section class="rp-urgent"><h2>먼저 이야기 나누면 좋은 항목</h2><ul>' +
-        b.urgent.map(function (u) { return '<li>' + esc(u.item.q.replace(/[.]$/, '')) + '</li>'; }).join('') +
-        '</ul><p>이 항목에 표시하셨다면 혼자 두지 마시고 <a href="tel:' + PHONE.replace(/-/g, '') + '">' + PHONE +
-        '</a>로 먼저 연락해 주세요. 급박한 위기 상황이라면 <strong>109</strong>(자살예방상담) · <strong>1388</strong>(청소년상담) · <strong>112</strong>로 연락하시면 됩니다.</p></section>';
+      html += '<section class="letter-urgent">' +
+        '<p class="lu-eyebrow">먼저 마음을 기울여 주세요</p>' +
+        '<h2>혼자 두기 어려운 이야기가 있습니다</h2>' +
+        '<ul>' + listHtml(b.urgent.map(function (u) { return u.item.q.replace(/[.]$/, ''); })) + '</ul>' +
+        '<p>이 대목에 표시해 주셨다면, 편지를 다 읽으신 뒤 <a href="tel:' + PHONE.replace(/-/g, '') + '">' + PHONE +
+          '</a>로 먼저 연락 주세요. 오늘 바로 이야기를 나누실 수 있습니다.</p>' +
+        '<p>급박한 위기 상황이라면 <strong>109</strong>(자살예방상담) · <strong>1388</strong>(청소년상담) · <strong>112</strong>로 연락하시면 됩니다.</p>' +
+      '</section>';
     }
 
-    /* 영역별 결과·솔루션 */
-    b.areas.forEach(function (o) {
+    /* 영역별 이야기 */
+    b.areas.forEach(function (o, i) {
       var area = o.area;
       var rr = o.r;
       var sol = (L.solutions[String(area.key)] || {})[rr.band || 'watch'];
-      html += '<section class="rp-area">';
-      html += '<div class="rp-area-head"><div><p class="rp-area-no">' + esc(area.no) + '</p>' +
-        '<h2>' + esc(area.title) + '</h2></div><span class="rp-band is-' + (rr.band || 'none') + '">' +
-        bandNameOf(rr.band) + '</span></div>';
+      html += '<section class="letter-story">';
+      html += '<p class="story-eyebrow">' + esc(STORY_ORDINALS[i] || area.no) + '</p>';
+      html += '<h2 class="story-title">' + esc(area.title) + '</h2>';
       if (rr.n === 0) {
-        html += '<p class="rp-area-summary">이 영역에는 아직 응답이 없습니다.</p></section>';
+        html += '<p class="story-body">이 이야기에는 아직 답해 주신 내용이 없습니다. 다음에 천천히 들려주셔도 좋습니다.</p></section>';
         return;
       }
-      html += '<div class="rp-score"><strong>' + rr.score + '</strong><span>/ 100 · 다시 살펴볼 필요도</span></div>' +
-        meterHtml(rr.score, rr.band) +
-        '<p class="rp-area-summary">' + esc(sol ? sol.summary : '') + '</p>';
-
-      if (rr.flagged.length) {
-        html += '<div class="rp-flags"><p class="rp-flag-title">상담에서 함께 볼 항목</p>' +
-          rr.flagged.slice(0, 6).map(function (it) { return '<span class="rp-flag">' + esc(it.q) + '</span>'; }).join('') + '</div>';
-      }
+      html += '<p class="story-lead">' + esc(areaLead(area.key)) + '</p>';
+      html += '<p class="story-body">' + esc(sol ? sol.summary : '') + '</p>';
       if (rr.strengths.length) {
-        html += '<div class="rp-flags"><p class="rp-flag-title">이미 잘 되고 있는 것</p>' +
-          rr.strengths.slice(0, 5).map(function (it) { return '<span class="rp-flag rp-flag--good">' + esc(it.q) + '</span>'; }).join('') + '</div>';
+        html += '<div class="story-block story-block--good"><h3>이미 잘 자라고 있는 힘</h3><ul>' +
+          listHtml(rr.strengths.slice(0, 5).map(function (it) { return it.q; })) + '</ul></div>';
+      }
+      if (rr.flagged.length) {
+        html += '<div class="story-block"><h3>함께 조금 더 들여다볼 대목</h3><ul>' +
+          listHtml(rr.flagged.slice(0, 6).map(function (it) { return it.q; })) + '</ul></div>';
       }
       if (sol) {
-        html += '<div class="rp-sol">' +
-          '<div><h3>가정에서 해 볼 수 있는 것</h3><ul>' +
-            sol.home.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
-          '<div><h3>상담에서 함께 볼 지점</h3><ul>' +
-            sol.counsel.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
-        '</div>';
+        html += '<div class="story-tips"><h3>가정에서 바로 해 볼 수 있는 작은 실천</h3><ol>' +
+          listHtml(sol.home) + '</ol></div>';
+        html += '<div class="story-counsel"><h3>상담에서 함께 나눌 이야기</h3><ul>' +
+          listHtml(sol.counsel) + '</ul></div>';
       }
+      html += '<p class="story-mark">이 영역의 표시 <strong>' + rr.score + '</strong> / 100' +
+        '<span>' + esc(BANDS[rr.band].short) + '</span></p>';
       html += '</section>';
     });
 
-    /* 서술 답변 */
+    /* 직접 적어 주신 이야기 */
     if (b.extras.length) {
-      html += '<section class="rp-extras"><h2>직접 적어 주신 내용</h2><table class="rp-info"><tbody>';
+      html += '<section class="letter-echo"><h2>직접 적어 주신 이야기</h2>';
       b.extras.forEach(function (ex) {
-        html += '<tr><th>' + esc(ex.q) + '</th><td>' + esc(ex.a).replace(/\n/g, '<br>') + '</td></tr>';
+        html += '<div class="echo-item"><p class="echo-q">' + esc(ex.q) + '</p>' +
+          '<p class="echo-a">' + esc(ex.a).replace(/\n/g, '<br>') + '</p></div>';
       });
-      html += '</tbody></table></section>';
+      html += '</section>';
     }
 
-    /* 안내문 */
-    html += '<section class="rp-note"><p><strong>다시 한 번 알려 드립니다.</strong> 이 설문과 결과지는 카우프만 아동용 지능검사(K-ABC) 등 정식 검사의 진단·판정을 대신하지 않습니다. 검사 문항 구성과 부모-자녀 관계·학습 성향에서 자주 관찰되는 항목을 참고해 만든 상담 준비용 체크리스트이며, 의학적 진단이나 등급을 내리지 않습니다.</p></section>';
-
-    /* 이어지는 안내 */
+    /* 맺음말 */
+    html += '<section class="letter-closing">' +
+      '<p>이 편지가 작은 길잡이가 되었기를 바랍니다. 혼자 버겁게 느껴지거나 직접 이야기를 나누고 싶어지실 때, 이 결과지를 가지고 언제든 대면상담으로 찾아와 주세요.</p>';
     if (r) {
-      html += '<section class="rp-cta rp-cta--booked">' +
-        '<p><strong>예약하신 상담은 사무국에서 확인한 뒤 연락드립니다.</strong> 결과지는 협회 메일(' + OFFICE_MAIL + ')로 전송되어 담당 선생님이 상담 전에 미리 읽습니다.</p>' +
-        '<a class="rp-cta-btn rp-cta-btn--ghost" href="index.html#sos">홈페이지 나눔 상담 안내로</a>' +
-      '</section>';
+      html += '<p class="lc-note">' +
+        (whenText
+          ? ('예약하신 <strong>' + esc(whenText) + '</strong>' +
+             (method === METHOD_MAIL_ONLY ? '은 사무국에서 확인한 뒤 편하게 다시 맞춰 드리겠습니다.' : '에 뵙겠습니다.'))
+          : '') +
+        ' 결과지는 협회 메일(' + OFFICE_MAIL + ')로도 전해 드리니, 담당 선생님이 상담 전에 미리 읽어 두겠습니다.</p>' +
+        '<a class="lc-btn lc-btn--ghost" href="index.html#sos">대면상담 안내 · 일정 다시 보기</a>';
     } else {
-      html += '<section class="rp-cta">' +
-        '<p>이 결과를 가지고 나눔 상담을 예약하시면, 담당 선생님이 결과지를 미리 읽고 상담을 준비합니다. 날짜와 시간은 홈페이지에서 바로 고르실 수 있습니다.</p>' +
-        '<a class="rp-cta-btn" href="index.html#sos">이 결과로 나눔 상담 예약하러 가기 <span aria-hidden="true">→</span></a>' +
-      '</section>';
+      html += '<a class="lc-btn" href="index.html#sos">이 결과지 가지고 대면상담 예약하기 <span aria-hidden="true">→</span></a>' +
+        '<p class="lc-phone">전화로 편하게 이야기 나누고 싶으시면 <a href="tel:' + PHONE.replace(/-/g, '') + '">' + PHONE + '</a>로 연락 주세요.</p>';
     }
+    html += '</section>';
 
+    html += '<p class="letter-sign">따뜻한 마음을 담아,<br><strong>참인재미래교육협회</strong> 드림</p>';
+
+    html += '<p class="letter-ps"><strong>한 가지만 덧붙여 드립니다.</strong> 이 편지와 결과지는 K-ABC 등 정식 심리검사의 진단·판정을 대신하지 않습니다. 검사 문항 구성과 부모-자녀 관계·학습 성향에서 자주 관찰되는 항목을 참고해 만든 상담 준비용 체크리스트이며, 점수는 아이를 평가한 성적이 아니라 어디를 함께 살펴보면 좋을지 알려 드리는 표시입니다.</p>';
+
+    html += '</div>';  /* /.letter */
+
+    /* 메일 전송 상태 (하단) */
     html += '<p class="rp-mail" id="report-mail-bottom" hidden></p>';
 
     html += '<footer class="rp-foot">' +
@@ -904,10 +1001,11 @@
     lines.push('- 접수번호: ' + b.ref);
     if (state.reservation) lines.push('- 예약 희망 일시: ' + (state.reservation.dateLabel || '') + ' ' + (state.reservation.time || ''));
     lines.push('- 학생: ' + (f.name || f.guardian || '') + (f.grade ? ' (' + f.grade + ')' : ''));
+    if (f.method) lines.push('- 희망 상담 방식: ' + f.method);
     lines.push('- 작성일: ' + b.date);
     b.areas.forEach(function (o) {
       if (o.r.n === 0) { lines.push('- ' + o.area.title + ': 응답 없음'); return; }
-      lines.push('- ' + o.area.title + ': ' + o.r.score + '점 · ' + BANDS[o.r.band].name);
+      lines.push('- ' + o.area.title + ': ' + o.r.score + '점 · ' + BANDS[o.r.band].short);
     });
     var flagged = [];
     b.areas.forEach(function (o) { o.r.flagged.forEach(function (it) { flagged.push(it.q); }); });
