@@ -218,7 +218,7 @@
   function extraRow(ex) {
     var wrap = el('div', 'sv-item');
     var q = el('div', 'sv-q');
-    q.appendChild(el('p', 'sv-q-text', ex.q + (ex.multi ? ' (복수 선택)' : '')));
+    q.appendChild(el('p', 'sv-q-text', ex.q + (ex.multi && ex.q.indexOf('복수 선택') < 0 ? ' (복수 선택)' : '')));
     wrap.appendChild(q);
 
     if (ex.kind === 'long') {
