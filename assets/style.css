@@ -429,6 +429,10 @@ svg{display:block}
   font-size:.71rem;
   letter-spacing:.04em;
 }
+/* 좁은 데스크톱에서는 우하단 고정 음량 바와 겹치지 않게 캡션을 살짝 올립니다 */
+@media (min-width:961px) and (max-width:1279px){
+  .hero-photo-tag{bottom:78px}
+}
 
 /* ── Values strip ──────────────────────────────────────── */
 .values{
