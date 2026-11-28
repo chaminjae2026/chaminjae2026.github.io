@@ -136,6 +136,28 @@
   var ccList = decodeCc(params.get('cc'));
 
   var person = PEOPLE[code] || null;
+
+  /* 관리 화면(weekly-admin.html)에서 붙인 이름(?n=…)이 있으면 그것을 씁니다.
+     이름이 없는 기존 링크(?code=minkyu 등)는 위 PEOPLE 의 이름 그대로 동작합니다. */
+  function cleanName(raw) {
+    var s = String(raw || '').replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim();
+    return s.slice(0, 20);
+  }
+  function escHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  var customName = cleanName(params.get('n'));
+  if (customName) {
+    /* ‘○○ 어머님’처럼 호칭까지 적어 보낸 경우 화면이 호칭을 붙이므로 떼어 냅니다. */
+    var bare = customName.replace(/\s*(어머님|어머니|학부모님)$/, '').trim();
+    customName = bare || customName;
+  }
+  if (customName && (!person || customName !== person.alias)) {
+    person = { alias: customName, honorific: '어머님', branch: person ? person.branch : null };
+  }
+
   var BRANCH_KEY = (params.get('branch') || '').trim().toLowerCase();
   var BRANCH = BRANCHES[BRANCH_KEY] || (person && person.branch ? BRANCHES[person.branch] : null) || null;
   var answers = {};
@@ -353,7 +375,7 @@
     var done = $('#wk-done');
     if (!done) return;
     done.hidden = false;
-    var who = person ? person.alias + ' ' + person.honorific : '보호자님';
+    var who = person ? escHtml(person.alias) + ' ' + person.honorific : '보호자님';
     done.innerHTML =
       '<div class="wk-done-mark" aria-hidden="true">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="#486456" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
@@ -435,7 +457,7 @@
     if (bar) {
       var t = $('#wk-branch-text');
       if (t) {
-        t.innerHTML = '<b>' + person.alias + ' · ' + BRANCH.name + ' × ' + BRANCH.org + '</b> 예시 화면입니다. 실제 운영에서는 기록이 협회 메일과 함께 ' +
+        t.innerHTML = '<b>' + escHtml(person.alias) + ' · ' + BRANCH.name + ' × ' + BRANCH.org + '</b> 예시 화면입니다. 실제 운영에서는 기록이 협회 메일과 함께 ' +
           BRANCH.name + ' 원장님 메일(예시 <b>' + BRANCH.email + '</b>)로 전달됩니다. 지금은 아무것도 전송되지 않습니다.';
       }
       var l = $('#wk-branch-link');
@@ -470,7 +492,10 @@
       return;
     }
 
-    $('#wk-alias').innerHTML = person.alias + ' <small>' + person.honorific + '</small>';
+    $('#wk-alias').textContent = person.alias + ' ';
+    var honor = document.createElement('small');
+    honor.textContent = person.honorific;
+    $('#wk-alias').appendChild(honor);
     $('#wk-week').textContent = week + '주차';
     $('#wk-theme').textContent = week + '주차 주제 · ' + WEEK_THEMES[week];
     document.title = person.alias + ' · ' + week + '주차 주간 기록 | 참인재미래교육협회';

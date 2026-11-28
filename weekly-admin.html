@@ -32,11 +32,22 @@
   .ad-toolbar button:hover{border-color:var(--sage);background:var(--sage-tint)}
   .ad-person{background:#FFFCF7;border:1px solid rgba(70,54,42,.12);border-radius:16px;box-shadow:var(--shadow);padding:18px 18px 14px;margin:0 0 16px}
   .ad-person-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:0 0 4px}
+  .ad-person-head[hidden]{display:none}
   .ad-person-name{display:flex;align-items:center;gap:8px;min-width:0}
   .ad-person-name strong{font-family:var(--serif);font-size:18px;color:var(--forest-deep)}
   .ad-code{font-size:11px;color:#6E5B4C;background:var(--cream-2);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums}
+  .ad-person-tools{display:flex;align-items:center;gap:2px}
+  .ad-edit{appearance:none;border:1px solid rgba(72,100,86,.35);background:#fff;color:var(--forest);font-family:var(--sans);font-size:11.5px;font-weight:600;cursor:pointer;padding:5px 11px;border-radius:999px;white-space:nowrap}
+  .ad-edit:hover{border-color:var(--sage);background:var(--sage-tint)}
   .ad-del{appearance:none;border:0;background:transparent;color:#9A8574;font-family:var(--sans);font-size:11.5px;cursor:pointer;padding:4px 6px;border-radius:6px}
   .ad-del:hover{color:#8A3B22;background:rgba(198,125,83,.1)}
+  .ad-rename{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px}
+  .ad-rename[hidden]{display:none}
+  .ad-rename input{flex:1 1 8em;min-width:6em;font-family:var(--sans);font-size:15px;padding:9px 11px;border:1px solid var(--sage);border-radius:10px;background:#fff}
+  .ad-rename input:focus{outline:none;border-color:var(--forest);box-shadow:0 0 0 3px rgba(72,100,86,.16)}
+  .ad-rename button{appearance:none;font-family:var(--sans);font-size:12.5px;font-weight:600;padding:9px 14px;border-radius:10px;cursor:pointer;border:1px solid var(--forest);background:var(--forest);color:#FBF6EC}
+  .ad-rename button.ad-rename-cancel{border:1px solid var(--line);background:transparent;color:#6E5B4C}
+  .ad-rename-hint{width:100%;margin:0;font-size:10.5px;line-height:1.55;color:#8A7A6C}
   .ad-weeks{display:grid;gap:8px;margin:12px 0 0}
   .ad-week{display:grid;grid-template-columns:6.4em 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:11px;background:rgba(248,242,231,.75);border:1px solid var(--line-soft)}
   .ad-week-label{font-size:11.5px;font-weight:600;color:var(--forest-deep);line-height:1.4}
@@ -159,15 +170,16 @@
 
     <section class="ad-add">
       <h3>참여자 추가</h3>
-      <p>별칭은 화면에 보이는 이름(가명)이고, 코드는 링크에 들어가는 영문 소문자입니다. 예: 별칭 ‘민규’, 코드 ‘minkyu’</p>
+      <p>이름(별칭)만 적으시면 됩니다. 코드는 링크 주소에만 쓰이는 내부 번호라 <strong>비워 두면 자동으로 붙습니다</strong>. 직접 정하실 때는 영문 소문자·숫자 2~24자(예: minkyu)로 적어 주세요.</p>
       <form id="ad-add-form">
-        <input type="text" id="ad-new-alias" placeholder="별칭 (예: 민규)" maxlength="20" required>
-        <input type="text" id="ad-new-code" placeholder="코드 (예: minkyu)" maxlength="24" required>
+        <input type="text" id="ad-new-alias" placeholder="이름 또는 별칭 (예: 민규)" maxlength="20" required>
+        <input type="text" id="ad-new-code" placeholder="코드 (선택 · 비우면 자동)" maxlength="24" autocomplete="off">
         <button type="submit">추가</button>
       </form>
     </section>
 
     <p class="ad-note"><strong>운영 안내</strong><br>
+      · 이름을 바꾸시려면 카드 위 <strong>‘이름 수정’</strong>을 누르세요. 그 뒤에 복사하는 링크부터 새 이름이 ‘○○ 어머님’으로 표시되고, 제출 메일 제목에도 새 이름이 들어갑니다. 이미 보낸 링크는 보낼 때의 이름 그대로 열립니다.<br>
       · 같은 참여자에게는 매주 <strong>같은 코드</strong>의 다음 주차 링크를 보내 주세요. 주차별 기록이 한 사람으로 이어집니다.<br>
       · 응답은 <strong>chaminjae.office@gmail.com</strong> 받은편지함으로 ‘[주간설문] 민규(minkyu) · 1주차 · 불안지수 00 / 안정지수 00 / 컨디션 00’ 형식으로 옵니다.<br>
       · 월말에는 1~5주차 메일을 모아 <strong>주간 변화 리포트</strong>로 정리합니다. (워크스페이스 weekly_surveys/README.md 참고)<br>
@@ -223,6 +235,22 @@
     try { localStorage.setItem(PEOPLE_KEY, JSON.stringify(arr)); } catch (e) { /* 무시 */ }
   }
 
+  /* 코드를 비워 두었을 때 붙이는 내부 번호 — 이미 쓰는 code 를 피해 p1, p2 … */
+  function autoCode(people) {
+    var used = {};
+    people.forEach(function (p) { used[p.code] = true; });
+    var n = 1;
+    while (used['p' + n]) n++;
+    return 'p' + n;
+  }
+
+  /* 이름 끝에 붙은 ‘어머님’은 화면이 붙여 주므로 떼어 내고 저장합니다. */
+  function tidyAlias(v) {
+    var s = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+    var stripped = s.replace(/\s*(어머님|어머니|학부모님)$/, '').trim();
+    return stripped || s;
+  }
+
   /* ── 참조 이메일 설정 (localStorage) ───────────────── */
   function loadCc() {
     try {
@@ -263,10 +291,11 @@
     } catch (e) { return ''; }
   }
 
-  function weekLink(code, week) {
+  function weekLink(code, week, alias) {
     var cc = encCc(activeCc());
     return location.origin + location.pathname.replace(/[^/]*$/, '') +
       'weekly.html?code=' + encodeURIComponent(code) + '&week=' + week +
+      (alias ? '&n=' + encodeURIComponent(alias) : '') +
       (cc ? '&cc=' + cc : '');
   }
 
@@ -281,7 +310,7 @@
     return p.alias + ' 어머님, 안녕하세요. 참인재미래교육협회입니다.\n\n' +
       intro + '\n\n' +
       '▶ ' + week + '주차 주간 설문 (' + WEEK_THEMES[week] + ')\n' +
-      weekLink(p.code, week) + '\n\n' +
+      weekLink(p.code, week, p.alias) + '\n\n' +
       '아이의 하루를 떠올리며 편하게 답해 주세요. 감사합니다.';
   }
 
@@ -389,6 +418,65 @@
       nameBox.appendChild(codeChip);
       head.appendChild(nameBox);
 
+      var tools = document.createElement('div');
+      tools.className = 'ad-person-tools';
+
+      /* 이름 수정 — 카드 안에서 바로 바꾸고 localStorage에 저장합니다. */
+      var edit = document.createElement('button');
+      edit.type = 'button';
+      edit.className = 'ad-edit';
+      edit.textContent = '이름 수정';
+      edit.setAttribute('aria-label', p.alias + ' 이름 수정');
+
+      var renameForm = document.createElement('form');
+      renameForm.className = 'ad-rename';
+      renameForm.hidden = true;
+      var renameInput = document.createElement('input');
+      renameInput.type = 'text';
+      renameInput.maxLength = 20;
+      renameInput.value = p.alias;
+      renameInput.setAttribute('aria-label', '새 이름 또는 별칭');
+      renameInput.setAttribute('placeholder', '새 이름 또는 별칭 (예: 지우)');
+      var renameSave = document.createElement('button');
+      renameSave.type = 'submit';
+      renameSave.textContent = '저장';
+      var renameCancel = document.createElement('button');
+      renameCancel.type = 'button';
+      renameCancel.className = 'ad-rename-cancel';
+      renameCancel.textContent = '취소';
+      var renameHint = document.createElement('p');
+      renameHint.className = 'ad-rename-hint';
+      renameHint.textContent = '이 이름은 링크를 연 화면에 ‘○○ 어머님’으로 보이고, 제출 메일 제목에도 들어갑니다. 코드(' + p.code + ')는 그대로라 주차 기록이 이어집니다.';
+      renameForm.appendChild(renameInput);
+      renameForm.appendChild(renameSave);
+      renameForm.appendChild(renameCancel);
+      renameForm.appendChild(renameHint);
+
+      edit.addEventListener('click', function () {
+        renameInput.value = p.alias;
+        renameForm.hidden = false;
+        head.hidden = true;
+        renameInput.focus();
+        renameInput.select();
+      });
+      renameCancel.addEventListener('click', function () {
+        renameForm.hidden = true;
+        head.hidden = false;
+      });
+      renameForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var next = tidyAlias(renameInput.value);
+        if (!next) { alert('이름 또는 별칭을 적어 주세요.'); renameInput.focus(); return; }
+        var arr = loadPeople();
+        if (!arr[idx]) { renderPeople(); return; }
+        arr[idx].alias = next;
+        savePeople(arr);
+        renderPeople();
+        toast('이름을 ‘' + next + '’(으)로 바꿨습니다. 새로 복사하는 링크부터 적용됩니다.');
+      });
+
+      tools.appendChild(edit);
+
       var del = document.createElement('button');
       del.type = 'button';
       del.className = 'ad-del';
@@ -402,8 +490,10 @@
         renderPeople();
         toast('목록에서 뺐습니다.');
       });
-      head.appendChild(del);
+      tools.appendChild(del);
+      head.appendChild(tools);
       card.appendChild(head);
+      card.appendChild(renameForm);
 
       var weeks = document.createElement('div');
       weeks.className = 'ad-weeks';
@@ -431,7 +521,7 @@
 
         var openA = document.createElement('a');
         openA.className = 'ad-btn';
-        openA.href = weekLink(p.code, w);
+        openA.href = weekLink(p.code, w, p.alias);
         openA.target = '_blank';
         openA.rel = 'noopener';
         openA.textContent = '열어 보기';
@@ -542,14 +632,15 @@
 
     $('#ad-add-form').addEventListener('submit', function (e) {
       e.preventDefault();
-      var alias = $('#ad-new-alias').value.trim();
+      var alias = tidyAlias($('#ad-new-alias').value);
       var code = $('#ad-new-code').value.trim().toLowerCase();
-      if (!alias || !code) return;
+      if (!alias) { alert('이름 또는 별칭을 적어 주세요.'); return; }
+      var people = loadPeople();
+      if (!code) code = autoCode(people);
       if (!/^[a-z0-9_-]{2,24}$/.test(code)) {
-        alert('코드는 영문 소문자·숫자·- _ 로 2~24자입니다.');
+        alert('코드는 영문 소문자·숫자·- _ 로 2~24자입니다. 비워 두시면 자동으로 붙습니다.');
         return;
       }
-      var people = loadPeople();
       if (people.some(function (p) { return p.code === code; })) {
         alert('이미 쓰고 있는 코드입니다. 다른 코드를 정해 주세요.');
         return;
@@ -559,7 +650,7 @@
       $('#ad-new-alias').value = '';
       $('#ad-new-code').value = '';
       renderPeople();
-      toast(alias + ' 참여자를 추가했습니다.');
+      toast(alias + ' 참여자를 추가했습니다. (코드 ' + code + ')');
     });
 
     /* 사람 목록이 비어 있으면 기본 참여자(민규)를 다시 채웁니다. */
