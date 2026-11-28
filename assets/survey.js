@@ -625,7 +625,8 @@
     var areas = L.areas.map(function (a) { return { area: a, r: computeArea(a) }; });
     return {
       L: L, f: f, areas: areas, urgent: collectUrgent(), extras: collectExtras(),
-      ref: newRef(), at: stampNow(), date: stampDate()
+      ref: (state.reservation && state.reservation.ref) || newRef(),
+      at: stampNow(), date: stampDate()
     };
   }
 
