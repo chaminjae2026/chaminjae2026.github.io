@@ -806,12 +806,11 @@
       if (mode) {
         mode.className = 'sv-mode is-self';
         mode.innerHTML = '<strong>' + BRANCH.name + ' 예시 화면</strong> — ' + BRANCH.org +
-          ' 원장님과 함께 보는 지역 설문입니다. 지금은 예시라 응답이 이 브라우저에서만 계산되고, 실제 운영에서는 결과지가 협회 메일과 함께 ' +
-          BRANCH.name + ' 원장님 메일(예시 ' + BRANCH.email + ')로 접수됩니다.';
+          ' 원장님과 함께 보는 지역 설문입니다. 답하신 내용은 이 브라우저 안에서만 계산됩니다.';
       }
       if (privacy) {
-        privacy.innerHTML = '응답은 <strong>이 브라우저 안에서 계산됩니다.</strong> 예시 화면이라 아무 곳으로도 전송되지 않으며, 실제 운영에서는 결과지가 <strong>' +
-          BRANCH.name + ' 원장님 메일(예시 ' + BRANCH.email + ')</strong>과 협회 메일로 함께 접수됩니다.';
+        privacy.innerHTML = '예시 화면이라 <strong>아무 곳으로도 전송되지 않습니다.</strong> 실제 운영에서는 결과지가 ' +
+          BRANCH.name + ' 원장님께 함께 접수됩니다.';
       }
       if (note2) {
         note2.textContent = '제출하시면 세 영역의 결과를 편지로 정리해 바로 보여 드립니다. (예시 화면 · 실제 전송 없음)';
