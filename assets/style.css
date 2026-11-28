@@ -5508,13 +5508,13 @@ body::before{display:none}
 /* ── 고민 공감 띠 (소프트 머스터드) ─────────────────────── */
 .worry-band{
   position:relative;
-  padding:clamp(62px,7.6vw,104px) 0;
+  padding:clamp(56px,6.2vw,86px) 0;
   background:linear-gradient(178deg,#FCF8EA 0%,var(--cream-band) 44%,var(--cream-band-2) 100%);
   border-bottom:1px solid var(--cream-line);
 }
 .worry-inner{
   display:grid;
-  grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
+  grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);
   gap:clamp(30px,4.4vw,64px);
   align-items:center;
 }
@@ -5536,13 +5536,13 @@ body::before{display:none}
   color:#5E5A45;
   word-break:keep-all;
 }
-.worry-list{display:grid;gap:12px;justify-items:start}
+.worry-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;justify-items:start;align-content:start}
 .worry-list li{
   position:relative;
   width:fit-content;
   max-width:100%;
-  padding:14px 22px;
-  border-radius:14px;
+  padding:11px 18px;
+  border-radius:13px;
   border:1px solid rgba(22,43,77,.09);
   background:#fff;
   color:var(--navy);
@@ -5553,7 +5553,7 @@ body::before{display:none}
   box-shadow:0 16px 30px -28px rgba(22,43,77,.4);
   word-break:keep-all;
 }
-.worry-list li:nth-child(2n){margin-left:clamp(12px,3vw,34px)}
+.worry-list li:nth-child(2n){justify-self:end}
 .worry-list li::after{
   content:"";position:absolute;left:24px;bottom:-6px;width:10px;height:10px;
   background:#fff;border-right:1px solid rgba(22,43,77,.09);border-bottom:1px solid rgba(22,43,77,.09);
@@ -5967,6 +5967,10 @@ body::before{display:none}
 @media (max-width:1080px){
   .hero{min-height:clamp(600px,76vh,780px)}
   .worry-inner{grid-template-columns:1fr;gap:clamp(22px,3.4vw,32px)}
+  .worry-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:none}
+  .worry-list li{width:auto;justify-self:stretch}
+  .worry-list li:nth-child(2n){justify-self:stretch}
+  .worry-list li::after,.worry-list li:nth-child(2n)::after{left:20px;right:auto}
   .value-band-head{grid-template-columns:1fr;align-items:start}
   .quick-item{padding:16px 14px}
   .quick-sub{display:none}
@@ -6007,8 +6011,10 @@ body::before{display:none}
   .quick-item:nth-child(3){border-right:1px solid var(--line)}
   .quick-item:nth-child(2n){border-right:0}
   .worry-title{font-size:clamp(1.6rem,7.2vw,2.1rem)}
-  .worry-list li:nth-child(2n){margin-left:0}
-  .worry-list li{font-size:.9rem;padding:13px 18px}
+  .worry-list{grid-template-columns:minmax(0,1fr);gap:10px;max-width:none}
+  .worry-list li{width:auto;justify-self:stretch;font-size:.9rem;padding:12px 17px}
+  .worry-list li:nth-child(2n){justify-self:stretch}
+  .worry-list li::after,.worry-list li:nth-child(2n)::after{left:22px;right:auto}
   .section{padding:clamp(56px,9vw,76px) 0}
   .section-title{font-size:clamp(1.55rem,6.4vw,2rem)}
   .value-band{padding:clamp(56px,9vw,80px) 0}
