@@ -265,22 +265,49 @@ svg{display:block}
 .nav-toggle[aria-expanded="true"] span:nth-child(2){opacity:0}
 .nav-toggle[aria-expanded="true"] span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
 
-/* ── Hero ──────────────────────────────────────────────── */
+/* ── Hero (간판 스테이지) ───────────────────────────────── */
 .hero{
   position:relative;
-  padding:clamp(52px,7.5vw,108px) 0 clamp(48px,6vw,84px);
+  padding:clamp(16px,2.4vw,38px) 0 clamp(40px,4.8vw,68px);
   z-index:1;
   /* 첫 화면은 해가 드는 창가처럼 아주 옅은 웜 샌드로 시작합니다 */
   background:
-    radial-gradient(62% 56% at 88% 4%, rgba(198,125,83,.055), transparent 66%),
-    radial-gradient(56% 46% at 4% 92%, rgba(78,107,94,.05), transparent 64%),
+    radial-gradient(58% 54% at 86% 2%, rgba(198,125,83,.07), transparent 66%),
+    radial-gradient(54% 44% at 2% 94%, rgba(78,107,94,.055), transparent 64%),
     #FCF9F3;
 }
-.hero-grid{
+.hero-stage{
   display:grid;
-  grid-template-columns:1.02fr .98fr;
-  gap:clamp(32px,5vw,72px);
-  align-items:center;
+  grid-template-columns:1.04fr .96fr;
+  align-items:stretch;
+  border-radius:clamp(22px,2.4vw,32px);
+  overflow:hidden;
+  background:linear-gradient(165deg,#FFFDF9 0%,#FBF5EA 58%,#F6EEE1 100%);
+  border:1px solid rgba(59,82,73,.1);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.75) inset,
+    0 46px 92px -74px rgba(41,55,48,.9),
+    0 16px 34px -34px rgba(41,55,48,.42);
+}
+.hero-copy{
+  order:1;
+  position:relative;
+  z-index:1;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:clamp(26px,3.3vw,52px) clamp(22px,3vw,48px);
+}
+/* 카피와 사진 사이, 아주 얇은 테라 괘선 */
+.hero-copy::after{
+  content:"";
+  position:absolute;
+  top:12%;
+  bottom:12%;
+  right:0;
+  width:1px;
+  background:linear-gradient(to bottom, rgba(198,125,83,0), rgba(198,125,83,.32) 22%, rgba(198,125,83,.32) 78%, rgba(198,125,83,0));
+  pointer-events:none;
 }
 .eyebrow{
   display:flex;
@@ -301,11 +328,12 @@ svg{display:block}
 .hero-title{
   font-family:var(--serif);
   font-weight:500;
-  font-size:clamp(2.1rem,4.7vw,3.85rem);
-  line-height:1.36;
+  font-size:clamp(2rem,3.5vw,3.3rem);
+  line-height:1.34;
   letter-spacing:-.028em;
   color:var(--ink);
-  margin:24px 0 26px;
+  word-break:keep-all;
+  margin:20px 0 22px;
 }
 .hero-title .accent{
   position:relative;
@@ -314,16 +342,17 @@ svg{display:block}
   padding-bottom:.04em;
 }
 .hero-lead{
-  max-width:33em;
-  font-size:1.01rem;
-  line-height:1.98;
+  max-width:31em;
+  font-size:.985rem;
+  line-height:1.94;
   color:var(--muted);
+  word-break:keep-all;
 }
 .hero-actions{
   display:flex;
   flex-wrap:wrap;
   gap:12px;
-  margin:34px 0 24px;
+  margin:30px 0 22px;
 }
 .hero-note{
   font-size:.8rem;
@@ -331,35 +360,57 @@ svg{display:block}
   opacity:.82;
   letter-spacing:.01em;
 }
-
-.hero-media{position:relative}
-.hero-photo{
-  position:relative;
-  margin:0;
-  z-index:1;
+.hero-quote{
+  margin:26px 0 0;
+  padding:0 0 0 16px;
+  border-left:2px solid rgba(198,125,83,.45);
 }
-.hero-photo picture{
+.hero-quote blockquote{
+  font-family:var(--serif);
+  font-size:.95rem;
+  line-height:1.7;
+  font-weight:500;
+  color:var(--forest);
+  letter-spacing:-.01em;
+  word-break:keep-all;
+}
+.hero-quote figcaption{
+  margin-top:7px;
+  font-size:.68rem;
+  letter-spacing:.05em;
+  color:var(--muted);
+  opacity:.82;
+}
+
+.hero-media{
   position:relative;
-  display:block;
-  border-radius:26px;
+  order:2;
+  min-height:640px;
   overflow:hidden;
   background:var(--cream-2);
-  box-shadow:var(--shadow-lg), 0 0 0 1px rgba(59,82,73,.07);
 }
+.hero-photo{
+  position:absolute;
+  inset:0;
+  margin:0;
+}
+.hero-photo picture,
 .hero-photo img{
   display:block;
   width:100%;
-  height:auto;
-  aspect-ratio:1079 / 845;
-  object-fit:cover;
+  height:100%;
 }
-.hero-photo::after{
+.hero-photo img{
+  object-fit:cover;
+  object-position:50% 46%;
+}
+.hero-photo::before{
   content:"";
   position:absolute;
-  inset:-13px;
-  z-index:-1;
-  border:1px solid rgba(198,125,83,.34);
-  border-radius:38px;
+  inset:auto 0 0 0;
+  height:36%;
+  z-index:1;
+  background:linear-gradient(to top, rgba(34,39,33,.42), rgba(34,39,33,0));
   pointer-events:none;
 }
 .hero-photo-tag{
@@ -367,43 +418,16 @@ svg{display:block}
   left:20px;
   bottom:20px;
   z-index:2;
+  max-width:calc(100% - 40px);
   padding:8px 15px;
   border-radius:999px;
-  border:1px solid rgba(255,255,255,.55);
-  background:rgba(247,245,241,.9);
+  border:1px solid rgba(255,255,255,.58);
+  background:rgba(252,249,243,.9);
   -webkit-backdrop-filter:blur(8px);
   backdrop-filter:blur(8px);
   color:var(--forest);
   font-size:.71rem;
-  letter-spacing:.06em;
-}
-.hero-quote{
-  position:relative;
-  z-index:2;
-  width:min(336px,100%);
-  margin:24px 0 0 auto;
-  padding:20px 22px 18px;
-  border-radius:18px;
-  border:1px solid rgba(59,82,73,.1);
-  background:rgba(255,255,255,.94);
-  -webkit-backdrop-filter:blur(10px);
-  backdrop-filter:blur(10px);
-  box-shadow:var(--shadow-md);
-}
-.hero-quote blockquote{
-  font-family:var(--serif);
-  font-size:.97rem;
-  line-height:1.72;
-  font-weight:500;
-  color:var(--forest);
-  letter-spacing:-.01em;
-}
-.hero-quote figcaption{
-  margin-top:10px;
-  font-size:.69rem;
-  letter-spacing:.05em;
-  color:var(--muted);
-  opacity:.8;
+  letter-spacing:.04em;
 }
 
 /* ── Values strip ──────────────────────────────────────── */
@@ -1871,9 +1895,12 @@ a.contact-item:hover{background:rgba(255,255,255,.5)}
   .site-nav a::after{display:none}
   .site-nav a:last-child{border-bottom:none}
 
-  .hero-grid{grid-template-columns:1fr;gap:44px}
-  .hero-media{max-width:520px;margin-inline:auto;width:100%}
-  .hero-quote{width:min(360px,100%);margin:22px 0 0 auto}
+  .hero-stage{grid-template-columns:1fr}
+  .hero-media{order:-1;min-height:0;height:min(56vh, 90vw)}
+  .hero-copy{padding:26px 24px 30px}
+  .hero-copy::after{display:none}
+  .hero-photo img{object-position:50% 30%}
+  .hero-photo-tag{display:none}
   .about-grid{grid-template-columns:1fr;gap:36px}
   .program-grid{grid-template-columns:repeat(2,1fr)}
   .campaign-panel{grid-template-columns:1fr;gap:24px;padding:20px}
@@ -1912,16 +1939,15 @@ a.contact-item:hover{background:rgba(255,255,255,.5)}
   .brand-name{font-size:.95rem}
   .brand-mark{width:30px;height:30px}
 
-  .hero{padding-top:38px}
-  .hero-title{font-size:clamp(1.95rem,8.6vw,2.4rem);line-height:1.42;margin:20px 0 22px}
-  .hero-lead{font-size:.95rem;line-height:1.92}
-  .hero-actions{gap:9px;margin:28px 0 20px}
+  .hero{padding-top:12px}
+  .hero-title{font-size:clamp(1.92rem,8.4vw,2.32rem);line-height:1.42;margin:16px 0 20px}
+  .hero-lead{font-size:.95rem;line-height:1.9}
+  .hero-actions{gap:9px;margin:24px 0 18px}
   .hero-actions .btn{flex:1 1 auto;padding:14px 18px;font-size:.88rem}
-  .hero-photo picture{border-radius:20px}
-  .hero-photo::after{inset:-10px;border-radius:30px}
-  .hero-photo-tag{left:14px;bottom:14px;font-size:.66rem;padding:6px 11px}
-  .hero-quote{width:100%;margin:18px 0 0;padding:18px 20px 16px}
-  .hero-quote blockquote{font-size:.9rem;line-height:1.72}
+  .hero-copy{padding:22px 20px 28px}
+  .hero-media{height:auto;aspect-ratio:1/1}
+  .hero-quote{margin:22px 0 0;padding:0 0 0 14px}
+  .hero-quote blockquote{font-size:.9rem;line-height:1.66}
   .hero-quote figcaption{font-size:.65rem}
 
   .campaign-panel{padding:16px;border-radius:22px;gap:18px}
@@ -4963,6 +4989,11 @@ a.contact-item:hover{background:rgba(255,255,255,.5)}
 .sos-copy[disabled]{opacity:.45;cursor:not-allowed;transform:none}
 .sos-copy.is-copied{color:#2F6B4F;border-color:rgba(47,107,79,.45);background:rgba(47,107,79,.07)}
 .sos-widget-actions .sos-apply{font-weight:600}
+
+@media (max-width:340px){
+  .hero-media{aspect-ratio:5/4}
+  .hero-title{font-size:1.82rem}
+}
 
 /* ── 문의 코너의 SOS 카드 (컴팩트) ── */
 .sos-compact{

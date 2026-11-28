@@ -1,5 +1,5 @@
 /* ============================================================
-   참인재미래교육협회 — SOS 상담 박스
+   참인재미래교육협회 — 함께 걷는 참인재 나눔 상담 박스
    협회 상담 가능 시간(날짜·시간 슬롯)을 고객이 직접 확인하는 위젯.
 
    · 학원(CLS에듀케이션) 상담 일정과 연동해 비어 있는 시간만 '가능'으로 표시합니다.
@@ -147,11 +147,11 @@
       var set = !!(state.date && state.time);
       applyLink.setAttribute('href', LINK);
       applyLink.setAttribute('aria-label', set
-        ? '선택한 시간(' + dateLabelLong(state.date) + ' ' + state.time + ')으로 SOS 상담 신청서 열기 (새 창)'
-        : 'SOS 상담 신청서 열기 (새 창)');
+        ? '선택한 시간(' + dateLabelLong(state.date) + ' ' + state.time + ')으로 나눔 상담 신청서 열기 (새 창)'
+        : '나눔 상담 신청서 열기 (새 창)');
       var text = applyLink.firstChild;
       if (text && text.nodeType === 3) {
-        text.nodeValue = (set ? '선택한 시간으로 SOS 상담 신청하기 ' : 'SOS 상담 신청하기 ');
+        text.nodeValue = (set ? '선택한 시간으로 나눔 상담 신청하기 ' : '나눔 상담 신청하기 ');
       }
     }
 
@@ -300,7 +300,7 @@
     if (copyBtn) {
       copyBtn.addEventListener('click', function () {
         if (!state.date || !state.time) return;
-        var text = '[참인재미래교육협회 SOS 상담 희망 일시]\n' +
+        var text = '[참인재미래교육협회 나눔 상담 희망 일시]\n' +
           dateLabelLong(state.date) + ' ' + state.time + '\n' +
           '※ ' + HOURS_NOTE + '\n' +
           '상담 신청서: ' + LINK;
