@@ -7,9 +7,26 @@
 (function () {
   'use strict';
 
-  /* 참여자 코드 → 화면에 보일 별칭. 실명·연락처는 여기에 넣지 않습니다. */
+  /* 참여자 코드 → 화면에 보일 별칭. 실명·연락처는 여기에 넣지 않습니다.
+     branch 가 있는 코드는 그 지역본부의 예시 화면으로 열립니다. */
   var PEOPLE = {
-    minkyu: { alias: '민규', honorific: '어머님' }
+    minkyu: { alias: '민규', honorific: '어머님' },
+    youngi: { alias: '영이', honorific: '어머님', branch: 'gwanak' }
+  };
+
+  /* ── 지역본부(협력기관) ──────────────────
+     예시 데모 기간에는 실제 메일을 보내지 않고 화면만 보여 줍니다.
+     실제 운영을 시작할 때는 demo 를 false 로 바꾸고 email 을 실제 주소로 바꿉니다. */
+  var BRANCHES = {
+    gwanak: {
+      key: 'gwanak',
+      name: '관악지역본부',
+      org: '쏘윌아이',
+      email: 'soowill.gwanak@example.com',
+      page: 'gwanak/',
+      demo: true,
+      line: '관악지역 아이들의 이번 주를 3분으로 남겨 주세요. 실제 운영에서는 관악지역본부(쏘윌아이) 선생님이 이 기록으로 다음 주를 준비합니다.'
+    }
   };
 
   var WEEK_THEMES = {
@@ -119,6 +136,8 @@
   var ccList = decodeCc(params.get('cc'));
 
   var person = PEOPLE[code] || null;
+  var BRANCH_KEY = (params.get('branch') || '').trim().toLowerCase();
+  var BRANCH = BRANCHES[BRANCH_KEY] || (person && person.branch ? BRANCHES[person.branch] : null) || null;
   var answers = {};
   var memo = '';
   var lastPayload = null;
@@ -349,9 +368,11 @@
         '<span>컨디션 <strong>' + s.condition + '</strong></span>' +
       '</div>' +
       '<p class="wk-done-note">' + week + '주차 · ' + WEEK_THEMES[week] +
-        (ok ? ' · 협회로 전달되었습니다.' : ' · 전송이 지연되고 있습니다. 아래 버튼으로 다시 보내 주세요.') + '</p>' +
+        (BRANCH
+          ? ' · 예시 화면입니다. 실제 운영에서는 ' + BRANCH.name + ' 원장님 메일(예시 ' + BRANCH.email + ')로 전달됩니다.'
+          : (ok ? ' · 협회로 전달되었습니다.' : ' · 전송이 지연되고 있습니다. 아래 버튼으로 다시 보내 주세요.')) + '</p>' +
       '<div class="wk-done-actions">' +
-        (ok ? '' : '<button type="button" class="wk-btn wk-btn--primary" id="wk-retry">다시 보내기</button>') +
+        ((ok || BRANCH) ? '' : '<button type="button" class="wk-btn wk-btn--primary" id="wk-retry">다시 보내기</button>') +
         '<a class="wk-btn" href="index.html#sos">나눔 상담 안내</a>' +
       '</div>';
     done.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -362,6 +383,13 @@
   function send() {
     var btn = $('#wk-submit');
     if (btn) { btn.disabled = true; btn.textContent = '보내는 중…'; }
+
+    /* 지역본부 예시 화면 — 실제 메일을 보내지 않고 화면만 넘깁니다. */
+    if (BRANCH) {
+      window.setTimeout(function () { showDone(true); }, 420);
+      return;
+    }
+
     var payload = lastPayload || withCc(buildPayload());
     post(payload).then(function () {
       showDone(true);
@@ -400,6 +428,35 @@
     box.innerHTML = '<h2>' + title + '</h2>' + msg;
   }
 
+  /* 지역본부 예시 화면 — 띠와 안내 문구를 지역 것으로 바꿉니다. */
+  function paintBranch() {
+    if (!BRANCH) return;
+    var bar = $('#wk-branch');
+    if (bar) {
+      var t = $('#wk-branch-text');
+      if (t) {
+        t.innerHTML = '<b>' + person.alias + ' · ' + BRANCH.name + ' × ' + BRANCH.org + '</b> 예시 화면입니다. 실제 운영에서는 기록이 협회 메일과 함께 ' +
+          BRANCH.name + ' 원장님 메일(예시 <b>' + BRANCH.email + '</b>)로 전달됩니다. 지금은 아무것도 전송되지 않습니다.';
+      }
+      var l = $('#wk-branch-link');
+      if (l) l.href = BRANCH.page;
+      bar.hidden = false;
+    }
+    var line = $('#wk-branch-line');
+    if (line) {
+      line.innerHTML = '<strong>' + BRANCH.name + ' · ' + BRANCH.org + '</strong> — ' + BRANCH.line;
+      line.hidden = false;
+    }
+    var note = $('.wk-note');
+    if (note) {
+      note.innerHTML = '<strong>이름은 별칭으로만 표시됩니다.</strong> 실제 이름과 연락처는 이 화면과 링크에 담기지 않으며, 남겨 주신 기록은 ' +
+        BRANCH.name + ' 원장님과 담당 선생님께 전달되어 상담 준비에만 쓰입니다.';
+    }
+    var fine = $('.wk-fine');
+    if (fine) fine.textContent = '이 화면은 예시입니다. 실제 운영에서는 기록이 원장님과 담당 선생님께 한 번 전달되며, 별도 서버에 저장되지 않습니다.';
+    document.title = BRANCH.name + ' · ' + document.title;
+  }
+
   function init() {
     var form = $('#wk-form');
     if (form) form.addEventListener('submit', onSubmit);
@@ -415,6 +472,8 @@
     $('#wk-week').textContent = week + '주차';
     $('#wk-theme').textContent = week + '주차 주제 · ' + WEEK_THEMES[week];
     document.title = person.alias + ' · ' + week + '주차 주간 기록 | 참인재미래교육협회';
+
+    paintBranch();
 
     render();
     updateProgress();

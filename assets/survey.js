@@ -621,6 +621,26 @@
   var MAIL_ENDPOINT = 'https://formsubmit.co/ajax/chaminjae.office@gmail.com';  /* 회원가입 없는 폼 전송 */
   var OFFICE_MAIL = 'chaminjae.office@gmail.com';
   var RESERVATION_KEY = 'chaminjaeReservation';
+
+  /* ── 지역본부(협력기관) 전용 화면 ────────────────────
+     ?branch=gwanak 처럼 지역본부 코드가 붙으면 그 지역 이름과 수신 메일(예시)을
+     화면에 보여 줍니다. 예시 데모이므로 실제 전송은 하지 않습니다. */
+  var BRANCHES = {
+    gwanak: {
+      key: 'gwanak',
+      name: '관악지역본부',
+      org: '쏘윌아이',
+      email: 'soowill.gwanak@example.com',
+      page: 'gwanak/',
+      line: '관악지역 아이들의 하루를 떠올리며 편하게 답해 주세요. 실제 운영에서는 관악지역본부(쏘윌아이) 선생님이 이 결과지를 함께 읽습니다.'
+    }
+  };
+  var BRANCH = (function () {
+    try {
+      var key = (new URLSearchParams(location.search).get('branch') || '').trim().toLowerCase();
+      return BRANCHES[key] || null;
+    } catch (e) { return null; }
+  })();
   /* 시험 전송 표시 — 주소에 ?test=1 을 붙였을 때만 메일 제목 앞에 [테스트]를 답니다. */
   var TEST_TAG = /(?:^|[?&])test=1(?:&|$)/.test(location.search) ? '[테스트] ' : '';
 
@@ -780,6 +800,47 @@
         ? '제출하시면 편지 형식의 결과지가 만들어지고, 신청 일시·개인정보와 함께 협회 메일로 전송됩니다.'
         : '제출하시면 세 영역의 결과를 편지로 정리해 바로 보여 드립니다. 이 응답은 협회로 전송되지 않습니다.';
     }
+
+    /* 지역본부(예시) 화면에서는 안내 문구와 수신 메일을 지역 것으로 바꿔 보여 줍니다. */
+    if (BRANCH && !r) {
+      if (mode) {
+        mode.className = 'sv-mode is-self';
+        mode.innerHTML = '<strong>' + BRANCH.name + ' 예시 화면</strong> — ' + BRANCH.org +
+          ' 원장님과 함께 보는 지역 설문입니다. 지금은 예시라 응답이 이 브라우저에서만 계산되고, 실제 운영에서는 결과지가 협회 메일과 함께 ' +
+          BRANCH.name + ' 원장님 메일(예시 ' + BRANCH.email + ')로 접수됩니다.';
+      }
+      if (privacy) {
+        privacy.innerHTML = '응답은 <strong>이 브라우저 안에서 계산됩니다.</strong> 예시 화면이라 아무 곳으로도 전송되지 않으며, 실제 운영에서는 결과지가 <strong>' +
+          BRANCH.name + ' 원장님 메일(예시 ' + BRANCH.email + ')</strong>과 협회 메일로 함께 접수됩니다.';
+      }
+      if (note2) {
+        note2.textContent = '제출하시면 세 영역의 결과를 편지로 정리해 바로 보여 드립니다. (예시 화면 · 실제 전송 없음)';
+      }
+    }
+  }
+
+  /* 지역본부 띠 — ?branch=gwanak 로 들어왔을 때만 보입니다. */
+  function paintBranch() {
+    if (!BRANCH) return;
+    var bar = $('#sv-branch');
+    if (bar) {
+      var text = $('#sv-branch-text');
+      if (text) {
+        text.innerHTML = '<b>' + BRANCH.name + ' × ' + BRANCH.org + '</b> 전용 예시 화면입니다. 실제 운영에서는 결과지가 협회 메일과 함께 ' +
+          BRANCH.name + ' 원장님 메일(예시 <b>' + BRANCH.email + '</b>)로 접수됩니다. 지금은 아무것도 전송되지 않습니다.';
+      }
+      var link = $('#sv-branch-link');
+      if (link) link.href = BRANCH.page;
+      bar.hidden = false;
+    }
+    var line = $('#sv-branch-line');
+    if (line) {
+      line.innerHTML = '<strong>' + BRANCH.name + ' · ' + BRANCH.org + '</strong> — ' + BRANCH.line;
+      line.hidden = false;
+    }
+    var eb = $('.sv-eyebrow');
+    if (eb) eb.textContent = 'CHAMINJAE × ' + BRANCH.org + ' · ' + BRANCH.name + ' 나눔 상담';
+    document.title = BRANCH.name + ' · ' + document.title;
   }
 
   /* ── 제출 ───────────────────────────────────────────── */
@@ -854,6 +915,8 @@
     renderReport(b);
     res.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (state.reservation) sendReport(b);
+    else if (BRANCH) setMailStatus('self', '예시 화면입니다. 이 결과지는 실제 운영에서 ' + BRANCH.name +
+      ' 원장님 메일(예시 ' + BRANCH.email + ')과 협회 메일로 접수될 자리이며, 지금은 이 브라우저에서만 계산되어 아무 곳으로도 전송되지 않았습니다.');
     else setMailStatus('self', '이 응답은 협회로 전송되지 않았습니다. 결과지는 이 화면에서만 보실 수 있습니다. 이 결과지를 가지고 나중에 대면상담으로 이어가실 수 있습니다.');
   }
 
@@ -1446,6 +1509,7 @@
       if (lv && DATA.levels[lv]) state.level = lv;
     }
     paintMode(state.reservation);
+    paintBranch();
     selectTab(state.level);
 
     /* 예약 연동 모드: 신청자 성함이 이미 있으므로 두 회차를 다 쓴 경우 바로 안내합니다. */

@@ -1020,3 +1020,35 @@ p{margin:0 0 .7em}
   .idx-chart{box-shadow:none}
   .idx-legend .lg-bar{background:#4E6B5E !important}
 }
+
+/* ── 지역본부(협력기관) 전용 · 예시 화면 ───────────────────
+   ?branch=gwanak 처럼 지역본부 코드로 들어왔을 때만 JS가 엽니다.
+   평소 설문 화면에는 영향이 없습니다. */
+.branch-note{background:var(--forest-deep);color:rgba(250,247,242,.84)}
+.branch-note-inner{
+  max-width:880px;margin:0 auto;padding:9px 18px;
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;
+  font-size:11.5px;line-height:1.6;
+}
+.branch-note-tag{
+  flex:none;margin:0;padding:3px 9px;border-radius:999px;
+  background:rgba(198,125,83,.24);border:1px solid rgba(198,125,83,.5);
+  color:#F0D6C4;font-size:10.5px;font-weight:700;letter-spacing:.04em;
+}
+.branch-note-text{flex:1 1 240px;min-width:0;margin:0;letter-spacing:-.01em}
+.branch-note-text b{color:#FBF6EE;font-weight:600;word-break:break-all}
+.branch-note-link{
+  flex:none;color:#F3E4D4;text-decoration:none;font-weight:600;
+  border-bottom:1px solid rgba(243,228,212,.35);padding-bottom:1px;
+}
+.branch-note-link:hover{color:#FFFDF9}
+.sv-branch-line{
+  margin:14px 0 0;padding:11px 14px;border-radius:10px;
+  background:var(--sage-tint);border:1px solid rgba(72,100,86,.2);
+  font-size:12.5px;line-height:1.72;color:#2F4B3E;word-break:keep-all;
+}
+.sv-branch-line strong{color:var(--forest-deep);font-weight:700}
+
+@media print{
+  .branch-note{display:none !important}
+}

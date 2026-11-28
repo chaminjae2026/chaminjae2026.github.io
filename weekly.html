@@ -12,10 +12,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/weekly.css?v=20261129b">
+<link rel="stylesheet" href="assets/weekly.css?v=20261129c">
 </head>
 <body>
 <a class="skip-link" href="#wk-form">본문으로 바로 가기</a>
+
+<!-- 지역본부(협력기관) 전용 화면 — ?code=youngi 처럼 지역본부 학생 코드로 들어왔을 때만 JS가 엽니다 -->
+<div class="branch-note" id="wk-branch" hidden>
+  <div class="branch-note-inner">
+    <p class="branch-note-tag">예시 데모</p>
+    <p class="branch-note-text" id="wk-branch-text"></p>
+    <a class="branch-note-link" id="wk-branch-link" href="gwanak/">관악지역본부 페이지</a>
+  </div>
+</div>
 
 <header class="wk-header">
   <div class="wk-header-inner">
@@ -48,6 +57,7 @@
     </div>
     <p class="wk-theme" id="wk-theme">1주차 주제 · 초기 적응과 기분</p>
     <p class="wk-note"><strong>이름은 별칭으로만 표시됩니다.</strong> 실제 이름과 연락처는 이 화면과 링크에 담기지 않으며, 남겨 주신 기록은 협회 회장님과 담당 선생님께 함께 전달되어 상담 준비에만 쓰입니다.</p>
+    <p class="wk-branch-line" id="wk-branch-line" hidden></p>
   </section>
 
   <section class="wk-blocked" id="wk-blocked" hidden></section>
@@ -73,6 +83,6 @@
   </div>
 </footer>
 
-<script src="assets/weekly.js?v=20261129b"></script>
+<script src="assets/weekly.js?v=20261129c"></script>
 </body>
 </html>
