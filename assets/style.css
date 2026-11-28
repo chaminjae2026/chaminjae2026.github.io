@@ -4665,6 +4665,29 @@ a.contact-item:hover{background:rgba(255,255,255,.5)}
 /* ============================================================
    SOS 상담 박스 (2026-11-28) — 첫 화면 아래 강조 배너 + 상담 가능 시간 위젯
    ============================================================ */
+.hero-sos{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin-top:18px;
+  padding:10px 18px 10px 14px;
+  border-radius:999px;
+  border:1px solid rgba(198,125,83,.45);
+  background:linear-gradient(120deg,#FFF6EC,#FDEEDF);
+  color:#A85F36;
+  font-size:.85rem;
+  font-weight:600;
+  line-height:1.35;
+  text-decoration:none;
+  word-break:keep-all;
+  box-shadow:0 12px 24px -20px rgba(150,92,54,.6);
+  transition:transform .3s var(--ease), box-shadow .3s, border-color .3s;
+}
+.hero-sos:hover{transform:translateY(-2px);border-color:#C67D53;box-shadow:0 18px 28px -20px rgba(150,92,54,.6)}
+.hero-sos svg{width:14px;height:14px;flex:none;opacity:.8}
+@media (max-width:560px){
+  .hero-sos{width:100%;justify-content:center;margin-top:16px}
+}
 .sos-band{
   position:relative;
   z-index:2;
