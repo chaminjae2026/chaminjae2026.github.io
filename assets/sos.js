@@ -27,6 +27,16 @@
     5: ['14:30', '15:00']    /* 금요일 */
   };
 
+  /* 학원 휴무일(종일 마감) — 겨울방학 휴강처럼 학원이 하루 종일 문을 닫는 날.
+     값에는 그 기간을 알리는 문구를 적습니다. 여기 있는 날짜는 날짜 목록에 나오지 않고 예약도 받지 않습니다.
+     (2026-12-31(목) ~ 2027-01-03(일) 학원 겨울방학 휴강) */
+  var CLOSED_DATES = {
+    '2026-12-31': '겨울방학 휴강',
+    '2027-01-01': '겨울방학 휴강',
+    '2027-01-02': '겨울방학 휴강',
+    '2027-01-03': '겨울방학 휴강'
+  };
+
   /* 날짜별 예약(마감) 슬롯 — 학원 네이버 예약과 동기화할 때 이 객체에 날짜별로 넣고 빼면 됩니다.
      예) '2026-12-03': ['10:00', '14:30'] */
   var BOOKED_SLOTS = {
@@ -80,6 +90,7 @@
   /* 슬롯 상태: 'open' 가능 / 'booked' 예약 마감 / 'blocked' 고정 제외 / 'past' 이미 지난 시간 */
   function slotState(date, type, time) {
     var key = dateKey(date);
+    if (CLOSED_DATES[key]) return 'closed';
     if ((BOOKED_SLOTS[key] || []).indexOf(time) >= 0) return 'booked';
     if ((FIXED_BLOCKED[date.getDay()] || []).indexOf(time) >= 0) return 'blocked';
     if (isSameDay(date, new Date())) {
@@ -102,12 +113,40 @@
       var d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
       var type = typeOfDate(d);
       if (!type) continue;
+      if (CLOSED_DATES[dateKey(d)]) continue;   /* 학원 휴무일은 날짜 목록에서 뺍니다 */
       if (list[type].length >= MAX_DATES[type]) continue;
       /* 오늘은 남은 시간이 없어도 넣어 두고, '마감' 안내를 보여 줍니다. */
       if (!isSameDay(d, today) && !openSlots(d, type).length) continue;
       list[type].push(d);
     }
     return list;
+  }
+
+  /* 다가오는 학원 휴무일 안내 — 이어진 날짜는 한 구간으로 묶어 문구를 만듭니다. */
+  function closedNotice() {
+    var today = startOfDay(new Date());
+    var horizon = new Date(today.getFullYear(), today.getMonth(), today.getDate() + HORIZON_DAYS);
+    var runs = [];
+    var cur = null;
+    for (var d = new Date(today); d < horizon; d.setDate(d.getDate() + 1)) {
+      var day = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      if (!CLOSED_DATES[dateKey(day)]) continue;
+      if (cur && Math.round((day - cur.end) / 86400000) === 1) {
+        cur.end = day;
+      } else {
+        cur = { start: day, end: day, reason: CLOSED_DATES[dateKey(day)] };
+        runs.push(cur);
+      }
+    }
+    if (!runs.length) return '';
+    var labels = runs.map(function (run) {
+      var s = (run.start.getMonth() + 1) + '/' + run.start.getDate() +
+        '(' + WEEKDAY_NAMES[run.start.getDay()] + ')';
+      if (run.end.getTime() === run.start.getTime()) return s;
+      return s + '~' + (run.end.getMonth() + 1) + '/' + run.end.getDate() +
+        '(' + WEEKDAY_NAMES[run.end.getDay()] + ')';
+    });
+    return labels.join(', ') + ' ' + runs[0].reason + '으로 이 기간에는 상담을 받지 않습니다.';
   }
 
   /* ── 위젯 하나 초기화 ──────────────────────────────────── */
@@ -122,6 +161,15 @@
 
     var dates = buildDates();
     var state = { type: 'weekday', date: null, time: null };
+
+    /* 학원 휴무일(겨울방학 휴강)이 앞에 있으면 날짜 목록 위에 알려 줍니다. */
+    var notice = closedNotice();
+    if (notice && datesEl.parentNode) {
+      var noticeEl = document.createElement('p');
+      noticeEl.className = 'sos-widget-note sos-widget-note--alert sos-widget-note--closed';
+      noticeEl.textContent = '학원 휴강 안내 — ' + notice;
+      datesEl.parentNode.insertBefore(noticeEl, datesEl);
+    }
 
     /* 오늘 요일에 열린 시간이 있으면 그 요일부터 보여 줍니다. */
     var today = new Date();
