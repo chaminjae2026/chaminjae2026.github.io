@@ -37,6 +37,8 @@
   /* ── reveal on scroll ─────────────────────────────────── */
   var observer = null;
   if ('IntersectionObserver' in window && !prefersReduced) {
+    /* JS가 확실히 살아 있을 때만 등장 모션을 겁니다 (내용이 영영 숨는 일 없음) */
+    document.documentElement.classList.add('js-motion');
     observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
