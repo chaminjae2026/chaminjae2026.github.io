@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>나눔 상담 사전 기초 설문 | 참인재미래교육협회</title>
+<meta name="description" content="참인재 나눔 상담을 시작하기 전, 아이의 지금을 함께 이해하기 위한 기초 설문입니다. 초·중·고별 문항에 답하면 인지·정서·학습 세 영역의 결과와 영역별 실천 안내를 바로 보실 수 있습니다.">
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#F8F2E7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233B5249'/%3E%3Cpath d='M32 47c0-11 5-18 15-21-1 12-6 19-15 21z' fill='%23F3EDE2'/%3E%3Cpath d='M32 47c0-8-4-14-13-16 1 9 5 15 13 16z' fill='%23C67D53'/%3E%3Cpath d='M32 47V30' stroke='%23F3EDE2' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="assets/survey.css">
+</head>
+<body>
+<a class="skip-link" href="#survey">본문으로 바로 가기</a>
+
+<header class="sv-header">
+  <div class="sv-header-inner">
+    <a class="sv-brand" href="index.html" aria-label="참인재미래교육협회 홈으로">
+      <svg class="sv-brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M32 50c0-13 6-21 18-25-1 14-7 22-18 25z" fill="#4E6B5E"/>
+        <path d="M32 50c0-9-5-16-15-19 1 11 6 17 15 19z" fill="#C67D53"/>
+        <path d="M32 50V30" stroke="#3B5249" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <span class="sv-brand-text">
+        <strong>참인재미래교육협회</strong>
+        <small>나눔 상담 사전 설문</small>
+      </span>
+    </a>
+    <a class="sv-header-link" href="index.html#sos">나눔 상담 안내</a>
+  </div>
+
+  <div class="sv-tabs" role="tablist" aria-label="학교급 선택">
+    <button class="sv-tab" role="tab" id="tab-elem" data-level="elem" aria-selected="true" aria-controls="survey">초등부</button>
+    <button class="sv-tab" role="tab" id="tab-mid" data-level="mid" aria-selected="false" aria-controls="survey">중등부</button>
+    <button class="sv-tab" role="tab" id="tab-high" data-level="high" aria-selected="false" aria-controls="survey">고등부</button>
+  </div>
+  <div class="sv-progress" aria-hidden="true"><span id="sv-progress-bar"></span></div>
+</header>
+
+<main id="survey">
+
+  <section class="sv-hero">
+    <p class="sv-eyebrow">CHAMINJAE · 나눔 상담</p>
+    <h1 class="sv-title">아이의 지금을 함께 이해하는<br>첫 번째 질문</h1>
+    <p class="sv-lead" id="sv-level-lead">글자를 익히고 공부 습관이 만들어지는 시기입니다. 보호자가 평소에 보아 온 모습을 중심으로 답해 주세요.</p>
+    <div class="sv-notice" id="sv-notice">
+      <p><strong>이 설문은 정식 심리검사가 아닙니다.</strong> 병원·임상심리 전문기관의 검사(K-ABC, K-WISC, 종합심리평가 등)가 아니라, 나눔 상담을 준비하기 위한 <em>기초 현황 체크리스트</em>입니다. K-ABC의 인지처리·습득도 영역과 부모-자녀 관계·학습 성향에서 자주 관찰되는 항목을 참고해 만들었으며, 진단·판정·등급을 내리지 않습니다.</p>
+    </div>
+    <p class="sv-privacy">
+      응답은 <strong>이 브라우저 안에서만 계산되고 서버에 저장되지 않습니다.</strong> 입력하신 이름·연락처는 결과 요약을 만들기 위해서만 쓰이며, 상담을 신청하실 때 직접 협회로 전달됩니다. 개인정보 수집·이용 안내는 설문 맨 아래에 있습니다.
+    </p>
+  </section>
+
+  <form id="sv-form" novalidate>
+    <div id="sv-sections"></div>
+
+    <section class="sv-card sv-consent-card">
+      <h2 class="sv-h2">개인정보 수집·이용 동의</h2>
+      <p class="sv-body">수집 항목: 학생 이름(가명 가능)·학년·학교(선택), 보호자 성함·연락처, 희망 상담 일시, 이 설문의 응답 내용.<br>
+        이용 목적: 나눔 상담 진행과 상담 기록 관리, 후속 안내.<br>
+        보유 기간: 상담 종료 후 1년(보호자 요청 시 즉시 파기).<br>
+        동의를 거부하실 수 있으나, 이 경우 상담 진행이 어렵습니다.</p>
+      <label class="sv-check">
+        <input type="checkbox" id="sv-consent" name="consent">
+        <span>위 개인정보 수집·이용 안내를 읽고 동의합니다. <em class="sv-req">*</em></span>
+      </label>
+    </section>
+
+    <div class="sv-submit-wrap">
+      <p class="sv-warn" id="sv-warn" hidden></p>
+      <button type="submit" class="sv-submit" id="sv-submit">결과 확인하기</button>
+      <p class="sv-submit-note">제출하면 세 영역의 결과와 영역별 실천 안내가 바로 나옵니다.</p>
+    </div>
+  </form>
+
+  <section id="sv-result" class="sv-result" hidden aria-live="polite"></section>
+
+</main>
+
+<footer class="sv-footer">
+  <div class="sv-footer-inner">
+    <p><strong>사단법인 참인재미래교육협회</strong><br>서울시 중랑구 봉화산로 218, 7층(영창빌딩) · 상담 02-493-8899</p>
+    <p class="sv-footer-small">이 설문의 결과는 교육·가정 내 안내를 위한 참고 자료이며, 의학적 진단이 아닙니다. 급박한 위기 상황에서는 109(자살예방상담) · 1388(청소년상담) · 112로 연락해 주세요.</p>
+  </div>
+</footer>
+
+<script src="assets/survey.js"></script>
+</body>
+</html>
