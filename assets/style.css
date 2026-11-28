@@ -4661,3 +4661,311 @@ a.contact-item:hover{background:rgba(255,255,255,.5)}
   .tint-more svg{width:12px;height:12px}
   .tint-desc{font-size:.86rem;line-height:1.8}
 }
+
+/* ============================================================
+   SOS 상담 박스 (2026-11-28) — 첫 화면 아래 강조 배너 + 상담 가능 시간 위젯
+   ============================================================ */
+.sos-band{
+  position:relative;
+  z-index:2;
+  padding:26px 0 clamp(28px,4vw,44px);
+}
+.sos-card{
+  position:relative;
+  display:grid;
+  grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+  gap:clamp(20px,3vw,42px);
+  align-items:center;
+  padding:clamp(22px,3vw,38px);
+  border-radius:26px;
+  border:1.5px solid rgba(198,125,83,.42);
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(255,255,255,.96), rgba(255,255,255,0) 58%),
+    linear-gradient(158deg,#FFF9F1 0%,#FDF2E7 48%,#FBF7EF 100%);
+  box-shadow:0 34px 64px -46px rgba(150,92,54,.5), inset 0 1px 0 rgba(255,255,255,.92);
+  overflow:hidden;
+}
+.sos-card::before{
+  content:"";
+  position:absolute;
+  inset:0 auto 0 0;
+  width:5px;
+  background:linear-gradient(180deg,#D9A24A,#C67D53 55%,rgba(198,125,83,.32));
+  opacity:.85;
+  pointer-events:none;
+}
+.sos-copy{position:relative;z-index:1}
+.sos-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:7px 15px 7px 12px;
+  border-radius:999px;
+  border:1px solid rgba(198,125,83,.35);
+  background:rgba(255,255,255,.92);
+  box-shadow:0 8px 18px -14px rgba(150,92,54,.5);
+  font-size:.78rem;
+  font-weight:600;
+  letter-spacing:.01em;
+  color:#A85F36;
+}
+.sos-badge-emoji{font-size:.95rem;line-height:1}
+.sos-title{
+  margin:14px 0 0;
+  font-family:var(--serif);
+  font-weight:600;
+  font-size:clamp(1.32rem,2.05vw,1.72rem);
+  line-height:1.5;
+  letter-spacing:-.01em;
+  color:var(--forest-deep);
+}
+.sos-title-accent{color:#B4653C}
+.sos-lead{
+  margin-top:10px;
+  max-width:34em;
+  font-size:.93rem;
+  line-height:1.78;
+  color:var(--muted);
+}
+.sos-actions{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px 14px;
+  margin-top:20px;
+}
+.sos-cta{
+  background:linear-gradient(135deg,#C67D53,#B4653C);
+  color:#FFF9F4;
+  font-weight:600;
+  box-shadow:0 16px 28px -18px rgba(150,92,54,.9);
+}
+.sos-cta:hover{
+  background:linear-gradient(135deg,#B9724A,#A2593A);
+  transform:translateY(-2px);
+  box-shadow:0 22px 34px -18px rgba(150,92,54,.85);
+}
+.sos-actions-note{font-size:.78rem;color:#8A6A55;line-height:1.6}
+.sos-meta{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  margin-top:14px;
+  font-size:.8rem;
+  line-height:1.6;
+  color:#8A6A55;
+  word-break:keep-all;
+}
+.sos-meta svg{width:15px;height:15px;flex:none;opacity:.8}
+.sos-meta a{color:#B4653C;text-decoration:none;border-bottom:1px solid rgba(198,125,83,.4)}
+.sos-meta a:hover{border-bottom-color:#B4653C}
+.sos-title,.sos-lead,.sos-actions-note,
+.sos-widget-title,.sos-widget-note,.sos-summary,
+.sos-compact-title,.sos-compact-lead{word-break:keep-all;overflow-wrap:break-word}
+
+/* ── 상담 가능 시간 위젯 ── */
+.sos-widget{
+  position:relative;
+  z-index:1;
+  padding:clamp(16px,2.2vw,24px);
+  border-radius:20px;
+  border:1px solid rgba(59,82,73,.12);
+  background:rgba(255,255,255,.88);
+  box-shadow:0 20px 40px -34px rgba(59,82,73,.5);
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+}
+.sos-widget-title{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:.92rem;
+  font-weight:600;
+  color:var(--forest-deep);
+}
+.sos-widget-title::before{
+  content:"";
+  flex:none;
+  width:6px;height:6px;
+  border-radius:50%;
+  background:var(--terra);
+  box-shadow:0 0 0 4px rgba(198,125,83,.14);
+}
+.sos-widget-note{
+  margin-top:6px;
+  font-size:.76rem;
+  line-height:1.65;
+  color:var(--muted);
+}
+.sos-tabs{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  margin-top:14px;
+}
+.sos-tab{
+  padding:8px 16px;
+  border-radius:999px;
+  border:1px solid rgba(59,82,73,.18);
+  background:rgba(255,255,255,.78);
+  color:var(--forest);
+  font-size:.82rem;
+  font-weight:500;
+  line-height:1.2;
+  cursor:pointer;
+  transition:background .25s, color .25s, border-color .25s, box-shadow .25s;
+}
+.sos-tab span{margin-left:4px;font-size:.74rem;font-weight:400;color:var(--muted)}
+.sos-tab:hover{border-color:rgba(198,125,83,.5);background:#FFF9F3}
+.sos-tab.is-active{
+  background:var(--forest);
+  border-color:var(--forest);
+  color:#FBF8F2;
+  box-shadow:0 10px 20px -16px rgba(59,82,73,.9);
+}
+.sos-tab.is-active span{color:rgba(251,248,242,.75)}
+.sos-tab-closed{margin-left:2px;font-size:.74rem;color:#9A8C80}
+.sos-dates{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin-top:14px;
+}
+.sos-date{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:1px;
+  min-width:66px;
+  padding:7px 9px;
+  border-radius:12px;
+  border:1px solid rgba(59,82,73,.14);
+  background:#FFFDFA;
+  color:var(--forest-deep);
+  line-height:1.25;
+  cursor:pointer;
+  transition:background .25s, border-color .25s, box-shadow .25s;
+}
+.sos-date-md{font-size:.82rem;font-weight:600;font-variant-numeric:tabular-nums}
+.sos-date-wd{font-size:.68rem;color:var(--muted)}
+.sos-date:hover{border-color:rgba(198,125,83,.5);background:#FFF7EF}
+.sos-date.is-active{
+  border-color:rgba(198,125,83,.85);
+  background:#FDF1E6;
+  box-shadow:0 0 0 2px rgba(198,125,83,.14);
+}
+.sos-date.is-active .sos-date-md{color:#B4653C}
+.sos-date.is-active .sos-date-wd{color:#A85F36}
+.sos-slots{
+  display:grid;
+  gap:12px;
+  margin-top:16px;
+}
+.sos-slot-label{
+  display:block;
+  font-size:.72rem;
+  font-weight:600;
+  letter-spacing:.03em;
+  color:#8A6A55;
+}
+.sos-slot-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(78px,1fr));
+  gap:7px;
+  margin-top:7px;
+}
+.sos-slot{
+  padding:9px 6px;
+  border-radius:11px;
+  border:1px solid rgba(59,82,73,.16);
+  background:#FFFDFA;
+  color:var(--forest-deep);
+  font-size:.84rem;
+  font-weight:500;
+  line-height:1.2;
+  cursor:pointer;
+  font-variant-numeric:tabular-nums;
+  transition:background .25s, color .25s, border-color .25s, box-shadow .25s, transform .25s;
+}
+.sos-slot:hover{border-color:rgba(198,125,83,.55);background:#FFF7EF;transform:translateY(-1px)}
+.sos-slot.is-active{
+  background:var(--forest);
+  border-color:var(--forest);
+  color:#FBF8F2;
+  box-shadow:0 10px 20px -16px rgba(59,82,73,.85);
+}
+.sos-summary{
+  margin-top:16px;
+  padding:11px 14px;
+  border-radius:12px;
+  border:1px dashed rgba(198,125,83,.38);
+  background:rgba(198,125,83,.07);
+  font-size:.8rem;
+  line-height:1.65;
+  color:#7C6A5C;
+}
+.sos-summary strong{
+  display:block;
+  font-size:.92rem;
+  font-weight:600;
+  color:#B4653C;
+  font-variant-numeric:tabular-nums;
+}
+.sos-summary.is-set{border-style:solid;border-color:rgba(198,125,83,.5);background:#FDF1E6}
+.sos-widget-actions{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  margin-top:14px;
+}
+.sos-copy[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.sos-copy.is-copied{color:#2F6B4F;border-color:rgba(47,107,79,.45);background:rgba(47,107,79,.07)}
+.sos-widget-actions .sos-apply{font-weight:600}
+
+/* ── 문의 코너의 SOS 카드 (컴팩트) ── */
+.sos-compact{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px 26px;
+  margin-bottom:clamp(22px,3vw,32px);
+  padding:clamp(18px,2.4vw,26px) clamp(18px,2.6vw,30px);
+  border-radius:20px;
+  border:1.5px solid rgba(198,125,83,.4);
+  background:linear-gradient(150deg,#FFFBF5,#FDF1E6);
+  box-shadow:0 24px 44px -38px rgba(150,92,54,.45);
+}
+.sos-compact-copy{flex:1 1 30em;min-width:0}
+.sos-compact-title{
+  margin-top:10px;
+  font-family:var(--serif);
+  font-size:1.04rem;
+  font-weight:600;
+  line-height:1.55;
+  color:var(--forest-deep);
+}
+.sos-compact-lead{margin-top:6px;font-size:.82rem;line-height:1.72;color:var(--muted)}
+.sos-compact-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.sos-compact-link{margin-top:0;font-size:.8rem}
+
+@media (max-width:960px){
+  .sos-card{grid-template-columns:1fr}
+  .sos-card::before{inset:0 0 auto 0;width:auto;height:4px;border-radius:26px 26px 0 0}
+}
+@media (max-width:560px){
+  .sos-band{padding:20px 0 26px}
+  .sos-card{padding:20px 16px 22px;border-radius:20px}
+  .sos-card::before{border-radius:20px 20px 0 0}
+  .sos-title{font-size:1.2rem}
+  .sos-cta{width:100%;justify-content:center}
+  .sos-actions{gap:10px}
+  .sos-widget{padding:15px 14px;border-radius:16px}
+  .sos-date{min-width:0;flex:1 1 62px}
+  .sos-slot-grid{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}
+  .sos-widget-actions .btn{flex:1 1 100%}
+  .sos-compact{padding:18px 16px}
+  .sos-compact-actions{width:100%}
+}
