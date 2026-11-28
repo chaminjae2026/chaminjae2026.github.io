@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>formtest</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font-family:system-ui,sans-serif;padding:16px;line-height:1.5}pre{white-space:pre-wrap;background:#f4f4f4;padding:12px;border-radius:8px;font-size:12px}button{font-size:16px;padding:10px 16px}</style>
+</head><body>
+<h1>FormSubmit 연결 시험</h1>
+<button id="run">시험 시작</button>
+<pre id="out">대기 중</pre>
+<script>
+var EP = 'https://formsubmit.co/ajax/chaminjae.office@gmail.com';
+var out = document.getElementById('out');
+function log(s){ out.textContent += s + '\n'; }
+function base(){ return { _subject:'[테스트] FormSubmit 연결 방식 시험', _template:'table', _captcha:'false', '접수 구분':'연결 방식 시험', '성함':'테스트', '연락처':'010-0000-0000', '남기는 말':'AJAX 방식 시험 전송입니다.' }; }
+
+async function tryVariant(name, build){
+  log('--- ' + name);
+  try{
+    var init = build();
+    var r = await fetch(EP, init);
+    var t = await r.text();
+    log('HTTP ' + r.status + ' / length ' + t.length);
+    log('BODY ' + t.slice(0, 400).replace(/\s+/g,' '));
+  }catch(e){
+    log('ERROR ' + (e && e.name) + ' :: ' + (e && e.message));
+  }
+}
+
+document.getElementById('run').addEventListener('click', async function(){
+  out.textContent = '';
+  await tryVariant('A urlencoded (no custom header)', function(){
+    var p = new URLSearchParams();
+    var d = base(); Object.keys(d).forEach(function(k){ p.append(k, d[k]); });
+    return { method:'POST', body:p };
+  });
+  await tryVariant('B JSON application/json', function(){
+    return { method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body:JSON.stringify(base()) };
+  });
+  await tryVariant('C text/plain JSON', function(){
+    return { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(base()) };
+  });
+  log('done');
+});
+</script>
+</body></html>
