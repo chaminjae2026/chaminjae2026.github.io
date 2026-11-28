@@ -219,7 +219,9 @@
 
     /* 문의 띠 · 바닥글 */
     html(find('#bp-contact-title'), name + '로 함께 걷고 싶으시면,<br>편하게 이야기 나눠 주세요.');
-    text(find('#bp-foot-copy'), '© 2026 참인재미래교육협회 · ' + name + (live ? '' : ' 예시 페이지'));
+    text(find('#bp-foot-copy'), '© 2026 참인재미래교육협회(Chaminjae Future Education Association). All rights reserved. ' +
+      '본 사이트의 콘텐츠, 교육 커리큘럼, 설문·진단 문항 및 디자인의 무단 복제·배포·유사 도용을 금합니다. · ' +
+      name + (live ? '' : ' 예시 페이지'));
     html(find('#bp-demo-foot'),
       '<b>' + (live ? '지역본부 안내' : '예시 미리보기 안내') + '</b> — 이 페이지는 참인재미래교육협회 ' + name +
       (live ? '의 안내 페이지입니다.' : '를 협약 앞두고 미리 보여 드리는 예시 화면입니다.') +
