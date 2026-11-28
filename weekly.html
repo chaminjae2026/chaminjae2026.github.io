@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>주간 마음 기록 | 참인재미래교육협회</title>
+<meta name="description" content="참인재 평생동행 주간 기록 — 한 주 동안 아이의 마음과 생활이 어떻게 지나갔는지 보호자가 3분으로 남기는 주간 설문입니다.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#F8F2E7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233B5249'/%3E%3Cpath d='M32 47c0-11 5-18 15-21-1 12-6 19-15 21z' fill='%23F3EDE2'/%3E%3Cpath d='M32 47c0-8-4-14-13-16 1 9 5 15 13 16z' fill='%23C67D53'/%3E%3Cpath d='M32 47V30' stroke='%23F3EDE2' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="assets/weekly.css?v=20261129a">
+</head>
+<body>
+<a class="skip-link" href="#wk-form">본문으로 바로 가기</a>
+
+<header class="wk-header">
+  <div class="wk-header-inner">
+    <a class="wk-brand" href="index.html" aria-label="참인재미래교육협회 홈으로">
+      <svg class="wk-brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M32 50c0-13 6-21 18-25-1 14-7 22-18 25z" fill="#4E6B5E"/>
+        <path d="M32 50c0-9-5-16-15-19 1 11 6 17 15 19z" fill="#C67D53"/>
+        <path d="M32 50V30" stroke="#3B5249" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <span class="wk-brand-text">
+        <strong>참인재미래교육협회</strong>
+        <small>평생동행 주간 기록</small>
+      </span>
+    </a>
+    <a class="wk-header-link" href="index.html#sos">나눔 상담 안내</a>
+  </div>
+  <div class="sv-progress" style="height:3px;background:rgba(70,54,42,.08)">
+    <span id="wk-progress-bar" style="display:block;height:100%;width:0;background:#C67D53;transition:width .25s ease"></span>
+  </div>
+</header>
+
+<main class="wk-main">
+  <section class="wk-hero" id="wk-hero">
+    <p class="wk-eyebrow">CHAMINJAE · 평생동행 주간 기록</p>
+    <h1 class="wk-title">이번 주, 아이의 하루는<br>어떠했나요?</h1>
+    <p class="wk-lead">한 주에 한 번, 3분으로 아이의 마음과 생활을 남겨 주세요. 쌓인 기록은 상담 선생님이 다음 주를 준비하는 데 쓰입니다.</p>
+    <div class="wk-who">
+      <span class="wk-alias" id="wk-alias">참여자</span>
+      <span class="wk-week" id="wk-week">1주차</span>
+    </div>
+    <p class="wk-theme" id="wk-theme">1주차 주제 · 초기 적응과 기분</p>
+    <p class="wk-note"><strong>이름은 별칭으로만 표시됩니다.</strong> 실제 이름과 연락처는 이 화면과 링크에 담기지 않으며, 남겨 주신 기록은 협회 회장님과 담당 선생님께 함께 전달되어 상담 준비에만 쓰입니다.</p>
+  </section>
+
+  <section class="wk-blocked" id="wk-blocked" hidden></section>
+
+  <form id="wk-form">
+    <div id="wk-sections"></div>
+
+    <div class="wk-submit-wrap">
+      <p class="wk-warn" id="wk-warn" hidden></p>
+      <button type="submit" class="wk-submit" id="wk-submit">이번 주 기록 남기기</button>
+      <p class="wk-fine">제출하시면 협회 메일로 한 번 전송되며(회장님·담당자 함께 수신), 별도 서버에 저장되지 않습니다.</p>
+    </div>
+  </form>
+
+  <section id="wk-done" class="wk-done" hidden aria-live="polite"></section>
+</main>
+
+<footer class="wk-footer">
+  <div class="wk-footer-inner">
+    <p><strong>사단법인 참인재미래교육협회</strong> · 대표 최금란 · 고유번호 505-82-89976</p>
+    <p>서울시 중랑구 봉화산로 218, 7층(영창빌딩) · 상담 02-493-8899</p>
+    <p class="wk-footer-small">이 기록은 아이의 변화를 함께 살펴보기 위한 참고 자료이며, 의학적 진단이 아닙니다. 급박한 위기 상황에서는 109(자살예방상담) · 1388(청소년상담) · 112로 연락해 주세요.</p>
+  </div>
+</footer>
+
+<script src="assets/weekly.js?v=20261129a"></script>
+</body>
+</html>

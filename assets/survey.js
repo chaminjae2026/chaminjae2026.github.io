@@ -17,7 +17,31 @@
   var CONSULT_URL = 'index.html#sos';
   var PHONE = '02-493-8899';
 
-  var state = { level: 'elem', data: {}, reservation: null, bundle: null, payload: null, mailStatus: null, method: '' };
+  /* ── 회차 기록 (2026-11-29) ────────────────────────────
+     한 이름(연락처)당 온라인 결과지는 최대 2회. 1회차는 현재 상태와 기본 실천,
+     2회차는 1회차 대비 변화와 심화 실천, 3회차 시도는 대면상담으로 안내합니다.
+     기록은 이 브라우저의 localStorage에만 남고 협회 서버로 보내지 않습니다. */
+  var LIMIT = 2;
+  var ROUND_KEY = 'chaminjaeSurveyRoundsV1';
+
+  /* 세 지수(불안·안정·학습집중)를 이루는 문항 — DATA의 문항 id로 묶습니다.
+     안정 문항은 '수면·스마트폰 조절'처럼 리듬을 잃으면 위험이 되는 문항을 뒤집어 씁니다. */
+  var INDEX_SETS = {
+    elem: {
+      stability: ['elem-a3-1', 'elem-a3-5', 'elem-a3-8', 'elem-a3-9', 'elem-a3-11'],
+      anxiety:   ['elem-a3-2', 'elem-a3-3', 'elem-a3-4', 'elem-a3-7', 'elem-a3-10']
+    },
+    mid: {
+      stability: ['mid-a3-1', 'mid-a3-5', 'mid-a3-10'],
+      anxiety:   ['mid-a3-2', 'mid-a3-3', 'mid-a3-4', 'mid-a3-8', 'mid-a3-9']
+    },
+    high: {
+      stability: ['high-a3-1', 'high-a3-5', 'high-a3-10'],
+      anxiety:   ['high-a3-2', 'high-a3-3', 'high-a3-4', 'high-a3-8', 'high-a3-9']
+    }
+  };
+
+  var state = { level: 'elem', data: {}, reservation: null, bundle: null, payload: null, mailStatus: null, method: '', round: 1, used: 0, profile: null, prevRound: null, roundKey: '' };
   DATA.order.forEach(function (k) { state.data[k] = { answers: {}, extras: {}, fields: {} }; });
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -41,6 +65,149 @@
 
   function level() { return DATA.levels[state.level]; }
   function store() { return state.data[state.level]; }
+
+  /* ── 지수 계산 ───────────────────────────────────────── */
+  function itemMapOf(L) {
+    if (L._map) return L._map;
+    var m = {};
+    L.areas.forEach(function (a) { a.items.forEach(function (it) { m[it.id] = it; }); });
+    L._map = m;
+    return m;
+  }
+
+  /* 위험 쪽으로 계산한 0~100 점수. 강점 문항은 뒤집어 셉니다. */
+  function indexScore(items, answers) {
+    var sum = 0, n = 0;
+    items.forEach(function (it) {
+      var v = answers[it.id];
+      if (!v) return;
+      n++;
+      sum += (it.pol === 'strength' ? (6 - v) : v);
+    });
+    if (!n) return null;
+    return Math.round((sum / n - 1) / 4 * 100);
+  }
+
+  /* 불안 = 높을수록 불안, 안정 = 높을수록 안정, 학습집중 = 높을수록 집중이 잘 됨. */
+  function computeIndexes(levelKey, answers) {
+    var L = DATA.levels[levelKey];
+    var map = itemMapOf(L);
+    var set = INDEX_SETS[levelKey] || INDEX_SETS.elem;
+    function pick(ids) { return ids.map(function (id) { return map[id]; }).filter(Boolean); }
+
+    var anxiety = indexScore(pick(set.anxiety), answers);
+    var stabRisk = indexScore(pick(set.stability), answers);
+    var stability = stabRisk === null ? null : 100 - stabRisk;
+
+    var focusItems = [];
+    L.areas.forEach(function (a) {
+      if (a.key === 2 || a.key === 4) focusItems = focusItems.concat(a.items);
+    });
+    var focusRisk = indexScore(focusItems, answers);
+    var focus = focusRisk === null ? null : 100 - focusRisk;
+
+    return { anxiety: anxiety, stability: stability, focus: focus };
+  }
+
+  /* ── 회차 저장소 (localStorage) ──────────────────────── */
+  function roundStore() {
+    try {
+      var raw = localStorage.getItem(ROUND_KEY);
+      if (!raw) return { profiles: {} };
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== 'object' || !o.profiles) return { profiles: {} };
+      return o;
+    } catch (e) { return { profiles: {} }; }
+  }
+  function saveRoundStore(o) {
+    try { localStorage.setItem(ROUND_KEY, JSON.stringify(o)); } catch (e) { /* 저장할 수 없으면 회차 없이 진행 */ }
+  }
+  function keyOfName(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }
+  function keyOfPhone(s) { return String(s || '').replace(/[^0-9]/g, ''); }
+
+  function identityOf() {
+    var f = store().fields;
+    return { name: (f.name || f.guardian || '').trim(), phone: (f.phone || '').trim() };
+  }
+
+  function lookupProfile(id) {
+    var st = roundStore();
+    var keys = Object.keys(st.profiles);
+    var pk = keyOfPhone(id.phone);
+    if (pk) {
+      for (var i = 0; i < keys.length; i++) {
+        var p = st.profiles[keys[i]];
+        if (p && p.phone && keyOfPhone(p.phone) === pk) return { key: keys[i], profile: p };
+      }
+    }
+    var nk = keyOfName(id.name);
+    if (nk && st.profiles[nk]) return { key: nk, profile: st.profiles[nk] };
+    return null;
+  }
+
+  function profileRounds() {
+    return (state.profile && state.profile.rounds) ? state.profile.rounds : [];
+  }
+
+  /* 지금 입력된 이름·연락처로 회차를 다시 셉니다. */
+  function syncRound() {
+    var id = identityOf();
+    var hit = lookupProfile(id);
+    state.roundKey = hit ? hit.key : keyOfName(id.name);
+    state.profile = hit ? hit.profile : null;
+    var rounds = profileRounds();
+    state.prevRound = rounds.length ? rounds[rounds.length - 1] : null;
+    state.used = rounds.length;
+    state.round = rounds.length + 1;
+    return state.round;
+  }
+
+  function recordRound(b) {
+    if (!state.roundKey) return;
+    var id = identityOf();
+    var st = roundStore();
+    var p = st.profiles[state.roundKey] || { name: id.name, phone: id.phone, rounds: [] };
+    if (id.name) p.name = id.name;
+    if (id.phone) p.phone = id.phone;
+    if (!p.rounds) p.rounds = [];
+    p.rounds.push({
+      at: b.at, date: b.date, level: b.L.key, ref: b.ref,
+      method: b.f.method || '',
+      anxiety: b.indexes.anxiety, stability: b.indexes.stability, focus: b.indexes.focus
+    });
+    if (p.rounds.length > LIMIT) p.rounds = p.rounds.slice(-LIMIT);
+    st.profiles[state.roundKey] = p;
+    saveRoundStore(st);
+  }
+
+  function paintRoundStatus() {
+    var n = $('#sv-round-status');
+    if (!n) return;
+    if (state.used >= LIMIT) {
+      n.className = 'sv-round-status is-full';
+      n.textContent = '이 이름으로는 온라인 결과지 2회를 모두 받으셨습니다';
+    } else {
+      n.className = 'sv-round-status';
+      n.textContent = (state.used + 1) + '회차로 기록됩니다 · 온라인 결과지는 최대 ' + LIMIT + '회';
+    }
+  }
+
+  function showLimit() {
+    var form = $('#sv-form');
+    if (form) form.hidden = true;
+    var res = $('#sv-result');
+    if (res) { res.hidden = true; res.innerHTML = ''; }
+    var box = $('#sv-limit');
+    if (!box) return;
+    var who = $('#sv-limit-who');
+    var id = identityOf();
+    if (who) {
+      who.textContent = (id.name ? '‘' + id.name + '’ 이름으로 ' : '이 이름으로 ') +
+        '두 번의 결과지를 이미 받으셨습니다.';
+    }
+    box.hidden = false;
+    try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { box.scrollIntoView(); }
+  }
 
   /* ── 탭 ─────────────────────────────────────────────── */
   function selectTab(levelKey, opts) {
@@ -72,6 +239,17 @@
     host.addEventListener('change', clearWarned);
     restoreFields();
     updateProgress();
+    syncRound();
+    paintRoundStatus();
+    ['#f-name', '#f-guardian', '#f-phone'].forEach(function (sel) {
+      var n = $(sel);
+      if (!n) return;
+      n.addEventListener('change', function () {
+        collectFields();
+        syncRound();
+        paintRoundStatus();
+      });
+    });
   }
 
   function fieldWrap(labelText, required, control, help) {
@@ -128,6 +306,14 @@
         card.appendChild(el('p', 'sv-sec-intro', '이 설문은 초·중·고 자녀를 둔 보호자를 기준으로 만들어졌습니다. 성인 본인 상담은 문항에 얽매이지 마시고 편하게 답해 주세요.'));
       }
 
+      var bNotice = el('p', 'sv-name-notice');
+      bNotice.innerHTML = '<strong>회차별 변화와 정확한 안내를 위해 가급적 실명으로 입력해 주세요.</strong>' +
+        '<span>예약하실 때 적으신 신청자 성함을 기준으로 회차를 기록하며, 온라인 결과지는 한 이름당 최대 2회까지 보내 드립니다.</span>';
+      card.appendChild(bNotice);
+      var bRound = el('p', 'sv-round-status');
+      bRound.id = 'sv-round-status';
+      card.appendChild(bRound);
+
       card.appendChild(methodField(true, 'booking'));
       return card;
     }
@@ -135,7 +321,14 @@
     /* 셀프 확인 모드 — 부담 없이 이름과 학년만. */
     card.appendChild(el('p', 'sv-sec-intro', '이름과 학년만 적으시면 됩니다. 응답은 이 브라우저에서만 계산되고 협회로 전송되지 않습니다.'));
     var name = input('f-name', '예: 김○○');
-    card.appendChild(fieldWrap('학생 이름 (가명 가능)', true, name, '실명을 밝히기 어려우시면 별명이나 ○○로 적으셔도 됩니다.'));
+    card.appendChild(fieldWrap('학생 이름', true, name, '실명을 밝히기 어려우시면 별명이나 ○○로 적으셔도 됩니다.'));
+    var nameNotice = el('p', 'sv-name-notice');
+    nameNotice.innerHTML = '<strong>회차별 변화와 정확한 안내를 위해 가급적 실명으로 입력해 주세요.</strong>' +
+      '<span>입력하신 이름을 기준으로 회차를 기록하며, 온라인 결과지는 한 이름당 최대 2회까지 보내 드립니다.</span>';
+    card.appendChild(nameNotice);
+    var roundStatus = el('p', 'sv-round-status');
+    roundStatus.id = 'sv-round-status';
+    card.appendChild(roundStatus);
 
     var grade = el('select', 'sv-select');
     grade.id = 'f-grade';
@@ -593,6 +786,8 @@
   function onSubmit(e) {
     if (e) e.preventDefault();
     collectFields();
+    syncRound();
+    if (state.round > LIMIT) { showLimit(); return; }
     var f = store().fields;
     var booked = !!state.reservation;
     var missing = [];
@@ -651,6 +846,7 @@
   function showResult() {
     var b = buildBundle();
     state.bundle = b;
+    recordRound(b);
     var form = $('#sv-form');
     form.hidden = true;
     var res = $('#sv-result');
@@ -684,6 +880,8 @@
     var areas = L.areas.map(function (a) { return { area: a, r: computeArea(a) }; });
     return {
       L: L, f: f, areas: areas, urgent: collectUrgent(), extras: collectExtras(),
+      indexes: computeIndexes(state.level, store().answers),
+      round: state.round, used: state.used, prev: state.prevRound,
       ref: (state.reservation && state.reservation.ref) || newRef(),
       at: stampNow(), date: stampDate()
     };
@@ -721,6 +919,11 @@
       '구분': b.L.name,
       '희망상담방식': method || '미선택',
       '학생': [f.name, f.grade, f.school].filter(Boolean).join(' · ') || '-',
+      '회차': (b.round || 1) + '회차 / ' + LIMIT + '회' +
+        (b.prev && b.prev.date ? ' (1회차 ' + b.prev.date + ')' : ''),
+      '지수': '불안 ' + fmtIndex(b.indexes && b.indexes.anxiety) +
+        ' / 안정 ' + fmtIndex(b.indexes && b.indexes.stability) +
+        ' / 학습집중 ' + fmtIndex(b.indexes && b.indexes.focus) + ' (50=보통)',
       '작성일': b.date
     };
 
@@ -802,6 +1005,149 @@
   var STORY_ORDINALS = ['첫 번째 이야기', '두 번째 이야기', '세 번째 이야기', '네 번째 이야기'];
   var METHOD_MAIL_ONLY = '설문만 참여 · 결과지 받아보기';
 
+  /* 2회차 심화 실천 — 영역·흐름별로 2회차에 한 걸음 더 나아가는 실천을 제안합니다. */
+  var DEEP_TIPS = {
+    '2': {
+      calm: [
+        '이번 주에는 아이가 스스로 설명한 순간을 한 번 적어 두세요. 설명은 이해를 굳히는 가장 좋은 연습입니다.',
+        '잘하는 과목에서 조금 어려운 문제를 한 개 골라 함께 풀어 보세요.',
+        '배운 것을 가족에게 5분 가르치는 시간을 주 1회 만들어 주세요.'
+      ],
+      watch: [
+        '읽기 전에 제목과 그림으로 내용을 짐작하는 습관을 2주 더 이어 가 주세요.',
+        '오답은 ‘왜 틀렸는지’ 한 줄로 적고, 같은 유형을 일주일 뒤 한 번 더 풀게 해 주세요.',
+        '학습 시간을 20분에서 25분으로 아주 조금만 늘려 보세요. 한 번에 많이 늘리지 않습니다.'
+      ],
+      joint: [
+        '하루 10분, 한 가지만 같은 시간에 합니다. 이번 주에는 ‘무엇을 했는지’만 확인해 주세요.',
+        '읽기와 수 개념 가운데 아이가 덜 힘들어하는 쪽부터 순서를 정해 한 달 계획을 세워 주세요.',
+        '협회 상담에서 정밀 검사가 필요한지 함께 판단하고, 다음 단계를 문서로 정리해 드립니다.'
+      ]
+    },
+    '3': {
+      calm: [
+        '대화 시간을 지키는 것에 더해, 아이가 먼저 말을 꺼낸 순간을 놓치지 말고 그 자리에서 들어 주세요.',
+        '가족이 하루 한 가지 고마운 일을 말하는 짧은 시간을 만들어 보세요.',
+        '아이의 감정에 이름을 붙여 주는 연습을 이번 주에는 하루 두 번 해 보세요.'
+      ],
+      watch: [
+        '질문을 ‘왜’ 대신 ‘어땠어’로 바꿔 보세요. 대답의 문이 조금 넓어집니다.',
+        '잠드는 시간을 30분 앞당기는 일을 2주 더 이어 가 주세요.',
+        '힘든 이야기가 나올 때 조언을 3초 미루고 ‘그랬구나’를 먼저 말해 보세요.'
+      ],
+      joint: [
+        '자해·등교 거부·극단적인 표현이 다시 나오면 그날 바로 02-493-8899로 알려 주세요.',
+        '아이와 함께 ‘안전한 사람 세 명’을 정해 적어 두세요. 위기에 누구를 찾을지 미리 정해 두는 일입니다.',
+        '가정에서 혼자 감당하지 마시고, 협회 상담에서 가족이 함께 조정할 지점을 정리해 드립니다.'
+      ]
+    },
+    '4': {
+      calm: [
+        '아이가 세운 계획을 지켰을 때, 결과가 아니라 ‘지킨 것’을 칭찬해 주세요.',
+        '이번 주에는 아이가 좋아하는 분야로 30분 자유 탐색 시간을 주세요.',
+        '한 달 목표를 아이와 함께 한 문장으로 적어 눈에 보이는 곳에 붙여 보세요.'
+      ],
+      watch: [
+        '공부 시작 전 3분 준비를 계속 함께 해 주세요. 시작이 빨라지면 하루가 가벼워집니다.',
+        '‘오늘 세 가지’ 목록을 아이가 직접 쓰게 해 주세요. 부모가 쓰면 남의 일이 됩니다.',
+        '틀린 것을 ‘발견’이라고 부르는 말을 이번 주에도 계속 써 주세요.'
+      ],
+      joint: [
+        '공부 이야기를 하지 않는 시간을 하루 30분 정해 두세요.',
+        '아이가 잘하는 것으로 10분 성공 경험을 만들고, 그것을 곧바로 공부와 연결하지 마세요.',
+        '협회 상담에서 학습 격차가 시작된 지점과 회복 순서를 함께 정리합니다.'
+      ]
+    }
+  };
+
+  var INDEX_ROWS = [
+    { key: 'anxiety', name: '불안지수', sub: '낮을수록 편안', good: 'low' },
+    { key: 'stability', name: '마음 안정지수', sub: '높을수록 안정', good: 'high' },
+    { key: 'focus', name: '학습·집중지수', sub: '높을수록 집중 잘 됨', good: 'high' }
+  ];
+
+  function fmtIndex(v) { return (v === null || v === undefined) ? '—' : String(v); }
+
+  function barClass(score, good) {
+    if (score === null || score === undefined) return 'is-none';
+    if (score === 50) return 'is-even';
+    var goodSide = good === 'low' ? (score < 50) : (score > 50);
+    return goodSide ? 'is-good' : 'is-warn';
+  }
+
+  /* 보통(50점) 기준선 막대 그래프 */
+  function indexChart(b) {
+    var cur = b.indexes || {};
+    var prev = b.prev || null;
+    var rows = '', aria = [];
+    INDEX_ROWS.forEach(function (r) {
+      var v = cur[r.key];
+      var pv = prev ? prev[r.key] : null;
+      var has = v !== null && v !== undefined;
+      var width = has ? Math.max(v, 2) : 0;
+      var diff = '';
+      if (has) diff = v === 50 ? '보통' : (v > 50 ? '평균보다 ' + (v - 50) + '점 높음' : '평균보다 ' + (50 - v) + '점 낮음');
+      rows += '<div class="idx-row">' +
+        '<div class="idx-name">' + r.name + '<small>' + r.sub + '</small></div>' +
+        '<div class="idx-track">' +
+          '<span class="idx-mid" aria-hidden="true"></span>' +
+          (has ? '<span class="idx-bar ' + barClass(v, r.good) + '" style="width:' + width + '%"></span>' : '') +
+          ((pv !== null && pv !== undefined) ? '<span class="idx-prev" style="left:' + pv + '%" title="지난 회차 ' + pv + '점"></span>' : '') +
+        '</div>' +
+        '<div class="idx-value"><strong>' + fmtIndex(v) + '</strong><span>' + diff + '</span></div>' +
+      '</div>';
+      aria.push(r.name + ' ' + (has ? v + '점' : '응답 없음') + ((pv !== null && pv !== undefined) ? ', 지난 회차 ' + pv + '점' : ''));
+    });
+    return '<section class="idx-chart" role="img" aria-label="보통 50점 기준 세 지수: ' + esc(aria.join(' / ')) + '">' +
+      '<div class="idx-chart-head">' +
+        '<p class="idx-chart-title">세 가지 지수, 보통(50점)과 견주어 보기</p>' +
+        '<p class="idx-chart-note">가운데 굵은 선 = 보통(50점)</p>' +
+      '</div>' +
+      rows +
+      '<div class="idx-legend">' +
+        '<span><i class="lg-bar"></i>지금 점수</span>' +
+        ((prev && prev.at) ? '<span><i class="lg-prev"></i>지난 회차</span>' : '') +
+        '<span>50점을 넘으면 그 지수가 평균보다 큽니다</span>' +
+      '</div>' +
+    '</section>';
+  }
+
+  /* 1회차 대비 변화 */
+  function compareHtml(b) {
+    var prev = b.prev, cur = b.indexes || {};
+    if (!prev) return '';
+    var items = [], improved = 0, worsened = 0, flat = 0;
+    INDEX_ROWS.forEach(function (r) {
+      var now = cur[r.key], then = prev[r.key];
+      if (now === null || now === undefined || then === null || then === undefined) return;
+      var d = now - then;
+      var better = r.good === 'low' ? d < 0 : d > 0;
+      var cls = d === 0 ? 'is-flat' : (better ? 'is-good' : 'is-warn');
+      if (d === 0) flat++; else if (better) improved++; else worsened++;
+      var dText = d === 0 ? '변화 없음' : ((d > 0 ? '+' : '−') + Math.abs(d) + '점');
+      items.push('<li><span class="cl-name">' + r.name + '</span>' +
+        '<span class="cl-num">' + then + ' → <strong>' + now + '</strong></span>' +
+        '<span class="cl-delta ' + cls + '">' + dText + '</span></li>');
+    });
+    if (!items.length) return '';
+    var para;
+    if (improved && !worsened) {
+      para = '좋아진 지수가 ' + improved + '가지입니다. 작은 실천이 이어진 결과로 보입니다. 이 흐름을 끊지 않도록 이번 주에는 한 가지만 더해 보세요.';
+    } else if (improved > worsened) {
+      para = '좋아진 지수가 ' + improved + '가지, 조금 더 살펴볼 지수가 ' + worsened + '가지입니다. 좋아진 곳을 먼저 인정해 주시고, 힘든 곳은 서두르지 않고 함께 보겠습니다.';
+    } else if (worsened && !improved) {
+      para = '이번 주는 지난 회차보다 아이가 더 힘들었던 것으로 보입니다. 점수가 오른 것은 아이의 문제가 아니라, 그만큼 이번 주의 모습을 솔직하게 적어 주셨다는 뜻이기도 합니다. 혼자 감당하지 마시고 대면상담으로 이어 가시길 권합니다.';
+    } else {
+      para = '지난 회차와 비슷한 흐름입니다. 변화가 더디게 느껴져도, 같은 자리를 지키고 있다는 것 자체가 아이에게는 안전한 바탕이 됩니다.';
+    }
+    return '<section class="letter-compare">' +
+      '<p class="lc-compare-eyebrow">지난 회차와 견주어 보면</p>' +
+      '<h2>' + (prev.date ? esc(prev.date) + ' 1회차 대비 이번 회차' : '1회차 대비 이번 회차') + '</h2>' +
+      '<ul class="compare-list">' + items.join('') + '</ul>' +
+      '<p>' + esc(para) + '</p>' +
+    '</section>';
+  }
+
   function listHtml(items) {
     return items.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
   }
@@ -815,6 +1161,7 @@
     var f = b.f;
     var r = state.reservation;
     var method = f.method || '';
+    var round = b.round || 1;
     var toLine = f.guardian
       ? esc(f.guardian) + ' 님께'
       : (f.name ? esc(f.name) + ' 학생의 보호자님께' : '보호자님께');
@@ -853,19 +1200,33 @@
     if (whenText) html += '<div><dt>예약 일시</dt><dd>' + esc(whenText) + '</dd></div>';
     html += '<div><dt>구분</dt><dd>' + esc(L.name) + '</dd></div>';
     if (method) html += '<div><dt>희망 상담 방식</dt><dd>' + esc(method) + '</dd></div>';
+    html += '<div><dt>회차</dt><dd>' + round + '회차 / ' + LIMIT + '회' +
+      (b.prev && b.prev.date ? ' · 1회차 ' + esc(b.prev.date) : '') + '</dd></div>';
     html += '<div><dt>작성일</dt><dd>' + esc(b.date) + '</dd></div>';
     html += '</dl>';
+
+    if (round >= LIMIT) {
+      html += '<p class="letter-round">마지막 온라인 회차 · ' + LIMIT + '회 중 ' + round + '회</p>';
+    } else {
+      html += '<p class="letter-round">' + round + '회차 · 온라인 결과지 ' + LIMIT + '회 중 ' + round + '회</p>';
+    }
 
     /* ── 편지 ─────────────────────────────────────────── */
     html += '<div class="letter">';
     html += '<p class="letter-date">' + esc(b.date) + '</p>';
     html += '<p class="letter-to">' + toLine + '</p>';
-    html += '<h1 class="letter-title">아이의 지금을 함께 이해하는<br>첫 번째 편지</h1>';
-    html += '<p class="letter-kicker">' + esc(L.name) + ' · 나눔 상담 사전 기초 설문</p>';
+    html += '<h1 class="letter-title">' + (round >= LIMIT
+      ? '한 걸음 더 가까워진 마음,<br>두 번째 편지'
+      : '아이의 지금을 함께 이해하는<br>첫 번째 편지') + '</h1>';
+    html += '<p class="letter-kicker">' + esc(L.name) + ' · 나눔 상담 사전 기초 설문 · ' + round + '회차' +
+      (round >= LIMIT ? ' (마지막 온라인 회차)' : '') + '</p>';
 
     html += '<div class="letter-prose">' +
       '<p>안녕하세요. 참인재미래교육협회입니다.</p>' +
-      '<p>오늘 이 설문에 마음을 내어 주신 것만으로도 이미 큰 걸음이었습니다. 아이의 하루를 하나씩 떠올리며 답을 고르시는 동안, 마음이 무거워지는 순간도 있으셨을 것입니다. 그 마음까지 함께 받아 두었습니다.</p>' +
+      (round >= LIMIT
+        ? '<p>지난 회차에 보내 주신 편지, 잘 읽어 주셨습니다. 오늘 다시 마음을 내어 주신 것만으로도 아이에게는 큰 힘이 됩니다.</p>' +
+          '<p>두 번째 답변을 지난 회차와 나란히 놓고 읽어 보았습니다. 좋아진 곳은 그대로 짚어 드리고, 아직 더 살펴볼 곳은 서두르지 않고 함께 보겠습니다.</p>'
+        : '<p>오늘 이 설문에 마음을 내어 주신 것만으로도 이미 큰 걸음이었습니다. 아이의 하루를 하나씩 떠올리며 답을 고르시는 동안, 마음이 무거워지는 순간도 있으셨을 것입니다. 그 마음까지 함께 받아 두었습니다.</p>') +
       '<p>보내 주신 답을 하나하나 읽으며, 아이의 지금을 세 가지 이야기로 정리해 보았습니다. 점수는 아이를 평가하려고 매긴 것이 아니라, 어디를 함께 살펴보면 좋을지 알려 드리기 위한 작은 표시입니다. 편안한 마음으로 읽어 주세요.</p>' +
     '</div>';
 
@@ -882,6 +1243,12 @@
       '</li>';
     });
     html += '</ul></section>';
+
+    /* 보통(50점) 기준선 그래프 */
+    html += indexChart(b);
+
+    /* 2회차: 지난 회차와 비교 */
+    if (round >= LIMIT) html += compareHtml(b);
 
     /* 먼저 마음을 기울일 이야기 */
     if (b.urgent.length) {
@@ -920,6 +1287,11 @@
       if (sol) {
         html += '<div class="story-tips"><h3>가정에서 바로 해 볼 수 있는 작은 실천</h3><ol>' +
           listHtml(sol.home) + '</ol></div>';
+        if (round >= LIMIT) {
+          var deep = (DEEP_TIPS[String(area.key)] || {})[rr.band || 'watch'];
+          if (deep) html += '<div class="story-deep"><h3>2회차 심화 실천 · 한 걸음 더</h3><ol>' +
+            listHtml(deep) + '</ol></div>';
+        }
         html += '<div class="story-counsel"><h3>상담에서 함께 나눌 이야기</h3><ul>' +
           listHtml(sol.counsel) + '</ul></div>';
       }
@@ -938,7 +1310,20 @@
       html += '</section>';
     }
 
+    /* 다음 회차 안내 (1회차) */
+    if (round < LIMIT) {
+      html += '<section class="letter-next"><p><strong>다음 회차 안내</strong> — 이 편지는 첫 번째 기록입니다. 시간이 지나 다시 이 설문에 오시면, 이번 기록과 견주어 달라진 점을 두 번째 편지로 짚어 드립니다. 온라인 결과지는 한 이름당 최대 ' + LIMIT + '회까지 보내 드립니다.</p></section>';
+    }
+
     /* 맺음말 */
+    if (round >= LIMIT) {
+      html += '<section class="letter-closing letter-closing--final">' +
+        '<p>이번이 마지막 온라인 회차입니다. 두 번의 기록을 나란히 놓고 보니, 숫자보다 중요한 것은 이 시간을 함께 견뎌 오셨다는 사실입니다.</p>' +
+        '<p>온라인으로는 여기까지입니다. 이제는 직접 만나 아이의 하루를 함께 들여다보는 시간이 필요합니다. 이 결과지를 가지고 오시면, 두 번의 기록을 바탕으로 다음 한 달의 계획을 함께 세워 드립니다.</p>' +
+        '<a class="lc-btn" href="index.html#sos">대면상담 예약하기 <span aria-hidden="true">→</span></a>' +
+        '<p class="lc-note">전화로 편하게 이야기 나누고 싶으시면 <a href="tel:' + PHONE.replace(/-/g, '') + '">' + PHONE + '</a>로 연락 주세요.</p>' +
+      '</section>';
+    } else {
     html += '<section class="letter-closing">' +
       '<p>이 편지가 작은 길잡이가 되었기를 바랍니다. 혼자 버겁게 느껴지거나 직접 이야기를 나누고 싶어지실 때, 이 결과지를 가지고 언제든 대면상담으로 찾아와 주세요.</p>';
     if (r) {
@@ -954,6 +1339,7 @@
         '<p class="lc-phone">전화로 편하게 이야기 나누고 싶으시면 <a href="tel:' + PHONE.replace(/-/g, '') + '">' + PHONE + '</a>로 연락 주세요.</p>';
     }
     html += '</section>';
+    }
 
     html += '<p class="letter-sign">따뜻한 마음을 담아,<br><strong>참인재미래교육협회</strong> 드림</p>';
 
@@ -1004,6 +1390,12 @@
     lines.push('- 학생: ' + (f.name || f.guardian || '') + (f.grade ? ' (' + f.grade + ')' : ''));
     if (f.method) lines.push('- 희망 상담 방식: ' + f.method);
     lines.push('- 작성일: ' + b.date);
+    lines.push('- 회차: ' + (b.round || 1) + '회차 / ' + LIMIT + '회');
+    if (b.indexes) {
+      lines.push('- 지수(50=보통): 불안 ' + fmtIndex(b.indexes.anxiety) +
+        ' / 안정 ' + fmtIndex(b.indexes.stability) +
+        ' / 학습집중 ' + fmtIndex(b.indexes.focus));
+    }
     b.areas.forEach(function (o) {
       if (o.r.n === 0) { lines.push('- ' + o.area.title + ': 응답 없음'); return; }
       lines.push('- ' + o.area.title + ': ' + o.r.score + '점 · ' + BANDS[o.r.band].short);
@@ -1055,6 +1447,11 @@
     }
     paintMode(state.reservation);
     selectTab(state.level);
+
+    /* 예약 연동 모드: 신청자 성함이 이미 있으므로 두 회차를 다 쓴 경우 바로 안내합니다. */
+    syncRound();
+    paintRoundStatus();
+    if (state.reservation && state.round > LIMIT) showLimit();
   }
 
   if (document.readyState === 'loading') {

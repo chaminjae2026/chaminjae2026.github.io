@@ -890,3 +890,133 @@ p{margin:0 0 .7em}
   .letter-sign,.letter-ps{margin-top:14px}
   .lc-btn{border:1px solid #96522F;color:#96522F;background:transparent;box-shadow:none}
 }
+
+/* ── 실명 입력 권장 · 회차 안내 (2026-11-29) ─────────── */
+.sv-name-notice{
+  margin:-8px 0 14px;padding:11px 14px;border-radius:11px;
+  background:rgba(198,125,83,.10);border:1px solid rgba(198,125,83,.28);
+  font-size:12.5px;line-height:1.66;color:#7A4A2C;
+}
+.sv-name-notice strong{display:block;font-size:13px;line-height:1.55;color:#8A3B22;letter-spacing:-.01em}
+.sv-name-notice span{display:block;margin-top:3px;font-size:12px;color:#7B5A45}
+.sv-round-status{
+  display:inline-flex;align-items:center;gap:6px;margin:0 0 16px;
+  font-size:12px;line-height:1.5;color:var(--forest);
+  background:var(--sage-tint);border:1px solid rgba(72,100,86,.2);
+  border-radius:999px;padding:5px 12px;
+}
+.sv-round-status.is-full{background:rgba(198,125,83,.13);border-color:rgba(198,125,83,.32);color:#8A3B22}
+
+/* ── 한도 도달 안내 ─────────────────────────────────── */
+.sv-limit{
+  max-width:700px;margin:30px auto 64px;padding:32px 26px 30px;text-align:center;
+  background:#FFFCF7;border:1px solid rgba(198,125,83,.35);
+  border-radius:20px;box-shadow:var(--shadow);
+}
+.sv-limit-eyebrow{
+  font-family:var(--sans);font-size:10.5px;letter-spacing:.16em;font-weight:600;
+  color:var(--terra-ink);margin:0 0 10px;
+}
+.sv-limit h2{
+  font-family:var(--serif);font-size:clamp(18px,4vw,23px);font-weight:600;
+  line-height:1.56;letter-spacing:-.02em;color:var(--forest-deep);
+  margin:0 0 14px;word-break:keep-all;
+}
+.sv-limit-who{font-size:12.5px;color:#8A6A55;margin:0 0 8px !important}
+.sv-limit p{font-size:13.5px;line-height:1.82;color:var(--muted);margin:0 0 8px;word-break:keep-all}
+.sv-limit .lc-btn{margin-top:16px}
+
+/* ── 보통(50점) 기준선 그래프 ───────────────────────── */
+.idx-chart{
+  margin:20px 0 4px;padding:18px 17px 14px;border-radius:14px;
+  background:#fff;border:1px solid rgba(72,100,86,.16);
+  box-shadow:0 12px 26px -24px rgba(44,42,41,.5);
+}
+.idx-chart-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 12px;align-items:baseline;margin:0 0 16px}
+.idx-chart-title{font-family:var(--sans);font-size:12.5px;font-weight:700;color:var(--forest-deep);margin:0;letter-spacing:-.01em}
+.idx-chart-note{font-family:var(--sans);font-size:10px;color:#8A7A6C;margin:0}
+.idx-row{display:grid;grid-template-columns:6.2em 1fr 5.2em;gap:10px;align-items:center;margin:0 0 15px}
+.idx-row:last-child{margin-bottom:2px}
+.idx-name{font-family:var(--sans);font-size:11.5px;font-weight:600;color:#3A3A34;line-height:1.35;word-break:keep-all}
+.idx-name small{display:block;margin-top:1px;font-size:9px;font-weight:400;color:#9A8574}
+.idx-track{position:relative;height:20px;border-radius:999px;background:var(--cream-2);overflow:visible}
+.idx-track::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(70,54,42,.1)}
+.idx-mid{position:absolute;top:-3px;bottom:-3px;left:50%;width:2px;margin-left:-1px;background:rgba(59,82,73,.6);border-radius:2px}
+.idx-bar{position:absolute;left:0;top:4px;bottom:4px;border-radius:999px;min-width:3px}
+.idx-bar.is-good{background:linear-gradient(90deg,#7FA08D,#4E6B5E)}
+.idx-bar.is-warn{background:linear-gradient(90deg,#E0A277,#C67D53)}
+.idx-bar.is-even{background:linear-gradient(90deg,#BCC9BF,#93A99B)}
+.idx-bar.is-none{display:none}
+.idx-prev{position:absolute;top:50%;width:11px;height:11px;margin-top:-5.5px;margin-left:-5.5px;border-radius:50%;border:1.5px solid #96522F;background:#FFFCF7;box-shadow:0 0 0 2px rgba(255,252,247,.75)}
+.idx-value{text-align:right;font-family:var(--sans);font-variant-numeric:tabular-nums;line-height:1.2}
+.idx-value strong{display:block;font-family:var(--serif);font-size:18px;font-weight:600;color:var(--forest-deep)}
+.idx-value span{display:block;font-size:8.5px;line-height:1.3;color:#8A7A6C}
+.idx-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;padding-top:10px;border-top:1px solid rgba(70,54,42,.1);font-family:var(--sans);font-size:9.5px;color:#8A7A6C}
+.idx-legend i{display:inline-block;vertical-align:middle;margin-right:4px}
+.idx-legend .lg-bar{width:12px;height:6px;border-radius:2px;background:linear-gradient(90deg,#7FA08D,#4E6B5E)}
+.idx-legend .lg-prev{width:10px;height:10px;border-radius:50%;border:1.5px solid #96522F;background:#FFFCF7}
+
+/* ── 1회차 대비 변화 ────────────────────────────────── */
+.letter-compare{
+  margin:20px 0 0;padding:16px 17px;border-radius:14px;
+  background:var(--sage-tint);border:1px solid rgba(72,100,86,.18);
+}
+.lc-compare-eyebrow{font-family:var(--sans);font-size:10.5px;letter-spacing:.1em;font-weight:700;color:#2F6B4F;margin:0 0 5px}
+.letter-compare h2{font-family:var(--serif);font-size:15.5px;line-height:1.55;font-weight:600;color:var(--forest-deep);margin:0 0 10px;word-break:keep-all}
+.compare-list{list-style:none;margin:0 0 11px;padding:0;display:grid;gap:7px}
+.compare-list li{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;font-family:var(--sans);font-size:12px;line-height:1.6;color:#2F3B33}
+.compare-list .cl-name{flex:none;width:6.6em;font-weight:600}
+.compare-list .cl-num{font-variant-numeric:tabular-nums;color:#5E5A56}
+.compare-list .cl-num strong{color:var(--forest-deep)}
+.compare-list .cl-delta{font-weight:700;margin-left:auto}
+.cl-delta.is-good{color:#2F6B4F}
+.cl-delta.is-warn{color:#96522F}
+.cl-delta.is-flat{color:#8A7A6C}
+.letter-compare p{font-family:var(--serif);font-size:12.5px;line-height:1.9;color:#33463C;margin:0;word-break:keep-all}
+
+/* ── 회차 표지 · 심화 실천 · 다음 회차 ──────────────── */
+.letter-round{
+  display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;
+  padding:4px 12px;border-radius:999px;
+  background:rgba(72,100,86,.09);border:1px solid rgba(72,100,86,.22);
+  font-family:var(--sans);font-size:11px;font-weight:600;color:#2F4B3E;
+}
+.story-deep{
+  margin:14px 0 0;padding:13px 15px;border-radius:12px;
+  background:rgba(198,125,83,.07);border:1px dashed rgba(198,125,83,.38);
+}
+.story-deep h3{font-family:var(--sans);font-size:11.5px;font-weight:700;color:#96522F;margin:0 0 8px;letter-spacing:.01em}
+.story-deep ol{margin:0;padding:0;list-style:none;counter-reset:svdeep}
+.story-deep li{
+  counter-increment:svdeep;position:relative;padding-left:20px;
+  font-family:var(--sans);font-size:12px;line-height:1.72;color:#3A3A34;
+  margin:0 0 6px;word-break:keep-all;
+}
+.story-deep li:last-child{margin-bottom:0}
+.story-deep li::before{
+  content:counter(svdeep);position:absolute;left:0;top:.14em;
+  width:15px;height:15px;border-radius:50%;background:#C67D53;color:#fff;
+  font-family:var(--sans);font-size:9px;font-weight:700;line-height:15px;text-align:center;
+}
+.letter-next{
+  margin:22px 0 0;padding:14px 16px;border-radius:12px;
+  background:rgba(72,100,86,.07);border:1px solid rgba(72,100,86,.17);
+}
+.letter-next p{font-family:var(--sans);font-size:12px;line-height:1.78;color:#33463C;margin:0;word-break:keep-all}
+.letter-next strong{color:var(--forest-deep)}
+.letter-closing--final{background:linear-gradient(160deg,#F6F8F3,#EDF2EA);border-color:rgba(72,100,86,.3)}
+.letter-closing--final p{color:#2F3B33}
+
+@media (max-width:640px){
+  .idx-row{grid-template-columns:5.4em 1fr 4.2em;gap:8px}
+  .idx-value strong{font-size:16px}
+  .idx-value span{font-size:8px}
+  .compare-list .cl-name{width:6em}
+  .compare-list .cl-delta{margin-left:0}
+}
+
+@media print{
+  .idx-chart,.letter-compare,.story-deep,.letter-next{break-inside:avoid;page-break-inside:avoid}
+  .idx-chart{box-shadow:none}
+  .idx-legend .lg-bar{background:#4E6B5E !important}
+}

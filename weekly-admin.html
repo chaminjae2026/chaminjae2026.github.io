@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>주간 설문 링크 관리 | 참인재미래교육협회</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#F8F2E7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233B5249'/%3E%3Cpath d='M32 47c0-11 5-18 15-21-1 12-6 19-15 21z' fill='%23F3EDE2'/%3E%3Cpath d='M32 47c0-8-4-14-13-16 1 9 5 15 13 16z' fill='%23C67D53'/%3E%3Cpath d='M32 47V30' stroke='%23F3EDE2' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="assets/weekly.css?v=20261129a">
+<style>
+  .ad-main{max-width:900px;margin:0 auto;padding:26px 20px 60px}
+  .ad-eyebrow{font-size:10.5px;letter-spacing:.16em;color:var(--terra-ink);font-weight:600;margin:0 0 8px}
+  .ad-title{font-family:var(--serif);font-weight:600;font-size:clamp(21px,4.2vw,27px);line-height:1.45;letter-spacing:-.02em;color:var(--forest-deep);margin:0 0 10px}
+  .ad-lead{font-size:13px;line-height:1.75;color:var(--muted);margin:0 0 18px;word-break:keep-all}
+  .ad-gate{max-width:420px;margin:6vh auto 0;padding:28px 24px;border-radius:18px;background:#FFFCF7;border:1px solid rgba(198,125,83,.3);box-shadow:var(--shadow)}
+  .ad-gate h2{font-family:var(--serif);font-size:19px;color:var(--forest-deep);margin:0 0 8px}
+  .ad-gate p{font-size:12.5px;line-height:1.7;color:var(--muted);margin:0 0 14px}
+  .ad-gate label{display:block;font-size:12.5px;font-weight:600;color:#33322E;margin:0 0 6px}
+  .ad-gate input{width:100%;font-family:var(--sans);font-size:16px;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:#fff}
+  .ad-gate input:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px rgba(72,100,86,.14)}
+  .ad-gate button{width:100%;margin-top:12px;padding:13px;border:0;border-radius:12px;background:var(--forest);color:#FBF6EC;font-family:var(--sans);font-size:14.5px;font-weight:600;cursor:pointer}
+  .ad-gate button:hover{background:var(--forest-deep)}
+  .ad-err{font-size:12px;color:#8A3B22;margin:8px 0 0;min-height:1em}
+  .ad-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:0 0 16px;padding:12px 14px;border-radius:12px;background:rgba(72,100,86,.07);border:1px solid rgba(72,100,86,.16)}
+  .ad-toolbar p{margin:0;font-size:12px;line-height:1.6;color:#33463C}
+  .ad-toolbar button{appearance:none;border:1px solid var(--line);background:var(--ivory);color:var(--forest);font-family:var(--sans);font-size:12px;font-weight:600;padding:8px 13px;border-radius:999px;cursor:pointer}
+  .ad-toolbar button:hover{border-color:var(--sage);background:var(--sage-tint)}
+  .ad-person{background:#FFFCF7;border:1px solid rgba(70,54,42,.12);border-radius:16px;box-shadow:var(--shadow);padding:18px 18px 14px;margin:0 0 16px}
+  .ad-person-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:0 0 4px}
+  .ad-person-name{display:flex;align-items:center;gap:8px;min-width:0}
+  .ad-person-name strong{font-family:var(--serif);font-size:18px;color:var(--forest-deep)}
+  .ad-code{font-size:11px;color:#6E5B4C;background:var(--cream-2);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums}
+  .ad-del{appearance:none;border:0;background:transparent;color:#9A8574;font-family:var(--sans);font-size:11.5px;cursor:pointer;padding:4px 6px;border-radius:6px}
+  .ad-del:hover{color:#8A3B22;background:rgba(198,125,83,.1)}
+  .ad-weeks{display:grid;gap:8px;margin:12px 0 0}
+  .ad-week{display:grid;grid-template-columns:6.4em 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:11px;background:rgba(248,242,231,.75);border:1px solid var(--line-soft)}
+  .ad-week-label{font-size:11.5px;font-weight:600;color:var(--forest-deep);line-height:1.4}
+  .ad-week-label small{display:block;font-weight:400;font-size:10px;color:#8A7A6C}
+  .ad-week-msg{font-size:11px;line-height:1.55;color:#6E5B4C;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .ad-week-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .ad-btn{appearance:none;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--forest);font-family:var(--sans);font-size:11.5px;font-weight:600;padding:7px 11px;border-radius:9px;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center}
+  .ad-btn:hover{border-color:var(--sage);background:var(--sage-tint)}
+  .ad-btn.is-done{background:var(--forest);border-color:var(--forest);color:#FBF6EC}
+  .ad-add{background:#FFFCF7;border:1px dashed rgba(72,100,86,.35);border-radius:16px;padding:16px 18px;margin:0 0 16px}
+  .ad-add h3{font-family:var(--serif);font-size:15px;color:var(--forest-deep);margin:0 0 8px}
+  .ad-add p{font-size:11.5px;color:var(--muted);line-height:1.65;margin:0 0 10px}
+  .ad-add form{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
+  .ad-add input{font-family:var(--sans);font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .ad-add input:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px rgba(72,100,86,.14)}
+  .ad-add button{appearance:none;border:1px solid var(--forest);background:var(--forest);color:#FBF6EC;font-family:var(--sans);font-size:13px;font-weight:600;padding:10px 16px;border-radius:10px;cursor:pointer}
+  /* 수신·참조 이메일 */
+  .ad-cc{background:#FFFCF7;border:1px solid rgba(72,100,86,.24);border-radius:16px;padding:16px 18px;margin:0 0 16px;box-shadow:var(--shadow)}
+  .ad-cc h3{font-family:var(--serif);font-size:15.5px;color:var(--forest-deep);margin:0 0 6px}
+  .ad-cc > p{font-size:11.5px;line-height:1.7;color:var(--muted);margin:0 0 12px}
+  .ad-mail-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 12px;border-radius:10px;background:rgba(248,242,231,.8);border:1px solid var(--line-soft);margin:0 0 7px}
+  .ad-mail-row input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:var(--forest);flex:none}
+  .ad-mail-row label{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#33322E;cursor:pointer;min-width:0;word-break:break-all}
+  .ad-mail-row .ad-mail{font-size:12.5px;color:#33322E;word-break:break-all;font-variant-numeric:tabular-nums}
+  .ad-tag{flex:none;margin-left:auto;font-size:9.5px;font-weight:600;letter-spacing:.03em;border-radius:999px;padding:2px 8px;border:1px solid rgba(72,100,86,.3);color:#2F4B3E;background:var(--sage-tint)}
+  .ad-tag--fixed{background:var(--forest);border-color:var(--forest);color:#FBF6EC}
+  .ad-tag--cc{background:rgba(198,125,83,.12);border-color:rgba(198,125,83,.32);color:#8A3B22}
+  .ad-cc-x{appearance:none;border:0;background:transparent;color:#9A8574;font-family:var(--sans);font-size:15px;line-height:1;cursor:pointer;padding:3px 6px;border-radius:6px}
+  .ad-cc-x:hover{color:#8A3B22;background:rgba(198,125,83,.1)}
+  .ad-cc-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0}
+  .ad-cc-plus{appearance:none;cursor:pointer;border:1px dashed rgba(72,100,86,.45);background:transparent;color:var(--forest);font-family:var(--sans);font-size:12.5px;font-weight:600;padding:9px 15px;border-radius:999px}
+  .ad-cc-plus:hover{background:var(--sage-tint);border-style:solid}
+  #ad-cc-form[hidden]{display:none}
+  #ad-cc-form{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;margin:9px 0 0}
+  #ad-cc-form input{width:100%;font-family:var(--sans);font-size:14px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  #ad-cc-form input:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px rgba(72,100,86,.14)}
+  #ad-cc-form button{padding:9px 14px;font-size:12.5px}
+  #ad-cc-cancel{background:transparent;border:1px solid var(--line);color:#6E5B4C}
+  .ad-cc-hint{font-size:10.5px;line-height:1.6;color:#8A7A6C;margin:9px 0 0}
+  .ad-note{font-size:11px;line-height:1.7;color:#8A7A6C;margin:14px 0 0;padding:12px 14px;border-radius:10px;background:rgba(70,54,42,.045)}
+  .ad-note strong{color:#5E5A56}
+  .ad-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:var(--forest-deep);color:#FBF6EC;font-size:12.5px;padding:10px 18px;border-radius:999px;box-shadow:0 14px 30px -18px rgba(0,0,0,.6);transition:opacity .2s ease,transform .2s ease;z-index:60}
+  .ad-toast.is-on{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (max-width:620px){
+    .ad-week{grid-template-columns:1fr;gap:6px}
+    .ad-week-actions{justify-content:flex-start}
+    .ad-add form{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header class="wk-header">
+  <div class="wk-header-inner">
+    <a class="wk-brand" href="index.html" aria-label="참인재미래교육협회 홈으로">
+      <svg class="wk-brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M32 50c0-13 6-21 18-25-1 14-7 22-18 25z" fill="#4E6B5E"/>
+        <path d="M32 50c0-9-5-16-15-19 1 11 6 17 15 19z" fill="#C67D53"/>
+        <path d="M32 50V30" stroke="#3B5249" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <span class="wk-brand-text">
+        <strong>참인재미래교육협회</strong>
+        <small>주간 설문 링크 관리</small>
+      </span>
+    </a>
+    <a class="wk-header-link" href="index.html">홈페이지</a>
+  </div>
+</header>
+
+<main class="ad-main">
+  <!-- 잠금 -->
+  <section class="ad-gate" id="ad-gate">
+    <h2>회장님 전용 화면입니다</h2>
+    <p>주간 설문 링크를 만들고 카톡으로 보낼 문구를 복사하는 화면입니다. 접근 코드를 입력해 주세요.</p>
+    <label for="ad-pass">접근 코드</label>
+    <input type="password" id="ad-pass" autocomplete="current-password" placeholder="접근 코드">
+    <button type="button" id="ad-unlock">열기</button>
+    <p class="ad-err" id="ad-err"></p>
+  </section>
+
+  <!-- 관리 화면 -->
+  <section id="ad-body" hidden>
+    <p class="ad-eyebrow">CHAMINJAE · 평생동행 주간 기록</p>
+    <h1 class="ad-title">참여자별 주간 설문 링크</h1>
+    <p class="ad-lead">주차를 골라 <strong>문구 복사</strong>를 누르면 카톡에 그대로 붙여넣을 수 있습니다. 참여자에게는 별칭과 링크만 보이고, 실제 이름과 연락처는 어디에도 담기지 않습니다.</p>
+
+    <div class="ad-toolbar">
+      <p id="ad-count">등록된 참여자 0명</p>
+      <button type="button" id="ad-lock">잠그기</button>
+    </div>
+
+    <section class="ad-cc" id="ad-cc-box">
+      <h3>수신·참조 이메일</h3>
+      <p>주간 설문 결과는 아래 주소로 함께 전송됩니다. 정부 지원·공익 레퍼런스로 쓰일 수 있는 기록이니, 담당 임원께도 함께 보내도록 설정해 두세요.</p>
+
+      <div class="ad-mail-row">
+        <span class="ad-mail">chaminjae.office@gmail.com</span>
+        <span class="ad-tag ad-tag--fixed">기본 수신 · 고정</span>
+      </div>
+
+      <div class="ad-mail-row">
+        <label><input type="checkbox" id="ad-cc-default" checked> <span>kimchitouch@gmail.com</span></label>
+        <span class="ad-tag ad-tag--cc">기본 참조</span>
+      </div>
+
+      <div id="ad-cc-list"></div>
+
+      <div class="ad-cc-actions">
+        <button type="button" class="ad-cc-plus" id="ad-cc-add">+ 이메일 추가</button>
+      </div>
+      <form id="ad-cc-form" hidden>
+        <input type="email" id="ad-cc-input" placeholder="추가 참조 이메일 (예: director@example.com)" autocomplete="off">
+        <button type="submit">추가</button>
+        <button type="button" id="ad-cc-cancel" style="background:transparent;border:1px solid var(--line);color:#6E5B4C">취소</button>
+      </form>
+      <p class="ad-cc-hint" id="ad-cc-hint">추가한 주소는 모두 이 브라우저에만 저장되고, 복사하는 설문 링크 안에 짧게 인코딩되어 담깁니다. 링크 주소창에 이메일이 그대로 보이지는 않습니다.</p>
+    </section>
+
+    <div id="ad-people"></div>
+
+    <section class="ad-add">
+      <h3>참여자 추가</h3>
+      <p>별칭은 화면에 보이는 이름(가명)이고, 코드는 링크에 들어가는 영문 소문자입니다. 예: 별칭 ‘민규’, 코드 ‘minkyu’</p>
+      <form id="ad-add-form">
+        <input type="text" id="ad-new-alias" placeholder="별칭 (예: 민규)" maxlength="20" required>
+        <input type="text" id="ad-new-code" placeholder="코드 (예: minkyu)" maxlength="24" required>
+        <button type="submit">추가</button>
+      </form>
+    </section>
+
+    <p class="ad-note"><strong>운영 안내</strong><br>
+      · 같은 참여자에게는 매주 <strong>같은 코드</strong>의 다음 주차 링크를 보내 주세요. 주차별 기록이 한 사람으로 이어집니다.<br>
+      · 응답은 <strong>chaminjae.office@gmail.com</strong> 받은편지함으로 ‘[주간설문] 민규(minkyu) · 1주차 · 불안지수 00 / 안정지수 00 / 컨디션 00’ 형식으로 옵니다.<br>
+      · 월말에는 1~5주차 메일을 모아 <strong>주간 변화 리포트</strong>로 정리합니다. (워크스페이스 weekly_surveys/README.md 참고)<br>
+      · 이 화면에는 가명과 코드만 있으며, 실제 개인정보는 담지 않습니다.<br>
+      · 참조 이메일을 바꾸면 <strong>그 뒤에 복사하는 링크부터</strong> 적용됩니다. 이미 보낸 링크는 그대로 동작합니다.</p>
+  </section>
+</main>
+
+<footer class="wk-footer">
+  <div class="wk-footer-inner">
+    <p><strong>사단법인 참인재미래교육협회</strong> · 대표 최금란</p>
+    <p class="wk-footer-small">이 화면은 홈페이지 메뉴에 표시되지 않는 내부 관리 화면입니다.</p>
+  </div>
+</footer>
+
+<div class="ad-toast" id="ad-toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* 접근 코드의 SHA-256 (코드 자체는 화면에 적지 않습니다) */
+  var PASS_HASH = '4ab93cd1a151ea5b6babfdbe798d71f76278bea889ba17e717964eddc918003a';
+  var UNLOCK_KEY = 'chaminjaeWeeklyAdminUnlocked';
+  var PEOPLE_KEY = 'chaminjaeWeeklyPeopleV1';
+  var CC_KEY = 'chaminjaeWeeklyCcV1';
+  var PRIMARY_MAIL = 'chaminjae.office@gmail.com';
+  var DEFAULT_CC = 'kimchitouch@gmail.com';
+
+  var WEEK_THEMES = {
+    1: '초기 적응과 기분',
+    2: '작은 변화 포착',
+    3: '중간 고비와 유지',
+    4: '월말 종합 체감',
+    5: '연장·심화 점검'
+  };
+
+  var DEFAULT_PEOPLE = [{ alias: '민규', code: 'minkyu' }];
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+
+  function loadPeople() {
+    try {
+      var raw = localStorage.getItem(PEOPLE_KEY);
+      if (raw) {
+        var arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length) return arr;
+      }
+    } catch (e) { /* 무시 */ }
+    return DEFAULT_PEOPLE.slice();
+  }
+  function savePeople(arr) {
+    try { localStorage.setItem(PEOPLE_KEY, JSON.stringify(arr)); } catch (e) { /* 무시 */ }
+  }
+
+  /* ── 참조 이메일 설정 (localStorage) ───────────────── */
+  function loadCc() {
+    try {
+      var raw = localStorage.getItem(CC_KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && typeof o === 'object') {
+          return {
+            defaultOn: o.defaultOn !== false,
+            extra: Array.isArray(o.extra) ? o.extra.filter(isMail) : []
+          };
+        }
+      }
+    } catch (e) { /* 무시 */ }
+    return { defaultOn: true, extra: [] };
+  }
+  function saveCc(o) {
+    try { localStorage.setItem(CC_KEY, JSON.stringify(o)); } catch (e) { /* 무시 */ }
+  }
+  function isMail(s) {
+    return typeof s === 'string' && /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(s.trim());
+  }
+  function activeCc() {
+    var o = loadCc();
+    var list = [];
+    if (o.defaultOn) list.push(DEFAULT_CC);
+    o.extra.forEach(function (m) {
+      if (list.indexOf(m) < 0 && m.toLowerCase() !== PRIMARY_MAIL) list.push(m);
+    });
+    return list.slice(0, 10);
+  }
+  /* 링크에 담을 참조 목록을 base64url로 짧게 인코딩합니다(주소에 이메일이 그대로 보이지 않게). */
+  function encCc(list) {
+    if (!list.length) return '';
+    try {
+      var b64 = btoa(unescape(encodeURIComponent(JSON.stringify(list))));
+      return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    } catch (e) { return ''; }
+  }
+
+  function weekLink(code, week) {
+    var cc = encCc(activeCc());
+    return location.origin + location.pathname.replace(/[^/]*$/, '') +
+      'weekly.html?code=' + encodeURIComponent(code) + '&week=' + week +
+      (cc ? '&cc=' + cc : '');
+  }
+
+  function weekMessage(p, week) {
+    var intro = {
+      1: '새로운 한 주가 시작되었습니다. 아이의 지금 마음을 조금 더 가까이에서 이해하고 싶어, 이번 주부터 5주간 짧은 주간 설문을 여쭙습니다. 3분이면 충분합니다.',
+      2: '지난주에 이어 두 번째 주간 설문입니다. 작은 변화일수록 놓치지 않고 함께 보고 싶습니다.',
+      3: '벌써 세 번째 주입니다. 중간 고비가 있는 시기라, 이번 주는 조금 더 천천히 여쭙습니다.',
+      4: '한 달을 돌아보는 네 번째 주간 설문입니다. 아이에게 어떤 변화가 있었는지 함께 짚어 보겠습니다.',
+      5: '마지막 다섯 번째 주간 설문입니다. 5주를 함께한 지금의 모습을 남겨 주세요.'
+    }[week];
+    return p.alias + ' 어머님, 안녕하세요. 참인재미래교육협회입니다.\n\n' +
+      intro + '\n\n' +
+      '▶ ' + week + '주차 주간 설문 (' + WEEK_THEMES[week] + ')\n' +
+      weekLink(p.code, week) + '\n\n' +
+      '아이의 하루를 떠올리며 편하게 답해 주세요. 감사합니다.';
+  }
+
+  function toast(msg) {
+    var t = $('#ad-toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('is-on');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.classList.remove('is-on'); }, 1900);
+  }
+
+  function copyText(text, btn) {
+    function done() {
+      toast('복사했습니다. 카톡에 붙여넣어 주세요.');
+      if (btn) {
+        var old = btn.textContent;
+        btn.textContent = '복사됨 ✓';
+        btn.classList.add('is-done');
+        setTimeout(function () { btn.textContent = old; btn.classList.remove('is-done'); }, 1800);
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { toast('복사하지 못했습니다. 링크를 직접 열어 주세요.'); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  function renderCc() {
+    var o = loadCc();
+    var box = $('#ad-cc-list');
+    if (!box) return;
+    box.innerHTML = '';
+    o.extra.forEach(function (mail, i) {
+      var row = document.createElement('div');
+      row.className = 'ad-mail-row';
+      var span = document.createElement('span');
+      span.className = 'ad-mail';
+      span.textContent = mail;
+      var tag = document.createElement('span');
+      tag.className = 'ad-tag ad-tag--cc';
+      tag.textContent = '추가 참조';
+      var x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'ad-cc-x';
+      x.textContent = '×';
+      x.setAttribute('aria-label', mail + ' 삭제');
+      x.addEventListener('click', function () {
+        var cur = loadCc();
+        cur.extra = cur.extra.filter(function (m) { return m !== mail; });
+        saveCc(cur);
+        renderCc();
+        renderPeople();
+        toast('참조 주소를 뺐습니다.');
+      });
+      row.appendChild(span);
+      row.appendChild(tag);
+      row.appendChild(x);
+      box.appendChild(row);
+    });
+    var def = $('#ad-cc-default');
+    if (def) def.checked = o.defaultOn;
+    var hint = $('#ad-cc-hint');
+    if (hint) {
+      var n = activeCc().length;
+      hint.textContent = '추가한 주소는 이 브라우저에만 저장되고, 복사하는 설문 링크 안에 짧게 인코딩되어 담깁니다. ' +
+        (n ? '지금 링크는 참조 ' + n + '명에게 함께 전송되도록 만들어집니다.' : '지금 링크는 기본 수신 한 곳으로만 전송됩니다.');
+    }
+  }
+
+  function renderPeople() {
+    var people = loadPeople();
+    var host = $('#ad-people');
+    host.innerHTML = '';
+    $('#ad-count').textContent = '등록된 참여자 ' + people.length + '명';
+
+    if (!people.length) {
+      host.innerHTML = '<p class="ad-lead">아직 등록된 참여자가 없습니다. 아래에서 별칭과 코드를 추가해 주세요.</p>';
+      return;
+    }
+
+    people.forEach(function (p, idx) {
+      var card = document.createElement('section');
+      card.className = 'ad-person';
+
+      var head = document.createElement('div');
+      head.className = 'ad-person-head';
+      var nameBox = document.createElement('div');
+      nameBox.className = 'ad-person-name';
+      var strong = document.createElement('strong');
+      strong.textContent = p.alias;
+      var codeChip = document.createElement('span');
+      codeChip.className = 'ad-code';
+      codeChip.textContent = 'code: ' + p.code;
+      nameBox.appendChild(strong);
+      nameBox.appendChild(codeChip);
+      head.appendChild(nameBox);
+
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'ad-del';
+      del.textContent = '삭제';
+      del.setAttribute('aria-label', p.alias + ' 삭제');
+      del.addEventListener('click', function () {
+        if (!confirm(p.alias + ' 참여자를 목록에서 뺄까요? (이미 받은 메일은 그대로 남습니다)')) return;
+        var arr = loadPeople();
+        arr.splice(idx, 1);
+        savePeople(arr);
+        renderPeople();
+        toast('목록에서 뺐습니다.');
+      });
+      head.appendChild(del);
+      card.appendChild(head);
+
+      var weeks = document.createElement('div');
+      weeks.className = 'ad-weeks';
+      [1, 2, 3, 4, 5].forEach(function (w) {
+        var msg = weekMessage(p, w);
+        var row = document.createElement('div');
+        row.className = 'ad-week';
+
+        var lab = document.createElement('div');
+        lab.className = 'ad-week-label';
+        lab.innerHTML = w + '주차<small>' + WEEK_THEMES[w] + '</small>';
+
+        var preview = document.createElement('div');
+        preview.className = 'ad-week-msg';
+        preview.textContent = msg.replace(/\n+/g, ' ').slice(0, 70) + '…';
+
+        var actions = document.createElement('div');
+        actions.className = 'ad-week-actions';
+
+        var copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'ad-btn';
+        copyBtn.textContent = '문구 복사';
+        copyBtn.addEventListener('click', function () { copyText(msg, copyBtn); });
+
+        var openA = document.createElement('a');
+        openA.className = 'ad-btn';
+        openA.href = weekLink(p.code, w);
+        openA.target = '_blank';
+        openA.rel = 'noopener';
+        openA.textContent = '열어 보기';
+
+        actions.appendChild(copyBtn);
+        actions.appendChild(openA);
+        row.appendChild(lab);
+        row.appendChild(preview);
+        row.appendChild(actions);
+        weeks.appendChild(row);
+      });
+      card.appendChild(weeks);
+      host.appendChild(card);
+    });
+  }
+
+  function hashPass(text) {
+    if (!window.crypto || !window.crypto.subtle) return Promise.resolve(null);
+    var buf = new TextEncoder().encode(text);
+    return window.crypto.subtle.digest('SHA-256', buf).then(function (h) {
+      return Array.prototype.map.call(new Uint8Array(h), function (b) {
+        return ('0' + b.toString(16)).slice(-2);
+      }).join('');
+    });
+  }
+
+  function unlock() {
+    $('#ad-gate').hidden = true;
+    $('#ad-body').hidden = false;
+    try { sessionStorage.setItem(UNLOCK_KEY, '1'); } catch (e) { /* 무시 */ }
+    renderCc();
+    renderPeople();
+  }
+
+  function init() {
+    if ($('#ad-unlock')) {
+      $('#ad-unlock').addEventListener('click', function () {
+        var val = $('#ad-pass').value.trim();
+        var err = $('#ad-err');
+        if (!val) { err.textContent = '접근 코드를 입력해 주세요.'; return; }
+        hashPass(val).then(function (h) {
+          if (h === null) { err.textContent = '보안 연결(https)에서 열어 주세요.'; return; }
+          if (h === PASS_HASH) unlock();
+          else err.textContent = '접근 코드가 맞지 않습니다. 다시 확인해 주세요.';
+        });
+      });
+      $('#ad-pass').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') $('#ad-unlock').click();
+      });
+    }
+
+    var unlocked = false;
+    try { unlocked = sessionStorage.getItem(UNLOCK_KEY) === '1'; } catch (e) { unlocked = false; }
+    if (unlocked) unlock();
+    renderCc();
+
+    $('#ad-lock').addEventListener('click', function () {
+      try { sessionStorage.removeItem(UNLOCK_KEY); } catch (e) { /* 무시 */ }
+      $('#ad-body').hidden = true;
+      $('#ad-gate').hidden = false;
+      $('#ad-pass').value = '';
+      $('#ad-err').textContent = '';
+    });
+
+    /* ── 참조 이메일 UI ── */
+    var defBox = $('#ad-cc-default');
+    if (defBox) {
+      defBox.addEventListener('change', function () {
+        var o = loadCc();
+        o.defaultOn = defBox.checked;
+        saveCc(o);
+        renderCc();
+        renderPeople();
+      });
+    }
+    var addBtn = $('#ad-cc-add');
+    var ccForm = $('#ad-cc-form');
+    var ccInput = $('#ad-cc-input');
+    if (addBtn && ccForm) {
+      addBtn.addEventListener('click', function () {
+        ccForm.hidden = false;
+        addBtn.hidden = true;
+        ccInput.focus();
+      });
+      $('#ad-cc-cancel').addEventListener('click', function () {
+        ccForm.hidden = true;
+        addBtn.hidden = false;
+        ccInput.value = '';
+      });
+      ccForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var mail = ccInput.value.trim().toLowerCase();
+        if (!isMail(mail)) { alert('이메일 주소를 다시 확인해 주세요.'); return; }
+        if (mail === PRIMARY_MAIL) { alert('기본 수신 주소는 이미 포함되어 있습니다.'); return; }
+        if (mail === DEFAULT_CC && loadCc().defaultOn) { alert('이미 기본 참조로 들어 있습니다.'); return; }
+        var o = loadCc();
+        if (o.extra.length >= 10) { alert('추가 참조는 10명까지입니다.'); return; }
+        if (o.extra.indexOf(mail) < 0) o.extra.push(mail);
+        saveCc(o);
+        ccInput.value = '';
+        ccForm.hidden = true;
+        addBtn.hidden = false;
+        renderCc();
+        renderPeople();
+        toast(mail + ' 주소를 추가했습니다.');
+      });
+    }
+
+    $('#ad-add-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var alias = $('#ad-new-alias').value.trim();
+      var code = $('#ad-new-code').value.trim().toLowerCase();
+      if (!alias || !code) return;
+      if (!/^[a-z0-9_-]{2,24}$/.test(code)) {
+        alert('코드는 영문 소문자·숫자·- _ 로 2~24자입니다.');
+        return;
+      }
+      var people = loadPeople();
+      if (people.some(function (p) { return p.code === code; })) {
+        alert('이미 쓰고 있는 코드입니다. 다른 코드를 정해 주세요.');
+        return;
+      }
+      people.push({ alias: alias, code: code });
+      savePeople(people);
+      $('#ad-new-alias').value = '';
+      $('#ad-new-code').value = '';
+      renderPeople();
+      toast(alias + ' 참여자를 추가했습니다.');
+    });
+
+    /* 사람 목록이 비어 있으면 기본 참여자(민규)를 다시 채웁니다. */
+    if (!loadPeople().length) savePeople(DEFAULT_PEOPLE.slice());
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
