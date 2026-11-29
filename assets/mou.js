@@ -347,12 +347,14 @@
     box.innerHTML = html;
   }
 
-  function statusActions() {
-    return '<div class="mou-status-actions">' +
-      '<button type="button" data-retry>접수 다시 시도</button>' +
-      '<a data-mailto href="#">메일 앱으로 보내기</a>' +
-      '<button type="button" data-print>계약서 인쇄 / PDF 저장</button>' +
-      '</div>';
+  function statusActions(withRetry) {
+    var out = '<div class="mou-status-actions">';
+    if (withRetry) {
+      out += '<button type="button" data-retry>접수 다시 시도</button>' +
+        '<a data-mailto href="#">메일 앱으로 보내기</a>';
+    }
+    out += '<button type="button" data-print>신청서·서명본 인쇄 / PDF 저장</button></div>';
+    return out;
   }
 
   function fillMailto() {
@@ -383,7 +385,8 @@
         '<b>협약 신청이 접수되었습니다.</b> 접수번호 <b>' + esc(state.ref) + '</b>. ' +
         '협회장 승인 후 정식 전자문서 협약서가 신청하신 이메일(' + esc(state.data.email) + ')로 발송됩니다. ' +
         '협회 공식 메일(' + OFFICE_MAIL + ')로 신청서와 서명본이 전송되었습니다.<br>' +
-        '아래 신청서·서명본을 인쇄하거나 PDF로 저장해 보관해 주세요.' + statusActions());
+        '아래 신청서·서명본을 인쇄하거나 PDF로 저장해 보관해 주세요.' + statusActions(false));
+      if (btn) btn.textContent = '수정한 내용으로 다시 접수하기';
       fillMailto();
     }, function (err) {
       state.sending = false;
@@ -395,7 +398,7 @@
         '<b>협약 신청 접수를 확인하지 못했습니다.</b> (' + esc(why) + ')<br>' +
         '신청 내용과 서명은 화면에 그대로 남아 있고, 아래 신청서·서명본도 지금 인쇄·저장하실 수 있습니다. ' +
         '다시 시도하시거나 <b>메일 앱으로 보내기</b>로 같은 내용을 보내 주세요. ' +
-        '급하시면 02-493-8899로 연락해 주세요.' + statusActions());
+        '급하시면 02-493-8899로 연락해 주세요.' + statusActions(true));
       fillMailto();
     });
   }
