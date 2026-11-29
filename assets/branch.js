@@ -253,6 +253,8 @@
     text(find('#bp-card-note'), b.note || r.note || '기관명·본부장 성함·수신 이메일은 협약하면서 채워집니다.');
 
     /* 정식 지역본부는 이미 열린 화면이므로 ‘개통 안내(협약 전 안내)’를 감춥니다. */
+    paintVillage(b, r);
+
     var openSec = find('#start');
     if (openSec) openSec.hidden = live;
     var openNav = find('#bp-nav-start');
@@ -364,6 +366,85 @@
     /* 같은 지역 묶음의 다른 지역으로 가는 길 */
     var back = find('#bp-back');
     if (back) back.href = '../index.html#region-' + b.region;
+  }
+
+
+  /* ── 온 마을 후원 · 응원 파트너 ────────────────────────
+     data/site-data.json 의 villagePartners 를 sync-static.py 가
+     assets/village-partners.js 로 만들어 둡니다. 지역본부 페이지는
+     그중 where 에 이 본부(지역 이름·id·소속)가 들어간 카드만 보여 줍니다.
+     지역본부장님이 추천 업체를 보내 오면 site-data.json 에 한 건만 추가하면 됩니다. */
+  function villageEscape(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function villageOf(b, r) {
+    var data = window.CJ_VILLAGE || {};
+    var list = (data && data.partners) || [];
+    if (!b) return [];
+    var keys = [b.id, b.label, b.name, b.place, r && r.hq].filter(Boolean)
+      .map(function (k) { return String(k).toLowerCase(); });
+    return list.filter(function (p) {
+      var where = (p.where || []).map(function (w) { return String(w).toLowerCase(); });
+      return where.some(function (w) {
+        return keys.some(function (k) { return k.indexOf(w) >= 0 || w.indexOf(k) >= 0; });
+      });
+    });
+  }
+  function villageCard(p) {
+    /* branch/ 안에서 열리므로 사이트 자산 경로는 한 단계 위로 올립니다. */
+    var badgeSrc = String(p.badge || '');
+    if (badgeSrc.indexOf('assets/') === 0) badgeSrc = '../' + badgeSrc;
+    var badge = badgeSrc
+      ? '<img src="' + villageEscape(badgeSrc) + '" alt="' + villageEscape(p.name) + ' 로고" loading="lazy" width="240" height="240">'
+      : '<span class="village-badge-letter">' + villageEscape((p.name || '').slice(0, 1)) + '</span>';
+    var meta = [];
+    if (p.address) meta.push('<span class="village-meta-line">' + villageEscape(p.address) + '</span>');
+    if (p.phone) meta.push('<span class="village-meta-line"><a href="tel:' + villageEscape(String(p.phone).replace(/-/g, '')) + '">' + villageEscape(p.phone) + '</a></span>');
+    var link = p.url
+      ? '<a class="btn btn--sm btn--line village-link" href="' + villageEscape(p.url) + '" target="_blank" rel="noopener">' + villageEscape(p.linkLabel || '업체 보러가기') + ' →</a>'
+      : '';
+    return '<article class="village-card">' +
+      '<div class="village-head"><span class="village-badge">' + badge + '</span>' +
+        '<div class="village-id"><p class="village-kicker">지역 후원 · 응원 파트너</p>' +
+        '<h3 class="village-name">' + villageEscape(p.name) + '</h3>' +
+        '<p class="village-kind">' + villageEscape(p.category || '') + '</p></div></div>' +
+      (p.quote ? '<blockquote class="village-quote">“' + villageEscape(p.quote) + '”</blockquote>' : '') +
+      (meta.length ? '<p class="village-meta">' + meta.join('') + '</p>' : '') +
+      (p.note ? '<p class="village-note-line">' + villageEscape(p.note) + '</p>' : '') +
+      (link ? '<div class="village-actions">' + link + '</div>' : '') +
+    '</article>';
+  }
+  function paintVillage(b, r) {
+    var sec = find('#village');
+    var list = find('#bp-village-list');
+    if (!sec || !list) return;
+    var items = villageOf(b, r);
+    if (!items.length) { sec.hidden = true; return; }
+    list.innerHTML = items.map(villageCard).join('');
+    sec.hidden = false;
+    var lead = find('#bp-village-lead');
+    if (lead) {
+      lead.textContent = (b.label ? b.label + '에서' : '이 지역에서') +
+        ' 아이와 가정을 응원해 주시는 후원·응원 파트너를 소개합니다. 작은 응원이 모여 아이의 하루가 됩니다.';
+    }
+    var note = find('#bp-village-note');
+    var data = window.CJ_VILLAGE || {};
+    if (note && data.note) note.textContent = data.note;
+    /* 동참 안내 — 학원·공부방·교육기관·사업체 모두 정회원·후원으로 함께할 수 있습니다. */
+    var guide = data.guide || {};
+    var gtext = find('#bp-village-guide-text');
+    if (gtext) {
+      gtext.innerHTML = (guide.audience ? '<strong>' + villageEscape(guide.audience) + '</strong> ' : '') +
+        villageEscape(guide.benefit || '');
+    }
+    var cta = find('#bp-village-cta');
+    if (cta && guide.ctaLabel) cta.innerHTML = villageEscape(guide.ctaLabel) + ' →';
+    var gnote = find('#bp-village-guide-note');
+    if (gnote) {
+      gnote.textContent = (b.head ? b.head + ' 본부장님께' : '지역본부장님께') + ' 바로 알려 주세요. ' +
+        (guide.ctaNote || '');
+    }
   }
 
   function names(b) {

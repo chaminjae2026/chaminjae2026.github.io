@@ -6901,3 +6901,119 @@ table tr:nth-child(even){background:#FAFBFC}
 /* v2 위젯은 폼이 길어 대문 설명을 위쪽에 맞춥니다 */
 .sos-card--v2{align-items:start}
 @media (max-width:960px){.sos-card--v2{align-items:stretch}}
+
+/* ══════════════════════════════════════════════════════════
+   온 마을이 함께 키우는 지역 후원 · 응원 파트너 (2026-11-30)
+   광고 배너가 아니라 '응원의 카드' — 차분한 크림 바탕에 얇은 선.
+   ══════════════════════════════════════════════════════════ */
+.village{background:linear-gradient(180deg,rgba(251,247,239,.6),rgba(246,241,232,.9))}
+.village-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:clamp(14px,2vw,20px);
+  margin-top:clamp(18px,2.4vw,26px);
+}
+.village-card{
+  position:relative;
+  padding:clamp(18px,2.2vw,24px) clamp(18px,2.2vw,24px) clamp(16px,2vw,20px);
+  border-radius:20px;
+  border:1px solid rgba(59,82,73,.14);
+  background:linear-gradient(160deg,#FFFDF9,#FBF7EF);
+  box-shadow:0 22px 44px -38px rgba(59,82,73,.55), inset 0 1px 0 rgba(255,255,255,.9);
+  overflow:hidden;
+}
+.village-card::before{
+  content:"";
+  position:absolute;
+  inset:0 auto 0 0;
+  width:3px;
+  background:linear-gradient(180deg,rgba(198,125,83,.7),rgba(198,125,83,.08));
+}
+.village-head{display:flex;align-items:center;gap:14px}
+.village-badge{
+  flex:none;
+  width:64px;height:64px;
+  border-radius:16px;
+  overflow:hidden;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:#FBF7EF;
+  border:1px solid rgba(198,125,83,.28);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.6);
+}
+.village-badge img{width:100%;height:100%;object-fit:cover;display:block}
+.village-badge-letter{font-family:var(--serif);font-size:1.5rem;color:var(--forest-deep)}
+.village-id{min-width:0}
+.village-kicker{margin:0 0 3px;font-size:.66rem;font-weight:600;letter-spacing:.12em;color:#A85F36}
+.village-name{margin:0;font-family:var(--serif);font-size:1.14rem;font-weight:600;letter-spacing:-.01em;color:var(--forest-deep);line-height:1.3}
+.village-kind{margin:2px 0 0;font-size:.76rem;color:var(--muted);line-height:1.5}
+.village-quote{
+  margin:16px 0 0;
+  padding:13px 15px;
+  border-radius:0 12px 12px 0;
+  border-left:2px solid rgba(198,125,83,.55);
+  background:rgba(198,125,83,.055);
+  font-family:var(--serif);
+  font-size:.9rem;
+  line-height:1.8;
+  color:#5C5148;
+  word-break:keep-all;
+}
+.village-meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 0 0;font-size:.75rem;line-height:1.6;color:#7B6A5C}
+.village-meta-line{display:inline-flex;align-items:center;gap:5px;word-break:keep-all}
+.village-meta-line svg{width:13px;height:13px;flex:none;opacity:.65}
+.village-meta a{color:inherit;text-decoration:none;border-bottom:1px solid rgba(123,106,92,.3)}
+.village-meta a:hover{color:#A85F36;border-bottom-color:rgba(168,95,54,.5)}
+.village-note-line{margin:6px 0 0;font-size:.73rem;color:#8A7A6C}
+.village-actions{margin-top:15px}
+.village-link{background:#FFFDF9}
+.village-note{
+  margin:18px auto 0;
+  max-width:52em;
+  font-size:.78rem;
+  line-height:1.7;
+  color:#8A7A6C;
+  text-align:center;
+  word-break:keep-all;
+}
+.branch-village .section-head{margin-bottom:0}
+.branch-village .village-grid{grid-template-columns:repeat(auto-fit,minmax(290px,430px));justify-content:center}
+@media (max-width:520px){
+  .village-badge{width:54px;height:54px;border-radius:14px}
+  .village-name{font-size:1.05rem}
+  .village-quote{font-size:.86rem}
+}
+
+/* 후원 카드가 한 장일 때 화면을 꽉 채우지 않도록 폭을 잡아 둡니다 */
+.village-grid{grid-template-columns:repeat(auto-fit,minmax(290px,430px));justify-content:center}
+@media (max-width:520px){.village-grid{grid-template-columns:1fr}}
+
+/* 후원 · 응원 파트너 동참 안내 */
+.village-guide{
+  margin:clamp(18px,2.4vw,26px) auto 0;
+  max-width:720px;
+  padding:clamp(16px,2.2vw,22px) clamp(16px,2.4vw,24px);
+  border-radius:16px;
+  border:1px dashed rgba(59,82,73,.22);
+  background:rgba(255,253,249,.72);
+  text-align:center;
+}
+.village-guide-text{
+  margin:0 auto;
+  max-width:44em;
+  font-size:.84rem;
+  line-height:1.8;
+  color:#5C5148;
+  word-break:keep-all;
+}
+.village-guide-text strong{color:var(--forest-deep);font-weight:600}
+.village-cta{
+  margin-top:14px;
+  background:var(--forest);
+  border-color:var(--forest);
+  color:#FBF8F2;
+  font-weight:600;
+  box-shadow:0 14px 26px -20px rgba(59,82,73,.9);
+}
+.village-cta:hover{background:var(--forest-deep);border-color:var(--forest-deep);color:#FBF8F2}
+.village-cta svg{width:15px;height:15px}
+.village-guide-note{margin:10px 0 0;font-size:.74rem;line-height:1.65;color:#8A7A6C;word-break:keep-all}

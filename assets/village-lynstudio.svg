@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-labelledby="lynTitle">
+  <title id="lynTitle">린스튜디오 · 가족·성장 사진 스튜디오</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FBF7EF"/>
+      <stop offset="1" stop-color="#EFE7DA"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="228" height="228" rx="34" fill="url(#bg)" stroke="#C9B79A" stroke-width="2"/>
+  <rect x="16" y="16" width="208" height="208" rx="26" fill="none" stroke="#DCCDB6" stroke-width="1"/>
+  <!-- lens : 빛을 담는 둥근 창 -->
+  <circle cx="120" cy="104" r="40" fill="none" stroke="#3B5249" stroke-width="2.4"/>
+  <circle cx="120" cy="104" r="29" fill="none" stroke="#C67D53" stroke-width="1.6" opacity=".85"/>
+  <circle cx="120" cy="104" r="14" fill="#3B5249" opacity=".12"/>
+  <path d="M120 64v14M120 130v14M80 104h14M146 104h14" stroke="#3B5249" stroke-width="1.6" stroke-linecap="round" opacity=".45"/>
+  <!-- aperture blade hint -->
+  <path d="M100 80a29 29 0 0 1 40 40" fill="none" stroke="#3B5249" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>
+  <path d="M140 128a29 29 0 0 1-40-40" fill="none" stroke="#C67D53" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>
+  <text x="120" y="176" text-anchor="middle" font-family="Georgia,'Noto Serif KR',serif" font-size="30" font-weight="600" letter-spacing="4" fill="#2C3D35">LYN</text>
+  <text x="120" y="197" text-anchor="middle" font-family="Pretendard,'Noto Sans KR',sans-serif" font-size="11" letter-spacing="5.4" fill="#96522F">STUDIO</text>
+</svg>
