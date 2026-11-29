@@ -81,7 +81,9 @@
     seongnam:    { label: '성남·분당', region: 'gyeonggi' },
     yongin:      { label: '용인',      region: 'gyeonggi' },
     goyang:      { label: '고양·일산', region: 'gyeonggi' },
-    bucheon:     { label: '부천',      region: 'gyeonggi' },
+    bucheon:     { label: '부천',      region: 'gyeonggi',
+                   org: 'JJ 정직학원', head: '임유정',
+                   note: '경기 부천 · JJ 정직학원(임유정 본부장)과 함께 여는 지역본부입니다. 본부장 이메일은 연결 중이며, 그동안 상담·설문은 협회 공식 메일로 접수됩니다.' },
     anyang:      { label: '안양',      region: 'gyeonggi' },
     hwaseong:    { label: '화성·동탄', region: 'gyeonggi' },
     namyangju:   { label: '남양주',    region: 'gyeonggi' },
@@ -113,9 +115,16 @@
     return document.querySelector(sel);
   }
 
-  /* 정식 협약으로 세 값이 모두 채워졌는지 */
+  /* ── 협회 공식 메일 (본부장 이메일이 연결되기 전의 접수 창구) ── */
+  var OFFICE_MAIL = 'chaminjae.office@gmail.com';
+
+  /* 정식 협약으로 기관명·본부장이 채워졌는지.
+     본부장 이메일은 나중에 연결될 수 있으므로, 그 전에는 협회 공식 메일로 접수합니다. */
   function isLive(b) {
-    return !!(b && b.org && b.head && b.email);
+    return !!(b && b.org && b.head);
+  }
+  function mailOf(b) {
+    return (b && b.email) || OFFICE_MAIL;
   }
 
   /* 다른 화면(survey.html · weekly.html)이 쓰는 지역본부 정보 */
@@ -132,7 +141,8 @@
       name: b.label + ' 지역본부',
       org: b.org || '',
       head: b.head || '',
-      email: b.email || '',
+      email: mailOf(b),
+      emailOwn: !!(b.email),
       live: isLive(b)
     };
   }
@@ -148,7 +158,7 @@
     var name = b.label + ' 지역본부';
     var org = b.org || '협약 시 등록';
     var head = b.head || '협약 시 등록';
-    var email = b.email || '협약 시 연결';
+    var email = b.email || '본부장 이메일 연결 예정 (현재 협회 공식 메일 연계)';
 
     document.documentElement.classList.toggle('is-live', live);
     document.title = (live ? '' : '[예시 미리보기] ') + name + ' | 참인재미래교육협회';
@@ -158,7 +168,7 @@
       desc.setAttribute('content',
         '참인재미래교육협회 ' + name + ' ' + (live ? '안내' : '예시') + ' 페이지입니다. ' +
         r.label + '의 아이와 가정을 가장 가까운 자리에서 만나는 지역본부 소개와 4대 프로그램, ' +
-        '나눔 상담·첫 상담 설문 미리보기를 담았습니다.');
+        '나눔 상담·첫 상담 설문 ' + (live ? '창구' : '미리보기') + '를 담았습니다.');
     }
 
     /* 예시 띠 / 머리글 */
@@ -174,11 +184,15 @@
     html(find('#bp-title'),
       b.label + '의 아이와 가정을,<br>가장 가까운 자리에서<br><span class="accent">함께 걷습니다.</span>');
 
-    text(find('#bp-lead'),
-      names(b) + '는 참인재미래교육협회의 프로그램과 평생동행, 나눔 상담을 ' + b.label +
-      '의 아이들에게 그대로 옮겨 놓는 지역 거점입니다. 처음에는 온라인 설문으로 편지형 결과지를 받아 보시는 ' +
-      '가벼운 시작부터 — 대면상담은 원하실 때 지역 기관과 본부를 함께 잇습니다. 협약을 맺으면 이 화면처럼 ' +
-      '지역본부 전용 페이지와 온라인 결과지 창구를 함께 갖게 됩니다.');
+    text(find('#bp-lead'), live
+      ? names(b) + '는 참인재미래교육협회와 ' + org + '이 함께 ' + b.label +
+        '의 아이와 가정을 만나는 자리입니다. ' + org + '의 현장 경험 위에 ' +
+        '평생동행과 나눔 상담, 온라인 편지형 결과지를 그대로 얹었습니다. 처음에는 온라인 설문으로 ' +
+        '편지형 결과지를 받아 보시는 가벼운 시작부터 — 대면상담은 원하실 때 본부장과 협회가 함께 잇습니다.'
+      : names(b) + '는 참인재미래교육협회의 프로그램과 평생동행, 나눔 상담을 ' + b.label +
+        '의 아이들에게 그대로 옮겨 놓는 지역 거점입니다. 처음에는 온라인 설문으로 편지형 결과지를 받아 보시는 ' +
+        '가벼운 시작부터 — 대면상담은 원하실 때 지역 기관과 본부를 함께 잇습니다. 협약을 맺으면 이 화면처럼 ' +
+        '지역본부 전용 페이지와 온라인 결과지 창구를 함께 갖게 됩니다.');
 
     /* 대문 아래 네 칸 */
     text(find('#bp-fact-place'), r.place + ' ' + b.label);
@@ -195,6 +209,33 @@
     text(find('#bp-card-state'), live ? '운영 중' : '협약 전 · 예시 화면');
     text(find('#bp-card-note'), b.note || r.note || '기관명·본부장 성함·수신 이메일은 협약하면서 채워집니다.');
 
+    /* 정식 지역본부는 이미 열린 화면이므로 ‘개통 안내(협약 전 안내)’를 감춥니다. */
+    var openSec = find('#start');
+    if (openSec) openSec.hidden = live;
+    var openNav = find('#bp-nav-start');
+    if (openNav) openNav.hidden = live;
+    var openTopNav = find('#bp-top-nav-start');
+    if (openTopNav) openTopNav.hidden = live;
+
+    /* 본부장 이메일이 연결되기 전에는 ‘접수 이메일’로 표기하고, 협회 공식 메일로 받습니다. */
+    var mailDd = find('#bp-card-email');
+    if (mailDd && mailDd.previousElementSibling && live && !b.email) {
+      mailDd.previousElementSibling.textContent = '접수 이메일';
+    }
+    var consultNav = find('#bp-nav-consult');
+    if (consultNav) consultNav.textContent = live ? '나눔 상담 · 온라인 결과지' : '나눔 상담 미리보기';
+
+    /* 정식 지역본부에서는 ‘미리보기’ 표기를 걷어냅니다. */
+    if (live) {
+      var ctag = find('#consult .consult-card--main .consult-tag');
+      if (ctag) ctag.textContent = '온라인 설문 · 편지형 결과지';
+      var clead = find('#consult .branch-section-lead');
+      if (clead) {
+        clead.innerHTML = '기본 동선은 <b>온라인 설문 · 편지형 결과지</b>입니다. 아래 버튼을 누르면 지금 바로 열립니다. ' +
+          '대면상담은 원하실 때 본부장과 협회가 함께 잇습니다.';
+      }
+    }
+
     /* 4대 프로그램 · 평생동행의 지역 문장 */
     text(find('#bp-local-1'), b.label + ' 아이들이 같은 문장을 함께 쓰는 필사 노트로 시작할 수 있습니다.');
     text(find('#bp-local-2'), b.label + '에서는 주말 오후 보드게임 교실로 열어, 학원을 다니지 않는 아이도 문을 두드릴 수 있게 합니다.');
@@ -203,19 +244,26 @@
     text(find('#bp-local-5'), b.label + ' 학생마다 별칭 코드를 하나씩 두고, 그 기록을 지역본부에서 이어서 봅니다.');
 
     /* 온라인 결과지 · 주간 기록 미리보기 — 대문·심플한 시작 띠의 버튼도 같은 주소로 */
+    var surveyHref = live
+      ? '../survey.html?branch=' + encodeURIComponent(id)
+      : '../survey.html?branch=demo&region=' + encodeURIComponent(id);
     var survey = find('#bp-survey-link');
-    if (survey) survey.href = '../survey.html?branch=demo&region=' + id;
+    if (survey) survey.href = surveyHref;
     var weekly = find('#bp-weekly-link');
-    if (weekly) weekly.href = '../weekly.html?branch=demo&region=' + id + '&week=1';
+    if (weekly) weekly.href = '../weekly.html?branch=demo&region=' + encodeURIComponent(id) + '&week=1';
     var heroSurvey = find('#bp-hero-survey');
-    if (heroSurvey) heroSurvey.href = '../survey.html?branch=demo&region=' + id;
+    if (heroSurvey) heroSurvey.href = surveyHref;
     var simpleSurvey = find('#bp-simple-survey');
-    if (simpleSurvey) simpleSurvey.href = '../survey.html?branch=demo&region=' + id;
+    if (simpleSurvey) simpleSurvey.href = surveyHref;
     var navSurvey = find('#bp-nav-survey');
-    if (navSurvey) navSurvey.href = '../survey.html?branch=demo&region=' + id;
+    if (navSurvey) navSurvey.href = surveyHref;
     text(find('#bp-mail-title'), head === '협약 시 등록' ? '본부장 (협약 시 등록)' : head + ' 본부장');
-    text(find('#bp-mail-address'), live ? email : '전용 이메일 (협약 시 연결)');
-    text(find('#bp-weekly-owner'), live ? email : '전용 이메일 (협약 시 연결)');
+    text(find('#bp-mail-address'), live
+      ? (b.email ? email : '협회 공식 메일로 접수 (본부장 메일 연결 예정)')
+      : '전용 이메일 (협약 시 연결)');
+    text(find('#bp-weekly-owner'), live
+      ? (b.email ? email : '협회 공식 메일 · 본부장 메일 연결 예정')
+      : '전용 이메일 (협약 시 연결)');
 
     /* 개통 안내 */
     text(find('#bp-open-title'), b.label + ' 지역본부 개통 안내');

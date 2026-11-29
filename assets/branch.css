@@ -940,6 +940,11 @@
 /* 협약 후 실운영으로 바뀌면 예시용 안내는 감춥니다. */
 .is-live .demo-only{display:none}
 
+/* 정식 지역본부는 이미 문을 연 화면이라 ‘협약 시 개통’ 안내와 그 메뉴를 감춥니다. */
+.is-live #start,
+.is-live #bp-nav-start,
+.is-live #bp-top-nav-start{display:none}
+
 /* 없는 지역 코드 */
 .branch-missing{
   padding:clamp(64px,9vw,120px) 0;

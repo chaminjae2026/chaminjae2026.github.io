@@ -239,6 +239,13 @@
                 "desc": "부산·영남권 지역 사업 총괄",
                 "photo": "assets/org-head-busan-choi.jpg",
                 "photoWebp": "assets/org-head-busan-choi.webp"
+              },
+              {
+                "role": "부천본부장",
+                "name": "임유정",
+                "desc": "경기 부천권 지역 사업 총괄 · JJ 정직학원",
+                "photo": "assets/org-head-bucheon-lim.jpg",
+                "photoWebp": "assets/org-head-bucheon-lim.webp"
               }
             ],
             "pending": "권역 본부 순차 개설"
@@ -271,6 +278,13 @@
             "role": "서울 중랑구 · 공인 협력 교육기관",
             "name": "CLS에듀케이션학원",
             "desc": "초·중·고 학습 관리와 진로 멘토링을 함께하는 협력 기관",
+            "href": "#partners",
+            "linkLabel": "협력 기관 소개 보기"
+          },
+          {
+            "role": "경기 부천 · 부천지역 협력기관",
+            "name": "JJ 정직학원",
+            "desc": "정직하게 가르치고, 끝까지 책임지는 초·중·고 수학·영어 전문 학원",
             "href": "#partners",
             "linkLabel": "협력 기관 소개 보기"
           },
@@ -1159,6 +1173,15 @@
       "description": "초·중·고 맞춤형 학습 관리와 내신·진로 멘토링을 함께하는 참인재미래교육협회 공인 협력 기관입니다.",
       "url": "https://blog.naver.com/clsjn",
       "linkLabel": "학원 블로그 보기"
+    },
+    {
+      "name": "JJ 정직학원",
+      "logo": "assets/partner-jj-badge.jpg",
+      "category": "학원 · 교육 기관",
+      "region": "경기 부천 · 부천지역 협력기관",
+      "description": "‘정직하게 가르치고, 끝까지 책임지는’ 초·중·고 수학·영어 전문 학원입니다. 부천지역본부(임유정 본부장)와 함께 아이와 가정을 가장 가까운 자리에서 만납니다.",
+      "url": "branch/?id=bucheon",
+      "linkLabel": "부천지역본부 보기"
     },
     {
       "name": "",
