@@ -366,6 +366,19 @@
       '&body=' + encodeURIComponent(body + '\n\n[전자서명은 신청 화면의 계약서에 포함되어 있습니다.]');
   }
 
+  /* 제출 완료 후 — 페이지 맨 위에 큰 안내와 함께 신청서 사본을 이어 보여 줍니다. */
+  function showDone() {
+    var done = $('#mou-done');
+    setText('#mou-done-ref', state.ref);
+    setText('#mou-done-email', state.data.email);
+    document.body.classList.add('mou-submitted');
+    if (done) done.hidden = false;
+    var status = $('#mou-status');
+    if (status) status.hidden = true;
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    catch (err) { window.scrollTo(0, 0); }
+  }
+
   function send() {
     if (!state.data || state.sending) return;
     state.sending = true;
@@ -381,12 +394,8 @@
       state.sending = false;
       state.sent = true;
       if (btn) btn.disabled = false;
-      showStatus('ok',
-        '<b>협약 신청이 접수되었습니다.</b> 접수번호 <b>' + esc(state.ref) + '</b>. ' +
-        '협회장 승인 후 정식 전자문서 협약서가 신청하신 이메일(' + esc(state.data.email) + ')로 발송됩니다. ' +
-        '협회 공식 메일(' + OFFICE_MAIL + ')로 신청서와 서명본이 전송되었습니다.<br>' +
-        '아래 신청서·서명본을 인쇄하거나 PDF로 저장해 보관해 주세요.' + statusActions(false));
-      if (btn) btn.textContent = '수정한 내용으로 다시 접수하기';
+      showDone();
+      if (btn) btn.textContent = '수정한 내용으로 다시 제출하기';
       fillMailto();
     }, function (err) {
       state.sending = false;
@@ -400,6 +409,8 @@
         '다시 시도하시거나 <b>메일 앱으로 보내기</b>로 같은 내용을 보내 주세요. ' +
         '급하시면 02-493-8899로 연락해 주세요.' + statusActions(true));
       fillMailto();
+      var box = $('#mou-status');
+      if (box && box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
   }
 
@@ -444,9 +455,6 @@
 
     var wrap = $('#document');
     wrap.hidden = false;
-    if (wrap.scrollIntoView) {
-      wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
   }
 
   /* ── 제출 ────────────────────────────────────────────── */
@@ -488,9 +496,21 @@
       window.print();
     });
 
+    var donePrint = $('#mou-done-print');
+    if (donePrint) donePrint.addEventListener('click', function () {
+      window.print();
+    });
+
     document.addEventListener('click', function (e) {
       var t = e.target;
       if (!t || !t.closest) return;
+      /* 접수 완료 후 "신청 내용 고치기" — 신청서와 안내를 닫고 작성 화면으로 돌아갑니다. */
+      if ((t.closest('#mou-done-edit') || t.closest('.mou-doc-actions a[href="#apply"]')) &&
+          document.body.classList.contains('mou-submitted')) {
+        document.body.classList.remove('mou-submitted');
+        var done = $('#mou-done');
+        if (done) done.hidden = true;
+      }
       if (t.closest('[data-retry]')) send();
       if (t.closest('[data-print]')) window.print();
     });
