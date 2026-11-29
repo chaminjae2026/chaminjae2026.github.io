@@ -368,6 +368,14 @@
     roundStatus.id = 'sv-round-status';
     card.appendChild(roundStatus);
 
+    if (STAGE2) {
+      /* 2차 심화는 결과지를 협회로 접수하므로 연락처를 함께 받습니다. */
+      var gInput = input('f-guardian', '예: 홍길동');
+      card.appendChild(fieldWrap('신청자(보호자) 성함', true, gInput));
+      var pInput = input('f-phone', '010-0000-0000', 'tel');
+      card.appendChild(fieldWrap('연락처', true, pInput, '결과지와 상담 안내에만 쓰입니다.'));
+    }
+
     var grade = el('select', 'sv-select');
     grade.id = 'f-grade';
     var opt0 = el('option', null, '학년 선택 안 함');
@@ -932,6 +940,9 @@
       } else if (r) {
         mode.className = 'sv-mode is-booking';
         mode.innerHTML = '<strong>예약 연동 모드</strong> — 제출하시면 편지 형식의 결과지가 예약 일시·연락처와 함께 ' + mailRoute(false) + '로 전송됩니다. ‘설문만 참여’를 고르시면 결과지를 먼저 받아 보시고, 예약 일시는 사무국에서 확인한 뒤 다시 맞춰 드립니다.';
+      } else if (STAGE2) {
+        mode.className = 'sv-mode is-booking';
+        mode.innerHTML = '<strong>2차 심화 설문</strong> — 1차 편지보다 조금 더 예민한 이야기를 다룹니다. 제출하시면 2차 심화 편지형 결과지가 만들어지고 ' + mailRoute(false) + '로 접수됩니다.';
       } else {
         mode.className = 'sv-mode is-self';
         mode.innerHTML = '<strong>셀프 확인 모드</strong> — 이 응답은 협회로 전송되지 않으며, 내 화면에서만 결과지 편지를 확인하실 수 있습니다. 마음이 열릴 때 이 결과지를 가지고 대면상담으로 이어가실 수 있습니다.';
@@ -941,7 +952,8 @@
     /* 셀프 확인 모드에서는 협회로 보내는 정보가 없으므로 동의란을 감춥니다.
        다만 본부장님 메일이 연결된 지역본부 페이지에서는 제출한 결과지가 접수되므로 동의를 받습니다. */
     var consentCard = $('.sv-consent-card');
-    if (consentCard) consentCard.hidden = !(r || branchSends());
+    var needConsent = r || branchSends() || (STAGE2 && !(BRANCH && BRANCH.demo));
+    if (consentCard) consentCard.hidden = !needConsent;
     var consentBody = $('#sv-consent-body');
     if (consentBody && r) {
       consentBody.innerHTML = '수집 항목: 신청자 성함·연락처·구분, 예약한 상담 일시, 이 설문의 응답 내용.<br>' +
@@ -957,7 +969,7 @@
 
     var privacy = $('#sv-privacy');
     if (privacy) {
-      privacy.innerHTML = r
+      privacy.innerHTML = (r || (STAGE2 && !(BRANCH && BRANCH.demo)))
         ? '응답은 <strong>이 브라우저 안에서 계산됩니다.</strong> 제출하시면 결과지가 ' + mailRoute(true) + '로 한 번 전송되어 상담 준비에 쓰입니다. 별도 서버에 저장되지 않습니다.'
         : '응답은 <strong>이 브라우저 안에서만 계산되고 어디에도 전송되지 않습니다.</strong> 결과지는 이 화면에서 확인·인쇄하실 수 있고, 상담을 신청하실 때 직접 협회로 전달하시면 됩니다.';
     }
@@ -1083,9 +1095,12 @@
       if (!f.method) missing.push('희망 상담 방식');
     } else {
       if (!f.name) missing.push('학생 이름');
+      if (STAGE2 && !f.guardian) missing.push('신청자 성함');
+      if (STAGE2 && !f.phone) missing.push('연락처');
+      if (STAGE2 && f.phone && !/^[0-9+\-\s()]{8,}$/.test(f.phone)) missing.push('연락처 형식');
     }
     var consent = $('#sv-consent');
-    var needsConsent = booked || branchSends();
+    var needsConsent = booked || branchSends() || (STAGE2 && !(BRANCH && BRANCH.demo));
 
     var warn = $('#sv-warn');
     warn.hidden = true;
@@ -1140,7 +1155,8 @@
     if (STAGE2) renderDeepReport(b);
     else renderReport(b);
     res.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    if ((state.reservation && !(BRANCH && BRANCH.demo)) || branchSends()) sendReport(b);
+    if ((state.reservation && !(BRANCH && BRANCH.demo)) || branchSends() ||
+        (STAGE2 && !(BRANCH && BRANCH.demo))) sendReport(b);
     else if (BRANCH) setMailStatus('self', (BRANCH.demo === false
       ? '결과지는 이 화면에서만 확인하실 수 있습니다. 결과지를 가지고 협회(' + OFFICE_MAIL + ')로 보내 주시면 ' +
         BRANCH.name + (BRANCH.head ? ' ' + BRANCH.head + ' 본부장님' : '') + '과 함께 검토합니다.'
@@ -1293,7 +1309,8 @@
     postToBackend(payload).then(function () {
       var ref = b.ref;
       setMailStatus('sent', '결과지 편지가 ' + mailRoute(false) + '로 전송되었습니다. ' + stampNow() + ' 전송 · 접수번호 ' + esc(ref));
-      try { sessionStorage.removeItem(RESERVATION_KEY); } catch (e) { /* 무시 */ }
+      /* 1차를 마친 뒤 2차 심화로 이어 갈 때 성함·연락처를 다시 묻지 않도록 신청 정보는 남겨 둡니다.
+         같은 탭에서 새 신청서를 쓰면 #sos 가 덮어씁니다. */
     }, function (err) {
       var reason = err && err.message === 'endpoint-not-configured'
         ? '협회 메일 접수 창구가 아직 연결되지 않았습니다.'
