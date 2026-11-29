@@ -562,6 +562,9 @@
   function collectFields() {
     var f = store().fields;
     if (state.method) f.method = state.method;
+    /* 화면에서 실제로 골라 둔 희망 상담 방식(라디오)을 그대로 담습니다. */
+    var picked = document.querySelector('#f-method input[type="radio"]:checked');
+    if (picked && picked.value) f.method = picked.value;
     ['name', 'grade', 'school', 'guardian', 'relation', 'phone', 'when', 'first'].forEach(function (k) {
       var node = $('#f-' + k);
       if (node) f[k] = node.value.trim();
