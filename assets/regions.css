@@ -252,3 +252,21 @@
   .region-panel[hidden]{display:block}
   .region-chip{border-color:#D8D2C8}
 }
+
+/* ── 협력기관 업무협약(MOU) 온라인 신청 안내 (2026-11-29) ── */
+.region-mou{
+  display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;
+  margin:16px 0 4px;padding:15px 18px;
+  border:1px solid var(--hairline,rgba(70,54,42,.14));border-radius:14px;
+  background:rgba(250,247,242,.8);
+}
+.region-mou .btn{flex:none}
+.region-mou p{
+  margin:0;flex:1;min-width:220px;
+  font-size:.8rem;line-height:1.65;color:var(--muted,#5E5A56);
+}
+.region-mou p b{color:var(--forest-deep,#3B5249)}
+@media (max-width:640px){
+  .region-mou .btn{width:100%;justify-content:center}
+  .region-mou p{min-width:0}
+}

@@ -54,7 +54,7 @@
     gangseo:     { label: '강서구',   region: 'seoul' },
     gwanak:      { label: '관악구',   region: 'seoul',
                    org: '쏘윌아이', email: 'soowill.gwanak@example.com',
-                   page: '../gwanak/', note: '제2호 협력기관 · 쏘윌아이 예시 페이지' },
+                   page: '../gwanak/', note: '제1호 협력기관 · 쏘윌아이 예시 페이지' },
     gwangjin:    { label: '광진구',   region: 'seoul' },
     guro:        { label: '구로구',   region: 'seoul' },
     geumcheon:   { label: '금천구',   region: 'seoul' },
@@ -82,10 +82,10 @@
     yongin:      { label: '용인',      region: 'gyeonggi' },
     goyang:      { label: '고양·일산', region: 'gyeonggi' },
     bucheon:     { label: '부천',      region: 'gyeonggi',
-                   org: 'JJ 정직학원', head: '임유정',
+                   org: 'JJ정직수학보습학원', head: '임유정',
                    email: 'studyroom777@naver.com',
                    blog: 'https://blog.naver.com/studyroom777',
-                   note: '경기 부천 · JJ 정직학원(임유정 본부장)과 함께 여는 지역본부입니다. 나눔 상담 신청과 온라인 결과지는 본부장님 메일(studyroom777@naver.com)과 협회 공식 메일로 함께 접수됩니다.' },
+                   note: '경기 부천 · 제2호 협력기관 JJ정직수학보습학원(임유정 본부장)과 함께 여는 지역본부입니다. 나눔 상담 신청과 온라인 결과지는 본부장님 메일(studyroom777@naver.com)과 협회 공식 메일로 함께 접수됩니다.' },
     anyang:      { label: '안양',      region: 'gyeonggi' },
     hwaseong:    { label: '화성·동탄', region: 'gyeonggi' },
     namyangju:   { label: '남양주',    region: 'gyeonggi' },
@@ -220,7 +220,7 @@
     var openTopNav = find('#bp-top-nav-start');
     if (openTopNav) openTopNav.hidden = live;
 
-    /* JJ 정직학원 네이버 블로그 — 링크가 있는 지역본부에서만 한 줄을 엽니다. */
+    /* JJ정직수학보습학원 네이버 블로그 — 링크가 있는 지역본부에서만 한 줄을 엽니다. */
     var blogRow = find('#bp-card-blog-row');
     var blogDd = find('#bp-card-blog');
     if (blogRow) blogRow.hidden = !b.blog;

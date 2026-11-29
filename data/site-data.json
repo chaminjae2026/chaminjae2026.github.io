@@ -243,7 +243,7 @@
               {
                 "role": "부천본부장",
                 "name": "임유정",
-                "desc": "경기 부천권 지역 사업 총괄 · JJ 정직학원",
+                "desc": "경기 부천권 지역 사업 총괄 · 제2호 협력기관 JJ정직수학보습학원",
                 "photo": "assets/org-head-bucheon-lim.jpg",
                 "photoWebp": "assets/org-head-bucheon-lim.webp"
               }
@@ -282,8 +282,8 @@
             "linkLabel": "협력 기관 소개 보기"
           },
           {
-            "role": "경기 부천 · 부천지역 협력기관",
-            "name": "JJ 정직학원",
+            "role": "경기 부천 · 제2호 협력기관",
+            "name": "JJ정직수학보습학원",
             "desc": "정직하게 가르치고, 끝까지 책임지는 초·중·고 수학·영어 전문 학원",
             "href": "branch/?id=bucheon",
             "linkLabel": "부천지역본부 보기"
@@ -973,7 +973,10 @@
     "cta": {
       "label": "공식 인증 교육관 · 협업 기관 신청하기",
       "url": "https://naver.me/GvWI7PFZ",
-      "note": "네이버 폼으로 바로 작성·제출 · 로그인 없이 참여 가능"
+      "note": "네이버 폼으로 바로 작성·제출 · 로그인 없이 참여 가능",
+      "mouLabel": "협력기관 업무협약(MOU) 온라인 신청",
+      "mouUrl": "mou.html",
+      "mouNote": "홈페이지에서 조항 확인 · 전자서명까지 · 협회장 승인 후 정식 전자협약서 발송"
     },
     "processNote": {
       "label": "초기 창립 특혜 · 2027년 6월 30일까지",
@@ -1175,11 +1178,11 @@
       "linkLabel": "학원 블로그 보기"
     },
     {
-      "name": "JJ 정직학원",
+      "name": "JJ정직수학보습학원",
       "logo": "assets/partner-jj-badge.jpg?v=20261129a",
       "category": "학원 · 교육 기관",
-      "region": "경기 부천 · 부천지역 협력기관",
-      "description": "‘정직하게 가르치고, 끝까지 책임지는’ 초·중·고 수학·영어 전문 학원입니다. 부천지역본부(임유정 본부장)와 함께 아이와 가정을 가장 가까운 자리에서 만납니다.",
+      "region": "경기 부천 · 제2호 협력기관 · 부천지역본부",
+      "description": "‘정직하게 가르치고, 끝까지 책임지는’ 초·중·고 수학·영어 전문 학원입니다. 제2호 협력기관으로 부천지역본부(임유정 본부장)와 함께 아이와 가정을 가장 가까운 자리에서 만납니다.",
       "url": "https://blog.naver.com/studyroom777",
       "linkLabel": "학원 블로그 보기",
       "links": [
