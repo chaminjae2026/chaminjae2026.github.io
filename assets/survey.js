@@ -1715,6 +1715,75 @@
     }
   }
 
+  /* ═══════════════════════════════════════════════════════
+     상담 신청자 전용 잠금(게이트) — 2026-11-30
+     -------------------------------------------------------
+     · 본부 공용 코드 CMJ2026, 지부 코드 CMJ-XXXX (대소문자 무시)
+     · 주소의 ?code=… 또는 이 브라우저 세션의 인증 기록이 있을 때만
+       설문을 엽니다. 그 밖에는 안내·인증 화면만 보입니다.
+     · 잠긴 상태에서는 init() 을 부르지 않아 문항을 그리지도 않습니다.
+     ======================================================= */
+  var GATE_KEY = 'chaminjaeSurveyGateCodeV1';
+  var GATE_PATTERN = /^(?:CMJ2026|CMJ-[A-Z0-9]{2,24})$/;
+
+  function gateNormalize(raw) {
+    var code = String(raw === undefined || raw === null ? '' : raw)
+      .replace(/[\s\u00A0]+/g, '').toUpperCase();
+    return GATE_PATTERN.test(code) ? code : '';
+  }
+  function gateFromUrl() {
+    try {
+      return gateNormalize(new URLSearchParams(location.search).get('code'));
+    } catch (e) { return ''; }
+  }
+  function gateFromSession() {
+    try { return gateNormalize(sessionStorage.getItem(GATE_KEY)); } catch (e) { return ''; }
+  }
+  function gateRemember(code) {
+    try { sessionStorage.setItem(GATE_KEY, code); } catch (e) { /* 무시 */ }
+  }
+  function gateUnlock() {
+    document.body.classList.remove('sv-locked');
+  }
+  function gateError(msg) {
+    var box = document.getElementById('sv-gate-error');
+    if (!box) return;
+    if (msg) { box.textContent = msg; box.hidden = false; }
+    else { box.textContent = ''; box.hidden = true; }
+  }
+  function gateStartSurvey() {
+    gateUnlock();
+    init();
+    try { window.scrollTo(0, 0); } catch (e) { /* 무시 */ }
+  }
+  function initGate() {
+    var form = document.getElementById('sv-gate-form');
+    var input = document.getElementById('sv-gate-code');
+    if (!form || !input) return;
+
+    form.addEventListener('submit', function (e) {
+      if (e) e.preventDefault();
+      var code = gateNormalize(input.value);
+      if (!code) {
+        gateError('인증 코드가 맞지 않습니다. 안내받으신 전용 링크나 코드를 다시 확인해 주세요.');
+        try { input.focus(); } catch (e2) { /* 무시 */ }
+        return;
+      }
+      gateRemember(code);
+      gateStartSurvey();
+    });
+
+    input.addEventListener('input', function () { gateError(''); });
+
+    /* 주소에 코드가 있었는데 형식이 맞지 않는 경우 */
+    var raw = '';
+    try { raw = (new URLSearchParams(location.search).get('code') || '').trim(); } catch (e3) { raw = ''; }
+    if (raw) {
+      gateError('링크의 인증 코드를 확인하지 못했습니다. 안내받으신 코드를 직접 입력해 주세요.');
+      try { input.value = raw; } catch (e4) { /* 무시 */ }
+    }
+  }
+
   /* ── 초기화 ─────────────────────────────────────────── */
   function init() {
     DATA.scale = DATA.scale || ['전혀 아니다', '아니다', '보통', '그렇다', '매우 그렇다'];
@@ -1742,9 +1811,21 @@
     if (state.reservation && state.round > LIMIT) showLimit();
   }
 
+  /* ── 시작: 잠금 확인 → 통과하면 설문, 아니면 인증 화면 ── */
+  function start() {
+    var code = gateFromUrl() || gateFromSession();
+    if (code) {
+      gateRemember(code);
+      gateUnlock();
+      init();
+      return;
+    }
+    initGate();
+  }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
+    document.addEventListener('DOMContentLoaded', start);
   } else {
-    init();
+    start();
   }
 })();

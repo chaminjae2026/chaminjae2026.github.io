@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>나눔 상담 사전 기초 설문 | 참인재미래교육협회</title>
-<meta name="description" content="참인재 나눔 상담을 시작하기 전, 아이의 지금을 함께 이해하기 위한 기초 설문입니다. 초·중·고별 문항에 답하면 인지·정서·학습 세 영역의 결과와 마음의 안전감·자신감 지수를 따뜻한 편지로 바로 받아 보실 수 있습니다.">
+<meta name="description" content="참인재 나눔 상담(또는 온라인 편지 결과지)을 신청하신 학부모님·학생분께 전용 링크 또는 인증 코드로 제공되는 사전 설문입니다. 초·중·고별 문항에 답하면 인지·정서·학습 세 영역의 결과와 마음의 안전감·자신감 지수를 따뜻한 편지로 받아 보실 수 있습니다.">
 <meta name="theme-color" content="#F8F2E7">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233B5249'/%3E%3Cpath d='M32 47c0-11 5-18 15-21-1 12-6 19-15 21z' fill='%23F3EDE2'/%3E%3Cpath d='M32 47c0-8-4-14-13-16 1 9 5 15 13 16z' fill='%23C67D53'/%3E%3Cpath d='M32 47V30' stroke='%23F3EDE2' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,8 +12,96 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <link rel="stylesheet" href="assets/survey.css?v=20261129n">
+<style>
+  /* ── 상담 신청자 전용 잠금 화면 (2026-11-30) ────────────────
+     유효한 인증 코드가 없으면 설문 문항을 그리지도 보여 주지도 않습니다.
+     JS가 코드를 확인해 body 에서 sv-locked 를 떼어야 설문이 열립니다. */
+  body.sv-locked .sv-tabs,
+  body.sv-locked .sv-progress,
+  body.sv-locked .branch-note,
+  body.sv-locked #survey > *:not(#sv-gate){display:none!important}
+  body:not(.sv-locked) #sv-gate{display:none!important}
+
+  #sv-gate{max-width:620px;margin:0 auto;padding:clamp(26px,5.6vw,58px) 20px 64px}
+  .sv-gate-card{
+    background:var(--ivory,#FAF7F2);
+    border:1px solid var(--line,rgba(70,54,42,.13));
+    border-radius:22px;
+    padding:clamp(26px,4.8vw,42px) clamp(22px,4.4vw,38px);
+    box-shadow:0 1px 2px rgba(44,42,41,.03),0 28px 54px -36px rgba(44,42,41,.42);
+    text-align:center;
+  }
+  .sv-gate-icon{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:52px;height:52px;margin:0 auto 16px;border-radius:50%;
+    background:var(--sage-tint,#E3E8DF);color:var(--forest,#3B5249);
+  }
+  .sv-gate-icon svg{width:24px;height:24px}
+  .sv-gate-eyebrow{
+    margin:0 0 10px;font-size:11.5px;font-weight:600;letter-spacing:.16em;
+    color:var(--terra-ink,#96522F);text-transform:uppercase;
+  }
+  .sv-gate-title{
+    margin:0 0 14px;font-family:var(--serif,"Noto Serif KR",Georgia,serif);
+    font-size:clamp(23px,4.3vw,30px);line-height:1.45;letter-spacing:-.01em;
+    color:var(--forest-deep,#2C3D35);word-break:keep-all;
+  }
+  .sv-gate-lead{
+    margin:0 auto 24px;max-width:26em;font-size:14.5px;line-height:1.78;
+    color:var(--muted,#5E5A56);word-break:keep-all;
+  }
+  .sv-gate-form{display:flex;flex-direction:column;gap:8px;text-align:left}
+  .sv-gate-label{
+    font-size:12.5px;font-weight:600;letter-spacing:.02em;color:var(--forest,#486456);
+  }
+  .sv-gate-row{display:flex;gap:8px}
+  .sv-gate-input{
+    flex:1 1 auto;min-width:0;height:48px;padding:0 14px;
+    border:1px solid var(--line,rgba(70,54,42,.22));border-radius:12px;
+    background:#fff;color:var(--ink,#2C2A29);
+    font-family:var(--sans,Pretendard,sans-serif);font-size:15.5px;letter-spacing:.08em;
+    transition:border-color .18s ease,box-shadow .18s ease;
+  }
+  .sv-gate-input:focus{outline:none;border-color:var(--sage,#486456);box-shadow:0 0 0 3px rgba(72,100,86,.14)}
+  .sv-gate-input::placeholder{color:#9A938C;letter-spacing:.04em}
+  .sv-gate-submit{
+    flex:0 0 auto;height:48px;padding:0 22px;
+    border:1px solid var(--forest,#3B5249);border-radius:12px;
+    background:var(--forest,#3B5249);color:#FBF7EF;
+    font-family:var(--sans,Pretendard,sans-serif);font-size:14.5px;font-weight:600;
+    cursor:pointer;transition:background .18s ease,border-color .18s ease;
+    white-space:nowrap;
+  }
+  .sv-gate-submit:hover{background:var(--forest-deep,#2C3D35);border-color:var(--forest-deep,#2C3D35)}
+  .sv-gate-submit:focus-visible{outline:2px solid var(--terra,#C67D53);outline-offset:2px}
+  .sv-gate-error{
+    margin:2px 0 0;padding:9px 12px;border-radius:10px;
+    background:#FBF0E8;border:1px solid rgba(150,82,47,.22);
+    color:var(--terra-ink,#96522F);font-size:13px;line-height:1.6;
+  }
+  .sv-gate-sos{
+    display:inline-flex;align-items:center;gap:6px;margin:22px auto 0;
+    font-size:14px;font-weight:600;color:var(--forest,#3B5249);text-decoration:none;
+    border-bottom:1px solid rgba(72,100,86,.35);padding-bottom:2px;
+  }
+  .sv-gate-sos:hover{color:var(--terra-ink,#96522F);border-color:rgba(150,82,47,.4)}
+  .sv-gate-sos svg{width:15px;height:15px}
+  .sv-gate-note{
+    margin:20px auto 0;max-width:27em;font-size:12.5px;line-height:1.7;color:#7B756F;
+    word-break:keep-all;
+  }
+  .sv-gate-noscript{
+    max-width:520px;margin:18px auto 0;padding:12px 16px;border-radius:12px;
+    background:#FBF0E8;border:1px solid rgba(150,82,47,.22);
+    color:var(--terra-ink,#96522F);font-size:13px;line-height:1.7;text-align:center;
+  }
+  @media (max-width:430px){
+    .sv-gate-row{flex-direction:column}
+    .sv-gate-submit{width:100%}
+  }
+</style>
 </head>
-<body>
+<body class="sv-locked">
 <a class="skip-link" href="#survey">본문으로 바로 가기</a>
 
 <!-- 지역본부(협력기관) 전용 화면 — ?branch=gwanak 처럼 들어왔을 때만 JS가 엽니다 -->
@@ -50,6 +138,41 @@
 </header>
 
 <main id="survey">
+
+  <!-- ── 상담 신청자 전용 잠금 화면 (2026-11-30) ─────────────
+       유효한 ?code= 가 없거나 세션에 인증 기록이 없으면 이 화면만 보입니다.
+       설문 문항은 아예 그리지 않아, 잠긴 상태에서는 노출되지 않습니다. -->
+  <section class="sv-gate" id="sv-gate" aria-labelledby="sv-gate-title">
+    <div class="sv-gate-card">
+      <span class="sv-gate-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4.5" y="10.5" width="15" height="9.5" rx="2.2"/>
+          <path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/>
+          <path d="M12 14.4v2.2"/>
+        </svg>
+      </span>
+      <p class="sv-gate-eyebrow">CHAMINJAE · 나눔 상담</p>
+      <h1 class="sv-gate-title" id="sv-gate-title">상담 신청자 전용<br>사전 설문</h1>
+      <p class="sv-gate-lead">본 사전 설문은 나눔 상담(또는 온라인 편지 결과지)을 신청하신 학부모님·학생분께만 전용 링크 또는 인증 코드로 제공됩니다.</p>
+
+      <form class="sv-gate-form" id="sv-gate-form" novalidate>
+        <label class="sv-gate-label" for="sv-gate-code">인증 코드 입력</label>
+        <div class="sv-gate-row">
+          <input class="sv-gate-input" id="sv-gate-code" name="code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="예: CMJ2026" aria-describedby="sv-gate-error">
+          <button class="sv-gate-submit" id="sv-gate-submit" type="submit">입장하기</button>
+        </div>
+        <p class="sv-gate-error" id="sv-gate-error" role="alert" hidden></p>
+      </form>
+
+      <a class="sv-gate-sos" href="index.html#sos">나눔 상담 먼저 신청하기
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <p class="sv-gate-note">전용 링크를 받으셨다면 링크를 그대로 눌러 주시면 코드 입력 없이 열립니다. 코드가 기억나지 않으시면 협회(<span style="white-space:nowrap">02-493-8899</span>)로 연락해 주세요.</p>
+    </div>
+    <noscript>
+      <p class="sv-gate-noscript">인증 코드 입력에는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 켜 주시거나, 협회(<span style="white-space:nowrap">02-493-8899</span>)로 연락해 주세요.</p>
+    </noscript>
+  </section>
 
   <section class="sv-hero">
     <p class="sv-eyebrow">CHAMINJAE · 나눔 상담</p>
@@ -117,8 +240,8 @@
   </div>
 </footer>
 
-<script src="assets/branch.js?v=20261129g"></script>
+<script src="assets/branch.js?v=20261130a"></script>
 <script src="assets/survey-letter.js?v=20261129p"></script>
-<script src="assets/survey.js?v=20261129s"></script>
+<script src="assets/survey.js?v=20261130a"></script>
 </body>
 </html>

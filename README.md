@@ -65,6 +65,7 @@
 | `assets/regions.css` · `assets/regions.js` | 본점 「전국 지역본부 미리보기」 섹션 스타일과 서울·경기·부산 탭 |
 | `assets/branch.css` | 지역본부 예시 페이지 전용 스타일 (예시 데모 띠·대문·확장 모델 비교표·상담 카드·개통 안내). `style.css` 위에 얹습니다 |
 | `assets/survey.js` · `weekly.js` | `?branch=gwanak` 이 붙으면 지역본부 예시 모드 — 지역 이름·수신 메일(예시)을 화면에 보여 주고 **실제 전송은 하지 않습니다**. 주간 기록은 `?code=youngi`(별칭 ‘영이’) 로 1~5주차 예시를 열 수 있습니다 |
+| `survey.html` 인증 코드 | **상담 신청자 전용 잠금**. 코드가 없으면 안내·인증 화면만 보이고 문항은 그리지 않습니다. 본부 공용 `CMJ2026`, 지부 코드 `CMJ-CLS`·`CMJ-GWANAK`·`CMJ-BUCHEON`·`CMJ-NOWON`·`CMJ-BUSAN` 등 `CMJ-`로 시작하는 코드(대소문자 무시). `?code=…` 전용 링크로 들어오면 바로 열립니다 |
 
 ## 지역본부(협력기관) 예시 페이지 — `gwanak/`
 
@@ -73,7 +74,7 @@
 - 주소: **https://chaminjae2026.github.io/gwanak/** (메인 메뉴에는 노출하지 않음 · `noindex,nofollow`)
 - 구성: 예시 데모 띠 + 협회 홈페이지 링크 → 지역본부 소개 → 4대 프로그램·평생동행의 관악 적용 예시 → **확장 모델 비교표(유형 A 전용 미니 홈페이지 / 유형 B 기존 블로그·홈페이지 연계)** → 관악 전용 나눔 상담·설문 예시 → 시작 3단계 → 문의 띠
 - 연결된 예시 화면
-  - 첫 상담 사전 설문: `survey.html?branch=gwanak` — 상단 지역 띠, 지역 인사말, 관악지역본부 원장님 메일(예시) 안내가 붙습니다.
+  - 첫 상담 사전 설문: `survey.html?branch=gwanak` — 상담 신청 후 받은 전용 코드(`CMJ-GWANAK`)로 입장합니다. 입장하면 상단 지역 띠, 지역 인사말, 관악지역본부 원장님 메일(예시) 안내가 붙습니다.
   - 주간 변화 기록: `weekly.html?code=youngi&week=1` (1~5주차) — 별칭 ‘영이’, 원장님·담당 선생님께 전달된다는 안내로 바뀝니다.
 - **예시 모드에서는 아무것도 전송되지 않습니다.** 예시 이메일은 `soowill.gwanak@example.com`(example.com)이며 어떤 메일도 발송하지 않습니다. 셀프 확인 모드와 같게 브라우저 안에서만 계산됩니다.
 - 실제 협약 뒤 바꿀 곳: `assets/survey.js`·`assets/weekly.js` 의 `BRANCHES.gwanak`(지역명·기관명·**실제 수신 메일**·인사말), `assets/weekly.js` 의 `PEOPLE`(학생 별칭·코드). 주간 기록은 `demo: true` 를 `false` 로 바꾸면 실제 전송으로 동작합니다.

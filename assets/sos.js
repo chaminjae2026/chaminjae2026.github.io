@@ -574,10 +574,10 @@
           '<div><dt>설문</dt><dd>방문 시 작성</dd></div>' +
           (ref ? '<div><dt>접수</dt><dd>' + esc(ref) + '</dd></div>' : '') +
         '</dl>' +
-        '<p class="sos-done-note">사전 설문은 방문하실 때 함께 작성하실 수 있습니다. 그때 결과지도 협회 메일로 접수됩니다.</p>' +
+        '<p class="sos-done-note">사전 설문은 방문하실 때 함께 작성하실 수 있습니다. 미리 작성해 두시려면 아래 버튼으로 들어가시면 됩니다.</p>' +
         '<div class="sos-done-actions">' +
           '<a class="btn btn--sm btn--line" href="tel:024938899">02-493-8899</a>' +
-          '<a class="btn btn--sm btn--line" href="survey.html">설문 미리 보기</a>' +
+          '<a class="btn btn--sm btn--line" href="survey.html?code=CMJ2026">사전 설문 이어서 작성하기</a>' +
         '</div>';
       try { doneEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { /* 무시 */ }
     }
@@ -615,14 +615,15 @@
         sessionStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
         stored = true;
       } catch (e) { stored = false; }
+      /* 상담 신청을 마치고 바로 이어 쓰는 흐름에만 전용 코드를 자동으로 넘깁니다. */
       if (!stored) {
-        var q = '?from=booking&d=' + encodeURIComponent(info.date) + '&t=' + encodeURIComponent(info.time) +
+        var q = '?from=booking&code=CMJ2026&d=' + encodeURIComponent(info.date) + '&t=' + encodeURIComponent(info.time) +
           '&n=' + encodeURIComponent(info.name) + '&p=' + encodeURIComponent(info.phone) +
           '&c=' + encodeURIComponent(info.category) + '&ref=' + encodeURIComponent(info.ref);
         location.href = 'survey.html' + q;
         return;
       }
-      location.href = 'survey.html?from=booking' + (IS_TEST ? '&test=1' : '');
+      location.href = 'survey.html?from=booking&code=CMJ2026' + (IS_TEST ? '&test=1' : '');
     }
 
     Array.prototype.forEach.call(root.querySelectorAll('[data-sos-branch]'), function (btn) {

@@ -271,10 +271,10 @@
     /* 정식 지역본부에서는 ‘미리보기’ 표기를 걷어냅니다. */
     if (live) {
       var ctag = find('#consult .consult-card--main .consult-tag');
-      if (ctag) ctag.textContent = '온라인 설문 · 편지형 결과지';
+      if (ctag) ctag.textContent = '사전 설문 · 상담 신청자 전용';
       var clead = find('#consult .branch-section-lead');
       if (clead) {
-        clead.innerHTML = '기본 동선은 <b>온라인 설문 · 편지형 결과지</b>입니다. 아래 버튼을 누르면 지금 바로 열립니다. ' +
+        clead.innerHTML = '기본 동선은 <b>온라인 설문 · 편지형 결과지</b>입니다. 나눔 상담을 신청하신 뒤 받으신 <b>전용 코드</b>로 아래 버튼에서 사전 설문에 입장하실 수 있습니다. ' +
           '대면상담은 원하실 때 본부장과 협회가 함께 잇습니다.';
       }
     }
