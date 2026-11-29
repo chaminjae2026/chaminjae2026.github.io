@@ -2440,6 +2440,16 @@ a.contact-item:hover{background:rgba(255,255,255,.5)}
 }
 .partner-link svg{width:13px;height:13px;transition:transform .3s var(--ease)}
 .partner-card:hover .partner-link svg{transform:translateX(3px)}
+.partner-links{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px 16px;
+  margin-top:12px;
+}
+.partner-links .partner-link{margin-top:0}
+.partner-links a:hover{color:var(--forest)}
+.partner-card:hover .partner-links a:hover svg{transform:translateX(3px)}
 .partner-card.is-placeholder{
   border-style:dashed;
   border-color:rgba(78,107,94,.24);

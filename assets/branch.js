@@ -83,7 +83,9 @@
     goyang:      { label: '고양·일산', region: 'gyeonggi' },
     bucheon:     { label: '부천',      region: 'gyeonggi',
                    org: 'JJ 정직학원', head: '임유정',
-                   note: '경기 부천 · JJ 정직학원(임유정 본부장)과 함께 여는 지역본부입니다. 본부장 이메일은 연결 중이며, 그동안 상담·설문은 협회 공식 메일로 접수됩니다.' },
+                   email: 'studyroom777@naver.com',
+                   blog: 'https://blog.naver.com/studyroom777',
+                   note: '경기 부천 · JJ 정직학원(임유정 본부장)과 함께 여는 지역본부입니다. 나눔 상담 신청과 온라인 결과지는 본부장님 메일(studyroom777@naver.com)과 협회 공식 메일로 함께 접수됩니다.' },
     anyang:      { label: '안양',      region: 'gyeonggi' },
     hwaseong:    { label: '화성·동탄', region: 'gyeonggi' },
     namyangju:   { label: '남양주',    region: 'gyeonggi' },
@@ -143,6 +145,7 @@
       head: b.head || '',
       email: mailOf(b),
       emailOwn: !!(b.email),
+      blog: b.blog || '',
       live: isLive(b)
     };
   }
@@ -216,6 +219,23 @@
     if (openNav) openNav.hidden = live;
     var openTopNav = find('#bp-top-nav-start');
     if (openTopNav) openTopNav.hidden = live;
+
+    /* JJ 정직학원 네이버 블로그 — 링크가 있는 지역본부에서만 한 줄을 엽니다. */
+    var blogRow = find('#bp-card-blog-row');
+    var blogDd = find('#bp-card-blog');
+    if (blogRow) blogRow.hidden = !b.blog;
+    if (blogDd && b.blog) {
+      var blogName = String(b.blog).replace(/^https?:\/\//, '').replace(/\/$/, '');
+      html(blogDd, '<a href="' + b.blog + '" target="_blank" rel="noopener">' + blogName + '</a>');
+    }
+
+    /* 본부장 이메일이 연결된 지역본부: 결과지가 어디로 접수되는지 그대로 적습니다. */
+    if (live && b.email) {
+      var arriveNote = find('#bp-arrive-note');
+      if (arriveNote) arriveNote.textContent = '학부모가 남긴 나눔 상담 신청과 온라인 결과지는 협회 공식 메일과 함께 지역본부 본부장님 메일(' + b.email + ')로 접수됩니다. 지역에서 바로 확인하고, 협회는 뒤에서 함께 봅니다.';
+      var consultNote = find('#bp-consult-mail-note');
+      if (consultNote) consultNote.innerHTML = '상담을 신청하시면 결과지가 <b>협회 메일과 본부장님 메일(' + b.email + ')</b>로 함께 접수됩니다.';
+    }
 
     /* 본부장 이메일이 연결되기 전에는 ‘접수 이메일’로 표기하고, 협회 공식 메일로 받습니다. */
     var mailDd = find('#bp-card-email');

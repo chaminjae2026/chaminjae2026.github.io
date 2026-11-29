@@ -285,8 +285,8 @@
             "role": "경기 부천 · 부천지역 협력기관",
             "name": "JJ 정직학원",
             "desc": "정직하게 가르치고, 끝까지 책임지는 초·중·고 수학·영어 전문 학원",
-            "href": "#partners",
-            "linkLabel": "협력 기관 소개 보기"
+            "href": "branch/?id=bucheon",
+            "linkLabel": "부천지역본부 보기"
           },
           {
             "role": "추가 예정",
@@ -1180,8 +1180,18 @@
       "category": "학원 · 교육 기관",
       "region": "경기 부천 · 부천지역 협력기관",
       "description": "‘정직하게 가르치고, 끝까지 책임지는’ 초·중·고 수학·영어 전문 학원입니다. 부천지역본부(임유정 본부장)와 함께 아이와 가정을 가장 가까운 자리에서 만납니다.",
-      "url": "branch/?id=bucheon",
-      "linkLabel": "부천지역본부 보기"
+      "url": "https://blog.naver.com/studyroom777",
+      "linkLabel": "학원 블로그 보기",
+      "links": [
+        {
+          "url": "https://blog.naver.com/studyroom777",
+          "label": "학원 블로그 보기"
+        },
+        {
+          "url": "branch/?id=bucheon",
+          "label": "부천지역본부 보기"
+        }
+      ]
     },
     {
       "name": "",

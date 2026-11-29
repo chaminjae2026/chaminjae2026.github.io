@@ -334,6 +334,8 @@
 }
 .branch-fact-list dt{color:#7A736C}
 .branch-fact-list dd{color:var(--ink);font-weight:500}
+.branch-fact-list dd a{color:var(--forest);text-decoration:underline;text-underline-offset:2px;word-break:break-all}
+.branch-fact-list dd a:hover{color:var(--forest-deep,var(--forest))}
 .branch-fact-card .branch-fact-photo{
   margin-top:18px;
   border-radius:10px;

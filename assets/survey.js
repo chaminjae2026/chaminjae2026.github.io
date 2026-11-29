@@ -319,7 +319,9 @@
     }
 
     /* 셀프 확인 모드 — 부담 없이 이름과 학년만. */
-    card.appendChild(el('p', 'sv-sec-intro', '이름과 학년만 적으시면 됩니다. 응답은 이 브라우저에서만 계산되고 협회로 전송되지 않습니다.'));
+    card.appendChild(el('p', 'sv-sec-intro', branchSends()
+      ? '이름과 학년만 적으시면 됩니다. 제출하시면 결과지가 협회와 지역본부에 함께 접수됩니다.'
+      : '이름과 학년만 적으시면 됩니다. 응답은 이 브라우저에서만 계산되고 협회로 전송되지 않습니다.'));
     var name = input('f-name', '예: 김○○');
     card.appendChild(fieldWrap('학생 이름', true, name, '실명을 밝히기 어려우시면 별명이나 ○○로 적으셔도 됩니다.'));
     var nameNotice = el('p', 'sv-name-notice');
@@ -644,13 +646,14 @@
       line: '관악지역 아이들의 하루를 떠올리며 편하게 답해 주세요. 대면 일정을 잡지 않고 온라인으로 편지형 결과지를 먼저 받아 보시는 가벼운 시작입니다. 실제 운영에서는 관악지역본부(쏘윌아이) 선생님이 이 결과지를 함께 읽습니다.'
     },
     /* 경기 부천 · JJ 정직학원 — 정식 지역본부.
-       본부장 개인 메일은 연결 전이라, 접수는 협회 공식 메일(chaminjae.office@gmail.com)로 받습니다. */
+       협회 공식 메일(FormSubmit 활성화 완료)을 기본 수신으로 두고,
+       본부장 메일(studyroom777@naver.com)은 _cc(참조)로 함께 받습니다. */
     bucheon: {
       key: 'bucheon',
       name: '부천지역본부',
       org: 'JJ 정직학원',
       head: '임유정',
-      email: '',
+      email: 'studyroom777@naver.com',
       page: 'branch/?id=bucheon',
       demo: false,
       line: '부천지역 아이들의 하루를 떠올리며 편하게 답해 주세요. 대면 일정을 잡지 않고 온라인으로 편지형 결과지를 먼저 받아 보시는 가벼운 시작입니다. 나눔 상담으로 이어지면 이 결과지를 부천지역본부(JJ 정직학원) 임유정 본부장님과 협회가 함께 읽습니다.'
@@ -693,6 +696,31 @@
   })();
   /* 시험 전송 표시 — 주소에 ?test=1 을 붙였을 때만 메일 제목 앞에 [테스트]를 답니다. */
   var TEST_TAG = /(?:^|[?&])test=1(?:&|$)/.test(location.search) ? '[테스트] ' : '';
+
+  /* ── 지역본부 본부장 메일 (FormSubmit _cc) ─────────────
+     FormSubmit은 협회 공식 메일(활성화 완료)로 먼저 보내고, 본부장 메일은 참조로 함께 보냅니다.
+     별도 활성화가 끝나지 않은 주소라도 협회 접수는 막히지 않습니다. */
+  var BRANCH_CC = (function () {
+    if (!BRANCH || BRANCH.demo !== false) return '';
+    var m = String(BRANCH.email || '').trim();
+    if (!m || m.toLowerCase() === OFFICE_MAIL.toLowerCase()) return '';
+    if (/@example\.(com|net|org)$/i.test(m)) return '';
+    return m;
+  })();
+
+  /* 결과지가 어디로 접수되는지 — 본부장 메일이 연결된 지역본부면 두 곳을 함께 적습니다. */
+  function mailRoute(html) {
+    var office = html ? '<b>' + OFFICE_MAIL + '</b>' : OFFICE_MAIL;
+    if (!BRANCH_CC) return html ? '<strong>협회 메일(' + office + ')</strong>' : '협회 메일(' + office + ')';
+    var cc = html ? '<b>' + BRANCH_CC + '</b>' : BRANCH_CC;
+    var name = BRANCH ? BRANCH.name : '지역본부';
+    return html
+      ? '<strong>협회 메일(' + office + ')</strong>과 <strong>' + name + ' 메일(' + cc + ')</strong>'
+      : '협회 메일(' + office + ')과 ' + name + ' 메일(' + cc + ')';
+  }
+
+  /* 지역본부 페이지에서 바로 작성한 설문도 본부장님께 접수되는지 */
+  function branchSends() { return !!BRANCH_CC; }
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function stampNow() {
@@ -817,28 +845,34 @@
     if (mode) {
       if (r) {
         mode.className = 'sv-mode is-booking';
-        mode.innerHTML = '<strong>예약 연동 모드</strong> — 제출하시면 편지 형식의 결과지가 예약 일시·연락처와 함께 협회 메일(' + OFFICE_MAIL + ')로 전송됩니다. ‘설문만 참여’를 고르시면 결과지를 먼저 받아 보시고, 예약 일시는 사무국에서 확인한 뒤 다시 맞춰 드립니다.';
+        mode.innerHTML = '<strong>예약 연동 모드</strong> — 제출하시면 편지 형식의 결과지가 예약 일시·연락처와 함께 ' + mailRoute(false) + '로 전송됩니다. ‘설문만 참여’를 고르시면 결과지를 먼저 받아 보시고, 예약 일시는 사무국에서 확인한 뒤 다시 맞춰 드립니다.';
       } else {
         mode.className = 'sv-mode is-self';
         mode.innerHTML = '<strong>셀프 확인 모드</strong> — 이 응답은 협회로 전송되지 않으며, 내 화면에서만 결과지 편지를 확인하실 수 있습니다. 마음이 열릴 때 이 결과지를 가지고 대면상담으로 이어가실 수 있습니다.';
       }
     }
 
-    /* 셀프 확인 모드에서는 협회로 보내는 정보가 없으므로 동의란을 감춥니다. */
+    /* 셀프 확인 모드에서는 협회로 보내는 정보가 없으므로 동의란을 감춥니다.
+       다만 본부장님 메일이 연결된 지역본부 페이지에서는 제출한 결과지가 접수되므로 동의를 받습니다. */
     var consentCard = $('.sv-consent-card');
-    if (consentCard) consentCard.hidden = !r;
+    if (consentCard) consentCard.hidden = !(r || branchSends());
     var consentBody = $('#sv-consent-body');
     if (consentBody && r) {
       consentBody.innerHTML = '수집 항목: 신청자 성함·연락처·구분, 예약한 상담 일시, 이 설문의 응답 내용.<br>' +
         '이용 목적: 나눔 상담 진행과 상담 기록 관리, 후속 안내.<br>' +
         '보유 기간: 상담 종료 후 1년(보호자 요청 시 즉시 파기).<br>' +
         '동의를 거부하실 수 있으나, 이 경우 상담 접수가 어렵습니다.';
+    } else if (consentBody && branchSends()) {
+      consentBody.innerHTML = '수집 항목: 학생 이름(가명 가능)·학년, 이 설문의 응답 내용.<br>' +
+        '이용 목적: 나눔 상담 준비와 상담 기록 관리, 후속 안내.<br>' +
+        '보유 기간: 상담 종료 후 1년(보호자 요청 시 즉시 파기).<br>' +
+        '동의를 거부하실 수 있으나, 이 경우 협회·지역본부 접수가 어렵습니다.';
     }
 
     var privacy = $('#sv-privacy');
     if (privacy) {
       privacy.innerHTML = r
-        ? '응답은 <strong>이 브라우저 안에서 계산됩니다.</strong> 제출하시면 결과지가 <strong>협회 메일(' + OFFICE_MAIL + ')</strong>로 한 번 전송되어 상담 준비에 쓰입니다. 별도 서버에 저장되지 않습니다.'
+        ? '응답은 <strong>이 브라우저 안에서 계산됩니다.</strong> 제출하시면 결과지가 ' + mailRoute(true) + '로 한 번 전송되어 상담 준비에 쓰입니다. 별도 서버에 저장되지 않습니다.'
         : '응답은 <strong>이 브라우저 안에서만 계산되고 어디에도 전송되지 않습니다.</strong> 결과지는 이 화면에서 확인·인쇄하실 수 있고, 상담을 신청하실 때 직접 협회로 전달하시면 됩니다.';
     }
 
@@ -847,7 +881,7 @@
     var note2 = $('#sv-submit-note');
     if (note2) {
       note2.textContent = r
-        ? '제출하시면 편지 형식의 결과지가 만들어지고, 신청 일시·개인정보와 함께 협회 메일로 전송됩니다.'
+        ? '제출하시면 편지 형식의 결과지가 만들어지고, 신청 일시·개인정보와 함께 ' + mailRoute(false) + '로 전송됩니다.'
         : '제출하시면 세 영역의 결과를 편지로 정리해 바로 보여 드립니다. 이 응답은 협회로 전송되지 않습니다.';
     }
 
@@ -865,19 +899,25 @@
             '과 함께 보는 지역 설문이고, 예시 화면이라 답하신 내용은 이 브라우저 안에서만 계산됩니다.'
           : '<strong>' + BRANCH.name + ' 온라인 결과지 · 가벼운 시작</strong> — ' +
             '대면 일정을 잡지 않아도 됩니다. 답을 고르시면 인지·정서·학습 세 영역을 편지로 정리해 바로 보여 드립니다. ' +
-            '답하신 내용은 이 브라우저 안에서만 계산되고, 나눔 상담을 신청하시면 협회 공식 메일로 접수되어 ' + headName + '과 협회가 함께 읽습니다.';
+            '답하신 내용은 이 브라우저 안에서 계산되고, ' + (branchSends()
+              ? '결과지 편지를 제출하시면 ' + mailRoute(false) + '로 함께 접수되어 ' + headName + '과 협회가 함께 읽습니다.'
+              : '나눔 상담을 신청하시면 협회 공식 메일(' + OFFICE_MAIL + ')로 접수되어 ' + headName + '과 협회가 함께 읽습니다.');
       }
       if (privacy) {
         privacy.innerHTML = demoBranchOn
           ? '예시 화면이라 <strong>아무 곳으로도 전송되지 않습니다.</strong> 실제 운영에서는 결과지가 ' +
             BRANCH.name + ' 원장님께 함께 접수되어, 원하실 때 이어지는 대면상담을 준비하는 데 쓰입니다.'
-          : '응답은 <strong>이 브라우저 안에서 계산됩니다.</strong> 나눔 상담을 신청하시면 결과지가 ' +
-            '<strong>협회 공식 메일(' + OFFICE_MAIL + ')</strong>로 접수되어 ' + BRANCH.name + '와 함께 검토합니다. 별도 서버에 저장되지 않습니다.';
+          : (branchSends()
+            ? '응답은 <strong>이 브라우저 안에서 계산됩니다.</strong> 결과지 편지를 제출하시면 ' +
+              mailRoute(true) + '로 한 번 접수되어 ' + BRANCH.name + '와 협회가 함께 검토합니다. 별도 서버에 저장되지 않습니다.'
+            : '응답은 <strong>이 브라우저 안에서 계산됩니다.</strong> 나눔 상담을 신청하시면 결과지가 <strong>협회 공식 메일(' + OFFICE_MAIL + ')</strong>로 접수되어 ' + BRANCH.name + '와 함께 검토합니다.');
       }
       if (note2) {
         note2.textContent = demoBranchOn
           ? '제출하시면 세 영역의 결과를 편지로 정리해 바로 보여 드립니다. 온라인으로 먼저 받아 보시는 가벼운 시작입니다. (예시 화면 · 실제 전송 없음)'
-          : '제출하시면 세 영역의 결과를 편지로 정리해 바로 보여 드립니다. 온라인으로 먼저 받아 보시는 가벼운 시작입니다.';
+          : '제출하시면 세 영역의 결과를 편지로 정리해 바로 보여 드립니다. ' + (branchSends()
+            ? '결과지는 ' + mailRoute(false) + '로 접수됩니다.'
+            : '온라인으로 먼저 받아 보시는 가벼운 시작입니다.');
       }
     }
   }
@@ -899,8 +939,9 @@
         text.innerHTML = '<b>' + title + '</b> ' + (isDemo
           ? '전용 온라인 결과지 화면입니다. 대면상담 없이도 온라인으로 편지형 결과지를 먼저 받아 보시는 가벼운 시작이고, 실제 운영에서는 결과지가 협회 메일과 함께 ' +
             mailWhere + '로 접수됩니다. 지금은 아무것도 전송되지 않습니다.'
-          : '온라인 결과지 화면입니다. 대면상담 없이도 온라인으로 편지형 결과지를 먼저 받아 보실 수 있고, 나눔 상담을 신청하시면 협회 공식 메일(<b>' + OFFICE_MAIL +
-            '</b>)로 접수되어 ' + (BRANCH.head ? BRANCH.head + ' 본부장님' : '지역본부') + '과 함께 검토합니다.');
+          : '온라인 결과지 화면입니다. 대면상담 없이도 온라인으로 편지형 결과지를 먼저 받아 보실 수 있고, ' + (branchSends()
+              ? '결과지 편지를 제출하시면 ' + mailRoute(true) + '로 접수되어 ' + (BRANCH.head ? BRANCH.head + ' 본부장님' : '지역본부') + '과 협회가 함께 검토합니다.'
+              : '나눔 상담을 신청하시면 협회 공식 메일(<b>' + OFFICE_MAIL + '</b>)로 접수되어 ' + (BRANCH.head ? BRANCH.head + ' 본부장님' : '지역본부') + '과 함께 검토합니다.'));
       }
       var link = $('#sv-branch-link');
       if (link) {
@@ -937,12 +978,13 @@
       if (!f.name) missing.push('학생 이름');
     }
     var consent = $('#sv-consent');
+    var needsConsent = booked || branchSends();
 
     var warn = $('#sv-warn');
     warn.hidden = true;
     var msgs = [];
     if (missing.length) msgs.push('확인이 필요한 항목: ' + missing.join(', ') + '.');
-    if (booked && !consent.checked) msgs.push('개인정보 수집·이용에 동의해 주세요.');
+    if (needsConsent && consent && !consent.checked) msgs.push('개인정보 수집·이용에 동의해 주세요.');
 
     var answered = 0, total = 0;
     level().areas.forEach(function (a) {
@@ -965,10 +1007,10 @@
           var firstRadio = $('input[type="radio"]', mBox);
           if (firstRadio) firstRadio.focus({ preventScroll: true });
         }
-      } else if (missing.length || (booked && !consent.checked)) {
+      } else if (missing.length || (needsConsent && consent && !consent.checked)) {
         var firstId = !booked && !f.name ? 'f-name' : !booked ? 'f-name' : null;
         if (firstId) { var n = $('#' + firstId); if (n) { n.focus(); n.scrollIntoView({ block: 'center' }); } }
-      } else if (booked && !consent.checked) {
+      } else if (needsConsent && consent && !consent.checked) {
         consent.focus();
         consent.scrollIntoView({ block: 'center' });
       }
@@ -990,9 +1032,9 @@
     res.hidden = false;
     renderReport(b);
     res.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    if (state.reservation && !(BRANCH && BRANCH.demo)) sendReport(b);
+    if ((state.reservation && !(BRANCH && BRANCH.demo)) || branchSends()) sendReport(b);
     else if (BRANCH) setMailStatus('self', (BRANCH.demo === false
-      ? '결과지는 이 화면에서만 보실 수 있습니다. 나눔 상담을 신청하시면 협회 공식 메일(' + OFFICE_MAIL + ')로 접수되어 ' +
+      ? '결과지는 이 화면에서만 확인하실 수 있습니다. 결과지를 가지고 협회(' + OFFICE_MAIL + ')로 보내 주시면 ' +
         BRANCH.name + (BRANCH.head ? ' ' + BRANCH.head + ' 본부장님' : '') + '과 함께 검토합니다.'
       : '예시 화면입니다. 이 결과지는 실제 운영에서 ' + BRANCH.name +
         (BRANCH.email ? ' 원장님 메일(예시 ' + BRANCH.email + ')' : ' 본부장님 메일(협약 시 연결)') +
@@ -1100,6 +1142,13 @@
     if (r && r.memo) fields['신청메모'] = r.memo;
     fields['접수시각'] = b.at;
     fields['접수경로'] = location.href;
+
+    /* 협회 공식 메일(활성화 완료)을 기본 수신으로 두고,
+       지역본부 본부장님 메일은 FormSubmit _cc(참조)로 함께 보냅니다. */
+    if (BRANCH_CC) {
+      fields['참조수신'] = (BRANCH ? BRANCH.name + ' ' : '') + BRANCH_CC;
+      fields._cc = BRANCH_CC;
+    }
     return fields;
   }
 
@@ -1120,10 +1169,10 @@
   function sendReport(b) {
     var payload = buildPayload(b);
     state.payload = payload;
-    setMailStatus('sending', '협회 메일(' + OFFICE_MAIL + ')로 결과지 편지를 보내고 있습니다…');
+    setMailStatus('sending', '결과지 편지를 ' + mailRoute(false) + '로 보내고 있습니다…');
     postToBackend(payload).then(function () {
       var ref = b.ref;
-      setMailStatus('sent', '협회 메일(' + OFFICE_MAIL + ')로 결과지 편지가 전송되었습니다. ' + stampNow() + ' 전송 · 접수번호 ' + esc(ref));
+      setMailStatus('sent', '결과지 편지가 ' + mailRoute(false) + '로 전송되었습니다. ' + stampNow() + ' 전송 · 접수번호 ' + esc(ref));
       try { sessionStorage.removeItem(RESERVATION_KEY); } catch (e) { /* 무시 */ }
     }, function (err) {
       var reason = err && err.message === 'endpoint-not-configured'
@@ -1556,7 +1605,7 @@
           ? ('예약하신 <strong>' + esc(whenText) + '</strong>' +
              (method === METHOD_MAIL_ONLY ? '은 사무국에서 확인한 뒤 편하게 다시 맞춰 드리겠습니다.' : '에 뵙겠습니다.'))
           : '') +
-        ' 결과지는 협회 메일(' + OFFICE_MAIL + ')로도 전해 드리니, 담당 선생님이 상담 전에 미리 읽어 두겠습니다.</p>' +
+        ' 결과지는 ' + mailRoute(false) + '로도 전해 드리니, 담당 선생님이 상담 전에 미리 읽어 두겠습니다.</p>' +
         '<a class="lc-btn lc-btn--ghost" href="index.html#sos">대면상담 안내 · 일정 다시 보기</a>';
     } else {
       html += '<a class="lc-btn" href="index.html#sos">이 결과지 가지고 대면상담 예약하기 <span aria-hidden="true">→</span></a>' +

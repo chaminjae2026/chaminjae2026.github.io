@@ -257,7 +257,11 @@
     grid.innerHTML = '';
     partners.forEach(function (item) {
       var name = (item.name || '').trim();
-      var url = (item.url || '').trim();
+      var links = (Array.isArray(item.links) ? item.links : []).filter(function (l) {
+        return l && (l.url || '').trim();
+      });
+      /* 링크가 둘 이상이면 카드 전체를 링크로 묶지 않고, 카드 안에 링크를 나란히 둘니다. */
+      var url = links.length ? '' : (item.url || '').trim();
       var card = document.createElement(url ? 'a' : 'article');
       card.className = 'partner-card reveal' + (name ? '' : ' is-placeholder');
       if (url) {
@@ -287,7 +291,20 @@
       if (item.description) body.appendChild(make('p', 'partner-desc', item.description));
       if (item.region) body.appendChild(make('p', 'partner-region', item.region));
 
-      if (url) {
+      if (links.length) {
+        var box = make('span', 'partner-links');
+        links.forEach(function (l) {
+          var a = document.createElement('a');
+          a.className = 'partner-link';
+          a.href = l.url.trim();
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.textContent = (l.label || item.linkLabel || '활동 보러 가기') + ' ';
+          a.insertAdjacentHTML('beforeend', ICONS.arrow);
+          box.appendChild(a);
+        });
+        body.appendChild(box);
+      } else if (url) {
         var link = make('span', 'partner-link');
         link.textContent = (item.linkLabel || '활동 보러 가기') + ' ';
         link.insertAdjacentHTML('beforeend', ICONS.arrow);
