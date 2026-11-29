@@ -846,6 +846,97 @@
 }
 .branch-brand-guard b{color:var(--forest-deep);font-weight:700}
 
+/* ── 심플한 시작 띠 ────────────────────────────────────
+   2026-11-29 · “처음부터 모든 수업을 열지 않아도 됩니다”
+   ① 온라인 설문·편지형 결과지 + ② 지역 참스승 미담 추천부터 가볍게 */
+.branch-simple{
+  padding:clamp(40px,5vw,64px) 0 clamp(38px,4.6vw,58px);
+  background:linear-gradient(180deg,#FFFFFF 0%,var(--cream-3,#FBF6ED) 100%);
+  border-bottom:1px solid var(--hairline-soft,rgba(70,54,42,.085));
+}
+.branch-simple-intro{display:grid;gap:11px;max-width:54em}
+.branch-simple-tag{
+  justify-self:start;
+  display:inline-flex;
+  align-items:center;
+  padding:4px 12px;
+  border-radius:999px;
+  background:rgba(78,107,94,.1);
+  color:var(--forest-deep,#3B5249);
+  font-size:.7rem;
+  font-weight:700;
+  letter-spacing:.06em;
+}
+.branch-simple-title{
+  font-family:var(--serif);
+  font-size:clamp(1.35rem,2.5vw,1.9rem);
+  font-weight:500;
+  line-height:1.45;
+  letter-spacing:-.02em;
+  color:var(--ink);
+  word-break:keep-all;
+}
+.branch-simple-lead{
+  font-size:.93rem;
+  line-height:1.95;
+  color:var(--muted);
+  word-break:keep-all;
+}
+.branch-simple-lead b{color:var(--navy,#162B4D);font-weight:700}
+.branch-simple-steps{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;
+  margin-top:clamp(20px,2.6vw,30px);
+}
+.branch-simple-step{
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  padding:24px 22px;
+  background:#FFFFFF;
+  border:1px solid var(--line);
+  border-radius:14px;
+}
+.branch-simple-step .step-kicker{
+  font-size:.7rem;
+  font-weight:700;
+  letter-spacing:.1em;
+  color:var(--terra-ink,#8A6531);
+}
+.branch-simple-step h3{
+  font-family:var(--serif);
+  font-size:1.06rem;
+  font-weight:600;
+  line-height:1.5;
+  color:var(--ink);
+}
+.branch-simple-step p{font-size:.86rem;line-height:1.88;color:var(--muted);word-break:keep-all}
+.branch-simple-step .btn{margin-top:auto;align-self:flex-start}
+.branch-simple-auto{
+  margin-top:18px;
+  padding:16px 18px;
+  border-radius:12px;
+  background:#F6F7F4;
+  border:1px solid var(--hairline,#E5E8EC);
+  border-left:3px solid var(--forest,#4E6B5E);
+  font-size:.855rem;
+  line-height:1.9;
+  color:var(--muted);
+  word-break:keep-all;
+}
+.branch-simple-auto b{color:var(--forest-deep,#3B5249);font-weight:700}
+@media (max-width:760px){
+  .branch-simple-steps{grid-template-columns:minmax(0,1fr)}
+  .branch-simple-step .btn{align-self:stretch;justify-content:center}
+}
+
+/* “대면상담은 원하실 때 선택” — 흐름 아래 한 줄 */
+.branch-quiet-note--choice{
+  background:#FFFFFF;
+  border-left-color:rgba(78,107,94,.55);
+}
+
 /* 협약 후 실운영으로 바뀌면 예시용 안내는 감춥니다. */
 .is-live .demo-only{display:none}
 

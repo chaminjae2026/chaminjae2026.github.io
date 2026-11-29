@@ -368,7 +368,9 @@
     wrap.appendChild(lab);
     wrap.appendChild(el('p', 'sv-method-hint', mode === 'booking'
       ? '예약하신 일시로 직접 만나기를 바라시면 ‘대면상담’ 그대로 두시고, 지금은 결과지부터 받아 보시려면 ‘설문만 참여’를 골라 주세요.'
-      : '지금은 결과지만 받아 보시고 싶으시면 ‘설문만 참여’를, 바로 만나 이야기하고 싶으시면 ‘대면상담’을 골라 주세요. (선택)'));
+      : BRANCH
+        ? '온라인으로 편지형 결과지를 먼저 받아 보시는 가벼운 시작입니다. 대면상담은 원하는 기관이나 본부와 연계할 때 선택하시면 됩니다. (선택)'
+        : '지금은 결과지만 받아 보시고 싶으시면 ‘설문만 참여’를, 바로 만나 이야기하고 싶으시면 ‘대면상담’을 골라 주세요. (선택)'));
 
     var box = el('div', 'sv-method');
     box.id = 'f-method';
@@ -384,9 +386,13 @@
       row.appendChild(el('span', 'sv-method-mark'));
       var body = el('span', 'sv-method-body');
       body.appendChild(el('strong', 'sv-method-title', opt.title));
-      body.appendChild(el('span', 'sv-method-desc', opt.desc));
+      /* 지역본부 화면에서는 대면상담을 ‘연계 시 선택’으로 낮추고, 온라인 결과지를 기본으로 둡니다. */
+      var desc = (BRANCH && opt.value === '대면상담')
+        ? '원하는 기관이나 지역본부와 연계해 직접 만나 이야기 나눕니다. (선택)'
+        : opt.desc;
+      body.appendChild(el('span', 'sv-method-desc', desc));
       row.appendChild(body);
-      input.checked = (opt.value === (state.method || store().fields.method || ''));
+      input.checked = (opt.value === (state.method || store().fields.method || (BRANCH ? '설문만 참여 · 결과지 받아보기' : '')));
       row.classList.toggle('is-on', input.checked);
       input.addEventListener('change', function () {
         state.method = opt.value;
@@ -633,7 +639,7 @@
       email: 'soowill.gwanak@example.com',
       page: 'gwanak/',
       demo: true,
-      line: '관악지역 아이들의 하루를 떠올리며 편하게 답해 주세요. 실제 운영에서는 관악지역본부(쏘윌아이) 선생님이 이 결과지를 함께 읽습니다.'
+      line: '관악지역 아이들의 하루를 떠올리며 편하게 답해 주세요. 대면 일정을 잡지 않고 온라인으로 편지형 결과지를 먼저 받아 보시는 가벼운 시작입니다. 실제 운영에서는 관악지역본부(쏘윌아이) 선생님이 이 결과지를 함께 읽습니다.'
     }
   };
 
@@ -656,7 +662,8 @@
       page: 'branch/?id=' + encodeURIComponent(key || ''),
       demo: true,
       hq: hq,
-      line: label + ' 아이들의 하루를 떠올리며 편하게 답해 주세요. 실제 운영에서는 ' +
+      line: label + ' 아이들의 하루를 떠올리며 편하게 답해 주세요. 대면 일정을 잡지 않고 온라인으로 ' +
+        '편지형 결과지를 먼저 받아 보시는 가벼운 시작입니다. 실제 운영에서는 ' +
         (b ? label + ' 지역본부 선생님이' : '지역본부 담당 선생님이') +
         ' 이 결과지를 함께 읽습니다.'
     };
@@ -834,16 +841,17 @@
     if (BRANCH && !r) {
       if (mode) {
         mode.className = 'sv-mode is-self';
-        mode.innerHTML = '<strong>' + BRANCH.name + ' 예시 화면</strong> — ' +
+        mode.innerHTML = '<strong>' + BRANCH.name + ' 온라인 결과지 · 가벼운 시작</strong> — ' +
+          '대면 일정을 잡지 않아도 됩니다. 답을 고르시면 인지·정서·학습 세 영역을 편지로 정리해 바로 보여 드립니다. ' +
           (BRANCH.org ? BRANCH.org + ' 원장님' : '지역본부 선생님') +
-          '과 함께 보는 지역 설문입니다. 답하신 내용은 이 브라우저 안에서만 계산됩니다.';
+          '과 함께 보는 지역 설문이고, 예시 화면이라 답하신 내용은 이 브라우저 안에서만 계산됩니다.';
       }
       if (privacy) {
         privacy.innerHTML = '예시 화면이라 <strong>아무 곳으로도 전송되지 않습니다.</strong> 실제 운영에서는 결과지가 ' +
-          BRANCH.name + ' 원장님께 함께 접수됩니다.';
+          BRANCH.name + ' 원장님께 함께 접수되어, 원하실 때 이어지는 대면상담을 준비하는 데 쓰입니다.';
       }
       if (note2) {
-        note2.textContent = '제출하시면 세 영역의 결과를 편지로 정리해 바로 보여 드립니다. (예시 화면 · 실제 전송 없음)';
+        note2.textContent = '제출하시면 세 영역의 결과를 편지로 정리해 바로 보여 드립니다. 온라인으로 먼저 받아 보시는 가벼운 시작입니다. (예시 화면 · 실제 전송 없음)';
       }
     }
   }
@@ -859,7 +867,7 @@
     if (bar) {
       var text = $('#sv-branch-text');
       if (text) {
-        text.innerHTML = '<b>' + title + '</b> 전용 예시 화면입니다. 실제 운영에서는 결과지가 협회 메일과 함께 ' +
+        text.innerHTML = '<b>' + title + '</b> 전용 온라인 결과지 화면입니다. 대면상담 없이도 온라인으로 편지형 결과지를 먼저 받아 보시는 가벼운 시작이고, 실제 운영에서는 결과지가 협회 메일과 함께 ' +
           mailWhere + '로 접수됩니다. 지금은 아무것도 전송되지 않습니다.';
       }
       var link = $('#sv-branch-link');

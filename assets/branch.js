@@ -175,9 +175,10 @@
       b.label + '의 아이와 가정을,<br>가장 가까운 자리에서<br><span class="accent">함께 걷습니다.</span>');
 
     text(find('#bp-lead'),
-      names(b) + '는 참인재미래교육협회의 4대 프로그램과 평생동행, 나눔 상담을 ' + b.label +
-      '의 아이들에게 그대로 옮겨 놓는 지역 거점입니다. 협약을 맺으면 이 화면처럼 지역본부 전용 페이지와 ' +
-      '지역에 맞춘 상담·설문 창구를 함께 갖게 됩니다.');
+      names(b) + '는 참인재미래교육협회의 프로그램과 평생동행, 나눔 상담을 ' + b.label +
+      '의 아이들에게 그대로 옮겨 놓는 지역 거점입니다. 처음에는 온라인 설문으로 편지형 결과지를 받아 보시는 ' +
+      '가벼운 시작부터 — 대면상담은 원하실 때 지역 기관과 본부를 함께 잇습니다. 협약을 맺으면 이 화면처럼 ' +
+      '지역본부 전용 페이지와 온라인 결과지 창구를 함께 갖게 됩니다.');
 
     /* 대문 아래 네 칸 */
     text(find('#bp-fact-place'), r.place + ' ' + b.label);
@@ -201,11 +202,17 @@
     text(find('#bp-local-4'), b.label + ' 지역의 나눔 상담과 후원 연계로, 형편이 어려운 아이도 같은 프로그램에 설 수 있게 합니다.');
     text(find('#bp-local-5'), b.label + ' 학생마다 별칭 코드를 하나씩 두고, 그 기록을 지역본부에서 이어서 봅니다.');
 
-    /* 상담 · 설문 미리보기 */
+    /* 온라인 결과지 · 주간 기록 미리보기 — 대문·심플한 시작 띠의 버튼도 같은 주소로 */
     var survey = find('#bp-survey-link');
     if (survey) survey.href = '../survey.html?branch=demo&region=' + id;
     var weekly = find('#bp-weekly-link');
     if (weekly) weekly.href = '../weekly.html?branch=demo&region=' + id + '&week=1';
+    var heroSurvey = find('#bp-hero-survey');
+    if (heroSurvey) heroSurvey.href = '../survey.html?branch=demo&region=' + id;
+    var simpleSurvey = find('#bp-simple-survey');
+    if (simpleSurvey) simpleSurvey.href = '../survey.html?branch=demo&region=' + id;
+    var navSurvey = find('#bp-nav-survey');
+    if (navSurvey) navSurvey.href = '../survey.html?branch=demo&region=' + id;
     text(find('#bp-mail-title'), head === '협약 시 등록' ? '본부장 (협약 시 등록)' : head + ' 본부장');
     text(find('#bp-mail-address'), live ? email : '전용 이메일 (협약 시 연결)');
     text(find('#bp-weekly-owner'), live ? email : '전용 이메일 (협약 시 연결)');
