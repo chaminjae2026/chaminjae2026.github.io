@@ -178,9 +178,77 @@
   .region-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
+/* ── 상단 「전국 지역본부」 바로가기 띠 (2026-11-29) ────────
+   머리글 바로 아래에서 모바일을 포함해 누구에게나 바로 보입니다. */
+.region-shortcut{
+  display:block;
+  position:relative;
+  z-index:3;
+  background:linear-gradient(100deg,#F7F0E2 0%,#F4EAD6 58%,#F2E4C9 100%);
+  border-bottom:1px solid rgba(59,82,73,.14);
+  color:#4A443C;
+  text-decoration:none;
+  transition:background .3s var(--ease,ease);
+}
+.region-shortcut:hover,
+.region-shortcut:focus-visible{
+  background:linear-gradient(100deg,#F3E9D6 0%,#EFE1C6 60%,#ECDAB8 100%);
+}
+.region-shortcut-inner{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  min-height:44px;
+  padding:6px 0;
+  font-size:.83rem;
+}
+.region-shortcut-tag{
+  flex:none;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 11px;
+  border-radius:999px;
+  background:var(--forest,#4E6B5E);
+  color:#FBF8F2;
+  font-size:.72rem;
+  font-weight:700;
+  letter-spacing:.02em;
+  white-space:nowrap;
+}
+.region-shortcut-tag svg{width:13px;height:13px;flex:none}
+.region-shortcut-text{
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:#4A443C;
+}
+.region-shortcut-text b{color:var(--forest-deep,#3B5249);font-weight:700}
+.region-shortcut-text--short{display:none}
+.region-shortcut-go{
+  flex:none;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  color:var(--forest-deep,#3B5249);
+  font-size:.77rem;
+  font-weight:700;
+  white-space:nowrap;
+}
+.region-shortcut-go svg{width:13px;height:13px;transition:transform .3s var(--ease,ease)}
+.region-shortcut:hover .region-shortcut-go svg{transform:translateX(3px)}
+@media (max-width:720px){
+  .region-shortcut-inner{min-height:42px;gap:8px;font-size:.8rem}
+  .region-shortcut-text{display:none}
+  .region-shortcut-text--short{display:block;flex:1}
+  .region-shortcut-go-label{display:none}
+}
+
 /* ── 인쇄 ─────────────────────────────────────────────── */
 @media print{
-  .region-tabs,.region-guard{display:none}
+  .region-shortcut,.region-tabs,.region-guard{display:none}
   .region-panel[hidden]{display:block}
   .region-chip{border-color:#D8D2C8}
 }
