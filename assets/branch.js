@@ -54,7 +54,7 @@
     gangseo:     { label: '강서구',   region: 'seoul' },
     gwanak:      { label: '관악구',   region: 'seoul',
                    org: '쏘윌아이', email: 'soowill.gwanak@example.com',
-                   page: '../gwanak/', note: '제1호 협력기관 · 쏘윌아이 예시 페이지' },
+                   page: '../gwanak/', note: '제2호 협력기관 · 쏘윌아이 예시 페이지' },
     gwangjin:    { label: '광진구',   region: 'seoul' },
     guro:        { label: '구로구',   region: 'seoul' },
     geumcheon:   { label: '금천구',   region: 'seoul' },
@@ -85,7 +85,7 @@
                    org: 'JJ정직수학보습학원', head: '임유정',
                    email: 'studyroom777@naver.com',
                    blog: 'https://blog.naver.com/studyroom777',
-                   note: '경기 부천 · 제2호 협력기관 JJ정직수학보습학원(임유정 본부장)과 함께 여는 지역본부입니다. 나눔 상담 신청과 온라인 결과지는 본부장님 메일(studyroom777@naver.com)과 협회 공식 메일로 함께 접수됩니다.' },
+                   note: '경기 부천 · 제3호 협력기관 JJ정직수학보습학원(임유정 본부장)과 함께 여는 지역본부입니다. 나눔 상담 신청과 온라인 결과지는 본부장님 메일(studyroom777@naver.com)과 협회 공식 메일로 함께 접수됩니다.' },
     anyang:      { label: '안양',      region: 'gyeonggi' },
     hwaseong:    { label: '화성·동탄', region: 'gyeonggi' },
     namyangju:   { label: '남양주',    region: 'gyeonggi' },
@@ -125,6 +125,15 @@
   function isLive(b) {
     return !!(b && b.org && b.head);
   }
+  /* 받침에 따라 조사를 고릅니다 (예: …학원'이' / …아이'가') */
+  function withJosa(word, withBatchim, withoutBatchim) {
+    var w = String(word || '').trim();
+    var last = w.slice(-1);
+    var code = last.charCodeAt(0);
+    var has = (code >= 0xAC00 && code <= 0xD7A3) ? ((code - 0xAC00) % 28) !== 0 : true;
+    return w + (has ? withBatchim : withoutBatchim);
+  }
+
   function mailOf(b) {
     return (b && b.email) || OFFICE_MAIL;
   }
@@ -188,10 +197,9 @@
       b.label + '의 아이와 가정을,<br>가장 가까운 자리에서<br><span class="accent">함께 걷습니다.</span>');
 
     text(find('#bp-lead'), live
-      ? names(b) + '는 참인재미래교육협회와 ' + org + '이 함께 ' + b.label +
-        '의 아이와 가정을 만나는 자리입니다. ' + org + '의 현장 경험 위에 ' +
-        '평생동행과 나눔 상담, 온라인 편지형 결과지를 그대로 얹었습니다. 처음에는 온라인 설문으로 ' +
-        '편지형 결과지를 받아 보시는 가벼운 시작부터 — 대면상담은 원하실 때 본부장과 협회가 함께 잇습니다.'
+      ? '참인재미래교육협회와 ' + withJosa(org, '이', '가') + ' 함께 ' + b.label +
+        '의 아이와 가정을 만나는 자리입니다. 아이의 마음과 정서·학습 흐름을 온라인 설문으로 편하게 ' +
+        '살펴보고, 따뜻한 편지형 결과지를 받아 보세요. 필요하시면 본부장과 협회가 함께 대면상담으로 이어 드립니다.'
       : names(b) + '는 참인재미래교육협회의 프로그램과 평생동행, 나눔 상담을 ' + b.label +
         '의 아이들에게 그대로 옮겨 놓는 지역 거점입니다. 처음에는 온라인 설문으로 편지형 결과지를 받아 보시는 ' +
         '가벼운 시작부터 — 대면상담은 원하실 때 지역 기관과 본부를 함께 잇습니다. 협약을 맺으면 이 화면처럼 ' +
@@ -219,6 +227,15 @@
     if (openNav) openNav.hidden = live;
     var openTopNav = find('#bp-top-nav-start');
     if (openTopNav) openTopNav.hidden = live;
+
+    /* 정식 지역본부에서는 내부 운영 안내(가볍게 시작 · 심플한 시작)와
+       대문·머리글의 중복 설문 버튼을 감춥니다. (CSS .is-live 와 함께 동작) */
+    ['#bp-top-nav-simple', '#bp-hero-simple', '#simple', '#bp-nav-survey'].forEach(function (sel) {
+      var n = find(sel);
+      if (n) n.hidden = live;
+    });
+    var footConsult = find('#bp-nav-consult');
+    if (footConsult) footConsult.textContent = live ? '나눔 상담' : '나눔 상담 미리보기';
 
     /* JJ정직수학보습학원 네이버 블로그 — 링크가 있는 지역본부에서만 한 줄을 엽니다. */
     var blogRow = find('#bp-card-blog-row');

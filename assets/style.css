@@ -3956,8 +3956,11 @@ a.contact-item:hover{background:rgba(255,255,255,.5)}
 .org-group-body{display:flex;flex:1;flex-direction:column;gap:9px}
 .org-group-body--grid{
   display:grid;
-  grid-template-columns:1fr 1fr;
+  grid-template-columns:repeat(3,minmax(0,1fr));
   gap:12px;
+}
+@media (max-width:980px){
+  .org-group-body--grid{grid-template-columns:1fr 1fr}
 }
 .org-card--pending{
   display:flex;

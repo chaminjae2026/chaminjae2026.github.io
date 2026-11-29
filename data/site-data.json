@@ -243,9 +243,9 @@
               {
                 "role": "부천본부장",
                 "name": "임유정",
-                "desc": "경기 부천권 지역 사업 총괄 · 제2호 협력기관 JJ정직수학보습학원",
-                "photo": "assets/org-head-bucheon-lim.jpg",
-                "photoWebp": "assets/org-head-bucheon-lim.webp"
+                "desc": "경기 부천권 지역 사업 총괄 · 제3호 협력기관 JJ정직수학보습학원",
+                "photo": "assets/org-head-bucheon-lim.jpg?v=20261129b",
+                "photoWebp": "assets/org-head-bucheon-lim.webp?v=20261129b"
               }
             ],
             "pending": "권역 본부 순차 개설"
@@ -275,24 +275,25 @@
         "note": "지역별 협업기관이 계속 추가됩니다",
         "members": [
           {
-            "role": "서울 중랑구 · 공인 협력 교육기관",
+            "role": "서울 중랑구 · 제1호 협력기관",
             "name": "CLS에듀케이션학원",
             "desc": "초·중·고 학습 관리와 진로 멘토링을 함께하는 협력 기관",
             "href": "#partners",
             "linkLabel": "협력 기관 소개 보기"
           },
           {
-            "role": "경기 부천 · 제2호 협력기관",
+            "role": "서울 관악구 · 제2호 협력기관",
+            "name": "쏘윌아이",
+            "desc": "관악구 아이의 배움과 마음을 곁에서 지켜 온 협력 기관",
+            "href": "gwanak/",
+            "linkLabel": "관악지역본부 보기"
+          },
+          {
+            "role": "경기 부천 · 제3호 협력기관",
             "name": "JJ정직수학보습학원",
             "desc": "정직하게 가르치고, 끝까지 책임지는 초·중·고 수학·영어 전문 학원",
             "href": "branch/?id=bucheon",
             "linkLabel": "부천지역본부 보기"
-          },
-          {
-            "role": "추가 예정",
-            "name": "지역 협업기관",
-            "desc": "지역 학원·기관과의 협약이 이어집니다",
-            "pending": true
           }
         ]
       }
@@ -1172,17 +1173,26 @@
       "name": "CLS에듀케이션학원",
       "logo": "",
       "category": "학원 · 교육 기관",
-      "region": "서울 중랑구 신내동 · 공인 협력 교육기관",
-      "description": "초·중·고 맞춤형 학습 관리와 내신·진로 멘토링을 함께하는 참인재미래교육협회 공인 협력 기관입니다.",
+      "region": "서울 중랑구 신내동 · 제1호 협력기관",
+      "description": "초·중·고 맞춤형 학습 관리와 내신·진로 멘토링을 함께하는 참인재미래교육협회 제1호 협력 기관입니다.",
       "url": "https://blog.naver.com/clsjn",
       "linkLabel": "학원 블로그 보기"
+    },
+    {
+      "name": "쏘윌아이",
+      "logo": "",
+      "category": "지역 협력 기관",
+      "region": "서울 관악구 · 제2호 협력기관",
+      "description": "관악구에서 아이의 배움과 마음을 곁에서 지켜 온 기관입니다. 제2호 협력기관으로 관악지역본부 페이지를 함께 열었습니다.",
+      "url": "gwanak/",
+      "linkLabel": "관악지역본부 페이지 보기"
     },
     {
       "name": "JJ정직수학보습학원",
       "logo": "assets/partner-jj-badge.jpg?v=20261129a",
       "category": "학원 · 교육 기관",
-      "region": "경기 부천 · 제2호 협력기관 · 부천지역본부",
-      "description": "‘정직하게 가르치고, 끝까지 책임지는’ 초·중·고 수학·영어 전문 학원입니다. 제2호 협력기관으로 부천지역본부(임유정 본부장)와 함께 아이와 가정을 가장 가까운 자리에서 만납니다.",
+      "region": "경기 부천 · 제3호 협력기관 · 부천지역본부",
+      "description": "‘정직하게 가르치고, 끝까지 책임지는’ 초·중·고 수학·영어 전문 학원입니다. 제3호 협력기관으로 부천지역본부(임유정 본부장)와 함께 아이와 가정을 가장 가까운 자리에서 만납니다.",
       "url": "https://blog.naver.com/studyroom777",
       "linkLabel": "학원 블로그 보기",
       "links": [
@@ -1195,14 +1205,6 @@
           "label": "부천지역본부 보기"
         }
       ]
-    },
-    {
-      "name": "",
-      "logo": "",
-      "category": "학교 · 지역 기관",
-      "region": "",
-      "description": "블로그/활동 연동 지원",
-      "url": ""
     }
   ]
 }
