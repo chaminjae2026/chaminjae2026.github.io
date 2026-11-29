@@ -332,6 +332,7 @@
   font-size:.83rem;
   line-height:1.65;
 }
+.branch-fact-list div[hidden]{display:none}   /* 블로그 줄처럼 비어 있는 줄은 감춥니다 */
 .branch-fact-list dt{color:#7A736C}
 .branch-fact-list dd{color:var(--ink);font-weight:500}
 .branch-fact-list dd a{color:var(--forest);text-decoration:underline;text-underline-offset:2px;word-break:break-all}
