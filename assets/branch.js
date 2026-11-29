@@ -58,7 +58,12 @@
     gwangjin:    { label: '광진구',   region: 'seoul' },
     guro:        { label: '구로구',   region: 'seoul' },
     geumcheon:   { label: '금천구',   region: 'seoul' },
-    nowon:       { label: '노원구',   region: 'seoul' },
+    nowon:       { label: '노원구',   region: 'seoul',
+                   name: '노원지역본부',
+                   org: '참인재미래교육협회 노원지역본부', head: '김건희',
+                   email: 'na700101@naver.com',
+                   place: '서울 노원구 (온라인 · 사전 예약제 운영)',
+                   note: '서울 노원 · 참인재미래교육협회 노원지역본부(김건희 본부장)가 온라인 설문과 사전 예약제 상담으로 노원의 아이와 가정을 만납니다. 별도 교육기관 없이 협회가 직접 여는 거점이며, 나눔 상담 신청과 온라인 결과지는 본부장님 메일(na700101@naver.com)과 협회 공식 메일로 함께 접수됩니다.' },
     dobong:      { label: '도봉구',   region: 'seoul' },
     dongdaemun:  { label: '동대문구', region: 'seoul' },
     dongjak:     { label: '동작구',   region: 'seoul' },
@@ -147,9 +152,9 @@
       key: key,
       label: b.label,
       region: b.region,
-      place: (r.place || '') + ' ' + b.label,
+      place: b.place || ((r.place || '') + ' ' + b.label),
       hq: r.hq || '',
-      name: b.label + ' 지역본부',
+      name: b.name || (b.label + ' 지역본부'),
       org: b.org || '',
       head: b.head || '',
       email: mailOf(b),
@@ -167,7 +172,8 @@
   function paint(id, b) {
     var r = REGIONS[b.region] || REGIONS.seoul;
     var live = isLive(b);
-    var name = b.label + ' 지역본부';
+    var name = b.name || (b.label + ' 지역본부');
+    var place = b.place || ((r.place || '') + ' ' + b.label);
     var org = b.org || '협약 시 등록';
     var head = b.head || '협약 시 등록';
     var email = b.email || '본부장 이메일 연결 예정 (현재 협회 공식 메일 연계)';
@@ -184,20 +190,28 @@
     }
 
     /* 예시 띠 / 머리글 */
+    /* 기관명이 협회 이름 그대로인 지역본부(협회 직영 거점)는 문장을 겹치지 않게 씁니다. */
+    var assocOwned = /^참인재미래교육협회/.test(org);
     text(find('#bp-bar-tag'), live ? '지역본부' : '예시 미리보기');
     html(find('#bp-bar-text'),
       live
-        ? '<b>' + name + '</b> — ' + org + '과 함께 ' + b.label + '의 아이와 가정을 만납니다.'
+        ? (assocOwned
+            ? '<b>' + name + '</b> — 참인재미래교육협회가 직접 여는 ' + b.label + '의 지역 거점입니다.'
+            : '<b>' + name + '</b> — ' + withJosa(org, '과', '가') + ' 함께 ' + b.label + '의 아이와 가정을 만납니다.')
         : '<b>참인재미래교육협회 × ' + b.label + ' 지역본부</b> — 협약을 앞두고 미리 보여 드리는 예시 페이지입니다. 실제 운영 화면이 아닙니다.');
     text(find('#bp-brand-name'), name);
-    text(find('#bp-brand-en'), '참인재미래교육협회 × ' + org);
+    text(find('#bp-brand-en'), assocOwned
+      ? '참인재미래교육협회가 직접 여는 ' + b.label + ' 지역 거점'
+      : '참인재미래교육협회 × ' + org);
     text(find('#bp-eyebrow'), (live ? '' : '예시 미리보기 · ') + r.hq);
 
     html(find('#bp-title'),
       b.label + '의 아이와 가정을,<br>가장 가까운 자리에서<br><span class="accent">함께 걷습니다.</span>');
 
     text(find('#bp-lead'), live
-      ? '참인재미래교육협회와 ' + withJosa(org, '이', '가') + ' 함께 ' + b.label +
+      ? (assocOwned
+          ? withJosa(org, '과', '와') + ' 함께 '
+          : '참인재미래교육협회와 ' + withJosa(org, '이', '가') + ' 함께 ') + b.label +
         '의 아이와 가정을 만나는 자리입니다. 아이의 마음과 정서·학습 흐름을 온라인 설문으로 편하게 ' +
         '살펴보고, 따뜻한 편지형 결과지를 받아 보세요. 필요하시면 본부장과 협회가 함께 대면상담으로 이어 드립니다.'
       : names(b) + '는 참인재미래교육협회의 프로그램과 평생동행, 나눔 상담을 ' + b.label +
@@ -206,15 +220,24 @@
         '지역본부 전용 페이지와 온라인 결과지 창구를 함께 갖게 됩니다.');
 
     /* 대문 아래 네 칸 */
-    text(find('#bp-fact-place'), r.place + ' ' + b.label);
+    text(find('#bp-fact-place'), place);
     text(find('#bp-fact-hq'), r.hq);
     text(find('#bp-fact-org'), org);
     text(find('#bp-fact-state'), live ? '운영 중' : '예시 미리보기');
 
     /* 지역본부 한눈에 */
     text(find('#bp-card-hq'), r.hq);
-    text(find('#bp-card-place'), r.place + ' ' + b.label);
+    text(find('#bp-card-place'), place);
     text(find('#bp-card-org'), org);
+    /* 협회 이름 그대로인 직영 거점은 ‘협력 기관’ 대신 ‘기관 · 거점’으로 표기합니다. */
+    var factOrg = find('#bp-fact-org');
+    if (factOrg && factOrg.previousElementSibling) {
+      factOrg.previousElementSibling.textContent = assocOwned ? '기관 · 거점' : '협력 기관';
+    }
+    var cardOrg = find('#bp-card-org');
+    if (cardOrg && cardOrg.previousElementSibling) {
+      cardOrg.previousElementSibling.textContent = assocOwned ? '기관 · 거점' : '협력 기관명';
+    }
     text(find('#bp-card-head'), head);
     text(find('#bp-card-email'), email);
     text(find('#bp-card-state'), live ? '운영 중' : '협약 전 · 예시 화면');
@@ -332,7 +355,7 @@
   }
 
   function names(b) {
-    return b.label + ' 지역본부';
+    return b.name || (b.label + ' 지역본부');
   }
 
   function showMissing(id) {
