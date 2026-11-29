@@ -1265,6 +1265,67 @@
     return AREA_LEADS[String(key)] || '이 영역에서 보아 오신 모습을 이야기로 정리해 보았습니다.';
   }
 
+  /* ── 편지 본문 심화 문구 (assets/survey-letter.js) ─────── */
+  var INK = (typeof window !== 'undefined' && window.CJ_LETTER) || {};
+  function inkIntro(levelKey) { return ((INK.intro || {})[levelKey]) || []; }
+  function inkDepth(levelKey, areaKey, band) {
+    var lv = (INK.depth || {})[levelKey] || {};
+    var ar = lv[String(areaKey)] || {};
+    return ar[band] || null;
+  }
+  function inkRound2(levelKey) { return ((INK.round2 || {})[levelKey]) || {}; }
+  function paraHtml(list) {
+    return (list || []).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
+  }
+
+  /* 2회차 편지: 좋아진 지수를 먼저 구체적으로 칭찬하고, 남은 지점은 한 단계 깊게 */
+  function round2Html(b) {
+    var prev = b.prev, cur = b.indexes || {};
+    if (!prev) return '';
+    var ink = inkRound2(b.L && b.L.key);
+    var praise = [], hold = [], flat = false;
+    INDEX_ROWS.forEach(function (r) {
+      var now = cur[r.key], then = prev[r.key];
+      if (now === null || now === undefined || then === null || then === undefined) return;
+      var d = now - then;
+      var better = r.good === 'low' ? d < 0 : d > 0;
+      var num = '<span class="lr2-num">' + then + '점 → <strong>' + now + '점</strong>' +
+        '<em class="' + (d === 0 ? 'is-flat' : better ? 'is-good' : 'is-warn') + '">' +
+        (d === 0 ? '변화 없음' : (d > 0 ? '+' : '−') + Math.abs(d) + '점') + '</em></span>';
+      if (d !== 0 && better) {
+        praise.push('<li><span class="lr2-name">' + r.name + '</span>' + num +
+          '<p>' + esc((ink.praise || {})[r.key] || '좋아진 흐름이 이어지고 있습니다.') + '</p></li>');
+      } else {
+        if (d === 0) flat = true;
+        var holdText = d === 0 ? (ink.flat || {})[r.key] : (ink.hold || {})[r.key];
+        hold.push('<li><span class="lr2-name">' + r.name + '</span>' + num +
+          '<p>' + esc(holdText || '이번 주에는 이 지수를 조금 더 살펴보면 좋겠습니다.') + '</p></li>');
+      }
+    });
+    if (!praise.length && !hold.length) return '';
+    var remain = [];
+    b.areas.forEach(function (o) {
+      if (!o.r.n || o.r.band === 'calm') return;
+      var deep = (DEEP_TIPS[String(o.area.key)] || {})[o.r.band] || [];
+      remain.push('<li><strong>' + esc(o.area.title) + '</strong>' +
+        (deep[0] ? '<span>' + esc(deep[0]) + '</span>' : '') + '</li>');
+    });
+    var html = '<section class="letter-round2">' +
+      '<p class="lr2-eyebrow">두 번째 편지 · 지난 회차와 견주어</p>' +
+      '<h2>' + (praise.length ? '좋아진 곳부터 먼저 말씀드립니다' : '이번에는 같은 자리를 지키고 있습니다') + '</h2>';
+    if (praise.length) {
+      html += '<ul class="lr2-list">' + praise.join('') + '</ul>';
+    } else {
+      html += '<p class="lr2-plain">이번 회차에는 지수가 크게 오르내리지 않았습니다. 변화가 더디게 느껴지셔도, 같은 자리를 지키고 있다는 것 자체가 아이에게는 안전한 바탕이 됩니다.' +
+        (flat ? '' : ' 이번 주에는 아래 남은 지점부터 천천히 함께 보겠습니다.') + '</p>';
+    }
+    if (hold.length) html += '<h3 class="lr2-sub">아직 마음을 더 써 볼 지수</h3><ul class="lr2-list lr2-list--hold">' + hold.join('') + '</ul>';
+    if (remain.length) html += '<h3 class="lr2-sub">남은 지점, 한 걸음 더</h3><ul class="lr2-deep">' + remain.join('') + '</ul>';
+    if (ink.deeper) html += '<p class="lr2-close">' + esc(ink.deeper) + '</p>';
+    html += '</section>';
+    return html;
+  }
+
   function renderReport(b) {
     var res = $('#sv-result');
     var L = b.L;
@@ -1337,8 +1398,12 @@
         ? '<p>지난 회차에 보내 주신 편지, 잘 읽어 주셨습니다. 오늘 다시 마음을 내어 주신 것만으로도 아이에게는 큰 힘이 됩니다.</p>' +
           '<p>두 번째 답변을 지난 회차와 나란히 놓고 읽어 보았습니다. 좋아진 곳은 그대로 짚어 드리고, 아직 더 살펴볼 곳은 서두르지 않고 함께 보겠습니다.</p>'
         : '<p>오늘 이 설문에 마음을 내어 주신 것만으로도 이미 큰 걸음이었습니다. 아이의 하루를 하나씩 떠올리며 답을 고르시는 동안, 마음이 무거워지는 순간도 있으셨을 것입니다. 그 마음까지 함께 받아 두었습니다.</p>') +
+      paraHtml(inkIntro(b.L.key)) +
       '<p>보내 주신 답을 하나하나 읽으며, 아이의 지금을 세 가지 이야기로 정리해 보았습니다. 점수는 아이를 평가하려고 매긴 것이 아니라, 어디를 함께 살펴보면 좋을지 알려 드리기 위한 작은 표시입니다. 편안한 마음으로 읽어 주세요.</p>' +
     '</div>';
+
+    /* 2회차: 좋아진 지수에 대한 구체적인 칭찬과 남은 지점의 심화 조언 */
+    if (round >= LIMIT) html += round2Html(b);
 
     /* 세 이야기 한눈에 */
     html += '<section class="letter-overview">' +
@@ -1385,7 +1450,10 @@
         return;
       }
       html += '<p class="story-lead">' + esc(areaLead(area.key)) + '</p>';
-      html += '<p class="story-body">' + esc(sol ? sol.summary : '') + '</p>';
+      var dpt = inkDepth(b.L.key, area.key, rr.band || 'watch');
+      html += '<div class="story-mind"><h3>지금 아이 마음속에서 일어나는 일</h3>' +
+        (sol ? '<p class="story-mind-lead">' + esc(sol.summary) + '</p>' : '') +
+        paraHtml(dpt ? dpt.mind : []) + '</div>';
       if (rr.strengths.length) {
         html += '<div class="story-block story-block--good"><h3>이미 잘 자라고 있는 힘</h3><ul>' +
           listHtml(rr.strengths.slice(0, 5).map(function (it) { return it.q; })) + '</ul></div>';
@@ -1394,9 +1462,23 @@
         html += '<div class="story-block"><h3>함께 조금 더 들여다볼 대목</h3><ul>' +
           listHtml(rr.flagged.slice(0, 6).map(function (it) { return it.q; })) + '</ul></div>';
       }
+      /* 오늘 저녁 건넬 말 — 대화 예시 두 가지와 피할 말 한 가지 */
+      if (dpt && dpt.talk && dpt.talk.length) {
+        html += '<div class="story-talk"><h3>오늘 저녁, 아이에게 건네 볼 말 한마디</h3><ul class="talk-list">';
+        dpt.talk.slice(0, 2).forEach(function (t) {
+          html += '<li><p class="talk-say">“' + esc(t.say) + '”</p>' +
+            (t.note ? '<p class="talk-note">' + esc(t.note) + '</p>' : '') + '</li>';
+        });
+        html += '</ul>';
+        if (dpt.avoid) {
+          html += '<p class="talk-avoid"><span>피하면 좋은 말</span>“' + esc(dpt.avoid.say) + '”' +
+            (dpt.avoid.note ? '<em>' + esc(dpt.avoid.note) + '</em>' : '') + '</p>';
+        }
+        html += '</div>';
+      }
       if (sol) {
-        html += '<div class="story-tips"><h3>가정에서 바로 해 볼 수 있는 작은 실천</h3><ol>' +
-          listHtml(sol.home) + '</ol></div>';
+        html += '<div class="story-tips"><h3>' + ((dpt && dpt.week) ? '이번 주 루틴 · 가정에서 바로 해 볼 수 있는 작은 실천' : '가정에서 바로 해 볼 수 있는 작은 실천') + '</h3><ol>' +
+          listHtml((dpt && dpt.week && dpt.week.length) ? dpt.week : sol.home) + '</ol></div>';
         if (round >= LIMIT) {
           var deep = (DEEP_TIPS[String(area.key)] || {})[rr.band || 'watch'];
           if (deep) html += '<div class="story-deep"><h3>2회차 심화 실천 · 한 걸음 더</h3><ol>' +
