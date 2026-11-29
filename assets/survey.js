@@ -376,7 +376,9 @@
     box.id = 'f-method';
     box.setAttribute('role', 'radiogroup');
     box.setAttribute('aria-label', '희망 상담 방식');
-    METHOD_OPTIONS.forEach(function (opt) {
+    /* 지역본부 화면에서는 온라인 결과지를 첫 자리에 두고, 대면상담은 뒤에 선택으로 둡니다. */
+    var options = BRANCH ? [METHOD_OPTIONS[1], METHOD_OPTIONS[0]] : METHOD_OPTIONS;
+    options.forEach(function (opt) {
       var row = el('label', 'sv-method-opt');
       var input = document.createElement('input');
       input.type = 'radio';
@@ -508,7 +510,7 @@
       var node = $('#f-' + k);
       if (node && f[k]) node.value = f[k];
     });
-    var currentMethod = state.method || f.method || '';
+    var currentMethod = state.method || f.method || (BRANCH ? '설문만 참여 · 결과지 받아보기' : '');
     $$('#f-method input[type="radio"]').forEach(function (i) {
       var on = !!currentMethod && i.value === currentMethod;
       i.checked = on;
