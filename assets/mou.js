@@ -542,10 +542,5 @@
       }
     }
 
-    /* 접수 후 계약서 인쇄를 위해 문서가 열려 있으면 인쇄 버튼을 상단에 고정 안내 */
-    if (location.hash === '#document') {
-      var doc = $('#document');
-      if (doc) doc.hidden = false;
-    }
   });
 })();
