@@ -221,6 +221,10 @@
     var mailDd = find('#bp-card-email');
     if (mailDd && mailDd.previousElementSibling && live && !b.email) {
       mailDd.previousElementSibling.textContent = '접수 이메일';
+      var arrive = find('#bp-arrive-note');
+      if (arrive) arrive.textContent = '학부모가 남긴 상담 신청과 주간 변화 기록은 협회 공식 메일로 접수되어, 지역본부 본부장님과 협회가 함께 확인합니다. 본부장님 전용 메일은 연결되는 대로 함께 받습니다.';
+      var mailNote = find('#bp-consult-mail-note');
+      if (mailNote) mailNote.innerHTML = '결과지가 <b>협회 공식 메일로</b> 접수되어, 본부장님과 함께 검토합니다(본부장님 전용 메일은 연결 예정).';
     }
     var consultNav = find('#bp-nav-consult');
     if (consultNav) consultNav.textContent = live ? '나눔 상담 · 온라인 결과지' : '나눔 상담 미리보기';
