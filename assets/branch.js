@@ -231,6 +231,8 @@
 
     /* 본부장 이메일이 연결된 지역본부: 결과지가 어디로 접수되는지 그대로 적습니다. */
     if (live && b.email) {
+      var arriveTitle = find('#bp-arrive-title');
+      if (arriveTitle) arriveTitle.textContent = '상담 신청과 온라인 결과지가 지역본부에 함께 도착';
       var arriveNote = find('#bp-arrive-note');
       if (arriveNote) arriveNote.textContent = '학부모가 남긴 나눔 상담 신청과 온라인 결과지는 협회 공식 메일과 함께 지역본부 본부장님 메일(' + b.email + ')로 접수됩니다. 지역에서 바로 확인하고, 협회는 뒤에서 함께 봅니다.';
       var consultNote = find('#bp-consult-mail-note');
