@@ -223,7 +223,16 @@
     text(find('#bp-fact-place'), place);
     text(find('#bp-fact-hq'), r.hq);
     text(find('#bp-fact-org'), org);
-    text(find('#bp-fact-state'), live ? '운영 중' : '예시 미리보기');
+    /* 대문 네 칸의 마지막 칸 — 정식 지역본부는 본부장 성함을 보여 줍니다 (2026-11-30).
+       예시 페이지는 기존대로 '이 화면 · 예시 미리보기'. */
+    var stateLabel = find('#bp-fact-state-label');
+    if (live && b.head) {
+      if (stateLabel) stateLabel.textContent = '본부장';
+      text(find('#bp-fact-state'), b.head);
+    } else {
+      if (stateLabel) stateLabel.textContent = '이 화면';
+      text(find('#bp-fact-state'), live ? '운영 중' : '예시 미리보기');
+    }
 
     /* 지역본부 한눈에 */
     text(find('#bp-card-hq'), r.hq);
@@ -310,9 +319,12 @@
     text(find('#bp-local-5'), b.label + ' 학생마다 별칭 코드를 하나씩 두고, 그 기록을 지역본부에서 이어서 봅니다.');
 
     /* 온라인 결과지 · 주간 기록 미리보기 — 대문·심플한 시작 띠의 버튼도 같은 주소로 */
+    /* 사전 설문은 상담 신청자 전용 코드가 있어야 열립니다.
+       정식 지역본부는 지부 코드(CMJ-<ID>)를, 예시 페이지는 본부 공용 코드를 넘깁니다. */
+    var surveyCode = live ? ('CMJ-' + String(id).replace(/[^a-z0-9]/gi, '').toUpperCase()) : 'CMJ2026';
     var surveyHref = live
-      ? '../survey.html?branch=' + encodeURIComponent(id)
-      : '../survey.html?branch=demo&region=' + encodeURIComponent(id);
+      ? '../survey.html?code=' + encodeURIComponent(surveyCode) + '&branch=' + encodeURIComponent(id)
+      : '../survey.html?code=CMJ2026&branch=demo&region=' + encodeURIComponent(id);
     var survey = find('#bp-survey-link');
     if (survey) survey.href = surveyHref;
     var weekly = find('#bp-weekly-link');

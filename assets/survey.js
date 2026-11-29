@@ -47,6 +47,27 @@
   var state = { level: 'elem', data: {}, reservation: null, bundle: null, payload: null, mailStatus: null, method: '', round: 1, used: 0, profile: null, prevRound: null, roundKey: '' };
   DATA.order.forEach(function (k) { state.data[k] = { answers: {}, extras: {}, fields: {} }; });
 
+  /* ── 2차 심화 모드 (2026-11-30) ────────────────────────
+     survey.html?stage=2&code=CMJ2026… 로 들어오면 assets/survey-deep.js 의
+     심화 영역 4개(가정·정서·관계·자기효능감)로 문항을 바꿔 끼웁니다.
+     1차(사전 기초 설문)의 문항·결과지·회차 기록은 그대로 둡니다. */
+  var DEEP = (window.CJ_DEEP && window.CJ_DEEP.levels) || null;
+  var STAGE = (function () {
+    try { return String(new URLSearchParams(location.search).get('stage') || '') === '2' ? 2 : 1; }
+    catch (e) { return 1; }
+  })();
+  var STAGE2 = STAGE === 2 && !!DEEP && !!DEEP.elem;
+  if (STAGE2) {
+    DATA.order.forEach(function (k) {
+      var D = DEEP[k];
+      if (!D) return;
+      DATA.levels[k].areas = D.areas;
+      DATA.levels[k].solutions = D.solutions;
+      DATA.levels[k].lead = D.lead;
+      DATA.levels[k].deep = D;
+    });
+  }
+
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 
@@ -290,20 +311,25 @@
     var card = el('section', 'sv-card sv-card--basic');
     var head = el('div', 'sv-card-head');
     head.appendChild(el('span', 'sv-card-no', '기본 정보'));
-    head.appendChild(el('h2', 'sv-h2', r ? '예약하신 상담 정보' : '기본 정보'));
+    head.appendChild(el('h2', 'sv-h2', !r ? '기본 정보'
+      : (r.mode === 'letter' || r.mode === 'deep' || !r.date) ? '1차 서면 만남 신청 정보' : '예약하신 상담 정보'));
     card.appendChild(head);
 
     /* 예약 연동 모드 — #sos에서 이미 받은 일시·성함·연락처·구분을 그대로 보여 주고,
        희망 상담 방식(대면상담 / 설문만 참여 · 결과지 받아보기)만 고르게 합니다. */
     if (r) {
-      card.appendChild(el('p', 'sv-sec-intro', '홈페이지에서 고르신 상담 일시와 신청 정보입니다. 상담 방식만 골라 주세요.'));
+      var letterMode = (r.mode === 'letter' || r.mode === 'deep' || !r.date);
+      card.appendChild(el('p', 'sv-sec-intro', letterMode
+        ? '1차 서면 만남(편지형 결과지)으로 남겨 주신 정보입니다. 상담 방식만 골라 주세요.'
+        : '홈페이지에서 고르신 상담 일시와 신청 정보입니다. 상담 방식만 골라 주세요.'));
       var list = el('dl', 'sv-summary-list');
-      [
-        ['예약 희망 일시', ((r.dateLabel || r.date || '') + (r.time ? ' ' + r.time : '')) || '-'],
-        ['신청자', r.name || '-'],
-        ['연락처', r.phone || '-'],
-        ['구분', r.category || L.name]
-      ].forEach(function (row) {
+      var rows = [];
+      if (!letterMode) rows.push(['예약 희망 일시', ((r.dateLabel || r.date || '') + (r.time ? ' ' + r.time : '')) || '-']);
+      rows.push(['신청자', r.name || '-']);
+      rows.push(['연락처', r.phone || '-']);
+      if (r.email) rows.push(['이메일', r.email]);
+      rows.push(['구분', r.category || L.name]);
+      rows.forEach(function (row) {
         var div = el('div', 'sv-summary-row');
         div.appendChild(el('dt', null, row[0]));
         div.appendChild(el('dd', null, row[1]));
@@ -314,15 +340,17 @@
         card.appendChild(el('p', 'sv-sec-intro', '이 설문은 초·중·고 자녀를 둔 보호자를 기준으로 만들어졌습니다. 성인 본인 상담은 문항에 얽매이지 마시고 편하게 답해 주세요.'));
       }
 
-      var bNotice = el('p', 'sv-name-notice');
-      bNotice.innerHTML = '<strong>회차별 변화와 정확한 안내를 위해 가급적 실명으로 입력해 주세요.</strong>' +
-        '<span>예약하실 때 적으신 신청자 성함을 기준으로 회차를 기록하며, 온라인 결과지는 한 이름당 최대 2회까지 보내 드립니다.</span>';
-      card.appendChild(bNotice);
-      var bRound = el('p', 'sv-round-status');
-      bRound.id = 'sv-round-status';
-      card.appendChild(bRound);
+      if (!STAGE2) {
+        var bNotice = el('p', 'sv-name-notice');
+        bNotice.innerHTML = '<strong>회차별 변화와 정확한 안내를 위해 가급적 실명으로 입력해 주세요.</strong>' +
+          '<span>예약하실 때 적으신 신청자 성함을 기준으로 회차를 기록하며, 온라인 결과지는 한 이름당 최대 2회까지 보내 드립니다.</span>';
+        card.appendChild(bNotice);
+        var bRound = el('p', 'sv-round-status');
+        bRound.id = 'sv-round-status';
+        card.appendChild(bRound);
+      }
 
-      card.appendChild(methodField(true, 'booking'));
+      card.appendChild(methodField(true, letterMode ? 'letter' : 'booking'));
       return card;
     }
 
@@ -376,7 +404,9 @@
     var lab = el('span', 'sv-label', '희망 상담 방식');
     if (required) lab.appendChild(el('em', 'sv-req', ' *'));
     wrap.appendChild(lab);
-    wrap.appendChild(el('p', 'sv-method-hint', mode === 'booking'
+    wrap.appendChild(el('p', 'sv-method-hint', mode === 'letter'
+      ? '1차 서면 만남은 편지형 결과지로 먼저 만나는 방식입니다. 지금은 ‘설문만 참여’ 그대로 두시면 되고, 편지를 읽으신 뒤 2차에서 대면상담을 고르실 수 있습니다.'
+      : mode === 'booking'
       ? '예약하신 일시로 직접 만나기를 바라시면 ‘대면상담’ 그대로 두시고, 지금은 결과지부터 받아 보시려면 ‘설문만 참여’를 골라 주세요.'
       : BRANCH
         ? '온라인으로 편지형 결과지를 먼저 받아 보시는 가벼운 시작입니다. 대면상담은 원하는 기관이나 본부와 연계할 때 선택하시면 됩니다. (선택)'
@@ -800,19 +830,26 @@
     if (raw) {
       try {
         var parsed = JSON.parse(raw);
-        if (parsed && parsed.reservation && parsed.reservation.date) return parsed.reservation;
+        if (parsed && parsed.reservation && (parsed.reservation.date || parsed.reservation.mode)) return parsed.reservation;
       } catch (e2) { /* 무시하고 URL 파라미터를 봅니다 */ }
     }
     var params = new URLSearchParams(location.search);
-    if (params.get('from') === 'booking' && params.get('d')) {
+    var from = params.get('from') || '';
+    if ((from === 'booking' && params.get('d')) || from === 'letter' || from === 'deep') {
+      var isLetter = from !== 'booking';
+      /* 성함·연락처가 함께 넘어오지 않으면 신청 정보로 보지 않고
+         셀프 확인 모드(기본 정보 직접 입력)로 엽니다. */
+      if (isLetter && !(params.get('n') && params.get('p'))) return null;
       return {
+        mode: isLetter ? from : 'meeting',
         date: params.get('d') || '',
         time: params.get('t') || '',
         dateLabel: (params.get('d') || '').replace(/-/g, '.'),
         name: params.get('n') || '',
         phone: params.get('p') || '',
+        email: params.get('e') || '',
         category: params.get('c') || '',
-        memo: '',
+        memo: params.get('m') || '',
         ref: params.get('ref') || '',
         surveyMode: 'now'
       };
@@ -834,10 +871,17 @@
     f.guardian = r.name || '';
     f.phone = r.phone || '';
     f.when = (r.dateLabel || '') + (r.time ? ' ' + r.time : '');
+    if (r.email) f.email = r.email;
     /* 예약한 일시로 만나기를 바라고 오셨으므로 ‘대면상담’을 미리 골라 두고,
-       결과지부터 받아 보기를 원하시면 ‘설문만 참여’로 바꾸실 수 있게 합니다. */
-    f.method = '대면상담';
-    state.method = '대면상담';
+       결과지부터 받아 보기를 원하시면 ‘설문만 참여’로 바꾸실 수 있게 합니다.
+       1차 서면 만남(편지형 결과지)으로 들어오셨으면 ‘설문만 참여’가 기본입니다. */
+    if (r.mode === 'letter' || r.mode === 'deep') {
+      f.method = '설문만 참여 · 결과지 받아보기';
+      state.method = f.method;
+    } else {
+      f.method = '대면상담';
+      state.method = '대면상담';
+    }
     if (r.category === '부모·가족·성인') f.relation = '그 외 보호자';
   }
 
@@ -849,7 +893,17 @@
       if (r) {
         var whenEl = $('#sv-booking-when');
         var whoEl = $('#sv-booking-who');
-        if (whenEl) whenEl.textContent = (r.dateLabel || r.date || '') + (r.time ? ' ' + r.time : '');
+        var whenRow = whenEl ? whenEl.parentNode : null;
+        var labelEl = box.querySelector('.sv-booking-label');
+        if (r.mode === 'letter' || r.mode === 'deep' || !(r.date || r.dateLabel)) {
+          /* display:flex 가 hidden 을 덮어쓰므로 style 로 감춥니다. */
+          if (whenRow) whenRow.style.display = 'none';
+          if (labelEl) labelEl.textContent = r.mode === 'letter' ? '1차 서면 만남' : '신청 정보';
+        } else if (whenEl) {
+          if (whenRow) whenRow.style.display = '';
+          if (labelEl) labelEl.textContent = '예약 희망 일시';
+          whenEl.textContent = (r.dateLabel || r.date || '') + (r.time ? ' ' + r.time : '');
+        }
         if (whoEl) {
           var who = '신청자 ' + (r.name || '이름 미기재') + (r.category ? ' · ' + r.category : '');
           if (r.ref) who += ' · 접수번호 ' + r.ref;
@@ -866,7 +920,16 @@
 
     var mode = $('#sv-mode');
     if (mode) {
-      if (r) {
+      if (STAGE2) {
+        mode.className = 'sv-mode is-booking';
+        mode.innerHTML = '<strong>2차 심화 설문</strong> — 1차 편지보다 조금 더 예민한 이야기를 다룹니다. 제출하시면 2차 심화 편지형 결과지가 만들어지고, 신청 정보와 함께 ' + mailRoute(false) + '로 접수됩니다.';
+      } else if (r && r.mode === 'letter') {
+        mode.className = 'sv-mode is-booking';
+        mode.innerHTML = '<strong>1차 · 서면 만남(편지형 결과지)</strong> — 날짜를 고르지 않아도 됩니다. 제출하시면 편지형 결과지를 바로 보여 드리고, 결과지는 ' + mailRoute(false) + '로 접수되어 상담 준비에 쓰입니다. 결과지를 읽으신 뒤 2차 다음 걸음을 고르시면 됩니다.';
+      } else if (r && r.mode === 'deep') {
+        mode.className = 'sv-mode is-booking';
+        mode.innerHTML = '<strong>2차 · 심화 설문</strong> — 1차 편지에 이어 더 깊은 이야기를 나눕니다. 제출하시면 2차 심화 편지형 결과지가 만들어지고 ' + mailRoute(false) + '로 접수됩니다.';
+      } else if (r) {
         mode.className = 'sv-mode is-booking';
         mode.innerHTML = '<strong>예약 연동 모드</strong> — 제출하시면 편지 형식의 결과지가 예약 일시·연락처와 함께 ' + mailRoute(false) + '로 전송됩니다. ‘설문만 참여’를 고르시면 결과지를 먼저 받아 보시고, 예약 일시는 사무국에서 확인한 뒤 다시 맞춰 드립니다.';
       } else {
@@ -900,12 +963,16 @@
     }
 
     var submit = $('#sv-submit');
-    if (submit) submit.textContent = r ? '제출하고 결과지 편지 보기' : '결과지 편지 바로 보기';
+    if (submit) submit.textContent = STAGE2
+      ? '2차 심화 편지 보기'
+      : (r ? '제출하고 결과지 편지 보기' : '결과지 편지 바로 보기');
     var note2 = $('#sv-submit-note');
     if (note2) {
-      note2.textContent = r
-        ? '제출하시면 편지 형식의 결과지가 만들어지고, 신청 일시·개인정보와 함께 ' + mailRoute(false) + '로 전송됩니다.'
-        : '제출하시면 세 영역의 결과를 편지로 정리해 바로 보여 드립니다. 이 응답은 협회로 전송되지 않습니다.';
+      note2.textContent = STAGE2
+        ? '제출하시면 2차 심화 편지형 결과지가 만들어지고, 신청 정보와 함께 ' + mailRoute(false) + '로 접수됩니다.'
+        : (r
+          ? '제출하시면 편지 형식의 결과지가 만들어지고, 신청 일시·개인정보와 함께 ' + mailRoute(false) + '로 전송됩니다.'
+          : '제출하시면 세 영역의 결과를 편지로 정리해 바로 보여 드립니다. 이 응답은 협회로 전송되지 않습니다.');
     }
 
     /* 지역본부 화면에서는 안내 문구와 수신 메일을 지역 것으로 바꿔 보여 줍니다.
@@ -943,6 +1010,21 @@
             : '온라인으로 먼저 받아 보시는 가벼운 시작입니다.');
       }
     }
+  }
+
+  /* ── 2차 심화 화면 준비 ──────────────────── */
+  function setupStage2() {
+    try { document.title = '2차 심화 설문 · 나눔 상담 | 참인재미래교육협회'; } catch (e) { /* 무시 */ }
+    var eb = $('.sv-eyebrow');
+    if (eb) eb.textContent = 'CHAMINJAE · 나눔 상담 2차 심화';
+    var title = $('.sv-title');
+    if (title) title.innerHTML = '조금 더 가까이,<br>마음의 바탕을 살펴봅니다';
+    var notice = $('#sv-notice');
+    if (notice) {
+      notice.innerHTML = '<p><strong>2차 심화 설문은 정식 심리검사가 아닙니다.</strong> 1차 편지보다 조금 더 예민한 이야기(가정의 분위기 · 정서 · 관계 · 자기효능감)를 다룹니다. 진단·판정을 내리지 않으며, 답하기 어려운 문항은 비워 두셔도 결과에 무리가 없습니다.</p>';
+    }
+    var sub = $('#sv-form .sv-consent-card h2');
+    if (sub) sub.textContent = '개인정보 수집·이용 동의 (2차 심화)';
   }
 
   /* 지역본부 띠 — ?branch=gwanak · ?branch=demo&region=gangnam 로 들어왔을 때만 보입니다. */
@@ -987,8 +1069,10 @@
   function onSubmit(e) {
     if (e) e.preventDefault();
     collectFields();
-    syncRound();
-    if (state.round > LIMIT) { showLimit(); return; }
+    if (!STAGE2) {
+      syncRound();
+      if (state.round > LIMIT) { showLimit(); return; }
+    }
     var f = store().fields;
     var booked = !!state.reservation;
     var missing = [];
@@ -1048,12 +1132,13 @@
   function showResult() {
     var b = buildBundle();
     state.bundle = b;
-    recordRound(b);
+    if (!STAGE2) recordRound(b);
     var form = $('#sv-form');
     form.hidden = true;
     var res = $('#sv-result');
     res.hidden = false;
-    renderReport(b);
+    if (STAGE2) renderDeepReport(b);
+    else renderReport(b);
     res.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if ((state.reservation && !(BRANCH && BRANCH.demo)) || branchSends()) sendReport(b);
     else if (BRANCH) setMailStatus('self', (BRANCH.demo === false
@@ -1113,10 +1198,12 @@
     var r = state.reservation;
     var f = b.f;
     var method = f.method || '';
+    var who = f.guardian || f.name || '신청자';
+    var whenLine = r ? (r.dateLabel || '') + ' ' + (r.time || '') : (f.when || '일시 미정');
     var fields = {
-      _subject: TEST_TAG + '[나눔상담 · ' + methodTagOf(method) + '] ' +
-        (r ? (r.dateLabel || '') + ' ' + (r.time || '') : (f.when || '일시 미정')) +
-        ' · ' + (f.guardian || f.name || '신청자') + ' (' + b.L.name + ')',
+      _subject: STAGE2
+        ? TEST_TAG + '[2차 심화 설문] ' + whenLine + ' · ' + who + ' (' + b.L.name + ')'
+        : TEST_TAG + '[나눔상담 · ' + methodTagOf(method) + '] ' + whenLine + ' · ' + who + ' (' + b.L.name + ')',
       _template: 'table',
       _captcha: 'false',
       '접수종류': methodKindOf(method),
@@ -1154,7 +1241,7 @@
       } else {
         lines.push('응답 없음');
       }
-      fields['영역' + o.area.key + '·' + o.area.title.replace(/\s*·\s*/g, '·').replace(/\s+/g, '')] = lines.join('\n');
+      fields[String(o.area.no || ('영역' + o.area.key)).replace(/\s+/g, '') + '·' + o.area.title.replace(/\s*·\s*/g, '·').replace(/\s+/g, '')] = lines.join('\n');
     });
 
     if (b.urgent.length) {
@@ -1164,6 +1251,15 @@
       fields['적어주신내용'] = b.extras.map(function (ex) { return ex.q + ': ' + ex.a; }).join('\n');
     }
     if (r && r.memo) fields['신청메모'] = r.memo;
+    if (r && r.email) fields['수신이메일'] = r.email;
+    else if (f.email) fields['수신이메일'] = f.email;
+    if (STAGE2) {
+      fields['접수종류'] = '나눔 상담 2차 심화 설문 결과지';
+      fields['설문단계'] = '2차 심화 (가정·정서·관계·자기효능감)';
+      fields['영역요약'] = b.areas.map(function (o) {
+        return o.area.no + ' ' + o.area.title + ': ' + (o.r.n ? o.r.score + '점 · ' + bandNameOf(o.r.band) : '응답 없음');
+      }).join('\n');
+    }
     fields['접수시각'] = b.at;
     fields['접수경로'] = location.href;
 
@@ -1678,18 +1774,223 @@
     });
   }
 
+  /* ═══════════════════════════════════════════════════════
+     2차 심화 편지형 결과지 (2026-11-30)
+     -------------------------------------------------------
+     1차 결과지의 틀(report-sheet · letter · story-*)을 그대로 쓰되,
+     심화 영역 4개와 그에 맞는 편지 문장(survey-deep.js)으로 따로 씁니다.
+     ======================================================= */
+  function deepOf(levelKey) {
+    return (DATA.levels[levelKey] && DATA.levels[levelKey].deep) || null;
+  }
+
+  function deepChart(b) {
+    var rows = '', aria = [];
+    b.areas.forEach(function (o) {
+      var rr = o.r;
+      var has = rr.n > 0 && rr.score !== null && rr.score !== undefined;
+      var cls = !has ? 'is-none' : (rr.band === 'calm' ? 'is-good' : rr.band === 'joint' ? 'is-warn' : 'is-even');
+      rows += '<div class="idx-row">' +
+        '<div class="idx-name">' + esc(o.area.title) + '<small>' + (has ? esc(BANDS[rr.band].short) : '아직 답하지 않음') + '</small></div>' +
+        '<div class="idx-track"><span class="idx-mid" aria-hidden="true"></span>' +
+          (has ? '<span class="idx-bar ' + cls + '" style="width:' + Math.max(rr.score, 2) + '%"></span>' : '') +
+        '</div>' +
+        '<div class="idx-value"><strong>' + (has ? rr.score : '—') + '</strong><span>' + (has ? '살펴볼 정도' : '') + '</span></div>' +
+      '</div>';
+      aria.push(o.area.title + ' ' + (has ? rr.score + '점' : '응답 없음'));
+    });
+    return '<section class="idx-chart" role="img" aria-label="심화 영역별로 함께 살펴볼 정도: ' + esc(aria.join(' / ')) + '">' +
+      '<div class="idx-chart-head">' +
+        '<p class="idx-chart-title">영역별로 함께 살펴볼 정도</p>' +
+        '<p class="idx-chart-note">표시가 오른쪽일수록 함께 볼 지점이 많습니다</p>' +
+      '</div>' + rows +
+      '<div class="idx-legend"><span><i class="lg-bar"></i>오른쪽일수록 함께 살펴볼 지점</span><span>아이를 평가한 점수가 아닙니다</span></div>' +
+    '</section>';
+  }
+
+  function renderDeepReport(b) {
+    var res = $('#sv-result');
+    var L = b.L;
+    var f = b.f;
+    var D = deepOf(L.key);
+    var r = state.reservation;
+    var toLine = f.guardian
+      ? esc(f.guardian) + ' 님께'
+      : (f.name ? esc(f.name) + ' 학생의 보호자님께' : '보호자님께');
+    var whenText = (r && r.dateLabel) ? (r.dateLabel + (r.time ? ' ' + r.time : '')) : (f.when || '');
+
+    var html = '';
+    html += '<article class="report-sheet" id="report-sheet">';
+
+    html += '<header class="rp-head">' +
+      '<div class="rp-brand">' +
+        '<svg class="rp-brand-mark" viewBox="0 0 64 64" aria-hidden="true">' +
+          '<path d="M32 50c0-13 6-21 18-25-1 14-7 22-18 25z" fill="#4E6B5E"/>' +
+          '<path d="M32 50c0-9-5-16-15-19 1 11 6 17 15 19z" fill="#C67D53"/>' +
+          '<path d="M32 50V30" stroke="#3B5249" stroke-width="2.4" stroke-linecap="round"/>' +
+        '</svg>' +
+        '<span><strong>참인재미래교육협회</strong><small>CHAMINJAE FUTURE EDUCATION ASSOCIATION</small></span>' +
+      '</div>' +
+      '<div class="rp-doc"><strong>나눔 상담 · 2차 심화 편지</strong><span>접수번호 ' + esc(b.ref) + '</span></div>' +
+    '</header>';
+
+    html += '<p class="rp-mail" id="report-mail-top" hidden></p>';
+
+    html += '<dl class="letter-meta">';
+    if (f.guardian) html += '<div><dt>신청자</dt><dd>' + esc(f.guardian) + (f.relation ? ' (' + esc(f.relation) + ')' : '') + '</dd></div>';
+    if (f.name) html += '<div><dt>학생</dt><dd>' + esc([f.name, f.grade, f.school].filter(Boolean).join(' · ')) + '</dd></div>';
+    if (whenText) html += '<div><dt>상담 희망 일시</dt><dd>' + esc(whenText) + '</dd></div>';
+    html += '<div><dt>구분</dt><dd>' + esc(L.name) + ' · 2차 심화</dd></div>';
+    html += '<div><dt>작성일</dt><dd>' + esc(b.date) + '</dd></div>';
+    html += '</dl>';
+
+    html += '<div class="letter">';
+    html += '<p class="letter-date">' + esc(b.date) + '</p>';
+    html += '<p class="letter-to">' + toLine + '</p>';
+    html += '<h1 class="letter-title">' + (D ? esc(D.title) : '두 번째 편지') + '</h1>';
+    html += '<p class="letter-kicker">' + esc(L.name) + ' · 나눔 상담 2차 심화 설문</p>';
+
+    html += '<div class="letter-prose">' +
+      '<p>안녕하세요. 참인재미래교육협회입니다.</p>' +
+      paraHtml(D ? D.intro : []) +
+      '<p>이번 편지에서는 네 가지 이야기 — 가정의 온기, 정서를 다루는 방식, 사람 곁에서의 안전감, 스스로 해 보는 힘 — 을 나누어 보았습니다. 점수는 아이를 평가하려고 매긴 것이 아니라, 어디를 함께 살펴보면 좋을지 알려 드리기 위한 작은 표시입니다.</p>' +
+    '</div>';
+
+    /* 네 가지 이야기 한눈에 */
+    html += '<section class="letter-overview">' +
+      '<p class="letter-overview-title">오늘은 네 가지 이야기로 정리해 보았습니다</p>' +
+      '<ul class="letter-overview-list">';
+    b.areas.forEach(function (o) {
+      html += '<li class="is-' + (o.r.band || 'none') + '">' +
+        '<span class="lo-dot" aria-hidden="true"></span>' +
+        '<span class="lo-title">' + esc(o.area.title) + '</span>' +
+        '<span class="lo-band">' + (o.r.n ? esc(BANDS[o.r.band].short) : '아직 답하지 않으신 영역입니다') + '</span>' +
+      '</li>';
+    });
+    html += '</ul></section>';
+
+    html += deepChart(b);
+
+    /* 먼저 마음을 기울일 이야기 */
+    if (b.urgent.length) {
+      html += '<section class="letter-urgent">' +
+        '<p class="lu-eyebrow">먼저 마음을 기울여 주세요</p>' +
+        '<h2>혼자 두기 어려운 이야기가 있습니다</h2>' +
+        '<ul>' + listHtml(b.urgent.map(function (u) { return u.item.q.replace(/[.]$/, ''); })) + '</ul>' +
+        '<p>이 대목에 표시해 주셨다면, 편지를 다 읽으신 뒤 <a href="tel:' + PHONE.replace(/-/g, '') + '">' + PHONE +
+          '</a>로 먼저 연락 주세요. 오늘 바로 이야기를 나누실 수 있습니다.</p>' +
+        '<p>급박한 위기 상황이라면 <strong>109</strong>(자살예방상담) · <strong>1388</strong>(청소년상담) · <strong>112</strong>로 연락하시면 됩니다.</p>' +
+      '</section>';
+    }
+
+    /* 영역별 심화 이야기 */
+    b.areas.forEach(function (o) {
+      var area = o.area;
+      var rr = o.r;
+      var sol = (L.solutions[String(area.key)] || {})[rr.band || 'watch'];
+      var deepText = (D && D.letter && D.letter[area.key] ? D.letter[area.key][rr.band || 'watch'] : null) || [];
+      html += '<section class="letter-story">';
+      html += '<p class="story-eyebrow">' + esc(area.no) + '</p>';
+      html += '<h2 class="story-title">' + esc(area.title) + '</h2>';
+      if (rr.n === 0) {
+        html += '<p class="story-body">이 이야기에는 아직 답해 주신 내용이 없습니다. 다음에 천천히 들려주셔도 좋습니다.</p></section>';
+        return;
+      }
+      /* 요약 문장이 편지 문단과 겹치면 한 번만 보여 줍니다. */
+      var paras = deepText.filter(function (t) { return !sol || t !== sol.summary; });
+      html += '<div class="story-mind"><h3>이 영역에서 보이신 것</h3>' +
+        (sol ? '<p class="story-mind-lead">' + esc(sol.summary) + '</p>' : '') +
+        paraHtml(paras) + '</div>';
+      if (rr.strengths.length) {
+        html += '<div class="story-block story-block--good"><h3>이미 잘 자라고 있는 힘</h3><ul>' +
+          listHtml(rr.strengths.slice(0, 6).map(function (it) { return it.q; })) + '</ul></div>';
+      }
+      if (rr.flagged.length) {
+        html += '<div class="story-block"><h3>함께 조금 더 들여다볼 대목</h3><ul>' +
+          listHtml(rr.flagged.slice(0, 6).map(function (it) { return it.q; })) + '</ul></div>';
+      }
+      if (D && D.letter && D.letter[area.key] && D.letter[area.key].talk) {
+        html += '<div class="story-talk"><h3>오늘 저녁, 건네 볼 말 한마디</h3>' +
+          '<ul class="talk-list"><li><p class="talk-say">' + esc(D.letter[area.key].talk) + '</p></li></ul></div>';
+      }
+      if (sol) {
+        html += '<div class="story-tips"><h3>이번 주, 가정에서 해 볼 작은 실천</h3><ol>' + listHtml(sol.home) + '</ol></div>';
+        html += '<div class="story-counsel"><h3>상담에서 함께 나눌 이야기</h3><ul>' + listHtml(sol.counsel) + '</ul></div>';
+      }
+      html += '<p class="story-mark">이 영역의 표시 <strong>' + rr.score + '</strong> / 100' +
+        '<span>' + esc(BANDS[rr.band].short) + '</span></p>';
+      html += '</section>';
+    });
+
+    /* 직접 적어 주신 이야기 */
+    if (b.extras.length) {
+      html += '<section class="letter-echo"><h2>직접 적어 주신 이야기</h2>';
+      b.extras.forEach(function (ex) {
+        html += '<div class="echo-item"><p class="echo-q">' + esc(ex.q) + '</p>' +
+          '<p class="echo-a">' + esc(ex.a).replace(/\n/g, '<br>') + '</p></div>';
+      });
+      html += '</section>';
+    }
+
+    /* 맺음말 + 다음 걸음 */
+    html += '<section class="letter-closing letter-closing--final">' +
+      paraHtml(D ? D.closing : []) +
+      '<p><strong>2차 다음 걸음은 세 가지입니다.</strong> 지금 마음에 맞는 길 하나만 골라 주세요. 언제든 다른 길로 바꾸실 수 있습니다.</p>' +
+      '<div class="lc-actions">' +
+        '<a class="lc-btn" href="index.html#sos-meeting">대면 상담 신청하기 <span aria-hidden="true">→</span></a>' +
+        '<a class="lc-btn lc-btn--ghost" href="index.html#sos-encourage">잠시 멈추기 · 응원 안부 편지 받기</a>' +
+      '</div>' +
+      '<p class="lc-note">1차 편지는 <a href="survey.html?code=CMJ2026">사전 설문</a>에서 다시 받아 보실 수 있습니다. 전화로 편하게 이야기 나누고 싶으시면 <a href="tel:' + PHONE.replace(/-/g, '') + '">' + PHONE + '</a>로 연락 주세요.</p>' +
+    '</section>';
+
+    html += '<p class="letter-sign">따뜻한 마음을 담아,<br><strong>참인재미래교육협회</strong> 드림</p>';
+    html += '<p class="letter-ps"><strong>한 가지만 덧붙여 드립니다.</strong> 이 편지와 결과지는 정식 심리검사의 진단·판정을 대신하지 않습니다. 상담을 준비하기 위한 체크리스트이며, 점수는 아이를 평가한 성적이 아니라 어디를 함께 살펴보면 좋을지 알려 드리는 표시입니다.</p>';
+    html += '</div>';  /* /.letter */
+
+    html += '<p class="rp-mail" id="report-mail-bottom" hidden></p>';
+
+    html += '<footer class="rp-foot">' +
+      '<p><strong>사단법인 참인재미래교육협회</strong> · 대표 최금란 · 고유번호 505-82-89976</p>' +
+      '<p>서울시 중랑구 봉화산로 218, 7층(영창빌딩) · 상담 ' + PHONE + ' · ' + OFFICE_MAIL + '</p>' +
+      '<p class="rp-foot-small">이 결과지는 교육·가정 내 안내를 위한 참고 자료이며 의학적 진단이 아닙니다. 급박한 위기 상황에서는 109(자살예방상담) · 1388(청소년상담) · 112로 연락해 주세요.</p>' +
+    '</footer>';
+
+    html += '</article>';
+
+    html += '<div class="rp-toolbar">' +
+      '<button type="button" class="rp-btn rp-btn--primary" id="rp-print">인쇄 · PDF로 저장</button>' +
+      '<button type="button" class="rp-btn" id="sv-copy">결과 요약 복사</button>' +
+      '<button type="button" class="rp-btn" id="sv-edit">설문 수정하기</button>' +
+      '<a class="rp-btn rp-btn--ghost" href="index.html#sos">나눔 상담 안내로</a>' +
+    '</div>' +
+    '<p class="sv-copy-msg" id="sv-copy-msg" hidden>결과 요약을 복사했습니다.</p>';
+
+    res.innerHTML = html;
+
+    var printBtn = $('#rp-print');
+    if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
+    var copy = $('#sv-copy');
+    if (copy) copy.addEventListener('click', function () { copySummary(b); });
+    var edit = $('#sv-edit');
+    if (edit) edit.addEventListener('click', function () {
+      res.hidden = true;
+      $('#sv-form').hidden = false;
+      $('#sv-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
   /* ── 요약 복사 ──────────────────────────────────────── */
   function copySummary(b) {
     var f = b.f;
     var lines = [];
-    lines.push('[참인재 나눔 상담] 사전 기초 설문 결과 요약');
+    lines.push(STAGE2 ? '[참인재 나눔 상담] 2차 심화 설문 결과 요약' : '[참인재 나눔 상담] 사전 기초 설문 결과 요약');
     lines.push('- 접수번호: ' + b.ref);
     if (state.reservation) lines.push('- 예약 희망 일시: ' + (state.reservation.dateLabel || '') + ' ' + (state.reservation.time || ''));
     lines.push('- 학생: ' + (f.name || f.guardian || '') + (f.grade ? ' (' + f.grade + ')' : ''));
     if (f.method) lines.push('- 희망 상담 방식: ' + f.method);
     lines.push('- 작성일: ' + b.date);
-    lines.push('- 회차: ' + (b.round || 1) + '회차 / ' + LIMIT + '회');
-    if (b.indexes) {
+    if (!STAGE2) lines.push('- 회차: ' + (b.round || 1) + '회차 / ' + LIMIT + '회');
+    if (!STAGE2 && b.indexes) {
       lines.push('- 지수(50=보통): 불안 ' + fmtIndex(b.indexes.anxiety) +
         ' / 안정 ' + fmtIndex(b.indexes.stability) +
         ' / 학습집중 ' + fmtIndex(b.indexes.focus) +
@@ -1813,14 +2114,18 @@
       var lv = params.get('level');
       if (lv && DATA.levels[lv]) state.level = lv;
     }
+    if (STAGE2) setupStage2();
     paintMode(state.reservation);
     paintBranch();
     selectTab(state.level);
 
-    /* 예약 연동 모드: 신청자 성함이 이미 있으므로 두 회차를 다 쓴 경우 바로 안내합니다. */
-    syncRound();
-    paintRoundStatus();
-    if (state.reservation && state.round > LIMIT) showLimit();
+    /* 예약 연동 모드: 신청자 성함이 이미 있으므로 두 회차를 다 쓴 경우 바로 안내합니다.
+       2차 심화 설문은 1차 회차 기록과 별개라 회차 제한을 두지 않습니다. */
+    if (!STAGE2) {
+      syncRound();
+      paintRoundStatus();
+      if (state.reservation && state.round > LIMIT) showLimit();
+    }
   }
 
   /* ── 시작: 잠금 확인 → 통과하면 설문, 아니면 인증 화면 ── */
