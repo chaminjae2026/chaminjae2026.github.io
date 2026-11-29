@@ -1422,8 +1422,7 @@
     /* 보통(50점) 기준선 그래프 */
     html += indexChart(b);
 
-    /* 2회차: 지난 회차와 비교 */
-    if (round >= LIMIT) html += compareHtml(b);
+    /* 2회차 비교는 편지 위쪽의 round2Html()이 맡고, 여기서는 지수 그래프만 보여 줍니다. */
 
     /* 먼저 마음을 기울일 이야기 */
     if (b.urgent.length) {
