@@ -323,7 +323,9 @@
         if (mark) mark.textContent = on ? '−' : '＋';
       });
       pathBodies.forEach(function (b) { b.hidden = b.getAttribute('data-sos-body') !== path; });
-      if (!silent && path === 'meeting') renderMeeting(true);
+      /* #sos-meeting 해시나 결과지 링크로 바로 들어와도 날짜·시간이 그려지도록,
+         아직 그리지 않았으면 조용한 전환에서도 한 번 그립니다. */
+      if (path === 'meeting' && (!silent || !datesEl || !datesEl.children.length)) renderMeeting(true);
       if (!silent && path) {
         var card = root.querySelector('[data-sos-card="' + path + '"]');
         if (card) {
