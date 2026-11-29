@@ -872,7 +872,7 @@
           ? '예시 화면이라 <strong>아무 곳으로도 전송되지 않습니다.</strong> 실제 운영에서는 결과지가 ' +
             BRANCH.name + ' 원장님께 함께 접수되어, 원하실 때 이어지는 대면상담을 준비하는 데 쓰입니다.'
           : '응답은 <strong>이 브라우저 안에서 계산됩니다.</strong> 나눔 상담을 신청하시면 결과지가 ' +
-            '<strong>협회 공식 메일(' + OFFICE_MAIL + ')</strong>로 접수되어 ' + BRANCH.name + '과 함께 검토합니다. 별도 서버에 저장되지 않습니다.';
+            '<strong>협회 공식 메일(' + OFFICE_MAIL + ')</strong>로 접수되어 ' + BRANCH.name + '와 함께 검토합니다. 별도 서버에 저장되지 않습니다.';
       }
       if (note2) {
         note2.textContent = demoBranchOn
@@ -887,6 +887,8 @@
     if (!BRANCH) return;
     var title = BRANCH.name + (BRANCH.org ? ' × ' + BRANCH.org : '');
     var isDemo = BRANCH.demo !== false;
+    var tagEl = $('#sv-branch-tag');
+    if (tagEl) tagEl.textContent = isDemo ? '예시 데모' : '지역본부';
     var mailWhere = BRANCH.email
       ? BRANCH.name + ' 원장님 메일(예시 <b>' + BRANCH.email + '</b>)'
       : '지역본부 본부장님 메일(협약 시 연결)';
