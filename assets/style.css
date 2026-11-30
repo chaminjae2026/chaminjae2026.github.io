@@ -7186,7 +7186,7 @@ table tr:nth-child(even){background:#FAFBFC}
   .acc-cue-label{display:none}
 }
 
-/* ── 🎉 개소 축하 · 협회 소식 게시판 (2026-11-30) ────────── */
+/* ── 협회 소식 게시판 (2026-11-30) ────────── */
 .board-list{display:grid;gap:13px;margin-top:4px}
 .board-card{
   display:grid;grid-template-columns:118px minmax(0,1fr);gap:8px 24px;

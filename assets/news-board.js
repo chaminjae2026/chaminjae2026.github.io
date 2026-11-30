@@ -1,5 +1,5 @@
 /* ============================================================
-   참인재미래교육협회 — 개소 축하 · 협회 소식 게시판 (2026-11-30)
+   참인재미래교육협회 — 협회 소식 게시판 (2026-11-30)
    - data/site-data.json → assets/news-board-data.js (window.CJ_NEWS_BOARD)
    - 지역본부(branch/index.html)처럼 정적 목록이 없는 화면에 카드를 그립니다.
    - 본점(#board)의 '축하 한마디' 폼 전송을 맡습니다 (FormSubmit).
@@ -88,7 +88,7 @@
       e.preventDefault();
       if (errBox) { errBox.remove(); errBox = null; }
       var payload = new FormData(form);
-      payload.set('보낸곳', '홈페이지 개소 축하 게시판');
+      payload.set('보낸곳', '홈페이지 협회 소식 게시판');
       if (submit) { submit.disabled = true; submit.dataset.label = submit.textContent; submit.textContent = '보내는 중…'; }
       fetch(MAIL_ENDPOINT, { method: 'POST', body: payload, headers: { Accept: 'application/json' } })
         .then(function (res) {
