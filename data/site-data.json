@@ -251,7 +251,9 @@
             "photo": "assets/org-head-nowon-kim.jpg?v=20261130",
             "photoWebp": "assets/org-head-nowon-kim.webp?v=20261130"
           }
-        ]
+        ],
+        "rowName": "최금옥 · 임유정 · 김건희",
+        "rowDesc": "광역시·도와 거점 총괄 · 순차 개설"
       },
       {
         "id": "districts",
@@ -277,7 +279,9 @@
             "desc": "각 시·도·거점 본부 아래에서 구·군 단위 현장 상담과 지역 파트너를 잇습니다.",
             "pending": true
           }
-        ]
+        ],
+        "rowName": "부천 3구 · 인천 10거점 · 전국 순차 위촉",
+        "rowDesc": "본부 아래에서 현장 상담과 지역 후원·응원 파트너를 잇습니다"
       },
       {
         "id": "instructors",
@@ -295,7 +299,9 @@
             "role": "사회체육 강사",
             "name": "김연재"
           }
-        ]
+        ],
+        "rowName": "김연준 · 김연재",
+        "rowDesc": "협회 직속 분야별 위촉 전문강사"
       },
       {
         "id": "partners",
@@ -324,7 +330,9 @@
             "href": "branch/?id=bucheon",
             "linkLabel": "부천지역본부 보기"
           }
-        ]
+        ],
+        "rowName": "CLS에듀케이션학원 · 쏘윌아이 · 정직수학보습학원",
+        "rowDesc": "지역별 협업기관이 계속 추가됩니다"
       }
     ]
   },

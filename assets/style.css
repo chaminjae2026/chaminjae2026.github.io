@@ -7415,9 +7415,305 @@ table tr:nth-child(even){background:#FAFBFC}
   .footer-bottom p{font-size:13.5px;line-height:1.75}
   .footer-nav a,.footer-contact a{font-size:14.5px;line-height:1.7}
 
+  /* ── 소식·게시판·갤러리·협력기관 카드의 읽을거리 ── */
+  .notice-body{font-size:15px;line-height:1.78}
+  .notice-point-label{font-size:13.5px}
+  .notice-link{font-size:14.5px}
+  .notice-date{font-size:13.5px}
+  .notice-tag{font-size:12.5px;padding:3px 9px}
+  .post-cat,.post-arrow{font-size:13px}
+  .g-desc{font-size:15px;line-height:1.75}
+  .g-meta{font-size:13.5px}
+  .g-badge{font-size:12.5px}
+  .partner-desc{font-size:15px;line-height:1.75}
+  .partner-cat{font-size:13px}
+  .partner-region{font-size:13.5px}
+  .partner-link{font-size:14px}
+  .village-meta-line{font-size:13.5px}
+  .cur-area-name{font-size:14.5px}
+  .cur-area-desc{font-size:14.5px;line-height:1.7}
+  .field-name{font-size:14px}
+  .field-desc{font-size:14px;line-height:1.7}
+  .board-write-label{font-size:13.5px}
+  .board-note{font-size:14px;line-height:1.7}
+  .fee-name-sub{font-size:13px}
+  .fee-early{font-size:13px}
+  .join-account-note,.join-forms-note{font-size:14px;line-height:1.7}
+  .join-account-holder{font-size:14px}
+  .step-num{font-size:13px}
+  .pillar-who{font-size:14.5px}
+  .worry-meta{font-size:14px}
+  .worry-link{font-size:15px}
+  .apply-online-name{font-size:15.5px}
+  .apply-online-desc{font-size:13.5px}
+  .sos-summary{font-size:14.5px}
+  .region-tab{font-size:14.5px}
+  .region-note{font-size:15px;line-height:1.75}
+
   /* ── 버튼: 글씨가 커져도 줄바꿈이 어색하지 않게 ── */
   .btn{font-size:15.5px;line-height:1.35;white-space:normal;text-align:center;padding:15px 22px}
   .btn--sm{font-size:15px;padding:13px 18px}
   .sos-cta{font-size:15px;line-height:1.35;width:100%;justify-content:center}
   .sos-widget-actions .btn{flex:1 1 100%}
+}
+
+/* ============================================================
+   2026-11-30 · 카테고리 통합(18 → 9) 개편용 스타일
+   · .band-inline : 색 띠(고민 띠·세 가지 힘)를 카테고리 안쪽 판으로
+   · .acc-sub     : 한 카테고리 안의 소제목 블록
+   · .acc-more    : 정관·규정처럼 작게 접어 두는 토글
+   · .org-table   : 조직도 표 — 줄을 누르면 상세가 펼쳐짐
+   ============================================================ */
+
+/* ── 색 띠를 카테고리 안쪽 판으로 ── */
+.acc-body .band-inline{
+  position:relative;
+  margin:clamp(20px,2.6vw,30px) auto 0;
+  padding:clamp(26px,3.4vw,44px) 0;
+  border-radius:22px;
+  border-bottom:0;
+  overflow:hidden;
+  box-shadow:0 1px 2px rgba(44,42,41,.03), 0 26px 52px -44px rgba(44,42,41,.4);
+}
+.acc-body .band-inline .wrap{width:min(1080px,calc(100% - 44px))}
+.acc-body .value-band.band-inline{padding:clamp(30px,3.8vw,48px) 0}
+.value-band.band-inline{color:#fff}
+.sos-inline{margin-top:clamp(22px,3vw,34px)}
+.sos-inline .wrap{width:min(1160px,calc(100% - 40px))}
+.sos-inline .sos-card{border-radius:20px}
+
+/* ── 카테고리 안쪽 소제목 ── */
+.acc-sub{
+  padding:clamp(30px,4vw,52px) 0 0;
+  margin-top:clamp(26px,3.4vw,42px);
+  border-top:1px solid var(--line);
+}
+.acc-sub .section-head{margin-bottom:clamp(16px,2vw,24px)}
+.acc-sub-title{
+  font-family:var(--sans);
+  font-size:clamp(1.24rem,2vw,1.6rem);
+  font-weight:800;
+  line-height:1.42;
+  letter-spacing:-.03em;
+  color:var(--navy);
+  word-break:keep-all;
+}
+.acc-sub .section-label{margin-bottom:10px}
+.acc-sub .section-lead{font-size:.95rem}
+.acc-sub-greeting{padding-top:clamp(26px,3.4vw,42px)}
+
+/* ── 작게 접어 두는 토글(정관·규정) ── */
+.acc-more{
+  margin-top:clamp(26px,3.4vw,42px);
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:var(--paper-solid);
+  overflow:hidden;
+}
+.acc-more-sum{
+  display:flex;align-items:center;gap:12px;
+  padding:15px 18px;
+  cursor:pointer;
+  list-style:none;
+  font-weight:700;
+  color:var(--navy);
+  transition:background .2s var(--ease);
+}
+.acc-more-sum::-webkit-details-marker{display:none}
+.acc-more-sum:hover{background:rgba(243,236,225,.6)}
+.acc-more-label{
+  flex:none;font-size:.8rem;font-weight:800;letter-spacing:.04em;
+  color:var(--gold-ink);white-space:nowrap;
+}
+.acc-more-text{flex:1 1 auto;font-size:.86rem;font-weight:600;line-height:1.5;color:#57626F}
+.acc-more-sum .acc-sign{flex:none;width:28px;height:28px;border-color:#CBD4DE;background:#fff}
+.acc-more[open] .acc-sign{transform:rotate(45deg);background:var(--navy);border-color:var(--navy)}
+.acc-more[open] .acc-sign::before,.acc-more[open] .acc-sign::after{background:#fff}
+.acc-more-body{padding:4px 4px 22px;border-top:1px solid var(--line-soft)}
+.acc-more-body .section-head{padding-top:20px}
+.acc-more-body .section-label{font-size:.72rem}
+.acc-more-body .acc-sub-title{font-size:clamp(1.1rem,1.7vw,1.34rem)}
+
+/* ── 조직도 표 ── */
+.org-table-note{
+  margin:16px 0 10px;font-size:.85rem;line-height:1.65;color:var(--muted);
+}
+.org-table{
+  width:100%;
+  table-layout:fixed;
+  border-collapse:separate;
+  border-spacing:0;
+  border:1px solid var(--line);
+  border-radius:16px;
+  overflow:hidden;
+  background:var(--paper-solid);
+}
+.org-table thead th{
+  padding:11px 14px;
+  background:rgba(243,236,225,.7);
+  border-bottom:1px solid var(--line);
+  text-align:left;
+  font-size:.71rem;
+  font-weight:800;
+  letter-spacing:.12em;
+  color:#6B7686;
+  text-transform:uppercase;
+}
+.org-table thead th:first-child{width:132px}
+.org-table thead th:last-child{width:96px;text-align:right}
+.org-row > *{
+  padding:14px;
+  border-bottom:1px solid var(--line-soft);
+  vertical-align:middle;
+  text-align:left;
+}
+.org-row{cursor:pointer}
+.org-row:hover > td,.org-row:hover > th{background:rgba(243,236,225,.5)}
+.org-row.is-open > td,.org-row.is-open > th{background:rgba(230,194,90,.12)}
+.org-cell-role{
+  width:132px;
+  font-size:.8rem;
+  font-weight:800;
+  letter-spacing:-.01em;
+  color:var(--gold-ink);
+  white-space:nowrap;
+}
+.org-cell-name .org-name{
+  display:block;
+  font-size:1rem;font-weight:700;color:var(--navy);letter-spacing:-.02em;
+}
+.org-cell-name .org-desc{
+  display:block;margin-top:2px;
+  font-size:.83rem;line-height:1.55;color:var(--muted);word-break:keep-all;
+}
+.org-cell-more{width:96px;text-align:right}
+.org-toggle{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:6px 10px 6px 12px;
+  border:1px solid #D8DEE6;border-radius:999px;background:#fff;
+  font-size:.76rem;font-weight:700;color:var(--navy);cursor:pointer;
+  transition:background .2s var(--ease),border-color .2s var(--ease);
+  white-space:nowrap;
+}
+.org-toggle:hover{background:#F4F6F8;border-color:#C3CDDA}
+.org-toggle-label{line-height:1}
+.org-toggle .org-sign{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:22px;height:22px;border-radius:50%;border:1px solid #D8DEE6;background:#fff;
+}
+.org-toggle .org-sign::before,.org-toggle .org-sign::after{
+  content:"";position:absolute;border-radius:2px;background:var(--navy);
+}
+.org-toggle .org-sign::before{width:11px;height:1.6px}
+.org-toggle .org-sign::after{width:1.6px;height:11px}
+.org-row.is-open .org-toggle{background:var(--navy);border-color:var(--navy);color:#fff}
+.org-row.is-open .org-toggle .org-sign{transform:rotate(45deg);background:#fff;border-color:#fff}
+.org-row.is-open .org-toggle .org-sign::before,
+.org-row.is-open .org-toggle .org-sign::after{background:var(--navy)}
+.org-detail > td{
+  padding:0;
+  background:rgba(251,248,243,.75);
+  border-bottom:1px solid var(--line-soft);
+}
+.org-detail-inner{padding:18px 16px 22px}
+.org-detail-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;
+}
+.org-detail-person{display:flex;gap:14px;align-items:flex-start}
+.org-detail-person .org-avatar{width:64px;height:64px;border-radius:50%}
+.org-detail-copy{min-width:0}
+.org-detail-quote{
+  margin:0 0 6px;font-family:var(--serif);font-size:.95rem;line-height:1.7;color:var(--forest-deep);
+}
+.org-detail-text{margin:0;font-size:.88rem;line-height:1.8;color:var(--muted);word-break:keep-all}
+.org-detail-copy .text-link{margin-top:10px;font-size:.83rem}
+.acc-body .org-detail .org-card{padding:13px 14px 14px;box-shadow:none;background:#fff}
+.acc-body .org-detail .org-avatar{width:52px;height:52px;border-radius:50%}
+.acc-body .org-detail .org-role{font-size:.72rem}
+.acc-body .org-detail .org-name{font-size:.95rem}
+.acc-body .org-detail .org-desc{font-size:.8rem;line-height:1.55}
+.acc-body .org-detail .org-card-link{font-size:.78rem}
+.org-table-regions .org-row{cursor:pointer}
+.acc-body .org-note{
+  margin-top:16px;font-size:.82rem;line-height:1.75;color:var(--muted);word-break:keep-all;
+}
+
+/* 지역본부 판 — 표의 '전국 지역본부' 줄을 누르면 표 아래에 펼쳐집니다 */
+.org-regions-panel{
+  margin-top:14px;
+  padding:clamp(16px,2vw,24px) clamp(14px,2vw,22px);
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:rgba(251,248,243,.72);
+  overflow:hidden;
+}
+.org-regions-panel > *{max-width:100%}
+.org-regions-panel .region-tabs{flex-wrap:wrap;overflow:visible}
+@media (max-width:760px){
+  .org-regions-panel .region-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .org-regions-panel .region-tab{width:100%;justify-content:center;padding:11px 10px}
+}
+.org-regions-panel .region-tabs::-webkit-scrollbar{display:none}
+.org-regions-panel .region-tab{padding:8px 13px;font-size:.86rem}
+
+/* ── 회원 가입 · 후원 통합 ── */
+.about-grid--single{grid-template-columns:1fr}
+.support-kinds{
+  display:grid;gap:10px;margin:18px 0 22px;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+}
+.support-kinds li{
+  padding:14px 16px;border:1px solid var(--line);border-radius:14px;
+  background:var(--paper-solid);
+  font-size:.86rem;line-height:1.7;color:var(--muted);word-break:keep-all;
+}
+.support-kinds strong{display:block;margin-bottom:3px;font-size:.95rem;color:var(--navy)}
+.support-cta{display:grid;gap:10px;justify-items:start}
+.support-note{margin:0;font-size:.82rem;line-height:1.7;color:var(--muted);word-break:keep-all}
+.fee-note--trust{
+  padding:12px 14px;border-radius:12px;
+  background:rgba(230,194,90,.16);
+  border:1px solid rgba(138,106,42,.22);
+  color:#6B5417 !important;font-weight:600;
+}
+.acc-body .support-kinds li{background:#fff}
+
+@media (max-width:760px){
+  .acc-body .band-inline{padding:22px 0;border-radius:18px}
+  .acc-body .band-inline .wrap{width:calc(100% - 32px)}
+  .sos-inline .wrap{width:calc(100% - 24px)}
+  .org-table-note{font-size:15px;margin:14px 0 8px}
+  .org-table thead th{font-size:12.5px;padding:10px 10px;letter-spacing:.06em}
+  .org-table thead th:first-child{width:92px}
+  .org-table thead th:last-child,.org-cell-more{width:52px}
+  .org-row > *{padding:13px 9px}
+  .org-cell-role{width:92px;font-size:13.5px;white-space:normal;line-height:1.45}
+  .org-toggle-label{display:none}
+  .org-toggle{width:40px;height:40px;padding:0;justify-content:center;border-radius:50%}
+  .org-toggle .org-sign{width:22px;height:22px}
+  .org-cell-name .org-name{font-size:16px}
+  .org-cell-name .org-desc{font-size:14px;line-height:1.55}
+  .org-toggle{font-size:13.5px;padding:6px 9px 6px 11px;gap:5px}
+  .org-toggle .org-sign{width:18px;height:18px}
+  .org-detail-inner{padding:14px 12px 18px}
+  .org-detail-grid{grid-template-columns:1fr;gap:10px}
+  .org-detail-quote{font-size:15.5px}
+  .org-detail-text{font-size:14.5px}
+  .acc-body .org-detail .org-role{font-size:13px}
+  .acc-body .org-detail .org-name{font-size:15px}
+  .acc-body .org-detail .org-desc{font-size:14px}
+  .acc-body .org-detail .org-card-link{font-size:13.5px}
+  .acc-body .org-note{font-size:14.5px}
+  .acc-sub{padding-top:26px;margin-top:24px}
+  .acc-sub-title{font-size:19px}
+  .acc-sub .section-lead{font-size:15.5px}
+  .acc-more-sum{padding:13px 14px;gap:9px}
+  .acc-more-label{font-size:14px}
+  .acc-more-text{font-size:14px}
+  .support-kinds{grid-template-columns:1fr;gap:9px}
+  .support-kinds li{font-size:15px}
+  .support-kinds strong{font-size:15.5px}
+  .support-note{font-size:14px}
+  .fee-notes li{font-size:14.5px !important;line-height:1.8}
+  .fee-note--trust{font-size:14.5px !important}
 }

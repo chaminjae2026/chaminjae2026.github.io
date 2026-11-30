@@ -98,6 +98,59 @@
     });
   });
 
+  /* ── 조직도 표: 줄을 누르면 그 자리의 상세가 펼쳐집니다 (2026-11-30) ── */
+  function orgDetailOf(row) {
+    var btn = row.querySelector('.org-toggle');
+    var id = btn && btn.getAttribute('aria-controls');
+    return id ? document.getElementById(id) : null;
+  }
+
+  function refreshAcc(el) {
+    var acc = accFor(el);
+    if (!acc) return;
+    var b = bodyOf(acc);
+    if (b && b.style.height && b.style.height !== 'auto') {
+      b.style.height = b.scrollHeight + 'px';
+    }
+  }
+
+  function setOrgRow(row, open) {
+    var d = orgDetailOf(row);
+    if (!d) return;
+    var btn = row.querySelector('.org-toggle');
+    d.hidden = !open;
+    row.classList.toggle('is-open', open);
+    if (btn) {
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      var lab = btn.querySelector('.org-toggle-label');
+      if (lab) lab.textContent = open ? '접기' : '펼치기';
+    }
+    window.setTimeout(function () { refreshAcc(row); }, 20);
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.org-row'), function (row) {
+    if (!orgDetailOf(row)) return;
+    row.setAttribute('tabindex', '0');
+    row.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('a,button')) return;
+      setOrgRow(row, !row.classList.contains('is-open'));
+    });
+    var btn = row.querySelector('.org-toggle');
+    if (btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        setOrgRow(row, !row.classList.contains('is-open'));
+      });
+    }
+    row.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+        e.preventDefault();
+        setOrgRow(row, !row.classList.contains('is-open'));
+      }
+    });
+  });
+
   function accFor(el) {
     while (el && el.nodeType === 1) {
       if (el.hasAttribute('data-acc')) return el;
@@ -129,6 +182,10 @@
     closeOthers(acc);
     open(acc, false);
     if (target.tagName === 'DETAILS' && !target.open) target.open = true;
+    var folded = target.closest ? target.closest('details') : null;
+    if (folded && !folded.open) folded.open = true;
+    if (target.classList && target.classList.contains('org-row')) setOrgRow(target, true);
+    window.setTimeout(function () { refreshAcc(target); }, 30);
     window.setTimeout(function () { scrollToEl(target, smooth); }, 30);
   }
 
