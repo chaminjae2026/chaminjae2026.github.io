@@ -6979,7 +6979,7 @@ table tr:nth-child(even){background:#FAFBFC}
 .village-meta-line svg{width:13px;height:13px;flex:none;opacity:.65}
 .village-meta a{color:inherit;text-decoration:none;border-bottom:1px solid rgba(123,106,92,.3)}
 .village-meta a:hover{color:#A85F36;border-bottom-color:rgba(168,95,54,.5)}
-.village-note-line{margin:6px 0 0;font-size:.73rem;color:#8A7A6C}
+.village-note-line{margin:6px 0 0;font-size:.73rem;color:#8A7A6C;word-break:keep-all}
 .village-actions{margin-top:15px}
 .village-link{background:#FFFDF9}
 .village-note{
