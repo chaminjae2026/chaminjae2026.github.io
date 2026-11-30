@@ -26,6 +26,7 @@
     var b = bodyOf(item), btn = btnOf(item);
     if (!b || !btn) return;
     var already = item.classList.contains('is-open');
+    item.classList.remove('is-closing');
     item.classList.add('is-open');
     btn.setAttribute('aria-expanded', 'true');
     var lab = labelOf(item);
@@ -50,6 +51,7 @@
   function close(item, animate, done) {
     var b = bodyOf(item), btn = btnOf(item);
     if (!b || !btn) return;
+    item.classList.add('is-closing');
     btn.setAttribute('aria-expanded', 'false');
     var lab = labelOf(item);
     if (lab) lab.textContent = '펼치기';
@@ -58,6 +60,7 @@
     if (!animate) {
       item.classList.remove('is-open');
       b.style.height = '0px';
+      item.classList.remove('is-closing');
       if (done) done();
       return;
     }
@@ -66,7 +69,10 @@
     item.classList.remove('is-open');
     b.style.height = '0px';
     item._accTimer = window.setTimeout(function () {
-      if (!item.classList.contains('is-open')) b.style.height = '0px';
+      if (!item.classList.contains('is-open')) {
+        b.style.height = '0px';
+        item.classList.remove('is-closing');
+      }
       if (done) done();
     }, DUR + 40);
   }
@@ -159,7 +165,20 @@
     return null;
   }
 
+  /* 2열 타일 그리드에서 카드는 display:contents 라 자기 상자가 없습니다.
+     그럴 때는 눈에 보이는 첫 자식(타일)의 상자로 자리를 잡습니다. */
+  function boxOf(el) {
+    if (!el || !el.getClientRects) return el;
+    if (el.getClientRects().length) return el;
+    var kids = el.children || [];
+    for (var i = 0; i < kids.length; i++) {
+      if (kids[i].getClientRects().length) return kids[i];
+    }
+    return el;
+  }
+
   function scrollToEl(el, smooth) {
+    el = boxOf(el);
     /* 처음 들어올 때는 html{scroll-behavior:smooth} 를 넘어 바로 그 자리로 */
     try {
       el.scrollIntoView({ behavior: smooth ? 'smooth' : 'instant', block: 'start' });
@@ -232,7 +251,7 @@
     var left = 8;
     (function tick() {
       if (userMoved || left-- <= 0) return;
-      var r = target.getBoundingClientRect();
+      var r = boxOf(target).getBoundingClientRect();
       if (r.top < -24 || r.top > window.innerHeight * 0.6) {
         scrollToEl(target, false);
       }

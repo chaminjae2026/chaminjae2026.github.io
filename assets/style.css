@@ -7866,3 +7866,211 @@ table tr:nth-child(even){background:#FAFBFC}
     font-size:13.5px;
   }
 }
+
+/* ============================================================
+   2026-11-30 (3) · 회장 요청 3건
+   ① 「☀️ 함께 걷는 참인재 나눔 상담」 카드를 딥 네이비로 — 아래 크림톤 카드와
+      한눈에 구별되게 (펼친 안쪽 폼은 밝은 종이색 그대로)
+   ② 01~08 안내를 좌우 2열 '네모 사각형 타일' 그리드로. 타일을 누르면 그 줄 바로
+      아래에 본문 패널이 두 칸 폭 전체로 펼쳐집니다 (한 번에 한 칸 · 해시 호환 유지)
+   ③ 하단 CTA 문구 — 「우리가 하겠습니다.」 + 「평생동행 프로젝트」 + 「함께하기」
+   접힘 상태는 display:none 이라 빈 줄·틈이 생기지 않습니다.
+   ============================================================ */
+
+/* ── ② 01~08 네모 사각형 타일 그리드 ─────────────────────── */
+.acc-grid{
+  display:grid;
+  grid-auto-flow:row dense;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  width:min(1180px,calc(100% - 32px));
+  margin:clamp(10px,1.3vw,16px) auto clamp(26px,3.4vw,40px);
+}
+/* 카드 껍데기는 상자 없이 타일(막대)과 본문 패널로 나뉘어 그리드에 놓입니다 */
+.acc-grid > .acc-card{display:contents}
+
+/* 타일 — 정사각형 */
+.acc-grid > .acc-card > .acc-bar{
+  position:relative;display:flex;
+  min-height:150px;
+  aspect-ratio:1/1;
+  background:var(--card-bg,#fff);
+  border:1px solid var(--card-line,rgba(22,43,77,.1));
+  border-radius:18px;
+  box-shadow:0 1px 2px rgba(22,32,46,.03),0 16px 28px -26px rgba(22,32,46,.42);
+  overflow:hidden;
+  transition:box-shadow .3s var(--ease),border-color .3s var(--ease),transform .3s var(--ease);
+}
+.acc-grid > .acc-card > .acc-bar > .wrap{width:100%;display:flex;padding:0}
+.acc-grid > .acc-card .acc-h{margin:0;flex:1;display:flex;min-width:0}
+.acc-grid > .acc-card .acc-toggle{
+  flex:1;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
+  gap:0;width:100%;padding:15px 14px 13px;background:none;border:0;text-align:left;
+  border-radius:18px;
+}
+.acc-grid > .acc-card .acc-head-text{
+  display:flex;flex-direction:column;flex:1;min-width:0;gap:0;
+  justify-content:center;align-items:stretch;
+}
+.acc-grid > .acc-card .acc-name{
+  display:block;align-self:stretch;text-align:left;
+  font-size:clamp(1rem,1.15vw,1.06rem);line-height:1.36;
+  letter-spacing:-.035em;color:var(--navy);word-break:keep-all;
+}
+.acc-grid > .acc-card .acc-idx{
+  display:flex;align-self:flex-start;width:fit-content;margin:0 0 10px;padding:2px 8px 3px;
+  border-radius:7px;border:1px solid var(--card-line,rgba(22,43,77,.12));
+  background:rgba(255,255,255,.76);
+  color:var(--card-accent,var(--gold-ink));
+  font-size:.8rem;font-weight:800;letter-spacing:.06em;line-height:1.2;
+}
+/* 타일에서는 한 줄 요약을 감춥니다 — 넓은 화면에서만 두 줄까지 */
+.acc-grid > .acc-card .acc-sum{display:none}
+.acc-grid > .acc-card .acc-cue{
+  margin-top:auto;align-self:stretch;display:flex;align-items:center;
+  justify-content:flex-end;gap:8px;color:#6B7686;
+}
+.acc-grid > .acc-card .acc-cue-label{
+  display:inline-block;margin-right:auto;font-size:.72rem;font-weight:700;
+  letter-spacing:.08em;color:#8A93A0;
+}
+.acc-grid > .acc-card .acc-sign{width:30px;height:30px;background:#fff;border-color:#DDE3EA}
+.acc-grid > .acc-card .acc-sign::before{width:11px;height:1.5px}
+.acc-grid > .acc-card .acc-sign::after{width:1.5px;height:11px}
+.acc-grid > .acc-card.is-open .acc-sign{background:var(--navy);border-color:var(--navy)}
+.acc-grid > .acc-card.is-open .acc-sign::before,
+.acc-grid > .acc-card.is-open .acc-sign::after{background:#fff}
+.acc-grid > .acc-card.is-open .acc-cue-label{color:var(--navy)}
+
+/* 열린 타일 — 테두리·그림자를 진하게, 아래에 카테고리 색 띠 */
+.acc-grid > .acc-card.is-open > .acc-bar{
+  border-color:var(--card-line-strong,rgba(22,43,77,.18));
+  box-shadow:0 0 0 1px var(--card-line-strong,rgba(22,43,77,.14)) inset,0 22px 36px -30px rgba(22,32,46,.55);
+}
+.acc-grid > .acc-card.is-open > .acc-bar::after{
+  content:"";position:absolute;left:14px;right:14px;bottom:0;height:3px;border-radius:3px 3px 0 0;
+  background:var(--card-accent,var(--gold));opacity:.62;
+}
+
+/* 펼친 본문 패널 — 두 칸 폭 전체, 그 줄 바로 아래 */
+.acc-grid > .acc-card > .acc-body{
+  display:none;
+  grid-column:1/-1;
+  background:var(--card-bg,#fff);
+  border:1px solid var(--card-line,rgba(22,43,77,.1));
+  border-radius:18px;
+  box-shadow:0 2px 4px rgba(22,32,46,.03),0 26px 44px -38px rgba(22,32,46,.45);
+}
+.acc-grid > .acc-card.is-open > .acc-body,
+.acc-grid > .acc-card.is-closing > .acc-body{display:block}
+.acc-grid > .acc-card.is-closing > .acc-body{opacity:1;visibility:visible}
+.acc-grid > .acc-card > .acc-body .acc-inner,
+.acc-grid > .acc-card > .acc-body .acc-inner--band{padding:clamp(8px,1.2vw,14px) 0 clamp(26px,3.2vw,36px)}
+
+/* 순서 — 2열: 01/02, 03/04 … / 4열(넓은 화면): 01~04, 05~08 */
+.acc-grid > .acc-card:nth-child(1) > .acc-bar{order:10}
+.acc-grid > .acc-card:nth-child(2) > .acc-bar{order:20}
+.acc-grid > .acc-card:nth-child(3) > .acc-bar{order:30}
+.acc-grid > .acc-card:nth-child(4) > .acc-bar{order:40}
+.acc-grid > .acc-card:nth-child(5) > .acc-bar{order:50}
+.acc-grid > .acc-card:nth-child(6) > .acc-bar{order:60}
+.acc-grid > .acc-card:nth-child(7) > .acc-bar{order:70}
+.acc-grid > .acc-card:nth-child(8) > .acc-bar{order:80}
+.acc-grid > .acc-card:nth-child(1) > .acc-body,
+.acc-grid > .acc-card:nth-child(2) > .acc-body{order:25}
+.acc-grid > .acc-card:nth-child(3) > .acc-body,
+.acc-grid > .acc-card:nth-child(4) > .acc-body{order:45}
+.acc-grid > .acc-card:nth-child(5) > .acc-body,
+.acc-grid > .acc-card:nth-child(6) > .acc-body{order:65}
+.acc-grid > .acc-card:nth-child(7) > .acc-body,
+.acc-grid > .acc-card:nth-child(8) > .acc-body{order:85}
+
+/* 태블릿부터 4열 — 한 줄에 네 타일, 본문은 그 줄 아래 두 줄 폭 전체 */
+@media (min-width:700px){
+  .acc-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .acc-grid > .acc-card:nth-child(1) > .acc-body,
+  .acc-grid > .acc-card:nth-child(2) > .acc-body,
+  .acc-grid > .acc-card:nth-child(3) > .acc-body,
+  .acc-grid > .acc-card:nth-child(4) > .acc-body{order:45}
+  .acc-grid > .acc-card:nth-child(5) > .acc-body,
+  .acc-grid > .acc-card:nth-child(6) > .acc-body,
+  .acc-grid > .acc-card:nth-child(7) > .acc-body,
+  .acc-grid > .acc-card:nth-child(8) > .acc-body{order:85}
+}
+@media (min-width:900px){
+  /* 넓은 타일에서는 한 줄 요약을 두 줄까지 */
+  .acc-grid > .acc-card .acc-sum{
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    align-self:stretch;text-align:left;
+    margin-top:9px;font-size:.8rem;line-height:1.55;color:#6B7686;
+  }
+}
+
+@media (max-width:760px){
+  .acc-grid{width:calc(100% - 18px);gap:9px;margin:12px auto 26px}
+  .acc-grid > .acc-card > .acc-bar{border-radius:16px;min-height:142px}
+  .acc-grid > .acc-card > .acc-bar > .wrap{width:100%}
+  .acc-grid > .acc-card .acc-toggle{padding:13px 12px 11px;border-radius:16px}
+  .acc-grid > .acc-card .acc-name{font-size:17px;line-height:1.34}
+  .acc-grid > .acc-card .acc-idx{font-size:13.5px;margin-bottom:8px}
+  .acc-grid > .acc-card > .acc-body{border-radius:16px}
+}
+@media (max-width:430px){
+  .acc-grid > .acc-card > .acc-bar{min-height:138px}
+  .acc-grid > .acc-card .acc-name{font-size:16.5px}
+  .acc-grid > .acc-card .acc-cue{justify-content:space-between}
+}
+
+/* ── ① 나눔 상담 — 딥 네이비 카드 (아래 크림톤 타일과 확연히 구별) ── */
+.acc-sos-card{
+  border-color:rgba(230,194,90,.3);
+  background:
+    radial-gradient(120% 140% at 88% -12%, rgba(230,194,90,.22) 0%, rgba(230,194,90,0) 62%),
+    linear-gradient(158deg,#1B3455 0%,#152A49 46%,#0F2038 100%);
+  box-shadow:0 2px 3px rgba(10,22,38,.16),0 30px 52px -34px rgba(10,22,38,.68);
+}
+.acc-sos-card::after{
+  background:linear-gradient(90deg,#E6C25A 0%,rgba(230,194,90,.5) 46%,rgba(230,194,90,0) 92%);
+}
+.acc-sos-card .acc-name{color:#FFF8EA}
+.acc-sos-card .acc-sum{color:rgba(255,255,255,.74)}
+.acc-sos-card .acc-flag{
+  background:#E9C868;color:#12243C;
+  box-shadow:0 10px 20px -14px rgba(0,0,0,.8);
+}
+.acc-sos-card .acc-cue-label{color:rgba(255,255,255,.66)}
+.acc-sos-card .acc-sign{border-color:rgba(255,255,255,.42);background:rgba(255,255,255,.12)}
+.acc-sos-card .acc-sign::before,.acc-sos-card .acc-sign::after{background:#FFF6E4}
+.acc-sos-card .acc-toggle:hover .acc-name{color:#F3D98F}
+.acc-sos-card .acc-toggle:hover .acc-sign{border-color:rgba(233,200,104,.7);background:rgba(233,200,104,.18)}
+.acc-sos-card.is-open .acc-sign{background:#E9C868;border-color:#E9C868}
+.acc-sos-card.is-open .acc-sign::before,.acc-sos-card.is-open .acc-sign::after{background:#16233B}
+.acc-sos-card.is-open .acc-cue-label{color:#F3D98F}
+.acc-sos-card.is-open{
+  border-color:rgba(230,194,90,.46);
+  box-shadow:0 2px 3px rgba(10,22,38,.18),0 34px 58px -34px rgba(10,22,38,.72);
+}
+/* 펼친 안쪽은 밝은 종이색 — 폼과 안내문을 읽기 편하게 */
+.acc-sos-card .acc-body{
+  background:linear-gradient(180deg,#FFFDF8 0%,#FBF5E9 100%);
+  border-radius:0 0 21px 21px;
+  box-shadow:inset 0 1px 0 rgba(230,194,90,.34);
+}
+.acc-sos-card .acc-body .acc-inner--band{padding:clamp(18px,2.4vw,26px) 0 clamp(20px,2.6vw,30px)}
+@media (max-width:760px){
+  .acc-sos-card .acc-body{border-radius:0 0 19px 19px}
+}
+
+/* ── ③ 하단 CTA — 「우리가 하겠습니다.」 + 「평생동행 프로젝트」 ── */
+.closing-project{
+  display:inline-flex;align-items:center;gap:10px;
+  margin-top:16px;padding:5px 15px 6px;border-radius:999px;
+  border:1px solid rgba(242,224,166,.42);
+  background:rgba(255,255,255,.06);
+  font-size:.85rem;font-weight:800;letter-spacing:.02em;
+  color:#F6E3AE;word-break:keep-all;
+}
+.closing-project-line{display:inline-block;width:14px;height:1px;background:rgba(246,227,174,.7);border-radius:1px}
+@media (max-width:760px){
+  .closing-project{font-size:14px;padding:5px 14px 6px;letter-spacing:.06em}
+}
