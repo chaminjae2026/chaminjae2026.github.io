@@ -31,10 +31,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700;800;900&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=20261202a">
+<link rel="stylesheet" href="assets/style.css?v=20261205a">
 <link rel="stylesheet" href="assets/regions.css?v=20261204a">
 <noscript><style>.reveal{opacity:1 !important;transform:none !important}</style></noscript>
-<noscript><style>.acc-body{height:auto !important;opacity:1 !important;visibility:visible !important}.acc-grid > .acc-card > .acc-body{display:block !important}.acc-cue{display:none !important}</style></noscript>
+<noscript><style>.acc-body{height:auto !important;opacity:1 !important;visibility:visible !important}.acc-panels > .acc-card{display:block !important}.acc-panels > .acc-card > .acc-bar{display:none !important}.acc-cue{display:none !important}</style></noscript>
 <noscript><style>.reveal{opacity:1;transform:none;transition:none}</style></noscript>
 </head>
 <body>
@@ -79,21 +79,6 @@
 </header>
 
 <div class="nav-scrim" id="nav-scrim" hidden></div>
-
-<!-- ── 전국 지역본부 바로가기 띠 (모바일에서도 상단에서 바로 노출) ── -->
-<a class="region-shortcut" href="#branch-go" id="region-shortcut" aria-label="전국 지역본부로 바로 가기">
-  <span class="wrap region-shortcut-inner">
-    <span class="region-shortcut-tag">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.6-5.9-6.6-11a6.6 6.6 0 0 1 13.2 0c0 5.1-6.6 11-6.6 11z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-      전국 지역본부
-    </span>
-    <span class="region-shortcut-text">가까운 지역본부에서 <b>온라인 설문 · 편지형 결과지</b> 받아보기</span>
-    <span class="region-shortcut-text region-shortcut-text--short">우리 지역본부 보기</span>
-    <span class="region-shortcut-go"><span class="region-shortcut-go-label">바로 가기</span>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </span>
-  </span>
-</a>
 
 <main id="main">
   <!-- ── 공지 배너 ────────────────────────────────────────── -->
@@ -466,19 +451,19 @@
     </div>
   </section>
 
-  <!-- ── 01~09 안내 — 좌우 2열 네모 사각형 타일 + 마지막 「지역본부 가기」 띠 (2026-11-30 · 2026-12-01 회장 요청) ── -->
-  <div class="acc-grid" id="guide">
+  <!-- ── 01~09 안내 — 처음 화면에는 감추고, 위 6칸 메뉴·전국 지역본부 바로가기·전체 메뉴를 누를 때만
+       그 자리에서 펼쳐지는 패널 (2026-12-01 회장 요청: 아래 중복 카드 전부 삭제) ── -->
+  <div class="acc-panels" id="guide">
   <section class="section acc acc-card acc-card--ivory" id="about" data-acc>
     <div class="acc-bar">
       <div class="wrap">
         <h2 class="acc-h">
           <button class="acc-toggle" type="button" id="about-toggle" aria-expanded="false" aria-controls="about-body">
             <span class="acc-head-text">
-              <span class="acc-name"><span class="acc-idx" aria-hidden="true">01</span>협회 소개 · 비전</span>
-              <span class="acc-sum">설립 취지 · 세 가지 힘 · 회장 인사말 · 정관과 규정</span>
+              <span class="acc-name">협회 소개 · 비전</span>
             </span>
             <span class="acc-cue" aria-hidden="true">
-              <span class="acc-cue-label">펼치기</span>
+              <span class="acc-close">닫기</span>
               <span class="acc-sign"></span>
             </span>
           </button>
@@ -1027,11 +1012,10 @@
         <h2 class="acc-h">
           <button class="acc-toggle" type="button" id="organization-toggle" aria-expanded="false" aria-controls="organization-body">
             <span class="acc-head-text">
-              <span class="acc-name"><span class="acc-idx" aria-hidden="true">02</span>조직도 · 전국 지역본부</span>
-              <span class="acc-sum">전국회장 · 총괄이사 · 시·도 거점 본부장 · 구·군 지역장 · 17개 시·도</span>
+              <span class="acc-name">조직도 · 전국 지역본부</span>
             </span>
             <span class="acc-cue" aria-hidden="true">
-              <span class="acc-cue-label">펼치기</span>
+              <span class="acc-close">닫기</span>
               <span class="acc-sign"></span>
             </span>
           </button>
@@ -1503,11 +1487,10 @@
         <h2 class="acc-h">
           <button class="acc-toggle" type="button" id="programs-toggle" aria-expanded="false" aria-controls="programs-body">
             <span class="acc-head-text">
-              <span class="acc-name"><span class="acc-idx" aria-hidden="true">03</span>주요 사업</span>
-              <span class="acc-sum">4대 핵심 프로그램 · 보드게임 지도사 과정 · 참스승 표창 · 평생동행</span>
+              <span class="acc-name">주요 사업</span>
             </span>
             <span class="acc-cue" aria-hidden="true">
-              <span class="acc-cue-label">펼치기</span>
+              <span class="acc-close">닫기</span>
               <span class="acc-sign"></span>
             </span>
           </button>
@@ -1520,7 +1503,7 @@
     <div class="wrap">
       <div class="section-head">
         <div>
-          <p class="section-label"><span>03</span> 주요 사업</p>
+          <p class="section-label">주요 사업</p>
           <h2 class="section-title title-drop">4대 핵심 프로그램</h2>
         </div>
         <p class="section-lead">
@@ -1945,11 +1928,10 @@
         <h2 class="acc-h">
           <button class="acc-toggle" type="button" id="gallery-toggle" aria-expanded="false" aria-controls="gallery-body">
             <span class="acc-head-text">
-              <span class="acc-name"><span class="acc-idx" aria-hidden="true">04</span>활동 갤러리</span>
-              <span class="acc-sum">캠페인 노트와 독서, 함께한 시간들</span>
+              <span class="acc-name">활동 갤러리</span>
             </span>
             <span class="acc-cue" aria-hidden="true">
-              <span class="acc-cue-label">펼치기</span>
+              <span class="acc-close">닫기</span>
               <span class="acc-sign"></span>
             </span>
           </button>
@@ -1962,7 +1944,7 @@
     <div class="wrap">
       <div class="section-head reveal">
         <div>
-          <p class="section-label"><span>04</span> 활동 갤러리</p>
+          <p class="section-label">활동 갤러리</p>
           <h2 class="section-title">함께한 시간들</h2>
         </div>
         <p class="section-lead">
@@ -2035,11 +2017,10 @@
         <h2 class="acc-h">
           <button class="acc-toggle" type="button" id="news-toggle" aria-expanded="false" aria-controls="news-body">
             <span class="acc-head-text">
-              <span class="acc-name"><span class="acc-idx" aria-hidden="true">05</span>소식 · 블로그</span>
-              <span class="acc-sum">참스승 표창 공고 · 블로그 새 이야기 · 협회 소식 게시판</span>
+              <span class="acc-name">소식 · 블로그</span>
             </span>
             <span class="acc-cue" aria-hidden="true">
-              <span class="acc-cue-label">펼치기</span>
+              <span class="acc-close">닫기</span>
               <span class="acc-sign"></span>
             </span>
           </button>
@@ -2316,11 +2297,10 @@
         <h2 class="acc-h">
           <button class="acc-toggle" type="button" id="partners-toggle" aria-expanded="false" aria-controls="partners-body">
             <span class="acc-head-text">
-              <span class="acc-name"><span class="acc-idx" aria-hidden="true">06</span>협력 기관 · 응원 파트너</span>
-              <span class="acc-sum">공식 인증 교육관과 우리 지역을 응원하는 마을 파트너</span>
+              <span class="acc-name">협력 기관 · 응원 파트너</span>
             </span>
             <span class="acc-cue" aria-hidden="true">
-              <span class="acc-cue-label">펼치기</span>
+              <span class="acc-close">닫기</span>
               <span class="acc-sign"></span>
             </span>
           </button>
@@ -2569,11 +2549,10 @@
         <h2 class="acc-h">
           <button class="acc-toggle" type="button" id="join-toggle" aria-expanded="false" aria-controls="join-body">
             <span class="acc-head-text">
-              <span class="acc-name"><span class="acc-idx" aria-hidden="true">07</span>회원 가입 · 후원</span>
-              <span class="acc-sum">회비 한눈에 · 가입 절차 · 온라인 신청서 · 후원과 입금 계좌</span>
+              <span class="acc-name">회원 가입 · 후원</span>
             </span>
             <span class="acc-cue" aria-hidden="true">
-              <span class="acc-cue-label">펼치기</span>
+              <span class="acc-close">닫기</span>
               <span class="acc-sign"></span>
             </span>
           </button>
@@ -2754,11 +2733,10 @@
         <h2 class="acc-h">
           <button class="acc-toggle" type="button" id="contact-toggle" aria-expanded="false" aria-controls="contact-body">
             <span class="acc-head-text">
-              <span class="acc-name"><span class="acc-idx" aria-hidden="true">08</span>문의 · 자주 묻는 질문</span>
-              <span class="acc-sum">전화 · 이메일 · 오시는 길 · 자주 묻는 질문</span>
+              <span class="acc-name">문의 · 자주 묻는 질문</span>
             </span>
             <span class="acc-cue" aria-hidden="true">
-              <span class="acc-cue-label">펼치기</span>
+              <span class="acc-close">닫기</span>
               <span class="acc-sign"></span>
             </span>
           </button>
@@ -2971,18 +2949,17 @@
     </div>
   </section>
 
-  <!-- ── 09 지역본부 가기 — 두 칸 폭 전체를 쓰는 바로가기 띠 타일 (2026-12-01 회장 요청) ── -->
+  <!-- ── 지역본부 가기 패널 — 위 「전국 지역본부 바로가기」 띠를 누르면 여기서 펼쳐집니다 ── -->
   <section class="section acc acc-card acc-card--wide acc-card--go" id="branch-go" data-acc>
     <div class="acc-bar">
       <div class="wrap">
         <h2 class="acc-h">
           <button class="acc-toggle" type="button" id="branch-go-toggle" aria-expanded="false" aria-controls="branch-go-body">
             <span class="acc-head-text">
-              <span class="acc-name"><span class="acc-idx" aria-hidden="true">09</span><svg class="acc-name-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.6-5.9-6.6-11a6.6 6.6 0 0 1 13.2 0c0 5.1-6.6 11-6.6 11z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>지역본부 가기</span>
-              <span class="acc-sum">전국 80곳 · 우리 동네 지역본부 홈페이지로 바로 가기</span>
+              <span class="acc-name"><svg class="acc-name-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.6-5.9-6.6-11a6.6 6.6 0 0 1 13.2 0c0 5.1-6.6 11-6.6 11z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>지역본부 가기</span>
             </span>
             <span class="acc-cue" aria-hidden="true">
-              <span class="acc-cue-label">펼치기</span>
+              <span class="acc-close">닫기</span>
               <span class="acc-sign"></span>
             </span>
           </button>

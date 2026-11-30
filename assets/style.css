@@ -8155,3 +8155,75 @@ table tr:nth-child(even){background:#FAFBFC}
 @media (prefers-reduced-motion:reduce){
   .acc-grid > .acc-card--wide > .acc-bar{transition:none}
 }
+
+/* ============================================================
+   2026-12-01 · 처음 화면 정리 — 01~09 타일 카드 삭제 (회장 요청)
+   · 처음 화면은 6칸 빠른 메뉴 + 「전국 지역본부 바로가기」 + 나눔 상담만
+   · 01~09 안내는 닫힌 채로는 자리도 차지하지 않고,
+     위 메뉴를 누르면 그 자리에서 제목 + 「닫기 ×」 머리를 단 패널로 펼쳐집니다.
+   ============================================================ */
+.acc-panels{
+  width:min(1180px, calc(100% - 32px));
+  margin:clamp(4px,1vw,10px) auto clamp(24px,3.2vw,38px);
+}
+/* 닫힌 패널 — 화면에서 완전히 사라집니다(빈 줄·틈 없음) */
+.acc-panels > .acc-card{display:none}
+.acc-panels > .acc-card.is-open,
+.acc-panels > .acc-card.is-closing{display:block}
+.acc-panels > .acc-card{
+  width:100%;
+  margin:0 0 clamp(10px,1.3vw,14px);
+  border-radius:18px;
+}
+.acc-panels > .acc-card:last-child{margin-bottom:0}
+
+/* 패널 머리 — 제목 + 닫기 단추 */
+.acc-panels > .acc-card > .acc-bar{
+  background:linear-gradient(180deg, rgba(255,255,255,.7) 0%, rgba(255,255,255,.3) 100%);
+  border-bottom:1px solid var(--card-line, rgba(22,43,77,.1));
+}
+.acc-panels > .acc-card > .acc-bar::before{display:none}
+.acc-panels > .acc-card > .acc-bar > .wrap{display:flex;align-items:center}
+.acc-panels > .acc-card .acc-h{margin:0;flex:1;min-width:0}
+.acc-panels > .acc-card .acc-toggle{
+  display:flex;align-items:center;gap:12px;width:100%;
+  padding:clamp(12px,1.4vw,15px) 0;
+}
+.acc-panels > .acc-card .acc-head-text{flex:1;min-width:0;display:block}
+.acc-panels > .acc-card .acc-name{
+  display:flex;align-items:center;
+  font-size:clamp(.96rem,1.15vw,1.04rem);line-height:1.4;
+  letter-spacing:-.03em;color:var(--navy);
+}
+.acc-panels > .acc-card .acc-name-icon{
+  flex:none;width:17px;height:17px;margin-right:6px;
+  color:var(--card-accent, var(--gold));
+}
+.acc-panels > .acc-card .acc-cue{gap:9px;flex:none}
+.acc-panels > .acc-card .acc-close{
+  display:inline-flex;align-items:center;
+  padding:5px 12px 6px;border-radius:999px;
+  border:1px solid var(--card-line-strong, rgba(22,43,77,.16));
+  background:rgba(255,255,255,.92);
+  color:var(--card-accent, var(--gold-ink));
+  font-size:.74rem;font-weight:800;letter-spacing:.08em;line-height:1;
+  white-space:nowrap;
+}
+.acc-panels > .acc-card .acc-sign{width:30px;height:30px}
+.acc-panels > .acc-card .acc-sign::before{width:11px;height:1.5px}
+.acc-panels > .acc-card .acc-sign::after{width:1.5px;height:11px}
+.acc-panels > .acc-card .acc-inner,
+.acc-panels > .acc-card .acc-inner--band{padding:clamp(10px,1.4vw,16px) 0 clamp(24px,3vw,34px)}
+
+@media (max-width:760px){
+  .acc-panels{width:calc(100% - 18px);margin:6px auto 24px}
+  .acc-panels > .acc-card{border-radius:16px;margin-bottom:9px}
+  .acc-panels > .acc-card > .acc-bar > .wrap,
+  .acc-panels > .acc-card > .acc-body .wrap{width:calc(100% - 30px)}
+  .acc-panels > .acc-card .acc-toggle{padding:14px 0;gap:9px}
+  .acc-panels > .acc-card .acc-name{font-size:15.5px;line-height:1.4}
+  .acc-panels > .acc-card .acc-close{font-size:12.5px;padding:5px 10px 6px;letter-spacing:.04em}
+  .acc-panels > .acc-card .acc-sign{width:28px;height:28px}
+  .acc-panels > .acc-card .acc-inner,
+  .acc-panels > .acc-card .acc-inner--band{padding:12px 0 26px}
+}
