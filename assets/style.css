@@ -1986,7 +1986,6 @@ a.contact-item:hover{background:rgba(255,255,255,.5)}
   .post-link{padding:26px 24px 24px}
   .post-card.is-featured .post-title{font-size:1.16rem}
   .footer-inner{grid-template-columns:1fr;gap:24px}
-  .footer-info{font-size:.83rem}
 }
 
 @media (max-width:560px){
