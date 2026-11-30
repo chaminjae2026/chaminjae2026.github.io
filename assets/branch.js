@@ -438,6 +438,19 @@
       var n = find(sel);
       if (n) n.hidden = live;
     });
+
+    /* 정식 지역본부에서는 감춘 타일이 생기므로, 남은 타일 번호를 이어서 다시 매깁니다 (2026-11-30).
+       타일 안쪽 머리 배지({02} 지역본부 소개 등)도 같은 번호로 맞춥니다. */
+    var tileNo = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.acc-grid > .acc-card'), function (card) {
+      if (card.hidden) return;
+      tileNo += 1;
+      var num = (tileNo < 10 ? '0' : '') + tileNo;
+      var idx = card.querySelector('.acc-bar .acc-idx');
+      if (idx) idx.textContent = num;
+      var inner = card.querySelector('.acc-body .section-head .section-label span');
+      if (inner) inner.textContent = num;
+    });
     var footConsult = find('#bp-nav-consult');
     if (footConsult) footConsult.textContent = live ? '나눔 상담' : '나눔 상담 미리보기';
 
@@ -507,6 +520,9 @@
     if (simpleSurvey) simpleSurvey.href = surveyHref;
     var navSurvey = find('#bp-nav-survey');
     if (navSurvey) navSurvey.href = surveyHref;
+    /* 대문 아래 핵심 바로가기의 사전 설문도 같은 주소로 (2026-11-30) */
+    var quickSurvey = find('#bp-quick-survey');
+    if (quickSurvey) quickSurvey.href = surveyHref;
     text(find('#bp-mail-title'), b.head ? (b.head + ' ' + roleName) : (roleName + ' (협약 시 등록)'));
     text(find('#bp-mail-address'), live
       ? (b.email ? email : '협회 공식 메일로 접수 (본부장 메일 연결 예정)')
