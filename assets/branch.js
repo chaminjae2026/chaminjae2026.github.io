@@ -415,21 +415,50 @@
       (link ? '<div class="village-actions">' + link + '</div>' : '') +
     '</article>';
   }
+  /* 등록된 지역 파트너가 아직 없을 때 세우는 안내 카드 (2026-11-30)
+     — 자리를 비우지 않고 ‘첫 번째 파트너를 기다립니다’ 카드를 보여 줍니다.
+       본부장님이 지역 학원·가게를 섭외할 때 이 화면을 그대로 보여 줄 수 있도록,
+       예시 화면에는 (예시 안내) 한 줄을 조용히 덧붙입니다. */
+  function villageEmptyCard(b, live) {
+    var label = (b && b.label) ? b.label : '이 지역';
+    var demo = live ? '' :
+      '<p class="village-demo-note"><span>예시 안내</span> 이 자리는 협약 뒤 본부장님이 추천하신 지역 파트너로 채워집니다.</p>';
+    return '<article class="village-card village-card--empty">' +
+      '<div class="village-head">' +
+        '<span class="village-badge village-badge--empty" aria-hidden="true">' +
+          '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.2A4 4 0 0 1 12 8a4 4 0 0 1 7 2.8C19 15.6 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 11.6v3.4M10.3 13.3h3.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>' +
+        '</span>' +
+        '<div class="village-id">' +
+          '<p class="village-kicker">지역 후원 · 응원 파트너 모집 중</p>' +
+          '<h3 class="village-name">' + villageEscape(label) + '의 첫 번째 응원 파트너</h3>' +
+          '<p class="village-kind">학원 · 공부방 · 지역 가게 · 사업체</p>' +
+        '</div>' +
+      '</div>' +
+      '<blockquote class="village-quote">“' + villageEscape(label) + '의 아이들과 가정을 응원하는 첫 번째 파트너를 기다립니다.”</blockquote>' +
+      '<p class="village-note-line">작은 응원 한마디와 가게 소개를 이 자리에 함께 모십니다.</p>' +
+      demo +
+    '</article>';
+  }
   function paintVillage(b, r) {
     var sec = find('#village');
     var list = find('#bp-village-list');
     if (!sec || !list) return;
+    var data = window.CJ_VILLAGE || {};
     var items = villageOf(b, r);
-    if (!items.length) { sec.hidden = true; return; }
-    list.innerHTML = items.map(villageCard).join('');
+    var live = isLive(b);
+    /* 등록된 지역 파트너가 없어도 이 코너는 감추지 않습니다 (2026-11-30).
+       모든 지역본부·예시 데모가 같은 자리에 ‘첫 번째 파트너’ 안내를 세웁니다. */
+    list.innerHTML = items.length ? items.map(villageCard).join('') : villageEmptyCard(b, live);
     sec.hidden = false;
     var lead = find('#bp-village-lead');
+    var label = (b && b.label) ? b.label : '이 지역';
     if (lead) {
-      lead.textContent = (b.label ? b.label + '에서' : '이 지역에서') +
-        ' 아이와 가정을 응원해 주시는 후원·응원 파트너를 소개합니다. 작은 응원이 모여 아이의 하루가 됩니다.';
+      lead.textContent = items.length
+        ? label + '에서 아이와 가정을 응원해 주시는 후원·응원 파트너를 소개합니다. 작은 응원이 모여 아이의 하루가 됩니다.'
+        : (live && b.head ? b.head + ' 본부장님과 함께 ' : '') + label +
+          '의 아이와 가정을 응원해 주실 첫 번째 후원·응원 파트너의 자리입니다. 작은 응원이 모여 아이의 하루가 됩니다.';
     }
     var note = find('#bp-village-note');
-    var data = window.CJ_VILLAGE || {};
     if (note && data.note) note.textContent = data.note;
     /* 동참 안내 — 학원·공부방·교육기관·사업체 모두 정회원·후원으로 함께할 수 있습니다. */
     var guide = data.guide || {};

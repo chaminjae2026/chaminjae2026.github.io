@@ -7027,3 +7027,39 @@ table tr:nth-child(even){background:#FAFBFC}
 .village-cta:hover{background:var(--forest-deep);border-color:var(--forest-deep);color:#FBF8F2}
 .village-cta svg{width:15px;height:15px}
 .village-guide-note{margin:10px 0 0;font-size:.74rem;line-height:1.65;color:#8A7A6C;word-break:keep-all}
+
+/* 이 코너의 안내문은 낱말 중간에서 끊기지 않게 (후원·응원 파트너 / 됩니다) */
+.village .section-lead{word-break:keep-all}
+
+/* 파트너가 아직 없는 지역 — ‘첫 번째 파트너를 기다립니다’ 안내 카드 (2026-11-30)
+   광고가 아니라 빈 의자를 놓아 두는 마음으로, 점선 테두리와 차분한 크림으로. */
+.village-card--empty{
+  border-style:dashed;
+  border-color:rgba(59,82,73,.22);
+  background:rgba(255,253,249,.66);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+}
+.village-card--empty::before{display:none}
+.village-badge--empty{color:#A85F36;background:#FCF8F1}
+.village-badge--empty svg{width:27px;height:27px}
+.village-card--empty .village-name{font-size:1.08rem}
+.village-demo-note{
+  margin:14px 0 0;
+  padding-top:12px;
+  border-top:1px dashed rgba(59,82,73,.18);
+  font-size:.72rem;
+  line-height:1.65;
+  color:#8A7A6C;
+  word-break:keep-all;
+}
+.village-demo-note span{
+  display:inline-block;
+  margin-right:5px;
+  padding:1px 7px;
+  border-radius:999px;
+  background:rgba(198,125,83,.12);
+  color:#A85F36;
+  font-size:.66rem;
+  font-weight:600;
+  letter-spacing:.02em;
+}
