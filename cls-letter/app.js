@@ -308,7 +308,13 @@
 
   function composeAll() {
     var list = E.SAMPLES.map(function (s) {
-      var opts = currentOptions({ text: s.text, name: s.name, subject: s.subject || state.subject, quote: s.quote || '' });
+      var opts = currentOptions({
+        text: s.text,
+        name: s.name,
+        subject: s.subject || state.subject,
+        quote: s.quote || '',
+        episode: ''
+      });
       var res = E.compose(opts);
       var id = nextId();
       return { id: id, html: resultCardHTML(res, res.meta, s.name + ' 어머님께', id), opts: opts, last: res };
