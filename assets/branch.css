@@ -792,7 +792,7 @@
   word-break:keep-all;
 }
 
-/* 개통 안내 박스 — “세 값만 등록하면 같은 날 개통” */
+/* 개설 안내 박스 — “세 값만 등록하면 같은 날 개설” */
 .branch-open-box{
   margin-top:clamp(20px,2.6vw,30px);
   padding:clamp(22px,2.6vw,30px);
@@ -953,7 +953,7 @@
 /* 협약 후 실운영으로 바뀌면 예시용 안내는 감춥니다. */
 .is-live .demo-only{display:none}
 
-/* 정식 지역본부는 이미 문을 연 화면이라 ‘협약 시 개통’ 안내와 그 메뉴를 감춥니다. */
+/* 정식 지역본부는 이미 문을 연 화면이라 ‘협약 시 개설’ 안내와 그 메뉴를 감춥니다. */
 .is-live #start,
 .is-live #bp-nav-start,
 .is-live #bp-top-nav-start{display:none}
@@ -1012,11 +1012,9 @@
 }
 
 /* ── 정식 지역본부: 내부 운영·영업 안내와 중복 버튼 숨김 (2026-11-29) ──
-   학부모·방문자에게 보일 필요 없는 ‘가볍게 시작’ 안내와 개통 안내,
-   대문·머리글의 중복 설문 버튼은 예시 페이지에서만 보입니다. */
-html.is-live #simple,
-html.is-live #bp-hero-simple,
-html.is-live #bp-top-nav-simple,
+   학부모·방문자에게 보일 필요 없는 개설(협약 전) 안내와
+   대문·머리글의 중복 설문 버튼은 예시 페이지에서만 보입니다.
+   2026-12-01 — ‘가볍게 시작’·‘지역본부 소개’ 타일은 페이지에서 걷어냈습니다. */
 html.is-live #bp-nav-survey{display:none !important}
 
 /* ============================================================
@@ -1075,7 +1073,7 @@ html.is-live #bp-nav-survey{display:none !important}
   .start-step p{font-size:15.5px;line-height:1.8}
   .branch-simple-step p{font-size:15.5px;line-height:1.82}
 
-  /* 개통 안내 · 심플 시작 */
+  /* 개설 안내 · 심플 시작 */
   .branch-open-tag{font-size:13px}
   .branch-open-text{font-size:15.5px;line-height:1.78}
   .branch-open-list{font-size:14.5px;line-height:1.75}
@@ -1094,8 +1092,8 @@ html.is-live #bp-nav-survey{display:none !important}
 /* ============================================================
    2026-11-30 (2) · 본점과 같은 좌우 2열 '네모 사각형 타일' 개편
    · 대문 아래 핵심 바로가기 띠(세 칸)
-   · 가볍게 시작 · 지역본부 소개 · 협약 프로그램 · 온라인 결과지 ·
-     개통 안내 · 응원 파트너 · 소식 게시판을 접힌 정사각 타일로
+   · 협약 프로그램 · 온라인 결과지 · 개설 안내 · 응원 파트너 · 소식 게시판을
+     접힌 정사각 타일로 (2026-12-01 — 가볍게 시작 · 지역본부 소개 타일 삭제)
    타일 스타일 자체는 style.css 의 .acc-grid 규칙을 그대로 씁니다.
    ============================================================ */
 
@@ -1115,7 +1113,7 @@ html.is-live #bp-nav-survey{display:none !important}
   .branch-quick .quick-icon svg{width:16px;height:16px}
 }
 
-/* ── 정식 지역본부에서 감춘 타일(가볍게 시작 · 개통 안내 · 초기 응원 파트너) ──
+/* ── 정식 지역본부에서 감춘 타일(개설 안내 · 초기 응원 파트너) ──
    카드가 display:contents 라 [hidden] 만으로는 접히지 않습니다. */
 .acc-grid > .acc-card[hidden]{display:none !important}
 
@@ -1129,7 +1127,7 @@ html.is-live #bp-nav-survey{display:none !important}
 .acc-grid > .acc-card > .acc-body .section,
 .acc-grid > .acc-card > .acc-body .village{background:none}
 
-/* 개통 안내 · 프로그램처럼 카드 목록이 들어간 패널은 폭을 그대로 씁니다 */
+/* 개설 안내 · 프로그램처럼 카드 목록이 들어간 패널은 폭을 그대로 씁니다 */
 .acc-grid > .acc-card > .acc-body .program-grid{margin-top:0}
 .acc-grid > .acc-card > .acc-body .start-steps{margin-top:0}
 .acc-grid > .acc-card > .acc-body .consult-grid{margin-top:0}

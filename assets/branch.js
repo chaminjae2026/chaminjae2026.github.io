@@ -422,7 +422,7 @@
       if (cn) cn.innerHTML = '상담을 신청하시면 결과지가 <b>협회 메일과 지역장님 메일</b>로 함께 접수됩니다.';
     }
 
-    /* 정식 지역본부는 이미 열린 화면이므로 ‘개통 안내(협약 전 안내)’를 감춥니다. */
+    /* 정식 지역본부는 이미 열린 화면이므로 ‘개설 안내(협약 전 안내)’를 감춥니다. */
     paintVillage(b, r);
 
     var openSec = find('#start');
@@ -432,15 +432,15 @@
     var openTopNav = find('#bp-top-nav-start');
     if (openTopNav) openTopNav.hidden = live;
 
-    /* 정식 지역본부에서는 내부 운영 안내(가볍게 시작 · 심플한 시작)와
-       대문·머리글의 중복 설문 버튼을 감춥니다. (CSS .is-live 와 함께 동작) */
-    ['#bp-top-nav-simple', '#bp-hero-simple', '#simple', '#bp-nav-survey'].forEach(function (sel) {
+    /* 정식 지역본부에서는 머리글의 중복 설문 버튼을 감춥니다. (CSS .is-live 와 함께 동작)
+       2026-12-01 — ‘가볍게 시작’·‘지역본부 소개’ 타일은 페이지에서 아예 걷어냈습니다. */
+    ['#bp-nav-survey'].forEach(function (sel) {
       var n = find(sel);
       if (n) n.hidden = live;
     });
 
     /* 정식 지역본부에서는 감춘 타일이 생기므로, 남은 타일 번호를 이어서 다시 매깁니다 (2026-11-30).
-       타일 안쪽 머리 배지({02} 지역본부 소개 등)도 같은 번호로 맞춥니다. */
+       타일 안쪽 머리 배지({02} 온라인 결과지 등)도 같은 번호로 맞춥니다. */
     var tileNo = 0;
     Array.prototype.forEach.call(document.querySelectorAll('.acc-grid > .acc-card'), function (card) {
       if (card.hidden) return;
@@ -503,7 +503,7 @@
     text(find('#bp-local-4'), b.label + ' 지역의 나눔 상담과 후원 연계로, 형편이 어려운 아이도 같은 프로그램에 설 수 있게 합니다.');
     text(find('#bp-local-5'), b.label + ' 학생마다 별칭 코드를 하나씩 두고, 그 기록을 지역본부에서 이어서 봅니다.');
 
-    /* 온라인 결과지 · 주간 기록 미리보기 — 대문·심플한 시작 띠의 버튼도 같은 주소로 */
+    /* 온라인 결과지 · 주간 기록 미리보기 — 대문·머리글·핵심 바로가기의 버튼도 같은 주소로 */
     /* 사전 설문은 상담 신청자 전용 코드가 있어야 열립니다.
        정식 지역본부는 지부 코드(CMJ-<ID>)를, 예시 페이지는 본부 공용 코드를 넘깁니다. */
     var surveyCode = live ? ('CMJ-' + String(id).replace(/[^a-z0-9]/gi, '').toUpperCase()) : 'CMJ2026';
@@ -516,8 +516,6 @@
     if (weekly) weekly.href = '../weekly.html?branch=demo&region=' + encodeURIComponent(id) + '&week=1';
     var heroSurvey = find('#bp-hero-survey');
     if (heroSurvey) heroSurvey.href = surveyHref;
-    var simpleSurvey = find('#bp-simple-survey');
-    if (simpleSurvey) simpleSurvey.href = surveyHref;
     var navSurvey = find('#bp-nav-survey');
     if (navSurvey) navSurvey.href = surveyHref;
     /* 대문 아래 핵심 바로가기의 사전 설문도 같은 주소로 (2026-11-30) */
@@ -531,8 +529,8 @@
       ? (b.email ? email : '협회 공식 메일 · 본부장 메일 연결 예정')
       : '전용 이메일 (협약 시 연결)');
 
-    /* 개통 안내 */
-    text(find('#bp-open-title'), b.label + ' 지역본부 개통 안내');
+    /* 개설 안내 */
+    text(find('#bp-open-title'), b.label + ' 지역본부 개설 안내');
     html(find('#bp-open-text'),
       '정식 협약 시 <b>기관명 · ' + roleName + ' 성함 · 수신 이메일</b> 세 가지만 등록하면 ' +
       '<b>같은 날</b> 이 화면이 ' + b.label + ' 지역본부의 전용 페이지로 열립니다. ' +
