@@ -497,21 +497,8 @@
       map.href = 'https://map.naver.com/p/search/' + encodeURIComponent(contact.address);
     }
 
-    var footer = $('#footer-contact');
-    if (footer) {
-      footer.innerHTML = '';
-      [['tel:' + String(contact.phone || '').replace(/[^0-9]/g, ''), contact.phone],
-       ['mailto:' + contact.email, contact.email],
-       ['mailto:' + (contact.emailAlt || ''), contact.emailAlt || ''],
-       [contact.blog, '네이버 블로그']].forEach(function (pair) {
-        if (!pair[1]) return;
-        var a = document.createElement('a');
-        a.href = pair[0];
-        a.textContent = pair[1];
-        if (/^https?:/.test(pair[0])) { a.target = '_blank'; a.rel = 'noopener'; }
-        footer.appendChild(a);
-      });
-    }
+    /* 바닥글은 협회 이름과 기본정보만 글자로 적습니다(2026-12-01 회장 요청 — 중복 클릭 메뉴 삭제).
+       그래서 예전의 바닥글 연락처 링크 생성은 걷어냈습니다. */
   }
 
   function renderError() {

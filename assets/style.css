@@ -1818,56 +1818,47 @@ a.contact-item:hover{background:rgba(255,255,255,.5)}
 }
 .footer-inner{
   display:grid;
-  grid-template-columns:1.5fr .9fr .7fr;
-  gap:36px;
-  padding-bottom:42px;
+  grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);
+  gap:clamp(22px,4vw,64px);
+  align-items:start;
+  padding-bottom:34px;
   border-bottom:1px solid rgba(243,236,225,.12);
 }
 .brand--footer{margin-right:0}
 .brand--footer .brand-name{color:#F8F2E7}
 .brand--footer .brand-en{color:rgba(243,236,225,.5);opacity:1}
 .footer-line{
-  margin-top:20px;
+  margin-top:16px;
   max-width:26em;
   font-family:var(--serif);
   font-size:.99rem;
   line-height:1.9;
   color:rgba(243,236,225,.68);
 }
-.footer-nav{
+/* 바닥글 기본정보 — 링크 없이 글자로만 */
+.footer-info{
   display:grid;
-  grid-template-columns:repeat(2,auto);
-  gap:12px 30px;
+  gap:5px;
   align-content:start;
+  justify-items:start;
   font-size:.855rem;
+  line-height:1.8;
+  color:rgba(243,236,225,.62);
+  word-break:keep-all;
 }
-.footer-nav a,
-.footer-contact a{
-  color:rgba(243,236,225,.72);
-  text-decoration:none;
-  transition:color .25s;
-  width:fit-content;
-}
-.footer-nav a:hover,
-.footer-contact a:hover{color:#FFFDF9}
-.footer-contact{
-  display:grid;
-  gap:12px;
-  align-content:start;
-  font-size:.855rem;
-}
+.footer-info p{margin:0}
 .footer-bottom{
   display:flex;
   justify-content:space-between;
   align-items:center;
   gap:12px 24px;
   flex-wrap:wrap;
-  padding-top:24px;
+  padding-top:22px;
   font-size:.73rem;
   letter-spacing:.01em;
   color:rgba(243,236,225,.42);
 }
-.footer-legal{line-height:1.7}
+.footer-bottom p{margin:0}
 
 /* ── Reveal animation ────────────────────────────────────
    기본은 그대로 보이게 두고, JS가 살아 있을 때만(.js-motion)
@@ -1982,8 +1973,7 @@ a.contact-item:hover{background:rgba(255,255,255,.5)}
   .account-panel{grid-template-columns:1fr;gap:22px;padding:28px}
   .account-actions{flex-direction:row;flex-wrap:wrap}
   .contact-grid{grid-template-columns:1fr;gap:32px}
-  .footer-inner{grid-template-columns:1.3fr 1fr;gap:32px}
-  .footer-contact{grid-column:1 / -1;grid-template-columns:repeat(3,auto);justify-content:start;gap:10px 28px}
+  .footer-inner{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
 }
 
 @media (max-width:720px){
@@ -1995,9 +1985,8 @@ a.contact-item:hover{background:rgba(255,255,255,.5)}
   .post-card.is-featured .post-link{padding:30px 26px 26px}
   .post-link{padding:26px 24px 24px}
   .post-card.is-featured .post-title{font-size:1.16rem}
-  .footer-inner{grid-template-columns:1fr;gap:30px}
-  .footer-nav{grid-template-columns:repeat(2,1fr);gap:12px 18px}
-  .footer-contact{grid-template-columns:1fr;gap:10px}
+  .footer-inner{grid-template-columns:1fr;gap:24px}
+  .footer-info{font-size:.83rem}
 }
 
 @media (max-width:560px){
@@ -5553,7 +5542,6 @@ a.contact-item:hover{background:rgba(255,255,255,.5)}
 /* ── 7) 어두운 띠 위 작은 글씨 가독성 보정 ── */
 .quote-src{color:rgba(246,241,231,.72)}
 .footer-bottom{color:rgba(246,241,231,.56)}
-.footer-legal{color:rgba(246,241,231,.5)}
 
 /* ── 8) 모션을 줄여 달라는 설정에서는 모두 멈춤 ── */
 @media (prefers-reduced-motion:reduce){
@@ -6284,10 +6272,9 @@ body::before{display:none}
 .footer-line{font-family:var(--sans);font-size:.95rem;line-height:1.85;color:rgba(255,255,255,.66)}
 .brand--footer .brand-name{color:#fff;font-weight:800}
 .brand--footer .brand-en{color:rgba(255,255,255,.45)}
-.footer-nav a,.footer-contact a{color:rgba(255,255,255,.72);font-weight:600}
+.footer-info{color:rgba(255,255,255,.6)}
 .footer-inner{border-bottom-color:rgba(255,255,255,.12)}
 .footer-bottom{color:rgba(255,255,255,.42)}
-.footer-legal{color:rgba(255,255,255,.38)}
 
 /* ── 반응형 ────────────────────────────────────────────── */
 @media (max-width:1080px){
@@ -7381,7 +7368,8 @@ table tr:nth-child(even){background:#FAFBFC}
   #visit-note,#visit-address{font-size:15.5px;line-height:1.75}
   dt,dd{font-size:14.5px}
   .footer-line{font-size:15.5px}
-  .footer-legal,#footer-year{font-size:13.5px;line-height:1.7}
+  .footer-info{font-size:15px;line-height:1.78}
+  #footer-year{font-size:13.5px;line-height:1.7}
   .closing-cta{font-size:15.5px}
   .closing-sub{font-size:16px;line-height:1.7}
   .skip-link{font-size:15px}
@@ -7413,7 +7401,6 @@ table tr:nth-child(even){background:#FAFBFC}
 
   /* ── 바닥글 ── */
   .footer-bottom p{font-size:13.5px;line-height:1.75}
-  .footer-nav a,.footer-contact a{font-size:14.5px;line-height:1.7}
 
   /* ── 소식·게시판·갤러리·협력기관 카드의 읽을거리 ── */
   .notice-body{font-size:15px;line-height:1.78}
