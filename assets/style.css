@@ -7275,3 +7275,6 @@ table tr:nth-child(even){background:#FAFBFC}
   .news-topbar-actions{width:100%;gap:8px}
   .news-topbar-actions .btn{flex:1 1 auto;justify-content:center}
 }
+
+/* 접힌 카테고리 안쪽 제목 — 좁은 화면에서 낱말이 쪼개지지 않게 */
+.acc-body .section-title,.acc-body .board-title,.acc-body .value-band-title{word-break:keep-all}
