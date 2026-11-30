@@ -8074,3 +8074,84 @@ table tr:nth-child(even){background:#FAFBFC}
 @media (max-width:760px){
   .closing-project{font-size:14px;padding:5px 14px 6px;letter-spacing:.06em}
 }
+
+/* ============================================================
+   2026-12-01 · 「09 지역본부 가기」 — 2열 타일 그리드 아래 두 칸 폭 전체 띠 타일
+   · 01~08 타일 흐름은 그대로 두고, 마지막에 전국 지역본부로 바로 가는 타일을 붙입니다
+   · 누르면 시·도 탭과 지역 버튼이 펼쳐지고, 지역을 누르면 그 지역본부
+     홈페이지(branch/?id=…)가 바로 열립니다
+   · 타일 수가 8개에서 9개가 되어도 2열·4열 모두 마지막 줄이 비지 않습니다
+   ============================================================ */
+.acc-card--go{
+  --card-bg:linear-gradient(96deg,#FFFCF5 0%,#FBF2DF 56%,#F7E8CE 100%);
+  --card-line:rgba(184,146,86,.3);
+  --card-line-strong:rgba(184,146,86,.46);
+  --card-accent:#B98A4E;
+}
+
+/* 띠 타일 — 정사각형 대신 두 칸 폭 전체, 높이는 내용에 맞춤 */
+.acc-grid > .acc-card--wide > .acc-bar{
+  grid-column:1/-1;
+  aspect-ratio:auto;
+  min-height:0;
+}
+.acc-grid > .acc-card--wide .acc-toggle{
+  flex-direction:row;
+  align-items:center;
+  gap:14px;
+  padding:18px 20px;
+}
+.acc-grid > .acc-card--wide .acc-head-text{flex:1 1 auto;justify-content:center;gap:0}
+.acc-grid > .acc-card--wide .acc-name{
+  display:flex;align-items:center;
+  font-size:clamp(1.04rem,1.3vw,1.16rem);letter-spacing:-.03em;
+}
+.acc-grid > .acc-card--wide .acc-idx{
+  display:inline-flex;align-self:center;margin:0 9px 0 0;
+}
+.acc-grid > .acc-card--wide .acc-name-icon{
+  flex:none;width:20px;height:20px;margin-right:7px;
+  color:var(--card-accent,var(--gold));
+}
+.acc-grid > .acc-card--wide .acc-sum{
+  display:block;margin-top:6px;
+  font-size:.83rem;line-height:1.5;color:#7A6A50;
+  -webkit-line-clamp:unset;overflow:visible;
+}
+.acc-grid > .acc-card--wide .acc-cue{
+  margin-top:0;flex:0 0 auto;align-self:center;
+  justify-content:flex-end;gap:9px;
+}
+
+/* 타일 순서 — 09번 타일과 그 본문을 맨 뒤에 */
+.acc-grid > .acc-card:nth-child(9) > .acc-bar{order:90}
+.acc-grid > .acc-card:nth-child(9) > .acc-body{order:95}
+
+/* 펼친 안쪽 — 지역본부 판을 카드 위에 그대로 얹습니다 */
+.branch-go-panel .section-head{margin-bottom:clamp(12px,1.6vw,18px)}
+.branch-go-panel .region-board{
+  padding:0;border:0;border-radius:0;background:none;box-shadow:none;
+}
+.branch-go-panel .region-tabs{flex-wrap:wrap;overflow:visible}
+.branch-go-panel .branch-go-mou{margin:0}
+.branch-go-panel .branch-go-mou a{font-size:.86rem}
+
+@media (max-width:760px){
+  .acc-grid > .acc-card--wide .acc-toggle{flex-direction:row;align-items:center;gap:11px;padding:16px 15px}
+  .acc-grid > .acc-card--wide .acc-name{font-size:17px}
+  .acc-grid > .acc-card--wide .acc-idx{margin-right:8px}
+  .acc-grid > .acc-card--wide .acc-name-icon{width:18px;height:18px;margin-right:6px}
+  .acc-grid > .acc-card--wide .acc-sum{display:block;margin-top:5px;font-size:14px;line-height:1.45}
+  .acc-grid > .acc-card--wide .acc-cue{margin-top:0}
+  .acc-grid > .acc-card--wide .acc-cue-label{font-size:13px}
+  /* 9개 지역 탭은 좁은 화면에서 두 줄 격자로 — 옆으로 밀지 않아도 다 보입니다 */
+  .branch-go-panel .region-tabs{
+    display:grid;grid-template-columns:1fr 1fr;gap:6px;
+    overflow:visible;flex-wrap:wrap;
+  }
+  .branch-go-panel .region-tab{width:100%;justify-content:center;padding:11px 10px;font-size:14.5px}
+  .branch-go-panel .branch-go-mou a{font-size:14.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  .acc-grid > .acc-card--wide > .acc-bar{transition:none}
+}
