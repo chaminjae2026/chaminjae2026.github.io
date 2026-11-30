@@ -107,10 +107,11 @@
   }
 
   function scrollToEl(el, smooth) {
+    /* 처음 들어올 때는 html{scroll-behavior:smooth} 를 넘어 바로 그 자리로 */
     try {
-      el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+      el.scrollIntoView({ behavior: smooth ? 'smooth' : 'instant', block: 'start' });
     } catch (e) {
-      el.scrollIntoView();
+      try { el.scrollIntoView(smooth); } catch (e2) { el.scrollIntoView(); }
     }
   }
 
@@ -160,6 +161,33 @@
     goTo(target, smooth);
   }
 
-  window.addEventListener('hashchange', function () { fromHash(true); });
+  var userMoved = false;
+  ['wheel', 'touchmove', 'keydown'].forEach(function (ev) {
+    window.addEventListener(ev, function () { userMoved = true; }, { passive: true, once: true });
+  });
+
+  /* 해시로 들어온 화면: 글꼴·사진이 늦게 와 자리가 밀리면 몇 번 더 자리 잡기 */
+  function settle() {
+    var h = window.location.hash || '';
+    if (h.length < 2) return;
+    var target = document.getElementById(h.slice(1));
+    if (!target || !accFor(target)) return;
+    var left = 8;
+    (function tick() {
+      if (userMoved || left-- <= 0) return;
+      var r = target.getBoundingClientRect();
+      if (r.top < -24 || r.top > window.innerHeight * 0.6) {
+        scrollToEl(target, false);
+      }
+      window.setTimeout(tick, 320);
+    })();
+  }
+
+  window.addEventListener('hashchange', function () { fromHash(true); settle(); });
   fromHash(false);
+  settle();
+  window.addEventListener('load', function () { if (!userMoved) settle(); });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { if (!userMoved) settle(); });
+  }
 })();
