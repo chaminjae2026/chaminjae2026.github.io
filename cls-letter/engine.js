@@ -390,7 +390,7 @@
     if (target === '퇴원생') {
       closeItems.push(T('언제든 아이 이야기를 들려주세요. 저는 늘 여기 있겠습니다.', 8));
     }
-    closeItems.push(T('저와 함께 천천히, 그러나 꾸준히 채워 가겠습니다.', 8));
+    closeItems.push(T('저와 함께 천천히, 그러나 꾸준히 채워 가겠습니다.', 8, 'soft'));
     closeItems.push(T(compact ? '궁금한 점은 언제든 편하게 연락 주세요.' : '궁금한 점이 있으시면 언제든 편하게 연락 주세요.', 8, true));
     closeItems.push(T('늘 아이 편에서 함께하겠습니다.', 6));
     if (cool >= 65) {
