@@ -1,0 +1,165 @@
+/* ============================================================
+   참인재미래교육협회 — 카테고리 접기(아코디언) 2026-11-30
+   - 막대를 누르면 한 칸씩 열리고(다른 칸은 접힘), 다시 누르면 접힙니다.
+   - #about · #regions · #village 같은 해시로 들어오면 그 칸을 펼친 뒤 이동합니다.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var items = Array.prototype.slice.call(document.querySelectorAll('[data-acc]'));
+  if (!items.length) return;
+
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var DUR = reduced ? 0 : 470;
+
+  function bodyOf(item) { return item.querySelector('.acc-body'); }
+  function btnOf(item) { return item.querySelector('.acc-toggle'); }
+  function labelOf(item) { return item.querySelector('.acc-cue-label'); }
+
+  function setInert(el, on) {
+    if (!el) return;
+    if (on) el.setAttribute('inert', '');
+    else el.removeAttribute('inert');
+  }
+
+  function open(item, animate, done) {
+    var b = bodyOf(item), btn = btnOf(item);
+    if (!b || !btn) return;
+    var already = item.classList.contains('is-open');
+    item.classList.add('is-open');
+    btn.setAttribute('aria-expanded', 'true');
+    var lab = labelOf(item);
+    if (lab) lab.textContent = '접기';
+    setInert(b, false);
+    window.clearTimeout(item._accTimer);
+    if (already && b.style.height === 'auto') { if (done) done(); return; }
+    if (!animate) {
+      b.style.height = 'auto';
+      if (done) done();
+      return;
+    }
+    b.style.height = '0px';
+    void b.offsetHeight; /* 0 에서 다시 재도록 한 번 흘려보냅니다 */
+    b.style.height = b.scrollHeight + 'px';
+    item._accTimer = window.setTimeout(function () {
+      if (item.classList.contains('is-open')) b.style.height = 'auto';
+      if (done) done();
+    }, DUR + 40);
+  }
+
+  function close(item, animate, done) {
+    var b = bodyOf(item), btn = btnOf(item);
+    if (!b || !btn) return;
+    btn.setAttribute('aria-expanded', 'false');
+    var lab = labelOf(item);
+    if (lab) lab.textContent = '펼치기';
+    setInert(b, true);
+    window.clearTimeout(item._accTimer);
+    if (!animate) {
+      item.classList.remove('is-open');
+      b.style.height = '0px';
+      if (done) done();
+      return;
+    }
+    b.style.height = b.scrollHeight + 'px';
+    void b.offsetHeight;
+    item.classList.remove('is-open');
+    b.style.height = '0px';
+    item._accTimer = window.setTimeout(function () {
+      if (!item.classList.contains('is-open')) b.style.height = '0px';
+      if (done) done();
+    }, DUR + 40);
+  }
+
+  /* 한 번에 한 칸만 — 위쪽 칸을 접어도 보던 자리가 튀지 않게 보정합니다 */
+  function closeOthers(item) {
+    var others = items.filter(function (o) {
+      return o !== item && o.classList.contains('is-open');
+    });
+    if (!others.length) return;
+    var btn = btnOf(item);
+    var before = btn ? btn.getBoundingClientRect().top : 0;
+    others.forEach(function (o) { close(o, false); });
+    var after = btn ? btn.getBoundingClientRect().top : 0;
+    if (Math.abs(after - before) > 2) window.scrollBy(0, after - before);
+  }
+
+  items.forEach(function (item) {
+    var btn = btnOf(item);
+    if (!btn) return;
+    setInert(bodyOf(item), !item.classList.contains('is-open'));
+    btn.addEventListener('click', function () {
+      if (item.classList.contains('is-open')) {
+        close(item, true);
+      } else {
+        closeOthers(item);
+        open(item, true);
+      }
+    });
+  });
+
+  function accFor(el) {
+    while (el && el.nodeType === 1) {
+      if (el.hasAttribute('data-acc')) return el;
+      el = el.parentElement;
+    }
+    return null;
+  }
+
+  function scrollToEl(el, smooth) {
+    try {
+      el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+    } catch (e) {
+      el.scrollIntoView();
+    }
+  }
+
+  function goTo(target, smooth) {
+    var acc = accFor(target);
+    if (!acc) { scrollToEl(target, smooth); return; }
+    var isRow = target === acc || !!(target.closest && target.closest('.acc-bar'));
+    if (isRow) {
+      closeOthers(acc);
+      open(acc, !!smooth);
+      scrollToEl(acc, smooth);
+      return;
+    }
+    /* 안쪽 세부 위치(#apply · #region-제주 …)는 먼저 펼쳐 두고 그 자리로 */
+    closeOthers(acc);
+    open(acc, false);
+    if (target.tagName === 'DETAILS' && !target.open) target.open = true;
+    window.setTimeout(function () { scrollToEl(target, smooth); }, 30);
+  }
+
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    if (href.charAt(0) !== '#' || href.length < 2) return;
+    if (a.target && a.target !== '_self') return;
+    var id;
+    try { id = decodeURIComponent(href.slice(1)); } catch (err) { id = href.slice(1); }
+    var target = document.getElementById(id);
+    if (!target || !accFor(target)) return;
+    e.preventDefault();
+    goTo(target, true);
+    if (window.history && window.history.pushState) {
+      window.history.pushState(null, '', '#' + id);
+    }
+  });
+
+  function fromHash(smooth) {
+    var h = window.location.hash || '';
+    if (h.length < 2) return;
+    var id;
+    try { id = decodeURIComponent(h.slice(1)); } catch (e) { id = h.slice(1); }
+    var target = document.getElementById(id);
+    if (!target || !accFor(target)) return;
+    goTo(target, smooth);
+  }
+
+  window.addEventListener('hashchange', function () { fromHash(true); });
+  fromHash(false);
+})();

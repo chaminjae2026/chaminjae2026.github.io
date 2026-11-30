@@ -31,9 +31,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700;800;900&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=20261130i">
+<link rel="stylesheet" href="assets/style.css?v=20261130j">
 <link rel="stylesheet" href="assets/regions.css?v=20261130b">
 <noscript><style>.reveal{opacity:1 !important;transform:none !important}</style></noscript>
+<noscript><style>.acc-body{height:auto !important;opacity:1 !important;visibility:visible !important}.acc-cue{display:none !important}</style></noscript>
 <noscript><style>.reveal{opacity:1;transform:none;transition:none}</style></noscript>
 </head>
 <body>
@@ -203,11 +204,29 @@
   </section>
 
   <!-- ── 고민 공감 띠 (소프트 머스터드) ───────────────────── -->
-  <section class="worry-band" aria-labelledby="worry-title">
+  <section class="worry-band acc acc--warm" id="worry" data-acc aria-labelledby="worry-title">
+    <div class="acc-bar">
+      <div class="wrap">
+        <h2 class="acc-h">
+          <button class="acc-toggle" type="button" id="worry-toggle" aria-expanded="false" aria-controls="worry-body">
+            <span class="acc-head-text">
+              <span class="acc-name" id="worry-title">이런 고민, 혼자 품고 계셨나요?</span>
+              <span class="acc-sum">학부모님이 전해 주신 마음 15가지 · 1분이면 충분합니다</span>
+            </span>
+            <span class="acc-cue" aria-hidden="true">
+              <span class="acc-cue-label">펼치기</span>
+              <span class="acc-sign"></span>
+            </span>
+          </button>
+        </h2>
+      </div>
+    </div>
+    <div class="acc-body" id="worry-body" role="region" aria-labelledby="worry-toggle">
+      <div class="acc-inner acc-inner--band">
+
     <div class="wrap worry-inner">
       <div class="worry-head reveal">
         <p class="band-label">함께 걷는 참인재 나눔 상담</p>
-        <h2 class="worry-title" id="worry-title">이런 고민,<br><span class="hl">혼자 품고 계셨나요?</span></h2>
         <p class="worry-lead">아이의 공부보다 먼저 마음이 걸릴 때가 있습니다. 잘못한 것이 없어도 마음이 무거운 날이 있습니다. 그 마음을 내려놓고 이야기할 자리를 준비해 두었습니다.</p>
         <p class="worry-meta">1분이면 충분합니다 · 로그인 없이 접수 · 사무국에서 확인 후 연락드립니다</p>
       </div>
@@ -232,6 +251,8 @@
       <div class="worry-foot reveal">
         <a class="worry-link" href="#sos">나눔 상담 편하게 시작하기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </div>
+      </div>
+    </div>
       </div>
     </div>
   </section>
@@ -428,8 +449,37 @@
     </div>
   </section>
 
+  <!-- ── 홈페이지 목차 안내 ─────────────────────────────── -->
+  <div class="acc-intro">
+    <div class="wrap">
+      <p class="acc-intro-label">홈페이지 안내</p>
+      <h2 class="acc-intro-title">궁금한 항목만 펼쳐 보세요</h2>
+      <p class="acc-intro-lead">아래 제목을 누르면 내용이 열리고, 다시 누르면 접힙니다. 상담 신청은 위의 <a href="#sos">함께 걷는 참인재 나눔 상담</a>에서 바로 하실 수 있습니다.</p>
+    </div>
+  </div>
+
+
   <!-- ── 세 가지 힘 (네이비 사진 띠) ──────────────────────── -->
-  <section class="value-band" aria-labelledby="values-title">
+  <section class="value-band acc acc--night" id="values" data-acc aria-labelledby="values-title">
+    <div class="acc-bar">
+      <div class="wrap">
+        <h2 class="acc-h">
+          <button class="acc-toggle" type="button" id="values-toggle" aria-expanded="false" aria-controls="values-body">
+            <span class="acc-head-text">
+              <span class="acc-name" id="values-title">기계가 대신할 수 없는, 사람의 세 가지 힘</span>
+              <span class="acc-sum">회복탄력성 · 공감 · 자존감 — 모든 교육의 출발점</span>
+            </span>
+            <span class="acc-cue" aria-hidden="true">
+              <span class="acc-cue-label">펼치기</span>
+              <span class="acc-sign"></span>
+            </span>
+          </button>
+        </h2>
+      </div>
+    </div>
+    <div class="acc-body" id="values-body" role="region" aria-labelledby="values-toggle">
+      <div class="acc-inner acc-inner--band">
+
     <div class="value-band-bg" aria-hidden="true">
       <picture>
         <source srcset="assets/gyopum-navy.webp" type="image/webp">
@@ -440,7 +490,6 @@
       <div class="value-band-head reveal">
         <div class="value-band-heading">
           <p class="band-label">참인재가 지향하는 세 가지 힘</p>
-          <h2 class="value-band-title" id="values-title">기계가 대신할 수 없는,<br>사람의 <span class="hl">세 가지 힘</span></h2>
         </div>
         <p class="value-band-lead">지식은 빠르게 채울 수 있지만 마음의 힘은 천천히 자랍니다. 협회가 모든 교육의 출발점으로 삼는 세 가지입니다.</p>
       </div>
@@ -462,10 +511,31 @@
         </li>
       </ul>
     </div>
+      </div>
+    </div>
   </section>
 
   <!-- ── 01 협회 소개 ─────────────────────────────────────── -->
-  <section class="section" id="about">
+  <section class="section acc" id="about" data-acc>
+    <div class="acc-bar">
+      <div class="wrap">
+        <h2 class="acc-h">
+          <button class="acc-toggle" type="button" id="about-toggle" aria-expanded="false" aria-controls="about-body">
+            <span class="acc-head-text">
+              <span class="acc-name">협회 소개 · 비전</span>
+              <span class="acc-sum">사람이 중심인 세상을 위하여 — 협회 개요와 100인의 동역자 비전</span>
+            </span>
+            <span class="acc-cue" aria-hidden="true">
+              <span class="acc-cue-label">펼치기</span>
+              <span class="acc-sign"></span>
+            </span>
+          </button>
+        </h2>
+      </div>
+    </div>
+    <div class="acc-body" id="about-body" role="region" aria-labelledby="about-toggle">
+      <div class="acc-inner">
+
     <div class="wrap">
       <div class="section-head">
         <div>
@@ -525,8 +595,65 @@
         </aside>
       </div>
 
+
+
+      <!-- VISION:START -->
+      <div class="vision-panel reveal">
+        <div class="vision-head">
+          <p class="section-label">비전 로드맵</p>
+          <h3>100인의 동역자와 함께 걸어가는 길</h3>
+          <p class="vision-lead">이 귀한 교육의 길에 100인의 동역자를 모십니다. 아이들의 바른 인성과 배움의 기회를 지키는 공익 교육사업을 한 걸음씩 펼쳐 갑니다.</p>
+        </div>
+        <ol class="vision-steps">
+          <li class="vision-step">
+            <span class="vision-num">01</span><span class="vision-state">함께 여는 길</span>
+            <h4>인성·필사 문화 확산</h4>
+            <p>《필사 365》와 이진모자 필사 캠페인으로 아이와 가정이 함께 마음을 가꾸는 인문 문화를 넓혀 갑니다.</p>
+          </li>
+          <li class="vision-step">
+            <span class="vision-num">02</span><span class="vision-state">실천 중</span>
+            <h4>느린학습자·소외계층 평생동행</h4>
+            <p>배움의 속도가 조금 달라도 소외되는 아이가 없도록, 아이와 가정 곁을 끝까지 지키는 맞춤형 정서·학습 동행을 이어 갑니다.</p>
+          </li>
+          <li class="vision-step">
+            <span class="vision-num">03</span><span class="vision-state">연대</span>
+            <h4>참스승 표창 및 교육 공동체 연대</h4>
+            <p>묵묵히 아이들을 키워 온 참스승을 발굴해 표창하고, 부모교육과 인성캠프·체험 프로그램, 창의·사고력 교육으로 건강한 지역 교육 생태계를 세웁니다.</p>
+          </li>
+          <li class="vision-step">
+            <span class="vision-num">04</span><span class="vision-state">동역자 모집</span>
+            <h4>100인의 동역자와 공익 나눔 실천</h4>
+            <p>이 귀한 사업에 뜻을 함께하는 100인의 동역자와 힘을 모아, 소외계층 나들이·실종아동 찾기 등 지역사회 공익 나눔을 이어 갑니다.</p>
+          </li>
+        </ol>
+      </div>
+        <!-- VISION:END -->
+    </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section acc" id="organization" data-acc>
+    <div class="acc-bar">
+      <div class="wrap">
+        <h2 class="acc-h">
+          <button class="acc-toggle" type="button" id="organization-toggle" aria-expanded="false" aria-controls="organization-body">
+            <span class="acc-head-text">
+              <span class="acc-name">조직도</span>
+              <span class="acc-sum">전국회장 · 총괄이사 · 본부장 · 지역장 · 강사진 · 협업기관</span>
+            </span>
+            <span class="acc-cue" aria-hidden="true">
+              <span class="acc-cue-label">펼치기</span>
+              <span class="acc-sign"></span>
+            </span>
+          </button>
+        </h2>
+      </div>
+    </div>
+    <div class="acc-body" id="organization-body" role="region" aria-labelledby="organization-toggle">
+      <div class="acc-inner">
       <!-- ORGANIZATION:START -->
-      <div class="org-panel reveal" id="organization">
+      <div class="org-panel reveal" id="organization-panel">
         <div class="org-head">
           <p class="section-label">협회 조직도</p>
           <h3>한 사람의 마음을 세우는 사람들</h3>
@@ -676,43 +803,31 @@
         <p class="org-foot"><a class="org-more" href="#partners">지역별 협업기관 함께하기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p>
       </div>
         <!-- ORGANIZATION:END -->
-
-      <!-- VISION:START -->
-      <div class="vision-panel reveal">
-        <div class="vision-head">
-          <p class="section-label">비전 로드맵</p>
-          <h3>100인의 동역자와 함께 걸어가는 길</h3>
-          <p class="vision-lead">이 귀한 교육의 길에 100인의 동역자를 모십니다. 아이들의 바른 인성과 배움의 기회를 지키는 공익 교육사업을 한 걸음씩 펼쳐 갑니다.</p>
-        </div>
-        <ol class="vision-steps">
-          <li class="vision-step">
-            <span class="vision-num">01</span><span class="vision-state">함께 여는 길</span>
-            <h4>인성·필사 문화 확산</h4>
-            <p>《필사 365》와 이진모자 필사 캠페인으로 아이와 가정이 함께 마음을 가꾸는 인문 문화를 넓혀 갑니다.</p>
-          </li>
-          <li class="vision-step">
-            <span class="vision-num">02</span><span class="vision-state">실천 중</span>
-            <h4>느린학습자·소외계층 평생동행</h4>
-            <p>배움의 속도가 조금 달라도 소외되는 아이가 없도록, 아이와 가정 곁을 끝까지 지키는 맞춤형 정서·학습 동행을 이어 갑니다.</p>
-          </li>
-          <li class="vision-step">
-            <span class="vision-num">03</span><span class="vision-state">연대</span>
-            <h4>참스승 표창 및 교육 공동체 연대</h4>
-            <p>묵묵히 아이들을 키워 온 참스승을 발굴해 표창하고, 부모교육과 인성캠프·체험 프로그램, 창의·사고력 교육으로 건강한 지역 교육 생태계를 세웁니다.</p>
-          </li>
-          <li class="vision-step">
-            <span class="vision-num">04</span><span class="vision-state">동역자 모집</span>
-            <h4>100인의 동역자와 공익 나눔 실천</h4>
-            <p>이 귀한 사업에 뜻을 함께하는 100인의 동역자와 힘을 모아, 소외계층 나들이·실종아동 찾기 등 지역사회 공익 나눔을 이어 갑니다.</p>
-          </li>
-        </ol>
       </div>
-        <!-- VISION:END -->
     </div>
   </section>
 
   <!-- ── 02 정관과 규정 ───────────────────────────────────── -->
-  <section class="section section--cream" id="governance">
+  <section class="section section--cream acc" id="governance" data-acc>
+    <div class="acc-bar">
+      <div class="wrap">
+        <h2 class="acc-h">
+          <button class="acc-toggle" type="button" id="governance-toggle" aria-expanded="false" aria-controls="governance-body">
+            <span class="acc-head-text">
+              <span class="acc-name">정관 · 규정</span>
+              <span class="acc-sum">정관 제1~21조와 임원 · 강사 위촉 규정을 그대로 공개합니다</span>
+            </span>
+            <span class="acc-cue" aria-hidden="true">
+              <span class="acc-cue-label">펼치기</span>
+              <span class="acc-sign"></span>
+            </span>
+          </button>
+        </h2>
+      </div>
+    </div>
+    <div class="acc-body" id="governance-body" role="region" aria-labelledby="governance-toggle">
+      <div class="acc-inner">
+
     <div class="wrap">
       <!-- GOVERNANCE:START -->
       <div class="section-head reveal">
@@ -1079,10 +1194,31 @@
       </div>
         <!-- GOVERNANCE:END -->
     </div>
+      </div>
+    </div>
   </section>
 
   <!-- ── 03 주요 사업 ─────────────────────────────────────── -->
-  <section class="section" id="programs">
+  <section class="section acc" id="programs" data-acc>
+    <div class="acc-bar">
+      <div class="wrap">
+        <h2 class="acc-h">
+          <button class="acc-toggle" type="button" id="programs-toggle" aria-expanded="false" aria-controls="programs-body">
+            <span class="acc-head-text">
+              <span class="acc-name">주요 사업</span>
+              <span class="acc-sum">4대 핵심 프로그램 · 보드게임 지도사 과정 · 참스승 표창 · 평생동행</span>
+            </span>
+            <span class="acc-cue" aria-hidden="true">
+              <span class="acc-cue-label">펼치기</span>
+              <span class="acc-sign"></span>
+            </span>
+          </button>
+        </h2>
+      </div>
+    </div>
+    <div class="acc-body" id="programs-body" role="region" aria-labelledby="programs-toggle">
+      <div class="acc-inner">
+
     <div class="wrap">
       <div class="section-head">
         <div>
@@ -1475,7 +1611,7 @@
         </div>
       </div>
     </div>
-  </section>
+
 
   <!-- ── Quote band ───────────────────────────────────────── -->
   <section class="quote-band" aria-label="협회 철학">
@@ -1497,9 +1633,33 @@
       </div>
     </div>
   </section>
+      </div>
+    </div>
+  </section>
+
+
 
   <!-- ── 03 인사말 ─────────────────────────────────────────── -->
-  <section class="section section--cream" id="greeting">
+  <section class="section section--cream acc" id="greeting" data-acc>
+    <div class="acc-bar">
+      <div class="wrap">
+        <h2 class="acc-h">
+          <button class="acc-toggle" type="button" id="greeting-toggle" aria-expanded="false" aria-controls="greeting-body">
+            <span class="acc-head-text">
+              <span class="acc-name">회장 인사말</span>
+              <span class="acc-sum">아이가 흔들릴 때 손을 잡아줄 수 있는 어른들</span>
+            </span>
+            <span class="acc-cue" aria-hidden="true">
+              <span class="acc-cue-label">펼치기</span>
+              <span class="acc-sign"></span>
+            </span>
+          </button>
+        </h2>
+      </div>
+    </div>
+    <div class="acc-body" id="greeting-body" role="region" aria-labelledby="greeting-toggle">
+      <div class="acc-inner">
+
     <div class="wrap greeting-grid">
       <div class="greeting-media reveal">
         <picture>
@@ -1539,10 +1699,31 @@
         <figcaption>마음을 나누는 시간이 아이를 자라게 합니다</figcaption>
       </figure>
     </div>
+      </div>
+    </div>
   </section>
 
   <!-- ── 04 활동 갤러리 ───────────────────────────────────── -->
-  <section class="section" id="gallery">
+  <section class="section acc" id="gallery" data-acc>
+    <div class="acc-bar">
+      <div class="wrap">
+        <h2 class="acc-h">
+          <button class="acc-toggle" type="button" id="gallery-toggle" aria-expanded="false" aria-controls="gallery-body">
+            <span class="acc-head-text">
+              <span class="acc-name">활동 갤러리</span>
+              <span class="acc-sum">캠페인 노트와 독서, 함께한 시간들</span>
+            </span>
+            <span class="acc-cue" aria-hidden="true">
+              <span class="acc-cue-label">펼치기</span>
+              <span class="acc-sign"></span>
+            </span>
+          </button>
+        </h2>
+      </div>
+    </div>
+    <div class="acc-body" id="gallery-body" role="region" aria-labelledby="gallery-toggle">
+      <div class="acc-inner">
+
     <div class="wrap">
       <div class="section-head reveal">
         <div>
@@ -1607,10 +1788,31 @@
         <!-- GALLERY:END -->
       </div>
     </div>
+      </div>
+    </div>
   </section>
 
   <!-- ── 05 소식 · 블로그 ─────────────────────────────────── -->
-  <section class="section section--cream" id="news">
+  <section class="section section--cream acc" id="news" data-acc>
+    <div class="acc-bar">
+      <div class="wrap">
+        <h2 class="acc-h">
+          <button class="acc-toggle" type="button" id="news-toggle" aria-expanded="false" aria-controls="news-body">
+            <span class="acc-head-text">
+              <span class="acc-name">소식 · 블로그</span>
+              <span class="acc-sum">참스승 표창 공고와 네이버 블로그의 새 이야기</span>
+            </span>
+            <span class="acc-cue" aria-hidden="true">
+              <span class="acc-cue-label">펼치기</span>
+              <span class="acc-sign"></span>
+            </span>
+          </button>
+        </h2>
+      </div>
+    </div>
+    <div class="acc-body" id="news-body" role="region" aria-labelledby="news-toggle">
+      <div class="acc-inner">
+
     <div class="wrap">
       <div class="section-head reveal">
         <div>
@@ -1625,10 +1827,16 @@
 
       <div class="news-topbar reveal">
         <span class="news-blog">blog.naver.com/human_first_kr</span>
-        <a class="btn btn--sm btn--line" href="https://blog.naver.com/human_first_kr" target="_blank" rel="noopener">
-          네이버 블로그 바로가기
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h10v10M19 5 9 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </a>
+        <span class="news-topbar-actions">
+          <a class="btn btn--sm btn--line" href="#board">
+            🎉 개소 축하 · 협회 소식 게시판
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.9-5.6-6.9-10.4A5.6 5.6 0 0 1 12 6a5.6 5.6 0 0 1 6.9 4.6C18.9 15.4 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="btn btn--sm btn--line" href="https://blog.naver.com/human_first_kr" target="_blank" rel="noopener">
+            네이버 블로그 바로가기
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h10v10M19 5 9 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </span>
       </div>
 
       <div class="post-grid" id="post-grid" aria-live="polite">
@@ -1750,11 +1958,166 @@
         </ul>
       </div>
     </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 🎉 개소 축하 · 협회 소식 게시판 ───────────────────── -->
+  <section class="section acc" id="board" data-acc>
+    <div class="acc-bar">
+      <div class="wrap">
+        <h2 class="acc-h">
+          <button class="acc-toggle" type="button" id="board-toggle" aria-expanded="false" aria-controls="board-body">
+            <span class="acc-head-text">
+              <span class="acc-name">🎉 개소 축하 · 협회 소식 게시판</span>
+              <span class="acc-sum">새 지부 · 협력기관 · 응원 파트너의 개소와 합류 소식, 축하 한마디</span>
+            </span>
+            <span class="acc-cue" aria-hidden="true">
+              <span class="acc-cue-label">펼치기</span>
+              <span class="acc-sign"></span>
+            </span>
+          </button>
+        </h2>
+      </div>
+    </div>
+    <div class="acc-body" id="board-body" role="region" aria-labelledby="board-toggle">
+      <div class="acc-inner">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <div>
+              <p class="section-label">개소 축하 · 협회 소식</p>
+              <h2 class="section-title">새로 문을 연 자리를 함께 축하해 주세요</h2>
+            </div>
+            <p class="section-lead" id="board-intro">새 지부와 협력기관, 응원 파트너가 문을 열 때마다 이 자리에 축하와 소식을 남깁니다. 함께해 주신 모든 분께 감사드립니다.</p>
+          </div>
+
+          <ol class="board-list" id="board-list">
+        <!-- BOARD:START -->
+        <li class="board-card reveal">
+          <div class="board-side">
+            <time class="board-date" datetime="2026-11-30">2026. 11. 30.</time>
+            <span class="board-tag">협약</span>
+          </div>
+          <div class="board-copy">
+            <h3 class="board-title">제3호 협력기관 — 경기 부천 정직수학보습학원</h3>
+            <p class="board-text">임유정 부천본부장님과 함께 정직수학보습학원이 협회의 세 번째 협력기관으로 문을 열었습니다. 부천 원미·소사·오정구 아이들의 배움과 마음을 곁에서 지키는 지역 거점이 되겠습니다.</p>
+            <p class="board-meta">경기 부천 · 임유정 본부장</p>
+            <a class="board-link" href="branch/?id=bucheon">부천지역본부 보기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+        </li>
+        <li class="board-card reveal">
+          <div class="board-side">
+            <time class="board-date" datetime="2026-11-30">2026. 11. 30.</time>
+            <span class="board-tag">개소</span>
+          </div>
+          <div class="board-copy">
+            <h3 class="board-title">서울 노원지역본부 — 김건희 본부장과 첫 상담을 열었습니다</h3>
+            <p class="board-text">협회 직영 지역본부로 서울 노원에서 첫 상담 문을 열었습니다. 온라인 설문과 편지형 결과지로 아이의 지금을 먼저 살펴보고, 필요하시면 본부장과 대면 상담으로 이어집니다.</p>
+            <p class="board-meta">서울 노원구 · 김건희 본부장</p>
+            <a class="board-link" href="branch/?id=nowon">노원지역본부 페이지 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+        </li>
+        <li class="board-card reveal">
+          <div class="board-side">
+            <time class="board-date" datetime="2026-11-30">2026. 11. 30.</time>
+            <span class="board-tag">응원 파트너</span>
+          </div>
+          <div class="board-copy">
+            <h3 class="board-title">온 마을의 첫 응원 — 지역 파트너 1·2·3호가 함께합니다</h3>
+            <p class="board-text">중랑구 린스튜디오, 화성·동탄 싱플러스잉글리쉬(윤선미 원장님), 도봉구 외대HS어학원 도봉브랜치(Michelle 원장님)가 첫 응원 파트너로 함께해 주셨습니다. 작은 응원 한마디가 아이의 내일을 밝힙니다.</p>
+            <p class="board-meta">지역 후원 · 응원 파트너</p>
+            <a class="board-link" href="#village">응원 파트너 보기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+        </li>
+        <li class="board-card reveal">
+          <div class="board-side">
+            <time class="board-date" datetime="2026-11-29">2026. 11. 29.</time>
+            <span class="board-tag">협약</span>
+          </div>
+          <div class="board-copy">
+            <h3 class="board-title">제2호 협력기관 — 관악구 쏘윌아이</h3>
+            <p class="board-text">관악구의 쏘윌아이가 두 번째 협력기관으로 함께합니다. 관악지역본부 예시 페이지를 열어 지역 학부모님이 온라인 상담과 편지형 결과지를 먼저 경험해 보실 수 있게 했습니다.</p>
+            <p class="board-meta">서울 관악구 · 쏘윌아이</p>
+            <a class="board-link" href="gwanak/">관악지역본부 보기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+        </li>
+        <li class="board-card reveal">
+          <div class="board-side">
+            <time class="board-date" datetime="2026-11-27">2026. 11. 27.</time>
+            <span class="board-tag">협약</span>
+          </div>
+          <div class="board-copy">
+            <h3 class="board-title">제1호 협력기관 — CLS에듀케이션학원에서 시작했습니다</h3>
+            <p class="board-text">협회의 첫 협력기관으로 중랑구 신내동 CLS에듀케이션학원이 함께해 주셨습니다. 그때 시작한 인연이 지금의 지역본부와 응원 파트너로 이어지고 있습니다.</p>
+            <p class="board-meta">서울 중랑구 · CLS에듀케이션학원</p>
+            <a class="board-link" href="#partners">협력 기관 보기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+        </li>
+        <!-- BOARD:END -->
+          </ol>
+          <p class="board-note" id="board-note">새 소식은 협회 사무국이 확인한 뒤 날짜순으로 이 게시판에 올립니다. 축하 글은 아래에서 바로 남기실 수 있습니다.</p>
+
+          <div class="board-write reveal" id="board-write">
+            <div class="board-write-head">
+              <p class="board-write-label">축하 한마디</p>
+              <h3>축하 메시지 · 새 소식 남기기</h3>
+              <p class="board-write-lead">새로 문을 연 지부와 기관에 축하의 말을 전해 주세요. 보내 주신 글은 협회 메일로 접수되며, 확인 후 이 게시판에 소개해 드립니다.</p>
+            </div>
+            <form class="board-form" id="board-form" action="https://formsubmit.co/chaminjae.office@gmail.com" method="POST">
+              <input type="hidden" name="_subject" value="[참인재] 개소 축하 · 협회 소식 게시판 새 글">
+              <input type="hidden" name="_captcha" value="false">
+              <input type="hidden" name="_template" value="table">
+              <input type="hidden" name="보낸곳" value="홈페이지 개소 축하 게시판">
+              <div class="board-field">
+                <label for="board-name">작성자명 <span>필수</span></label>
+                <input id="board-name" name="작성자명" type="text" maxlength="40" required autocomplete="name" placeholder="예: 홍길동">
+              </div>
+              <div class="board-field">
+                <label for="board-place">소속 · 지부 <span>선택</span></label>
+                <input id="board-place" name="소속·지부" type="text" maxlength="60" placeholder="예: 부천지역본부 · OO학원">
+              </div>
+              <div class="board-field board-field--wide">
+                <label for="board-msg">축하 메시지 <span>필수</span></label>
+                <textarea id="board-msg" name="축하메시지" rows="4" maxlength="600" required placeholder="새로 문을 연 자리에 전하고 싶은 축하의 말을 적어 주세요."></textarea>
+              </div>
+              <label class="board-consent">
+                <input type="checkbox" name="게시동의" value="동의" required>
+                <span>보내 주신 이름과 메시지가 홈페이지 게시판에 소개될 수 있음에 동의합니다.</span>
+              </label>
+              <div class="board-actions">
+                <button class="btn btn--solid board-submit" type="submit" id="board-submit">축하 한마디 보내기</button>
+                <p class="board-form-note">개인정보는 축하 글 게시와 회신 목적으로만 사용합니다.</p>
+              </div>
+            </form>
+            <p class="board-done" id="board-done" role="status" hidden>축하의 마음 감사합니다. 접수되었습니다. 확인 후 게시판에 소개해 드리겠습니다.</p>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- ── 06 공인 협력 기관 ────────────────────────────────── -->
   <!-- ── 지역본부 미리보기 (전국 17개 시·도 · 2026-11-30 전국 확장) ── -->
-  <section class="section" id="regions">
+  <section class="section acc" id="regions" data-acc>
+    <div class="acc-bar">
+      <div class="wrap">
+        <h2 class="acc-h">
+          <button class="acc-toggle" type="button" id="regions-toggle" aria-expanded="false" aria-controls="regions-body">
+            <span class="acc-head-text">
+              <span class="acc-name">전국 지역본부</span>
+              <span class="acc-sum">서울 25개 구부터 제주까지, 전국 17개 시 · 도 거점</span>
+            </span>
+            <span class="acc-cue" aria-hidden="true">
+              <span class="acc-cue-label">펼치기</span>
+              <span class="acc-sign"></span>
+            </span>
+          </button>
+        </h2>
+      </div>
+    </div>
+    <div class="acc-body" id="regions-body" role="region" aria-labelledby="regions-toggle">
+      <div class="acc-inner">
+
     <div class="wrap">
       <div class="section-head reveal">
         <div>
@@ -1949,9 +2312,30 @@
         </div>
       </div>
     </div>
+      </div>
+    </div>
   </section>
 
-  <section class="section" id="partners">
+  <section class="section acc" id="partners" data-acc>
+    <div class="acc-bar">
+      <div class="wrap">
+        <h2 class="acc-h">
+          <button class="acc-toggle" type="button" id="partners-toggle" aria-expanded="false" aria-controls="partners-body">
+            <span class="acc-head-text">
+              <span class="acc-name">공식 협력 기관</span>
+              <span class="acc-sum">함께하는 기관과 공식 인증 교육관 혜택</span>
+            </span>
+            <span class="acc-cue" aria-hidden="true">
+              <span class="acc-cue-label">펼치기</span>
+              <span class="acc-sign"></span>
+            </span>
+          </button>
+        </h2>
+      </div>
+    </div>
+    <div class="acc-body" id="partners-body" role="region" aria-labelledby="partners-toggle">
+      <div class="acc-inner">
+
     <div class="wrap">
       <div class="section-head reveal">
         <div>
@@ -2096,10 +2480,31 @@
         <!-- PARTNER-CTA:END -->
       </div>
     </div>
+      </div>
+    </div>
   </section>
 
   <!-- ── 온 마을 후원 · 응원 파트너 (data/site-data.json → sync-static.py) ── -->
-  <section class="section village" id="village" aria-labelledby="village-title">
+  <section class="section village acc" id="village" data-acc>
+    <div class="acc-bar">
+      <div class="wrap">
+        <h2 class="acc-h">
+          <button class="acc-toggle" type="button" id="village-toggle" aria-expanded="false" aria-controls="village-body">
+            <span class="acc-head-text">
+              <span class="acc-name">우리 지역 응원 파트너</span>
+              <span class="acc-sum">온 마을이 함께 키우는 — 지역 후원 · 응원 파트너</span>
+            </span>
+            <span class="acc-cue" aria-hidden="true">
+              <span class="acc-cue-label">펼치기</span>
+              <span class="acc-sign"></span>
+            </span>
+          </button>
+        </h2>
+      </div>
+    </div>
+    <div class="acc-body" id="village-body" role="region" aria-labelledby="village-toggle">
+      <div class="acc-inner">
+
     <div class="wrap">
       <div class="section-head reveal">
         <div>
@@ -2169,10 +2574,31 @@
         <!-- VILLAGE-GUIDE:END -->
       <p class="village-note" id="village-note">이 코너는 광고가 아니라 지역본부장님의 추천으로 함께하는 ‘응원의 자리’입니다. 아이와 가정을 위해 함께해 주실 지역 학원·업체는 협회로 알려 주세요.</p>
     </div>
+      </div>
+    </div>
   </section>
 
   <!-- ── 07 FAQ ───────────────────────────────────────────── -->
-  <section class="section section--cream" id="faq">
+  <section class="section section--cream acc" id="faq" data-acc>
+    <div class="acc-bar">
+      <div class="wrap">
+        <h2 class="acc-h">
+          <button class="acc-toggle" type="button" id="faq-toggle" aria-expanded="false" aria-controls="faq-body">
+            <span class="acc-head-text">
+              <span class="acc-name">자주 묻는 질문</span>
+              <span class="acc-sum">가입 · 회비 · 상담에 대해 자주 묻는 질문</span>
+            </span>
+            <span class="acc-cue" aria-hidden="true">
+              <span class="acc-cue-label">펼치기</span>
+              <span class="acc-sign"></span>
+            </span>
+          </button>
+        </h2>
+      </div>
+    </div>
+    <div class="acc-body" id="faq-body" role="region" aria-labelledby="faq-toggle">
+      <div class="acc-inner">
+
     <div class="wrap faq-grid">
       <div class="faq-head reveal">
         <p class="section-label"><span>08</span> 자주 묻는 질문</p>
@@ -2234,10 +2660,31 @@
         <!-- FAQ:END -->
       </div>
     </div>
+      </div>
+    </div>
   </section>
 
   <!-- ── 09 회원 가입 ──────────────────────────────────────── -->
-  <section class="section section--join" id="join">
+  <section class="section section--join acc" id="join" data-acc>
+    <div class="acc-bar">
+      <div class="wrap">
+        <h2 class="acc-h">
+          <button class="acc-toggle" type="button" id="join-toggle" aria-expanded="false" aria-controls="join-body">
+            <span class="acc-head-text">
+              <span class="acc-name">회원 가입</span>
+              <span class="acc-sum">회비 한눈에 보기와 온라인 신청서</span>
+            </span>
+            <span class="acc-cue" aria-hidden="true">
+              <span class="acc-cue-label">펼치기</span>
+              <span class="acc-sign"></span>
+            </span>
+          </button>
+        </h2>
+      </div>
+    </div>
+    <div class="acc-body" id="join-body" role="region" aria-labelledby="join-toggle">
+      <div class="acc-inner">
+
     <div class="wrap">
       <div class="section-head">
         <div>
@@ -2388,10 +2835,31 @@
         <!-- APPLY:END -->
 
     </div>
+      </div>
+    </div>
   </section>
 
   <!-- ── 10 회원이 되는 방법 ──────────────────────────────── -->
-  <section class="section section--cream" id="membership">
+  <section class="section section--cream acc" id="membership" data-acc>
+    <div class="acc-bar">
+      <div class="wrap">
+        <h2 class="acc-h">
+          <button class="acc-toggle" type="button" id="membership-toggle" aria-expanded="false" aria-controls="membership-body">
+            <span class="acc-head-text">
+              <span class="acc-name">회원이 되는 방법</span>
+              <span class="acc-sum">네 가지 참여 유형과 혜택, 가입 절차</span>
+            </span>
+            <span class="acc-cue" aria-hidden="true">
+              <span class="acc-cue-label">펼치기</span>
+              <span class="acc-sign"></span>
+            </span>
+          </button>
+        </h2>
+      </div>
+    </div>
+    <div class="acc-body" id="membership-body" role="region" aria-labelledby="membership-toggle">
+      <div class="acc-inner">
+
     <div class="wrap">
       <div class="section-head reveal">
         <div>
@@ -2488,10 +2956,31 @@
       </div>
 
     </div>
+      </div>
+    </div>
   </section>
 
   <!-- ── 11 후원 안내 ─────────────────────────────────────── -->
-  <section class="section support" id="support">
+  <section class="section support acc" id="support" data-acc>
+    <div class="acc-bar">
+      <div class="wrap">
+        <h2 class="acc-h">
+          <button class="acc-toggle" type="button" id="support-toggle" aria-expanded="false" aria-controls="support-body">
+            <span class="acc-head-text">
+              <span class="acc-name">후원 안내</span>
+              <span class="acc-sum">작은 마음이 모여 아이의 울타리가 됩니다</span>
+            </span>
+            <span class="acc-cue" aria-hidden="true">
+              <span class="acc-cue-label">펼치기</span>
+              <span class="acc-sign"></span>
+            </span>
+          </button>
+        </h2>
+      </div>
+    </div>
+    <div class="acc-body" id="support-body" role="region" aria-labelledby="support-toggle">
+      <div class="acc-inner">
+
     <div class="wrap">
       <div class="section-head reveal">
         <div>
@@ -2572,10 +3061,31 @@
         </div>
       </div>
     </div>
+      </div>
+    </div>
   </section>
 
   <!-- ── 10 문의 · 오시는 길 ──────────────────────────────── -->
-  <section class="section section--cream" id="contact">
+  <section class="section section--cream acc" id="contact" data-acc>
+    <div class="acc-bar">
+      <div class="wrap">
+        <h2 class="acc-h">
+          <button class="acc-toggle" type="button" id="contact-toggle" aria-expanded="false" aria-controls="contact-body">
+            <span class="acc-head-text">
+              <span class="acc-name">문의 · 오시는 길</span>
+              <span class="acc-sum">전화 · 이메일 · 오시는 길, 나눔 상담 안내</span>
+            </span>
+            <span class="acc-cue" aria-hidden="true">
+              <span class="acc-cue-label">펼치기</span>
+              <span class="acc-sign"></span>
+            </span>
+          </button>
+        </h2>
+      </div>
+    </div>
+    <div class="acc-body" id="contact-body" role="region" aria-labelledby="contact-toggle">
+      <div class="acc-inner">
+
     <div class="wrap">
       <div class="section-head reveal">
         <div>
@@ -2712,6 +3222,8 @@
         </div>
       </noscript>
     </div>
+      </div>
+    </div>
   </section>
 </main>
 
@@ -2794,6 +3306,8 @@
 </div>
 
 <script src="assets/app.js" defer></script>
+<script src="assets/accordion.js?v=20261130a" defer></script>
+<script src="assets/news-board.js?v=20261130a" defer></script>
 <script src="assets/sos.js?v=20261130e" defer></script>
 <script src="assets/regions.js?v=20261130a" defer></script>
 </body>
