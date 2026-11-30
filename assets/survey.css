@@ -1176,3 +1176,72 @@ p{margin:0 0 .7em}
 .lc-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px}
 .lc-actions .lc-btn{margin:0}
 @media (max-width:560px){.lc-actions{flex-direction:column}.lc-actions .lc-btn{width:100%}}
+
+/* ============================================================
+   모바일 글씨 크기 상향 — 2026-11-30 (회장 요청)
+   나눔 상담 설문을 760px 이하 휴대폰에서 읽기 편하게 키웁니다.
+   (인쇄·편지 결과지는 A4 폭이라 이 블록의 영향을 받지 않습니다)
+   ============================================================ */
+@media (max-width:760px){
+  /* 머리글 · 진행 탭 */
+  .sv-header-link{font-size:14px}
+  .sv-brand-text small{font-size:12.5px}
+  .sv-tabs{gap:4px}
+  .sv-tab{font-size:14.5px;padding:11px 2px}
+  .sv-eyebrow{font-size:13px;letter-spacing:.14em}
+  .sv-lead{font-size:16px;line-height:1.8}
+  .sv-notice p{font-size:15px;line-height:1.8}
+  .sv-privacy{font-size:14.5px;line-height:1.7}
+
+  /* 영역 제목 · 문항 */
+  .sv-sec-no{font-size:13px}
+  .sv-sec-intro{font-size:15px;line-height:1.78}
+  .sv-sec-range{font-size:13.5px;line-height:1.7}
+  .sv-scale-hint{font-size:14px;line-height:1.65}
+  .sv-q-no{font-size:13px;min-width:19px}
+  .sv-q-text{font-size:16px;line-height:1.7}
+  .sv-label,.sv-field > label{font-size:15px}
+  .sv-help{font-size:14px;line-height:1.65}
+  .sv-choice{font-size:15px;padding:10px 16px}
+  .sv-body{font-size:14.5px;line-height:1.75}
+  .sv-check{font-size:15px}
+
+  /* 5단계 척도 — 숫자 아래 이름표가 잘 보이게 */
+  .sv-scale{gap:5px}
+  .sv-opt{min-height:64px;padding:8px 3px}
+  .sv-opt .n{font-size:16px}
+  .sv-opt .t{font-size:12.5px;line-height:1.25;word-break:keep-all}
+
+  /* 제출 · 안내 */
+  .sv-submit-note{font-size:14.5px;line-height:1.7}
+  .sv-warn{font-size:15px;line-height:1.7}
+  .sv-copy-msg{font-size:14px}
+  .sv-footer p{font-size:14.5px;line-height:1.75}
+  .sv-footer strong{font-size:15px}
+  .sv-footer-small{font-size:13.5px;line-height:1.75}
+
+  /* 결과지 · 예약 안내 */
+  .sv-result-top p{font-size:15px;line-height:1.8}
+  .sv-score-unit{font-size:14px}
+  .sv-chip{font-size:13.5px}
+  .sv-band{font-size:13.5px}
+  .sv-area-sub{font-size:13.5px}
+  .sv-area-summary{font-size:15.5px;line-height:1.8}
+  .sv-flags .sv-flag-title{font-size:13.5px}
+  .sv-flag{font-size:13.5px;line-height:1.7}
+  .sv-alert p{font-size:15px;line-height:1.78}
+  .sv-disclaimer p{font-size:14.5px;line-height:1.75}
+  .sv-next ol{font-size:15px;line-height:1.8}
+  .sv-booking-label{font-size:13.5px}
+  .lc-btn{font-size:15px}
+  .branch-note-tag{font-size:13px}
+  .branch-note-link{font-size:14px}
+  .sv-booking-who{font-size:14.5px;line-height:1.65}
+  .sv-booking-note{font-size:14px;line-height:1.7}
+  .sv-summary-row{font-size:15px;line-height:1.65}
+
+  /* 안내 카드 */
+  .sv-limit-eyebrow{font-size:13px}
+  .sv-limit-who{font-size:14px}
+  .sv-limit p{font-size:15px;line-height:1.8}
+}

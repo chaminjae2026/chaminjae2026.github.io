@@ -7278,3 +7278,146 @@ table tr:nth-child(even){background:#FAFBFC}
 
 /* 접힌 카테고리 안쪽 제목 — 좁은 화면에서 낱말이 쪼개지지 않게 */
 .acc-body .section-title,.acc-body .board-title,.acc-body .value-band-title{word-break:keep-all}
+
+/* ============================================================
+   모바일 글씨 크기 상향 — 2026-11-30 (회장 요청: "모바일 글씨가 작아 읽기 어렵다")
+   760px 이하 화면에서 읽는 글씨를 한 단계 키웁니다.
+   · 본문·리드 16~16.5px, 요약·안내 14.5~15px, 작은 메타 13.5px 이상
+   · 줄간격 1.65~1.8로 여유
+   · 글씨가 커진 만큼 버튼 줄바꿈·칩 간격도 함께 다듬습니다
+   이 블록은 파일 맨 끝에 있어 위의 규칙을 덮어씁니다.
+   ============================================================ */
+@media (max-width:760px){
+  /* ── 본문 기본 ── */
+  body{font-size:16.5px;line-height:1.78}
+
+  /* ── 대문 ── */
+  .hero .eyebrow{font-size:13.5px;letter-spacing:.06em}
+  .hero-lead,.hero .hero-lead{font-size:16.5px;line-height:1.82}
+  .hero-note{font-size:14.5px;line-height:1.7}
+  .hero-sos{font-size:15px}
+  .hero-actions .btn{font-size:15.5px;padding:15px 18px}
+
+  /* ── 머리 띠 · 바로가기 ── */
+  .notice-bar-tag{font-size:13.5px}
+  #notice-bar-text{font-size:14.5px;line-height:1.6}
+  .notice-bar-more{font-size:14px}
+  .region-shortcut-tag{font-size:13.5px;letter-spacing:.06em}
+  .region-shortcut-text{font-size:14.5px}
+  .quick-label{font-size:14px}
+  .quick-item--village .quick-label{font-size:14px;white-space:normal;letter-spacing:-.01em}
+
+  /* ── 목차 아코디언 (카테고리) ── */
+  .acc-name{font-size:17.5px;line-height:1.42}
+  .acc-sum{font-size:15px;line-height:1.62}
+  .acc-cue-label{font-size:13px}
+  .acc-toggle{padding:19px 0;gap:8px 12px}
+  .acc-intro-label,.section-label,.closing-label,
+  .contact-action-label,.qr-label{font-size:13.5px;letter-spacing:.1em}
+  .acc-intro-lead,.section-lead{font-size:16px;line-height:1.78}
+
+  /* ── 카드 안쪽 글 ── */
+  figcaption{font-size:14px;line-height:1.65}
+  blockquote{font-size:16px;line-height:1.75}
+  small,.small{font-size:13.5px}
+  .board-date{font-size:13.5px}
+  .board-tag{font-size:13px}
+  .board-write-lead,.board-done,.board-error{font-size:15px;line-height:1.75}
+  .board-date{font-size:13.5px}
+  .board-meta{font-size:13.5px;line-height:1.6}
+  .board-link{font-size:14px}
+  .board-field label{font-size:14}
+  .board-field label span{font-size:13px}
+  .board-consent,.board-form-note{font-size:14px;line-height:1.65}
+
+  /* ── 나눔 상담 위젯 ── */
+  .sos-badge{font-size:14px}
+  .sos-lead,.sos-compact-lead{font-size:16px;line-height:1.78}
+  .sos-meta{font-size:14.5px}
+  .sos-meta a{font-size:14.5px}
+  .sos-widget-title{font-size:16px;line-height:1.6}
+  .sos-widget-note{font-size:14.5px;line-height:1.68}
+  .sos-mode-num{font-size:13.5px}
+  .sos-mode strong{font-size:14px}
+  .sos-field,.sos-field-label{font-size:15px;line-height:1.55}
+  .sos-field span{font-size:14px}
+  .sos-choice{font-size:14.5px;padding:9px 13px;line-height:1.3}
+  .sos-consent-check{font-size:14.5px;line-height:1.6}
+  .sos-consent-detail summary{font-size:14px}
+  .sos-consent-detail p{font-size:14px;line-height:1.68}
+  .sos-letter-note{font-size:14.5px;line-height:1.7}
+  .sos-pick span{font-size:13px}
+  .sos-pick strong{font-size:15px}
+  .sos-steps li{font-size:13px}
+  .sos-steps li span{width:22px;height:22px;font-size:12px}
+  .sos-flow-note li{font-size:14.5px;line-height:1.72}
+  .sos-branch strong{font-size:15px}
+  .sos-branch span{font-size:14px;line-height:1.6}
+  .sos-date-md{font-size:15px}
+  .sos-date-wd{font-size:13px}
+  .sos-slot-label{font-size:14px}
+  .sos-slot-time{font-size:15px}
+  .sos-slot-state{font-size:12.5px}
+  .sos-compact-link{font-size:14.5px}
+  .text-link.qr-download{font-size:14.5px}
+
+  /* ── 우리 지역 응원 파트너 ── */
+  .village-kicker{font-size:13.5px;letter-spacing:.08em}
+  .village-kind{font-size:14px}
+  .village-quote{font-size:15.5px;line-height:1.75}
+  .village-note-line{font-size:14px;line-height:1.7}
+  .village-note{font-size:14.5px;line-height:1.75}
+  .village-guide-text{font-size:15px;line-height:1.8}
+  .village-guide-note{font-size:14px;line-height:1.7}
+  .village-demo-note{font-size:14px;line-height:1.7}
+  .village-demo-note span{font-size:13px}
+
+  /* ── 문의 · 오시는 길 · 바닥글 ── */
+  .contact-label,.visit-label{font-size:14px}
+  .contact-sub{font-size:14px}
+  .contact-action-value{font-size:15px}
+  .visit-note{font-size:15px;line-height:1.75}
+  .qr-desc{font-size:14px;line-height:1.7}
+  #visit-note,#visit-address{font-size:15.5px;line-height:1.75}
+  dt,dd{font-size:14.5px}
+  .footer-line{font-size:15.5px}
+  .footer-legal,#footer-year{font-size:13.5px;line-height:1.7}
+  .closing-cta{font-size:15.5px}
+  .closing-sub{font-size:16px;line-height:1.7}
+  .skip-link{font-size:15px}
+
+  /* ── 상담 위젯 단계·탭 (2차·3차 화면) ── */
+  .sos-modes{grid-template-columns:1fr;gap:5px}
+  .sos-mode{padding:10px 11px;gap:10px}
+  .sos-mode-txt small{word-break:keep-all}
+  .sos-mode-txt strong{font-size:14.5px}
+  .sos-mode-txt small{font-size:13px;line-height:1.35;white-space:normal;overflow:visible;text-overflow:clip}
+  .sos-tab{font-size:14.5px}
+  .sos-tab span,.sos-tab-closed{font-size:13.5px}
+  .sos-path-txt strong{font-size:15px}
+  .sos-path-txt small{font-size:13.5px;line-height:1.4}
+  .sos-path-num{font-size:14px}
+  .sos-path-body p,.sos-path-body .sos-widget-note,
+  .sos-path-body .sos-summary,.sos-path-body .sos-letter-note{font-size:14.5px;line-height:1.72}
+  .sos-period{font-size:14px}
+  .sos-period span{font-size:13.5px}
+  .sos-flow-note b{font-size:13.5px}
+  .sos-summary{font-size:14.5px}
+
+  /* ── 대문 인용 · 사진 설명 · 머리 메뉴 ── */
+  .hero-scroll-label{font-size:12px;letter-spacing:.18em}
+  .hero-quote figcaption,.feature-photo figcaption{font-size:14px;line-height:1.6}
+  .hero-quote blockquote{font-size:16px;line-height:1.72}
+  .section-head .section-label,.section-label span{font-size:13.5px}
+  .site-nav a,.site-nav a.nav-join{font-size:14.5px}
+
+  /* ── 바닥글 ── */
+  .footer-bottom p{font-size:13.5px;line-height:1.75}
+  .footer-nav a,.footer-contact a{font-size:14.5px;line-height:1.7}
+
+  /* ── 버튼: 글씨가 커져도 줄바꿈이 어색하지 않게 ── */
+  .btn{font-size:15.5px;line-height:1.35;white-space:normal;text-align:center;padding:15px 22px}
+  .btn--sm{font-size:15px;padding:13px 18px}
+  .sos-cta{font-size:15px;line-height:1.35;width:100%;justify-content:center}
+  .sos-widget-actions .btn{flex:1 1 100%}
+}

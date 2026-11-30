@@ -272,3 +272,22 @@
   .region-mou .btn{width:100%;justify-content:center}
   .region-mou p{min-width:0}
 }
+
+/* ============================================================
+   모바일 글씨 크기 상향 — 2026-11-30 (회장 요청)
+   지역본부 띠·탭·칩·안내 문구를 760px 이하에서 읽기 편하게 키웁니다.
+   ============================================================ */
+@media (max-width:760px){
+  .region-shortcut-inner{font-size:14.5px;gap:9px;min-height:48px}
+  .region-shortcut-tag{font-size:13.5px;padding:5px 12px;letter-spacing:.02em}
+  .region-shortcut-tag svg{width:15px;height:15px}
+  .region-shortcut-go{font-size:14px}
+  .region-tab{font-size:15px;padding:10px 15px}
+  .region-chip{font-size:14.5px;line-height:1.5;padding:10px 12px}
+  .region-chip em{font-size:12.5px;padding:2px 7px}
+  .region-panel{font-size:15px}
+  .region-foot-text{font-size:15.5px;line-height:1.8}
+  .region-guard{font-size:15px;line-height:1.8;padding:16px 18px}
+  .region-foot-link{font-size:15px}
+  .region-mou p{font-size:15px;line-height:1.7}
+}
