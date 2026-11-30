@@ -365,13 +365,9 @@ body.mou-submitted #apply{padding-top:clamp(18px,3vw,30px)}
   background:rgba(241,233,220,.6);
   padding:30px 0 40px;
 }
-.mou-footer-inner{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
+.mou-footer-inner{display:flex;flex-wrap:wrap;gap:14px}
 .mou-footer p{margin:0;font-size:.78rem;line-height:1.8;color:var(--muted)}
 .mou-footer strong{color:var(--forest-deep);font-family:var(--serif)}
-.mou-footer-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.mou-footer-links a{color:var(--forest);text-decoration:none}
-.mou-footer-links a:hover{text-decoration:underline}
-.mou-footer-links span{color:var(--hairline);font-size:.7rem}
 
 
 /* ── 대문 동작 · 절차 (2026-11-29 승인 요청 흐름) ──────── */
@@ -514,7 +510,6 @@ body.mou-submitted #apply{padding-top:clamp(18px,3vw,30px)}
   .mou-done-desc{font-size:16px;line-height:1.8}
   .mou-done-meta{font-size:14px;line-height:1.7}
   .mou-footer p{font-size:14px;line-height:1.75}
-  .mou-footer-links a{font-size:14px}
   .mou-hero-actions .btn{font-size:15.5px}
 
   /* 신청서 용지 위쪽 안내(화면에서만) */
