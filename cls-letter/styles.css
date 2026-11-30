@@ -85,7 +85,7 @@ input,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
 }
 @media (min-width:1024px){
   .layout{grid-template-columns:520px 1fr;align-items:start;gap:20px;padding-top:20px}
-  .col-result{position:sticky;top:104px}
+  .col-result{position:sticky;top:132px}
 }
 .col-form{display:flex;flex-direction:column;gap:14px;min-width:0}
 .col-result{min-width:0}
@@ -245,7 +245,7 @@ details[open] summary::after{content:"−"}
 .result{
   background:var(--paper);border:1px solid var(--line);border-radius:20px;
   box-shadow:var(--shadow);padding:16px 14px 16px;margin-bottom:14px;
-  scroll-margin-top:104px;
+  scroll-margin-top:132px;
   animation:rise .32s ease both;
 }
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
