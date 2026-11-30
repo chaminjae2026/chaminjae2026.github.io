@@ -1,7 +1,6 @@
-# Custom domain is not live yet — DNS for chaminjae.or.kr does not point to GitHub Pages.
-# Keep CNAME out of this repo until DNS is switched, otherwise
-# https://chaminjae2026.github.io/ redirects to chaminjae.or.kr and fails.
-CNAME
+# Custom domain is live — DNS for chaminjae.or.kr points to GitHub Pages
+# (A 185.199.108.153 / .109 / .110 / .111, www CNAME chaminjae2026.github.io).
+# CNAME must be committed so GitHub Pages keeps the custom domain.
 CNAME.pending
 
 # Local development / preview artifacts
