@@ -29,8 +29,8 @@
       label: '경기지역',
       hq: '경기지역본부',
       place: '경기도',
-      count: '10개 대표 권역',
-      lead: '넓은 생활권 안에서 아이와 가정이 오가기 쉬운 자리에 지역본부를 섭니다.'
+      count: '13개 거점',
+      lead: '넓은 생활권 안에서 아이와 가정이 오가기 쉬운 자리에 지역본부를 섭니다. 부천은 임유정 본부장 아래 원미구·소사구·오정구 지역장 거점이 함께 운영됩니다.'
     },
     busan: {
       label: '부산지역',
@@ -49,8 +49,8 @@
       label: '인천지역',
       hq: '인천지역본부',
       place: '인천광역시',
-      count: '5개 권역',
-      lead: '서해를 끼고 이어진 생활권마다 지역본부가 서서, 아이와 가정이 가까운 자리에서 마음을 내려놓게 합니다.'
+      count: '8구 · 2군 · 10개 거점',
+      lead: '서해를 끼고 이어진 생활권마다 지역 거점이 서서, 아이와 가정이 가까운 자리에서 마음을 내려놓게 합니다. 인천지역은 8개 구와 2개 군(옹진)마다 구·군 지역장 거점을 두어, 시·도 본부장과 구·군 지역장이 역할을 나누어 오래 동행합니다.'
     },
     gangwon: {
       label: '강원지역',
@@ -133,16 +133,31 @@
     seongnam:    { label: '성남·분당', region: 'gyeonggi' },
     yongin:      { label: '용인',      region: 'gyeonggi' },
     goyang:      { label: '고양·일산', region: 'gyeonggi' },
-    bucheon:     { label: '부천',      region: 'gyeonggi',
+    bucheon:     { label: '부천',      region: 'gyeonggi', place: '경기도 부천시',
                    org: '정직수학보습학원', head: '임유정',
                    email: 'studyroom777@naver.com',
                    blog: 'https://blog.naver.com/studyroom777',
-                   note: '경기 부천 · 제3호 협력기관 정직수학보습학원(임유정 본부장)과 함께 여는 지역본부입니다. 나눔 상담 신청과 온라인 결과지는 본부장님 메일(studyroom777@naver.com)과 협회 공식 메일로 함께 접수됩니다.' },
+                   children: ['bucheon-wonmi', 'bucheon-sosa', 'bucheon-ojeong'],
+                   note: '경기 부천 · 제3호 협력기관 정직수학보습학원(임유정 본부장)과 함께 여는 지역본부입니다. 부천본부(임유정 본부장) 아래 원미구·소사구·오정구 지역장 거점이 함께 운영되며, 나눔 상담 신청과 온라인 결과지는 본부장님 메일(studyroom777@naver.com)과 협회 공식 메일로 함께 접수됩니다.' },
     anyang:      { label: '안양',      region: 'gyeonggi' },
     hwaseong:    { label: '화성·동탄', region: 'gyeonggi' },
     namyangju:   { label: '남양주',    region: 'gyeonggi' },
     pyeongtaek:  { label: '평택',      region: 'gyeonggi' },
     uijeongbu:   { label: '의정부',    region: 'gyeonggi' },
+
+    /* ── 경기 부천 — 구 단위 지역장 거점 (2026-11-30)
+       부천본부(정직수학보습학원 · 임유정 본부장) 아래에서
+       원미·소사·오정 세 구의 지역장 거점이 함께 운영됩니다.
+       기관명·지역장 성함·이메일을 채우면 그 구의 실운영 화면이 됩니다. */
+    'bucheon-wonmi':  { label: '원미구', region: 'gyeonggi', tier: 'district', parent: 'bucheon',
+                        name: '부천 원미구 지역본부', place: '경기도 부천시 원미구',
+                        note: '경기 부천 · 부천본부(임유정 본부장) 아래 원미구 지역장 거점입니다. 나눔 상담 신청과 온라인 결과지는 부천본부와 협회가 함께 접수합니다.' },
+    'bucheon-sosa':   { label: '소사구', region: 'gyeonggi', tier: 'district', parent: 'bucheon',
+                        name: '부천 소사구 지역본부', place: '경기도 부천시 소사구',
+                        note: '경기 부천 · 부천본부(임유정 본부장) 아래 소사구 지역장 거점입니다. 나눔 상담 신청과 온라인 결과지는 부천본부와 협회가 함께 접수합니다.' },
+    'bucheon-ojeong': { label: '오정구', region: 'gyeonggi', tier: 'district', parent: 'bucheon',
+                        name: '부천 오정구 지역본부', place: '경기도 부천시 오정구',
+                        note: '경기 부천 · 부천본부(임유정 본부장) 아래 오정구 지역장 거점입니다. 나눔 상담 신청과 온라인 결과지는 부천본부와 협회가 함께 접수합니다.' },
 
     /* ── 부산 8개 권역 ── */
     haeundae:    { label: '해운대구',  region: 'busan' },
@@ -154,12 +169,37 @@
     saha:        { label: '사하구',    region: 'busan' },
     bukgu:       { label: '북구',      region: 'busan' },
 
-    /* ── 인천 5개 권역 ── */
-    incheon_namdong:  { label: '남동·연수', region: 'incheon', place: '인천광역시 남동구 · 연수구' },
-    incheon_bupyeong: { label: '부평·계양', region: 'incheon', place: '인천광역시 부평구 · 계양구' },
-    incheon_seo:      { label: '서구·청라', region: 'incheon', place: '인천광역시 서구 · 청라국제도시' },
-    incheon_jung:     { label: '미추홀·중구', region: 'incheon', place: '인천광역시 미추홀구 · 중구' },
-    incheon_yeongjong:{ label: '영종·강화', region: 'incheon', place: '인천광역시 영종도 · 강화군' },
+    /* ── 인천 8구 · 2군 — 10개 지역장 거점 (2026-11-30 개편)
+       기존 5개 권역을 구·군 단위 10개 거점으로 나누고,
+       시·도 본부장 아래 구·군 지역장이 현장 상담과 후원 파트너를 잇습니다. */
+    'incheon-junggu': { label: '중구', region: 'incheon', tier: 'district', name: '인천 중구 지역본부', place: '인천광역시 중구',
+                        note: '인천 중구 · 인천지역본부 아래 구 단위 지역장 거점입니다. 월미도·개항장 일대의 아이와 가정을 만납니다.' },
+    'incheon-donggu': { label: '동구', region: 'incheon', tier: 'district', name: '인천 동구 지역본부', place: '인천광역시 동구',
+                        note: '인천 동구 · 인천지역본부 아래 구 단위 지역장 거점입니다.' },
+    michuhol:         { label: '미추홀구', region: 'incheon', tier: 'district', name: '인천 미추홀구 지역본부', place: '인천광역시 미추홀구',
+                        note: '인천 미추홀구 · 인천지역본부 아래 구 단위 지역장 거점입니다.' },
+    yeonsu:           { label: '연수구', region: 'incheon', tier: 'district', name: '인천 연수구 지역본부', place: '인천광역시 연수구',
+                        note: '인천 연수구 · 인천지역본부 아래 구 단위 지역장 거점입니다. 송도국제도시의 아이와 가정을 만납니다.' },
+    namdong:          { label: '남동구', region: 'incheon', tier: 'district', name: '인천 남동구 지역본부', place: '인천광역시 남동구',
+                        note: '인천 남동구 · 인천지역본부 아래 구 단위 지역장 거점입니다.' },
+    bupyeong:         { label: '부평구', region: 'incheon', tier: 'district', name: '인천 부평구 지역본부', place: '인천광역시 부평구',
+                        note: '인천 부평구 · 인천지역본부 아래 구 단위 지역장 거점입니다.' },
+    gyeyang:          { label: '계양구', region: 'incheon', tier: 'district', name: '인천 계양구 지역본부', place: '인천광역시 계양구',
+                        note: '인천 계양구 · 인천지역본부 아래 구 단위 지역장 거점입니다.' },
+    'incheon-seo':    { label: '서구', region: 'incheon', tier: 'district', name: '인천 서구 지역본부', place: '인천광역시 서구',
+                        note: '인천 서구 · 인천지역본부 아래 구 단위 지역장 거점입니다. 청라·검단의 아이와 가정을 만납니다.' },
+    ganghwa:          { label: '강화군', region: 'incheon', tier: 'district', name: '인천 강화군 지역본부', place: '인천광역시 강화군',
+                        note: '인천 강화군 · 인천지역본부 아래 군 단위 지역장 거점입니다. 섬·농어촌 지역이라 온라인 설문과 결과지가 먼저 아이와 가정을 만납니다.' },
+    ongjin:           { label: '옹진군', region: 'incheon', tier: 'district', name: '인천 옹진군 지역본부', place: '인천광역시 옹진군',
+                        note: '인천 옹진군 · 인천지역본부 아래 군 단위 지역장 거점입니다. 섬 지역이라 온라인 설문과 결과지가 먼저 아이와 가정을 만납니다.' },
+
+    /* ── 인천 개편 전 5개 권역 — 하위 호환(예전 링크가 열리도록)
+       예전 주소(branch/?id=incheon_namdong 등)로 들어오면 아래 구·군 거점으로 넘깁니다. */
+    incheon_namdong:  { label: '남동·연수', region: 'incheon', alias: 'namdong', place: '인천광역시 남동구 · 연수구' },
+    incheon_bupyeong: { label: '부평·계양', region: 'incheon', alias: 'bupyeong', place: '인천광역시 부평구 · 계양구' },
+    incheon_seo:      { label: '서구·청라', region: 'incheon', alias: 'incheon-seo', place: '인천광역시 서구 · 청라국제도시' },
+    incheon_jung:     { label: '미추홀·중구', region: 'incheon', alias: 'michuhol', place: '인천광역시 미추홀구 · 중구' },
+    incheon_yeongjong:{ label: '영종·강화', region: 'incheon', alias: 'ganghwa', place: '인천광역시 영종도 · 강화군' },
 
     /* ── 강원 4개 권역 ── */
     chuncheon:   { label: '춘천', region: 'gangwon', place: '강원특별자치도 춘천시' },
@@ -260,11 +300,15 @@
   function paint(id, b) {
     var r = REGIONS[b.region] || REGIONS.seoul;
     var live = isLive(b);
+    /* 구·군 단위 거점(b.tier === 'district')은 '본부장' 대신 '지역장'으로 부릅니다.
+       시·도/거점 본부장 아래에서 현장 상담과 후원 파트너를 잇는 자리입니다 (2026-11-30). */
+    var district = b.tier === 'district';
+    var roleName = district ? '지역장' : '본부장';
     var name = b.name || (b.label + ' 지역본부');
     var place = b.place || ((r.place || '') + ' ' + b.label);
     var org = b.org || '협약 시 등록';
-    var head = b.head || '협약 시 등록';
-    var email = b.email || '본부장 이메일 연결 예정 (현재 협회 공식 메일 연계)';
+    var head = b.head || (district ? '협약 시 지역장 등록' : '협약 시 등록');
+    var email = b.email || (roleName + ' 이메일 연결 예정 (현재 협회 공식 메일 연계)');
 
     document.documentElement.classList.toggle('is-live', live);
     document.title = (live ? '' : '[예시 미리보기] ') + name + ' | 참인재미래교육협회';
@@ -307,6 +351,18 @@
         '가벼운 시작부터 — 대면상담은 원하실 때 지역 기관과 본부를 함께 잇습니다. 협약을 맺으면 이 화면처럼 ' +
         '지역본부 전용 페이지와 온라인 결과지 창구를 함께 갖게 됩니다.');
 
+    /* 구·군 지역장 거점을 거느린 본부(예: 부천본부)는 대문 리드에 그 구조를 한 줄 덧붙입니다. */
+    var childLabels = (b.children || []).map(function (cid) {
+      return (REGISTRY[cid] || {}).label || '';
+    }).filter(Boolean);
+    if (childLabels.length) {
+      var leadEl = find('#bp-lead');
+      if (leadEl) {
+        leadEl.textContent += ' ' + b.label + '본부' + (b.head ? '(' + b.head + ' 본부장)' : '') +
+          ' 아래 ' + childLabels.join('·') + ' 지역장 거점이 함께 운영됩니다.';
+      }
+    }
+
     /* 대문 아래 네 칸 */
     text(find('#bp-fact-place'), place);
     text(find('#bp-fact-hq'), r.hq);
@@ -315,7 +371,7 @@
        예시 페이지는 기존대로 '이 화면 · 예시 미리보기'. */
     var stateLabel = find('#bp-fact-state-label');
     if (live && b.head) {
-      if (stateLabel) stateLabel.textContent = '본부장';
+      if (stateLabel) stateLabel.textContent = roleName;
       text(find('#bp-fact-state'), b.head);
     } else {
       if (stateLabel) stateLabel.textContent = '이 화면';
@@ -335,10 +391,34 @@
     if (cardOrg && cardOrg.previousElementSibling) {
       cardOrg.previousElementSibling.textContent = assocOwned ? '기관 · 거점' : '협력 기관명';
     }
+    var cardHeadLabel = find('#bp-card-head-label');
+    if (cardHeadLabel) cardHeadLabel.textContent = roleName;
     text(find('#bp-card-head'), head);
     text(find('#bp-card-email'), email);
     text(find('#bp-card-state'), live ? '운영 중' : '협약 전 · 예시 화면');
-    text(find('#bp-card-note'), b.note || r.note || '기관명·본부장 성함·수신 이메일은 협약하면서 채워집니다.');
+    text(find('#bp-card-note'), b.note || r.note ||
+      ('기관명·' + roleName + ' 성함·수신 이메일은 협약하면서 채워집니다.'));
+
+    /* 아래에 이어지는 구·군 지역장 거점 (예: 부천본부 → 원미·소사·오정구) */
+    var subRow = find('#bp-card-sub-row');
+    var subDd = find('#bp-card-sub');
+    if (subRow && subDd) {
+      var kids = (b.children || []).map(function (cid) {
+        return { id: cid, entry: REGISTRY[cid] };
+      }).filter(function (k) { return k.entry; });
+      subRow.hidden = !kids.length;
+      if (kids.length) {
+        html(subDd, kids.map(function (k) {
+          return '<a href="?id=' + encodeURIComponent(k.id) + '">' +
+            (k.entry.label || k.id) + ' 지역장 거점</a>';
+        }).join('<span class="branch-sub-sep" aria-hidden="true">·</span>'));
+      }
+    }
+
+    if (district && !live) {
+      var cn = find('#bp-consult-mail-note');
+      if (cn) cn.innerHTML = '상담을 신청하시면 결과지가 <b>협회 메일과 지역장님 메일</b>로 함께 접수됩니다.';
+    }
 
     /* 정식 지역본부는 이미 열린 화면이므로 ‘개통 안내(협약 전 안내)’를 감춥니다. */
     paintVillage(b, r);
@@ -425,7 +505,7 @@
     if (simpleSurvey) simpleSurvey.href = surveyHref;
     var navSurvey = find('#bp-nav-survey');
     if (navSurvey) navSurvey.href = surveyHref;
-    text(find('#bp-mail-title'), head === '협약 시 등록' ? '본부장 (협약 시 등록)' : head + ' 본부장');
+    text(find('#bp-mail-title'), b.head ? (b.head + ' ' + roleName) : (roleName + ' (협약 시 등록)'));
     text(find('#bp-mail-address'), live
       ? (b.email ? email : '협회 공식 메일로 접수 (본부장 메일 연결 예정)')
       : '전용 이메일 (협약 시 연결)');
@@ -436,7 +516,7 @@
     /* 개통 안내 */
     text(find('#bp-open-title'), b.label + ' 지역본부 개통 안내');
     html(find('#bp-open-text'),
-      '정식 협약 시 <b>기관명 · 본부장 성함 · 수신 이메일</b> 세 가지만 등록하면 ' +
+      '정식 협약 시 <b>기관명 · ' + roleName + ' 성함 · 수신 이메일</b> 세 가지만 등록하면 ' +
       '<b>같은 날</b> 이 화면이 ' + b.label + ' 지역본부의 전용 페이지로 열립니다. ' +
       '원하시면 별도 도메인(chaminjae.or.kr 같은 주소)을 연결해 지역본부 이름으로 안내하실 수 있습니다.');
 
@@ -588,6 +668,8 @@
 
     var b = REGISTRY[id];
     if (!b) { showMissing(id); return; }
+    /* 예전 주소 하위 호환 — 인천 5개 권역 → 구·군 10개 거점 */
+    if (b.alias) { location.replace('?id=' + encodeURIComponent(b.alias)); return; }
     if (b.page) { location.replace(b.page); return; }
 
     paint(id, b);

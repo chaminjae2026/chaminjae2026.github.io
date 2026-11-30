@@ -194,19 +194,19 @@
   "organization": {
     "label": "협회 조직도",
     "title": "한 사람의 마음을 세우는 사람들",
-    "lead": "회장과 총괄이사를 중심으로 지역본부와 전문강사진이 한 방향을 바라봅니다. 지역본부와 지역별 협업기관은 정관 제3조에 따라 권역별로 계속 넓혀 갑니다.",
+    "lead": "전국회장과 총괄이사를 중심으로 시·도/거점 본부장과 구·군 지역장이 역할을 나누어 움직입니다. 한 사람이 모든 지역을 떠안지 않도록 본부장은 광역과 거점을, 지역장은 구·군 현장을 맡아 지치지 않고 오래 동행합니다.",
     "chair": {
-      "label": "협회 대표",
+      "label": "전국회장",
       "name": "최금란",
       "role": "회장",
-      "desc": "협회 대표 · 제반 사무 총괄",
+      "desc": "협회 대외 대표 · 비전 총괄",
       "quote": "“기술이 앞서갈수록, 결국 최고의 가치는 언제나 사람입니다.”",
       "message": "아이가 흔들릴 때 손을 잡아줄 수 있는 단단한 어른들이 모이는 자리를 만들겠습니다. 학부모와 교육자, 지역 기관이 함께 걷는 협회의 문은 언제나 열려 있습니다.",
       "photo": "assets/org-chair-portrait.jpg",
       "photoWebp": "assets/org-chair-portrait.webp",
       "photoAlt": "최금란 회장 프로필 사진"
     },
-    "note": "지역본부·전문강사진·협업기관은 이사회 의결과 내부 규정에 따라 순차적으로 위촉·확장됩니다.",
+    "note": "본부장·지역장·전문강사진·협업기관은 이사회 의결과 내부 규정에 따라 순차적으로 위촉·확장됩니다. 구·군 지역장은 각 시·도·거점 본부 아래에서 현장 상담과 지역 후원·응원 파트너를 잇습니다.",
     "linkLabel": "지역별 협업기관 함께하기",
     "linkHref": "#partners",
     "levels": [
@@ -218,60 +218,82 @@
           {
             "role": "총괄이사",
             "name": "김은영",
-            "desc": "사무국 행정·기획·회원 관리 총괄",
+            "desc": "전국 사업 운영 · 본부 협약 총괄",
             "photo": "assets/org-director-kim.jpg",
             "photoWebp": "assets/org-director-kim.webp"
           }
         ]
       },
       {
-        "id": "divisions",
-        "label": "지역본부 · 전문강사진",
-        "layout": "pair",
-        "groups": [
+        "id": "heads",
+        "label": "시·도 · 거점 본부장",
+        "layout": "band",
+        "note": "광역시·도와 거점 지역 총괄 · 순차 개설",
+        "members": [
           {
-            "label": "지역본부",
-            "note": "전국 시·도 및 권역별 확장",
-            "members": [
-              {
-                "role": "부산본부장",
-                "name": "최금옥",
-                "desc": "부산·영남권 지역 사업 총괄",
-                "photo": "assets/org-head-busan-choi.jpg",
-                "photoWebp": "assets/org-head-busan-choi.webp"
-              },
-              {
-                "role": "부천본부장",
-                "name": "임유정",
-                "desc": "경기 부천권 지역 사업 총괄 · 제3호 협력기관 정직수학보습학원",
-                "photo": "assets/org-head-bucheon-lim.jpg?v=20261129c",
-                "photoWebp": "assets/org-head-bucheon-lim.webp?v=20261129c"
-              },
-              {
-                "role": "노원본부장",
-                "name": "김건희",
-                "desc": "서울 노원권 지역 사업 총괄 · 참인재미래교육협회 노원지역본부",
-                "photo": "assets/org-head-nowon-kim.jpg?v=20261130",
-                "photoWebp": "assets/org-head-nowon-kim.webp?v=20261130"
-              }
-            ],
-            "pending": "권역 본부 순차 개설"
+            "role": "부산본부장",
+            "name": "최금옥",
+            "desc": "부산·영남권 지역 사업 총괄",
+            "photo": "assets/org-head-busan-choi.jpg",
+            "photoWebp": "assets/org-head-busan-choi.webp"
           },
           {
-            "label": "전문강사진",
-            "note": "분야별 위촉 전문강사",
-            "members": [
-              {
-                "role": "보드게임 인성교육 강사",
-                "name": "김연준",
-                "photo": "assets/org-instructor-kim.jpg",
-                "photoWebp": "assets/org-instructor-kim.webp"
-              },
-              {
-                "role": "사회체육 강사",
-                "name": "김연재"
-              }
-            ]
+            "role": "부천본부장",
+            "name": "임유정",
+            "desc": "경기 부천권 지역 사업 총괄 · 제3호 협력기관 정직수학보습학원",
+            "photo": "assets/org-head-bucheon-lim.jpg?v=20261129c",
+            "photoWebp": "assets/org-head-bucheon-lim.webp?v=20261129c"
+          },
+          {
+            "role": "노원본부장",
+            "name": "김건희",
+            "desc": "서울 노원권 지역 사업 총괄 · 참인재미래교육협회 노원지역본부",
+            "photo": "assets/org-head-nowon-kim.jpg?v=20261130",
+            "photoWebp": "assets/org-head-nowon-kim.webp?v=20261130"
+          }
+        ]
+      },
+      {
+        "id": "districts",
+        "label": "구·군 지역장",
+        "layout": "band",
+        "note": "본부 아래 현장 상담 · 후원 파트너 연계",
+        "members": [
+          {
+            "role": "경기 부천",
+            "name": "원미구 · 소사구 · 오정구",
+            "desc": "부천본부(임유정 본부장) 아래 세 구에서 현장 상담과 지역 후원·응원 파트너를 잇습니다.",
+            "pending": true
+          },
+          {
+            "role": "인천지역",
+            "name": "8구 · 2군 10개 거점",
+            "desc": "중구 · 동구 · 미추홀 · 연수 · 남동 · 부평 · 계양 · 서구 · 강화 · 옹진 — 협약 시 지역장 등록",
+            "pending": true
+          },
+          {
+            "role": "서울 · 경기 · 전국",
+            "name": "구·군 지역장 순차 위촉",
+            "desc": "각 시·도·거점 본부 아래에서 구·군 단위 현장 상담과 지역 파트너를 잇습니다.",
+            "pending": true
+          }
+        ]
+      },
+      {
+        "id": "instructors",
+        "label": "전문강사진",
+        "layout": "band",
+        "note": "협회 직속 · 분야별 위촉 전문강사",
+        "members": [
+          {
+            "role": "보드게임 인성교육 강사",
+            "name": "김연준",
+            "photo": "assets/org-instructor-kim.jpg",
+            "photoWebp": "assets/org-instructor-kim.webp"
+          },
+          {
+            "role": "사회체육 강사",
+            "name": "김연재"
           }
         ]
       },
@@ -1183,7 +1205,17 @@
       "region": "서울 중랑구 신내동 · 제1호 협력기관",
       "description": "초·중·고 맞춤형 학습 관리와 내신·진로 멘토링을 함께하는 참인재미래교육협회 제1호 협력 기관입니다.",
       "url": "https://blog.naver.com/clsjn",
-      "linkLabel": "학원 블로그 보기"
+      "linkLabel": "학원 블로그 가기",
+      "links": [
+        {
+          "url": "https://blog.naver.com/clsjn",
+          "label": "학원 블로그 가기"
+        },
+        {
+          "url": "branch/?id=jungnang",
+          "label": "중랑지역본부 페이지 보기"
+        }
+      ]
     },
     {
       "name": "쏘윌아이",
@@ -1192,7 +1224,13 @@
       "region": "서울 관악구 · 제2호 협력기관",
       "description": "관악구에서 아이의 배움과 마음을 곁에서 지켜 온 기관입니다. 제2호 협력기관으로 관악지역본부 페이지를 함께 열었습니다.",
       "url": "gwanak/",
-      "linkLabel": "관악지역본부 페이지 보기"
+      "linkLabel": "관악지역본부 페이지 보기",
+      "links": [
+        {
+          "url": "gwanak/",
+          "label": "관악지역본부 페이지 보기"
+        }
+      ]
     },
     {
       "name": "정직수학보습학원",
@@ -1201,15 +1239,15 @@
       "region": "경기 부천 · 제3호 협력기관 · 부천지역본부",
       "description": "‘정직하게 가르치고, 끝까지 책임지는’ 초·중·고 수학·영어 전문 학원입니다. 제3호 협력기관으로 부천지역본부(임유정 본부장)와 함께 아이와 가정을 가장 가까운 자리에서 만납니다.",
       "url": "https://blog.naver.com/studyroom777",
-      "linkLabel": "학원 블로그 보기",
+      "linkLabel": "학원 블로그 가기",
       "links": [
         {
           "url": "https://blog.naver.com/studyroom777",
-          "label": "학원 블로그 보기"
+          "label": "학원 블로그 가기"
         },
         {
           "url": "branch/?id=bucheon",
-          "label": "부천지역본부 보기"
+          "label": "부천지역본부 페이지 보기"
         }
       ]
     }
@@ -1239,6 +1277,24 @@
         "since": "2026-11-30",
         "note": "가족사진 · 성장앨범 · 프로필 촬영",
         "placeLabel": "네이버 플레이스"
+      },
+      {
+        "name": "싱플러스잉글리쉬 화성동탄지사",
+        "category": "영어 교육 · 학원 · 윤선미 원장님",
+        "quote": "아이 한 명의 작은 발걸음이 큰 세상을 여는 힘이 됩니다. 화성·동탄과 오산의 모든 아이들을 함께 응원합니다. — 윤선미 원장님",
+        "address": "경기 오산시 죽담로 142, 101동 1902호",
+        "url": "https://naver.me/5WU434Yt",
+        "linkLabel": "업체 보러가기",
+        "where": [
+          "본점",
+          "화성·동탄",
+          "화성",
+          "동탄",
+          "hwaseong",
+          "화성동탄"
+        ],
+        "since": "2026-11-30",
+        "note": "영어 교육 현장에서 아이들의 가능성을 응원합니다 · 화성·동탄·오산 생활권"
       }
     ],
     "guide": {

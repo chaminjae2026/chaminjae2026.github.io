@@ -343,6 +343,10 @@
 .branch-fact-list dd{color:var(--ink);font-weight:500}
 .branch-fact-list dd a{color:var(--forest);text-decoration:underline;text-underline-offset:2px;word-break:break-all}
 .branch-fact-list dd a:hover{color:var(--forest-deep,var(--forest))}
+/* 구·군 지역장 거점 링크 줄 (부천본부 → 원미·소사·오정구) */
+#bp-card-sub{display:flex;flex-wrap:wrap;gap:2px 14px}
+#bp-card-sub a{word-break:keep-all}
+#bp-card-sub .branch-sub-sep{display:none}
 .branch-fact-card .branch-fact-photo{
   margin-top:18px;
   border-radius:10px;
