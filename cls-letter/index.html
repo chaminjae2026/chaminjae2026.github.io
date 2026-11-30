@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CLS 어머님 편지쓰기</title>
+<meta name="description" content="CLS에듀케이션 원장님의 학생 관찰 기록을 어머님께 드리는 따뜻한 편지로 다듬어 주는 앱입니다.">
+<meta name="theme-color" content="#FAF7F2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CLS 편지">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="34" height="34">
+        <rect x="6" y="11" width="36" height="26" rx="4" fill="none" stroke="#FBFAF6" stroke-width="2.4"/>
+        <path d="M7 14 L24 27 L41 14" fill="none" stroke="#FBFAF6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="24" cy="33" r="6.4" fill="#E8D9C3"/>
+        <path d="M24 36.4c-2.4-1.7-3.6-2.9-3.6-4.2 0-1.1.9-1.9 1.9-1.9.7 0 1.3.4 1.7 1 .4-.6 1-1 1.7-1 1 0 1.9.8 1.9 1.9 0 1.3-1.2 2.5-3.6 4.2z" fill="#5C7360"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <h1>어머님 편지쓰기</h1>
+      <p>학원의 톤과 철학으로 늘 한결같이</p>
+    </div>
+  </div>
+  <button class="install-line" id="installToggle" aria-expanded="false" aria-controls="installPanel">
+    📱 폰 홈 화면에 앱으로 설치하는 법
+  </button>
+  <div class="install-panel" id="installPanel" hidden>
+    <ol>
+      <li><b>안드로이드 크롬·삼성 인터넷</b>에서 이 페이지를 엽니다.</li>
+      <li>오른쪽 위 <b>⋮ (더보기)</b> → <b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누릅니다.</li>
+      <li>홈 화면에 생긴 <b>CLS 편지</b> 아이콘을 누르면 앱처럼 전체 화면으로 열립니다.</li>
+    </ol>
+    <p class="install-note">아이폰은 사파리에서 <b>공유 → 홈 화면에 추가</b>를 눌러 주세요. 한 번 설치하면 인터넷이 느려도 바로 열립니다.</p>
+    <button class="btn ghost small" id="btnInstallNow" hidden>지금 설치하기</button>
+  </div>
+</header>
+
+<div class="layout">
+  <div class="col-form">
+
+    <section class="card">
+      <div class="card-head">
+        <span class="step">1</span>
+        <h2>관찰 내용</h2>
+      </div>
+      <p class="hint">수업에서 본 아이의 모습을 그대로 붙여 넣으세요. 편지 말투로 다듬어 드립니다.</p>
+
+      <div class="sample-row">
+        <span class="sample-label">샘플</span>
+        <button class="chip sample" data-sample="suhyeon">수현</button>
+        <button class="chip sample" data-sample="geonhyeong">건형</button>
+        <button class="chip sample" data-sample="eunsong">은송</button>
+        <button class="chip sample" data-sample="hayun">하윤</button>
+        <button class="chip sample-all" id="btnLoadAll">4명 모두</button>
+      </div>
+
+      <label class="field">
+        <span class="field-label">학생 이름</span>
+        <input id="studentName" type="text" placeholder="예: 하윤" autocomplete="off" enterkeyhint="next">
+      </label>
+
+      <label class="field">
+        <span class="field-label">관찰 기록</span>
+        <textarea id="observation" rows="9" placeholder="예) 늦은 시간까지 남아 함께 공부하느라 많이 고생스러웠을 텐데도 끝까지 집중력을 잃지 않고 성실히 참여해 주었습니다."></textarea>
+      </label>
+      <div class="meta-row"><span id="obsCount">0자</span></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span class="step">2</span>
+        <h2>편지 설정</h2>
+      </div>
+
+      <div class="group">
+        <h3>대상</h3>
+        <div class="chips" id="targetChips">
+          <button class="chip" data-target="신입생">신입생</button>
+          <button class="chip" data-target="재원생">재원생</button>
+          <button class="chip" data-target="퇴원생">퇴원생</button>
+          <button class="chip" data-target="학부모">학부모</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <h3>과목</h3>
+        <div class="chips" id="subjectChips">
+          <button class="chip" data-subject="국어">국어</button>
+          <button class="chip" data-subject="영어">영어</button>
+          <button class="chip" data-subject="수학">수학</button>
+          <button class="chip" data-subject="과학">과학</button>
+          <button class="chip" data-subject="기타과목">기타과목</button>
+        </div>
+        <input id="subjectCustom" class="sub-input" type="text" placeholder="과목명 직접 입력 (예: 코딩, 한자)" hidden>
+      </div>
+
+      <div class="group">
+        <h3>글자수</h3>
+        <div class="chips" id="lengthChips">
+          <button class="chip" data-length="300">300자</button>
+          <button class="chip" data-length="500">500자</button>
+          <button class="chip" data-length="750">750자</button>
+          <button class="chip" data-length="1000">1,000자</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <h3>편지의 결</h3>
+        <div class="slider-block">
+          <div class="slider-top">
+            <label for="warmth">다정감</label>
+            <span class="value" id="warmthVal">70</span>
+          </div>
+          <input id="warmth" type="range" min="10" max="100" step="5" value="70">
+          <div class="slider-scale"><span>담백</span><span>따뜻</span><span>다정다감</span></div>
+        </div>
+        <div class="slider-block">
+          <div class="slider-top">
+            <label for="lovely">사랑스러움</label>
+            <span class="value" id="lovelyVal">60</span>
+          </div>
+          <input id="lovely" type="range" min="10" max="100" step="5" value="60">
+          <div class="slider-scale"><span>차분</span><span>정감</span><span>애정 가득</span></div>
+        </div>
+        <div class="slider-block">
+          <div class="slider-top">
+            <label for="cool">냉철함</label>
+            <span class="value" id="coolVal">40</span>
+          </div>
+          <input id="cool" type="range" min="10" max="100" step="5" value="40">
+          <div class="slider-scale"><span>격려·위로</span><span>균형</span><span>진단·전략</span></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <h3>꼭 들어가야 하는 단어</h3>
+        <input id="keywords" type="text" placeholder="예: 최고의 가치는 사람입니다, 안경, 서술형" autocomplete="off">
+        <p class="hint">쉼표(,)로 구분해 여러 개 넣을 수 있습니다.</p>
+        <div class="kw-preview" id="keywordPreview"></div>
+      </div>
+
+      <div class="group">
+        <h3>에피소드 <span class="h3-sub">(선택)</span></h3>
+        <textarea id="episode" rows="3" maxlength="120" placeholder="예) 늦게까지 남아 문제를 다 풀고 갔어요"></textarea>
+        <div class="counter"><span id="epCount">0</span> / 120자</div>
+      </div>
+
+      <div class="group">
+        <h3>💬 아이의 오늘 한마디 <span class="h3-sub">(선택)</span></h3>
+        <textarea id="quote" rows="2" maxlength="90" placeholder='예: "선생님, 오늘 영어 이해가 쏙쏙 돼요!"'></textarea>
+        <div class="counter"><span id="quoteCount">0</span> / 90자</div>
+        <p class="hint">아이가 한 말을 그대로 적으면 편지에 따옴표 인용으로 들어가, 어머님께 현장감이 전해집니다.</p>
+      </div>
+    </section>
+
+    <section class="card card-quiet">
+      <details>
+        <summary>3 &nbsp;원장님·학원 정보 <span class="summary-hint">기본값 그대로 써도 됩니다</span></summary>
+        <div class="details-body">
+          <label class="field">
+            <span class="field-label">학원명</span>
+            <input id="academy" type="text" placeholder="CLS에듀케이션">
+          </label>
+          <label class="field">
+            <span class="field-label">운영 철학 한 줄</span>
+            <input id="motto" type="text" placeholder="최고의 가치는 사람입니다">
+          </label>
+          <label class="field">
+            <span class="field-label">서명</span>
+            <input id="signature" type="text" placeholder="CLS에듀케이션 원장 최금란 드림">
+          </label>
+          <p class="hint">편지는 담당 강사 개인의 말투가 아니라, 학원의 철학과 톤으로 늘 같은 결로 나갑니다. 누가 쓰셔도 어머님이 받으시는 편지의 온도는 같습니다.</p>
+          <p class="hint">여기 적은 내용은 이 폰에만 저장됩니다. 언제든 다시 고칠 수 있습니다.</p>
+        </div>
+      </details>
+    </section>
+
+  </div>
+
+  <div class="col-result" id="resultColumn">
+    <div class="empty-state" id="emptyState">
+      <div class="empty-seal">✉️</div>
+      <p><b>편지가 이곳에 완성됩니다</b></p>
+      <p class="hint">관찰 내용을 넣고 아래 <b>편지글 작성</b>을 눌러 주세요.</p>
+    </div>
+  </div>
+</div>
+
+<div class="dock">
+  <button class="btn primary" id="btnCompose">설정 · 편지글 작성</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
