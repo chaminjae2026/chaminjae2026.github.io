@@ -953,6 +953,7 @@
       email: b ? (b.email || '') : '',
       page: 'branch/?id=' + encodeURIComponent(key || ''),
       demo: true,
+      role: (b && b.tier === 'district') ? '지역장' : '본부장',
       hq: hq,
       line: label + ' 아이들의 하루를 떠올리며 편하게 답해 주세요. 대면 일정을 잡지 않고 온라인으로 ' +
         '편지형 결과지를 먼저 받아 보시는 가벼운 시작입니다. 실제 운영에서는 ' +
@@ -1220,7 +1221,8 @@
        예시 지역은 ‘아무 곳으로도 전송되지 않는다’고, 정식 지역은 ‘협회 공식 메일로 접수된다’고 안내합니다. */
     if (BRANCH && !r) {
       var demoBranchOn = BRANCH.demo !== false;
-      var headName = BRANCH.head ? BRANCH.head + ' 본부장님' : (BRANCH.org ? BRANCH.org + ' 원장님' : '지역본부 선생님');
+      var roleName = BRANCH.role || '본부장';
+      var headName = BRANCH.head ? BRANCH.head + ' ' + roleName + '님' : (BRANCH.org ? BRANCH.org + ' 원장님' : '지역본부 선생님');
       if (mode) {
         mode.className = 'sv-mode is-self';
         mode.innerHTML = demoBranchOn

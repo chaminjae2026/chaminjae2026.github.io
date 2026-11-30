@@ -44,6 +44,7 @@
       email: b ? (b.email || '') : '',
       page: 'branch/?id=' + encodeURIComponent(key || ''),
       demo: true,
+      role: (b && b.tier === 'district') ? '지역장' : '본부장',
       line: label + ' 아이들의 이번 주를 3분으로 남겨 주세요. 실제 운영에서는 ' +
         (b ? label + ' 지역본부 선생님이' : '지역본부 담당 선생님이') +
         ' 이 기록으로 다음 주를 준비합니다.'
@@ -514,7 +515,7 @@
     var note = $('.wk-note');
     if (note) {
       note.innerHTML = '<strong>이름은 별칭으로만 표시됩니다.</strong> 실제 이름과 연락처는 이 화면과 링크에 담기지 않으며, 남겨 주신 기록은 ' +
-        (BRANCH.org ? BRANCH.name + ' 원장님' : '지역본부 본부장님') + '과 담당 선생님께 전달되어 상담 준비에만 쓰입니다.';
+        (BRANCH.org ? BRANCH.name + ' 원장님' : (BRANCH.role === '지역장' ? '지역장님' : '지역본부 본부장님')) + '과 담당 선생님께 전달되어 상담 준비에만 쓰입니다.';
     }
     var eb = $('.wk-eyebrow');
     if (eb) eb.textContent = 'CHAMINJAE · ' + BRANCH.name + ' 주간 기록';

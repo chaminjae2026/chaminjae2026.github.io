@@ -288,6 +288,8 @@
       email: mailOf(b),
       emailOwn: !!(b.email),
       blog: b.blog || '',
+      tier: b.tier || 'head',
+      role: b.tier === 'district' ? '지역장' : '본부장',
       live: isLive(b)
     };
   }
