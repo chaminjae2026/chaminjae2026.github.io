@@ -422,15 +422,9 @@
       if (cn) cn.innerHTML = '상담을 신청하시면 결과지가 <b>협회 메일과 지역장님 메일</b>로 함께 접수됩니다.';
     }
 
-    /* 정식 지역본부는 이미 열린 화면이므로 ‘개설 안내(협약 전 안내)’를 감춥니다. */
+    /* 2026-12-01 — ‘지역본부 개설 안내’ 타일은 지역본부 페이지에서 빼고
+       본점 ‘전국 지역본부 바로가기(#branch-go)’ 안으로 옮겼습니다. */
     paintVillage(b, r);
-
-    var openSec = find('#start');
-    if (openSec) openSec.hidden = live;
-    var openNav = find('#bp-nav-start');
-    if (openNav) openNav.hidden = live;
-    var openTopNav = find('#bp-top-nav-start');
-    if (openTopNav) openTopNav.hidden = live;
 
     /* 정식 지역본부에서는 머리글의 중복 설문 버튼을 감춥니다. (CSS .is-live 와 함께 동작)
        2026-12-01 — ‘가볍게 시작’·‘지역본부 소개’ 타일은 페이지에서 아예 걷어냈습니다. */
@@ -439,8 +433,9 @@
       if (n) n.hidden = live;
     });
 
-    /* 정식 지역본부에서는 감춘 타일이 생기므로, 남은 타일 번호를 이어서 다시 매깁니다 (2026-11-30).
-       타일 안쪽 머리 배지({02} 온라인 결과지 등)도 같은 번호로 맞춥니다. */
+    /* 타일이 감춰지는 경우(정식 지역본부 등)에는 남은 타일 번호를 이어서 다시 매깁니다 (2026-11-30).
+       타일 안쪽 머리 배지({02} 온라인 결과지 등)도 같은 번호로 맞춥니다.
+       2026-12-01 — ‘개설 안내’ 타일이 본점으로 옮겨져 지금은 늘 01~04 네 칸입니다. */
     var tileNo = 0;
     Array.prototype.forEach.call(document.querySelectorAll('.acc-grid > .acc-card'), function (card) {
       if (card.hidden) return;
@@ -528,13 +523,6 @@
     text(find('#bp-weekly-owner'), live
       ? (b.email ? email : '협회 공식 메일 · 본부장 메일 연결 예정')
       : '전용 이메일 (협약 시 연결)');
-
-    /* 개설 안내 */
-    text(find('#bp-open-title'), b.label + ' 지역본부 개설 안내');
-    html(find('#bp-open-text'),
-      '정식 협약 시 <b>기관명 · ' + roleName + ' 성함 · 수신 이메일</b> 세 가지만 등록하면 ' +
-      '<b>같은 날</b> 이 화면이 ' + b.label + ' 지역본부의 전용 페이지로 열립니다. ' +
-      '원하시면 별도 도메인(chaminjae.or.kr 같은 주소)을 연결해 지역본부 이름으로 안내하실 수 있습니다.');
 
     /* 문의 띠 · 바닥글 */
     html(find('#bp-contact-title'), name + '로 함께 걷고 싶으시면,<br>편하게 이야기 나눠 주세요.');

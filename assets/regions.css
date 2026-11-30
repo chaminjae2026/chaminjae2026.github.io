@@ -623,3 +623,172 @@
 @media print{
   .branch-jump,.branch-search,.branch-row-go{display:none}
 }
+
+/* ============================================================
+   📋 지역본부 개설 안내 — 「전국 지역본부 바로가기」 안에서 접었다 펴는 안내 (2026-12-01)
+   · 지역본부 페이지(branch/)에 있던 ‘03 개설 안내’ 타일을 옮겨 와,
+     바로가기 판을 연 사람이 한 줄을 눌러 절차·회비·현판 안내를 펼쳐 봅니다.
+   ============================================================ */
+.bog{
+  margin:0 0 clamp(14px,1.8vw,18px);
+  border:1px solid rgba(184,146,86,.34);
+  border-radius:14px;
+  background:linear-gradient(96deg,#FFFCF5 0%,#FBF2DF 62%,#F7E8CE 100%);
+  box-shadow:0 12px 26px -26px rgba(120,92,54,.5);
+  overflow:hidden;
+}
+.bog-sum{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:13px 15px;
+  cursor:pointer;
+  list-style:none;
+  text-align:left;
+  -webkit-tap-highlight-color:transparent;
+}
+.bog-sum::-webkit-details-marker{display:none}
+.bog-sum:focus-visible{outline:2px solid var(--terra,#C67D53);outline-offset:-4px;border-radius:14px}
+.bog-emoji{
+  flex:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:34px;
+  height:34px;
+  border-radius:9px;
+  background:rgba(184,146,86,.17);
+  font-size:17px;
+  line-height:1;
+}
+.bog-head{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+.bog-title{
+  font-size:.98rem;
+  font-weight:800;
+  letter-spacing:-.02em;
+  color:var(--forest-deep,#2C3D35);
+  word-break:keep-all;
+}
+.bog-sub{font-size:.79rem;line-height:1.45;color:#7A6A50;word-break:keep-all}
+.bog-cue{
+  flex:none;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  font-size:.79rem;
+  font-weight:700;
+  color:#8A6A3E;
+  white-space:nowrap;
+}
+.bog-cue-close{display:none}
+.bog-sign{
+  position:relative;
+  flex:none;
+  width:22px;
+  height:22px;
+  border-radius:50%;
+  border:1px solid rgba(184,146,86,.5);
+  background:#FFFDF8;
+  transition:background .25s var(--ease,ease),border-color .25s var(--ease,ease);
+}
+.bog-sign::before,
+.bog-sign::after{
+  content:"";
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  background:#8A6A3E;
+  border-radius:1px;
+  transition:background .25s var(--ease,ease),transform .25s var(--ease,ease);
+}
+.bog-sign::before{width:10px;height:1.5px}
+.bog-sign::after{width:1.5px;height:10px}
+.bog[open] .bog-sign{background:var(--forest,#3B5249);border-color:var(--forest,#3B5249)}
+.bog[open] .bog-sign::before,
+.bog[open] .bog-sign::after{background:#F7EFDD}
+.bog[open] .bog-sign::after{transform:translate(-50%,-50%) scaleY(0)}
+.bog[open] .bog-cue-open{display:none}
+.bog[open] .bog-cue-close{display:inline}
+
+.bog-body{
+  padding:2px 15px 16px;
+  margin-top:0;
+  border-top:1px solid rgba(184,146,86,.24);
+  text-align:left;
+}
+.bog-lead{margin:13px 0 0;font-size:.865rem;line-height:1.85;color:#5C5347;word-break:keep-all}
+.bog-lead b{color:var(--forest-deep,#2C3D35);font-weight:700}
+
+.bog-steps{
+  list-style:none;
+  margin:14px 0 0;
+  padding:0;
+  display:grid;
+  gap:9px;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.bog-step{
+  padding:12px 13px;
+  border-radius:11px;
+  background:rgba(255,253,248,.86);
+  border:1px solid rgba(184,146,86,.22);
+}
+.bog-step-no{margin:0;font-size:.7rem;font-weight:800;letter-spacing:.04em;color:#A07C48}
+.bog-step-title{margin:4px 0 0;font-size:.92rem;font-weight:800;letter-spacing:-.02em;color:var(--forest-deep,#2C3D35);word-break:keep-all}
+.bog-step-text{margin:6px 0 0;font-size:.8rem;line-height:1.7;color:#61584B;word-break:keep-all}
+
+.bog-fees{
+  margin:14px 0 0;
+  padding:13px 15px;
+  border-radius:11px;
+  background:rgba(255,253,248,.72);
+  border-left:3px solid var(--forest,#3B5249);
+}
+.bog-fees-tag{margin:0;font-size:.72rem;font-weight:800;letter-spacing:.03em;color:var(--forest,#3B5249)}
+.bog-fees-list{margin:7px 0 0;padding:0;list-style:none;display:grid;gap:5px}
+.bog-fees-list li{position:relative;padding-left:13px;font-size:.815rem;line-height:1.75;color:#61584B;word-break:keep-all}
+.bog-fees-list li::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:.66em;
+  width:4px;
+  height:4px;
+  border-radius:50%;
+  background:rgba(184,146,86,.72);
+}
+.bog-fees-list b{color:var(--forest-deep,#2C3D35);font-weight:700}
+
+.bog-cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 0}
+.bog-cta .btn{flex:none}
+.bog-cta-note{font-size:.79rem;line-height:1.6;color:#7A6A50;word-break:keep-all}
+
+@media (max-width:760px){
+  .bog{margin-bottom:14px;border-radius:13px}
+  .bog-sum{gap:10px;padding:12px 13px}
+  .bog-emoji{width:31px;height:31px;border-radius:8px;font-size:16px}
+  .bog-title{font-size:15.5px}
+  .bog-sub{font-size:13px}
+  .bog-cue{font-size:13px;gap:6px}
+  .bog-body{padding:2px 13px 15px}
+  .bog-lead{font-size:14.5px;line-height:1.8}
+  .bog-steps{grid-template-columns:minmax(0,1fr);gap:8px}
+  .bog-step{padding:11px 12px}
+  .bog-step-no{font-size:12px}
+  .bog-step-title{font-size:15px}
+  .bog-step-text{font-size:14px;line-height:1.7}
+  .bog-fees{padding:12px 13px}
+  .bog-fees-tag{font-size:12.5px}
+  .bog-fees-list li{font-size:14px;line-height:1.75}
+  .bog-cta{gap:8px}
+  .bog-cta .btn{width:100%;justify-content:center}
+  .bog-cta-note{font-size:13px}
+}
+@media (max-width:400px){
+  .bog-cue{font-size:12.5px;gap:5px}
+  .bog-sign{width:20px;height:20px}
+}
+@media print{
+  .bog-cue{display:none}
+}
