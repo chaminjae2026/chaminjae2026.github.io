@@ -7717,3 +7717,152 @@ table tr:nth-child(even){background:#FAFBFC}
   .fee-notes li{font-size:14.5px !important;line-height:1.8}
   .fee-note--trust{font-size:14.5px !important}
 }
+
+/* ============================================================
+   2026-11-30 (2) · 카테고리 카드형 목록 — 회장 요청
+   · 「홈페이지 안내」 머리 블록을 걷어 바로 본론이 나오게
+   · 나눔 상담은 맨 위 따뜻한 전용 카드(웜 크림 + 골드 테두리 + 네이비 배지)
+   · 나머지 8개 구역은 둥근 카드 + 은은한 톤 교차 + 좌측 컬러 악센트·번호 배지
+   접힘 동작·해시 이동·모바일 큰 글씨는 그대로입니다.
+   ============================================================ */
+
+/* ── 8개 구역 카드 ─────────────────────────────────────── */
+.acc-card{
+  position:relative;
+  width:min(1180px, calc(100% - 32px));
+  margin:clamp(10px, 1.3vw, 14px) auto;
+  border-radius:18px;
+  border:1px solid var(--card-line, rgba(22,43,77,.1));
+  background:var(--card-bg, #fff);
+  box-shadow:0 1px 2px rgba(22,32,46,.025), 0 16px 34px -30px rgba(22,32,46,.34);
+  overflow:hidden;
+  transition:box-shadow .32s var(--ease), border-color .32s var(--ease);
+}
+/* 왼쪽에 얇은 컬러 악센트 — 카드마다 다른 결 */
+.acc-card::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:var(--card-accent, var(--gold));opacity:.55;
+}
+.acc-card .acc-bar::before{display:none}
+.acc-card .acc-toggle{padding:clamp(15px, 1.7vw, 20px) 0}
+.acc-card .acc-inner,
+.acc-card .acc-inner--band{padding:0 0 clamp(26px, 3.2vw, 38px)}
+.acc-card .acc-head-text{gap:5px}
+.acc-card .acc-sign{background:#fff}
+.acc-card.is-open{
+  box-shadow:0 2px 4px rgba(22,32,46,.03), 0 30px 56px -40px rgba(22,32,46,.46);
+  border-color:var(--card-line-strong, rgba(22,43,77,.16));
+}
+
+/* 톤 네 가지 — 아이보리 · 세이지 · 샌드 · 블루그레이 */
+.acc-card--ivory{
+  --card-bg:linear-gradient(180deg, #FDFAF4 0%, #FAF5EA 100%);
+  --card-line:rgba(184,146,86,.22);
+  --card-line-strong:rgba(184,146,86,.34);
+  --card-accent:#B98A4E;
+}
+.acc-card--sage{
+  --card-bg:linear-gradient(180deg, #F5F8F3 0%, #EDF3EC 100%);
+  --card-line:rgba(78,107,94,.2);
+  --card-line-strong:rgba(78,107,94,.32);
+  --card-accent:#4E6B5E;
+}
+.acc-card--sand{
+  --card-bg:linear-gradient(180deg, #FBF4E4 0%, #F6EBD3 100%);
+  --card-line:rgba(198,161,101,.3);
+  --card-line-strong:rgba(198,161,101,.44);
+  --card-accent:#B57F45;
+}
+.acc-card--sky{
+  --card-bg:linear-gradient(180deg, #F4F7FB 0%, #ECF1F8 100%);
+  --card-line:rgba(65,86,111,.18);
+  --card-line-strong:rgba(65,86,111,.3);
+  --card-accent:#41566F;
+}
+
+/* 카테고리 번호 배지 */
+.acc-idx{
+  position:relative;top:-1px;
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:24px;height:21px;margin-right:9px;padding:0 6px;
+  border-radius:6px;
+  border:1px solid var(--card-line, rgba(22,43,77,.12));
+  background:rgba(255,255,255,.86);
+  color:var(--card-accent, var(--gold-ink));
+  font-size:.75rem;font-weight:800;letter-spacing:.06em;line-height:1;
+}
+
+/* ── 나눔 상담 — 맨 위 전용 강조 카드 ───────────────────── */
+.acc-sos-card{
+  position:relative;
+  width:min(1180px, calc(100% - 32px));
+  margin:clamp(18px, 2.4vw, 26px) auto clamp(16px, 2vw, 22px);
+  border-radius:22px;
+  border:1px solid rgba(190,150,86,.34);
+  background:
+    radial-gradient(120% 150% at 92% -10%, rgba(230,194,90,.26) 0%, rgba(230,194,90,0) 58%),
+    linear-gradient(180deg, #FFFCF6 0%, #FDF4E4 100%);
+  box-shadow:0 2px 3px rgba(138,106,42,.05), 0 26px 46px -34px rgba(138,106,42,.5);
+  overflow:hidden;
+}
+/* 위쪽 얇은 골드 라인 */
+.acc-sos-card::after{
+  content:"";position:absolute;left:0;right:0;top:0;height:3px;
+  background:linear-gradient(90deg, var(--gold) 0%, rgba(185,138,78,.42) 46%, rgba(185,138,78,0) 92%);
+}
+.acc-sos-card .acc-bar::before{display:none}
+.acc-sos-card .acc-toggle{padding:clamp(18px, 2.2vw, 24px) 0}
+.acc-sos-card .acc-name{color:var(--navy)}
+.acc-sos-card .acc-sum{color:#7A6A50}
+.acc-sos-card .acc-sign{border-color:rgba(22,43,77,.18);background:rgba(255,255,255,.9)}
+.acc-sos-card .acc-inner--band{padding:0 0 clamp(24px, 3vw, 34px)}
+/* 카드 안에서는 고민 띠를 따로 깔지 않고 카드 한 면 위에 그대로 — 이음새가 보이지 않게 */
+.acc-sos-card .acc-body .band-inline{
+  background:transparent;
+  box-shadow:none;
+  border-radius:0;
+}
+.acc-sos-card.is-open{
+  box-shadow:0 2px 3px rgba(138,106,42,.06), 0 32px 58px -34px rgba(138,106,42,.55);
+  border-color:rgba(190,150,86,.48);
+}
+
+/* '먼저 만나 보세요' 네이비 포인트 배지 */
+.acc-flag{
+  position:relative;top:-2px;
+  display:inline-block;margin-right:9px;padding:3px 10px 4px;
+  border-radius:999px;
+  background:var(--navy);color:#fff;
+  font-size:.73rem;font-weight:800;letter-spacing:.04em;line-height:1.2;
+  box-shadow:0 8px 16px -12px rgba(22,43,77,.9);
+}
+
+/* ── 좁은 화면: 카드 폭·안쪽 여백을 화면에 맞춰 ────────── */
+@media (max-width:760px){
+  .acc-card,
+  .acc-sos-card{
+    width:calc(100% - 18px);
+    border-radius:16px;
+    margin:8px auto;
+  }
+  .acc-sos-card{
+    margin:16px auto 18px;
+    border-radius:20px;
+  }
+  .acc-card .acc-bar > .wrap,
+  .acc-card .acc-body .wrap,
+  .acc-sos-card .acc-bar > .wrap,
+  .acc-sos-card .acc-body .wrap{width:calc(100% - 30px)}
+  .acc-card .acc-toggle{padding:15px 0}
+  .acc-sos-card .acc-toggle{padding:17px 0}
+  .acc-card::before{width:4px}
+  .acc-idx{
+    min-width:29px;height:24px;margin-right:8px;
+    font-size:13.5px;border-radius:7px;
+  }
+  .acc-flag{
+    display:block;width:fit-content;top:0;
+    margin:0 0 7px;padding:4px 11px 5px;
+    font-size:13.5px;
+  }
+}
