@@ -44,6 +44,150 @@
     }
   };
 
+  /* ═══════════════════════════════════════════════════════
+     네 번째 대상 — 성인·부모 (2026-11-30)
+     -------------------------------------------------------
+     자녀를 키우는 보호자이면서 한 사람의 성인으로서의 ‘나의 지금’을 여쭙습니다.
+     영역은 셋 — ① 일상 에너지·마음 돌봄 ② 마음의 안전감·정서·가족/부부 관계
+     ③ 삶의 방향·자기효능감·회복탄력성. 지수는 기존 네 지수 틀을 그대로 씁니다.
+     ======================================================= */
+  DATA.order.push('adult');
+  DATA.levels.adult = {
+    key: 'adult',
+    name: '성인·부모',
+    badge: '성인 · 부모 · 가족',
+    lead: '자녀를 키우는 일과 내 삶을 함께 감당하는 시기입니다. 잠과 피로, 마음의 안전감, 가족·부부 사이의 온도, 그리고 앞으로의 방향을 여쭙습니다. 아이가 아니라 나 자신의 지금을 떠올리며 답해 주세요.',
+    grades: [],
+    areas: [
+      {
+        key: 1, no: '영역 1', title: '일상 에너지 · 마음 돌봄',
+        intro: '잠과 피로, 하루를 버티는 힘을 여쭙습니다. 번아웃과 집중, 쉼을 얻는 방식처럼 몸과 마음의 연료가 되는 것들을 살펴봅니다. 요즘의 나를 기준으로 표시해 주세요.',
+        scaleTitle: '최근 한 달의 나를 떠올리며 표시해 주세요.',
+        items: [
+          { id: 'adult-a1-1', q: '요즘은 잠을 자고 나면 개운한 편이다.', pol: 'strength' },
+          { id: 'adult-a1-2', q: '하루를 시작하기 전부터 몸이 무겁고 피로하다.', pol: 'risk' },
+          { id: 'adult-a1-3', q: '자는 시간과 일어나는 시간이 일정하다.', pol: 'strength' },
+          { id: 'adult-a1-4', q: '잠들기 전 생각이 많아 잠이 늦게 든다.', pol: 'risk' },
+          { id: 'adult-a1-5', q: '하루 중 잠깐이라도 온전히 쉬는 시간을 만든다.', pol: 'strength' },
+          { id: 'adult-a1-6', q: '쉬어도 피로가 풀리지 않는다.', pol: 'risk' },
+          { id: 'adult-a1-7', q: '해야 할 일이 많아 스스로를 몰아붙이는 편이다.', pol: 'risk' },
+          { id: 'adult-a1-8', q: '집중해야 할 때 집중이 잘 된다.', pol: 'strength' },
+          { id: 'adult-a1-9', q: '일하는 동안 자주 멍해지거나 집중이 끊긴다.', pol: 'risk' },
+          { id: 'adult-a1-10', q: '휴대폰이나 영상으로 쉬는 시간이 길다.', pol: 'risk' },
+          { id: 'adult-a1-11', q: '물 마시기·식사·짧은 산책 같은 기본 돌봄을 챙긴다.', pol: 'strength' },
+          { id: 'adult-a1-12', q: '두통·소화·어깨 결림 같은 몸의 신호를 무시하고 넘긴다.', pol: 'risk' }
+        ],
+        extras: []
+      },
+      {
+        key: 2, no: '영역 2', title: '마음의 안전감 · 정서 · 가족/부부 관계',
+        intro: '혼자 버티는 느낌, 감정을 꺼내는 일, 배우자·자녀·가족 곁에서의 안전감을 여쭙습니다. 좋지 않은 이야기도 그대로 적어 주시면 상담에 큰 도움이 됩니다. 이 자리는 나를 평가하는 곳이 아닙니다.',
+        scaleTitle: '최근 한 달의 나를 떠올리며 표시해 주세요.',
+        items: [
+          { id: 'adult-a2-1', q: '힘든 일이 생겼을 때 이야기 나눌 사람이 한 명 이상 있다.', pol: 'strength' },
+          { id: 'adult-a2-2', q: '속상한 일을 말하지 않고 혼자 삭이는 편이다.', pol: 'risk' },
+          { id: 'adult-a2-3', q: '배우자(또는 가족)와 마음을 나누는 대화를 한다.', pol: 'strength' },
+          { id: 'adult-a2-4', q: '집 안에서 내 이야기를 들어 주는 사람이 있다고 느낀다.', pol: 'strength' },
+          { id: 'adult-a2-5', q: '가족 사이에서 나만 혼자 버티고 있다는 느낌이 든다.', pol: 'risk' },
+          { id: 'adult-a2-6', q: '기쁨·서운함·화를 말로 표현한다.', pol: 'strength' },
+          { id: 'adult-a2-7', q: '감정이 올라오면 참다가 한 번에 크게 터지는 편이다.', pol: 'risk' },
+          { id: 'adult-a2-8', q: '자녀와 대화할 때 조언이나 훈계가 먼저 나온다.', pol: 'risk' },
+          { id: 'adult-a2-9', q: '배우자와 역할·돈·육아 이야기로 자주 부딪힌다.', pol: 'risk' },
+          { id: 'adult-a2-10', q: '나(또는 가족)를 향한 폭력·위협·모욕이 있다.', pol: 'risk', urgent: true, urgentAt: 3 },
+          { id: 'adult-a2-11', q: '스스로를 해치고 싶다는 생각이 든 적이 있다.', pol: 'risk', urgent: true, urgentAt: 3 },
+          { id: 'adult-a2-12', q: '술·약·게임 등으로 마음을 달래는 일이 늘었다.', pol: 'risk', urgent: true, urgentAt: 4 },
+          { id: 'adult-a2-13', q: '누구와도 이야기하지 않고 하루를 보내는 날이 잦다.', pol: 'risk' },
+          { id: 'adult-a2-14', q: '하루 중 누군가에게 고마움을 말하거나 받는 순간이 있다.', pol: 'strength' }
+        ],
+        extras: []
+      },
+      {
+        key: 3, no: '영역 3', title: '삶의 방향 · 자기효능감 · 회복탄력성',
+        intro: '‘나’라는 사람으로서의 자존감과 앞으로의 방향을 여쭙습니다. 목표, 작은 성취, 다시 시작하는 힘을 살펴봅니다.',
+        scaleTitle: '최근 한 달의 나를 떠올리며 표시해 주세요.',
+        items: [
+          { id: 'adult-a3-1', q: '내가 원하는 것이 무엇인지 말할 수 있다.', pol: 'strength' },
+          { id: 'adult-a3-2', q: '내가 해 온 일을 스스로 인정하고 뿌듯해한다.', pol: 'strength' },
+          { id: 'adult-a3-3', q: '다른 사람과 나를 자주 비교하며 초라해진다.', pol: 'risk' },
+          { id: 'adult-a3-4', q: '앞으로 해 보고 싶은 일이나 계획이 있다.', pol: 'strength' },
+          { id: 'adult-a3-5', q: '시작하려다 “지금은 아닌 것 같아” 하며 미룬다.', pol: 'risk' },
+          { id: 'adult-a3-6', q: '잘 안 되어도 다시 해 볼 마음이 생긴다.', pol: 'strength' },
+          { id: 'adult-a3-7', q: '내 의견보다 다른 사람의 눈치를 먼저 살핀다.', pol: 'risk' },
+          { id: 'adult-a3-8', q: '하루에 하나라도 내가 해낸 일을 떠올린다.', pol: 'strength' },
+          { id: 'adult-a3-9', q: '“이 나이에 무슨” 같은 생각으로 스스로를 막는다.', pol: 'risk' },
+          { id: 'adult-a3-10', q: '도움이 필요할 때 누군가에게 요청할 수 있다.', pol: 'strength' },
+          { id: 'adult-a3-11', q: '내가 좋아하는 것과 잘하는 것이 무엇인지 알고 있다.', pol: 'strength' }
+        ],
+        extras: [
+          { id: 'adult-a3-x1', kind: 'single', multi: false, q: '지금 가장 마음에 걸리는 곳', opts: ['나의 건강·마음', '자녀와의 관계', '배우자·가족 관계', '일·진로·돈', '잘 모르겠다'], note: '' },
+          { id: 'adult-a3-x2', kind: 'multi', multi: true, q: '지금 가장 필요한 도움 (복수 선택)', opts: ['마음 돌봄·휴식', '부부·가족 대화', '자녀와의 관계', '양육 부담 나누기', '일·진로 방향', '자존감·자신감', '기타'], note: '' },
+          { id: 'adult-a3-x3', kind: 'long', multi: false, q: '요즘 나를 가장 힘들게 하는 일', opts: [], note: '' },
+          { id: 'adult-a3-x4', kind: 'long', multi: false, q: '상담을 통해 바라는 변화', opts: [], note: '나에게, 또는 가정에 어떤 변화가 생기면 좋겠는지 적어 주세요.' }
+        ]
+      }
+    ],
+    solutions: {
+      '1': {
+        calm: {
+          summary: '잠과 쉼, 하루의 리듬이 나를 지켜 주고 있습니다. 이 리듬이 있으면 바쁜 날도 무너지지 않습니다.',
+          home: ['잠드는 시간과 일어나는 시간을 지금처럼 지켜 주세요. 리듬이 회복의 바탕입니다.', '쉬는 시간에는 다른 일을 겸하지 말고 10분이라도 온전히 쉬어 보세요.', '물 한 잔, 따뜻한 한 끼처럼 기본 돌봄을 의식적으로 챙겨 주세요.'],
+          counsel: ['지금의 리듬을 유지하면서 무리하게 더하지 않도록 일정을 함께 정리합니다.', '내가 실제로 감당하고 있는 일의 양을 함께 확인합니다.']
+        },
+        watch: {
+          summary: '피로가 쌓여 쉬어도 개운하지 않은 상태로 보입니다. 몸이 먼저 보내는 신호입니다.',
+          home: ['잠들기 한 시간 전에는 휴대폰을 내려놓고 방의 불을 낮춰 주세요.', '하루에 한 번, 10분이라도 아무것도 하지 않는 시간을 정해 두세요.', '오늘 할 일은 세 개만 적고 나머지는 내일로 넘겨 보세요.'],
+          counsel: ['피로가 시작된 시점과 수면·식사·일의 양을 함께 짚어 봅니다.', '번아웃이 의심되는 지점을 확인하고 회복 순서를 정합니다.']
+        },
+        joint: {
+          summary: '몸과 마음이 이미 오래 버티고 있습니다. 의지의 문제가 아니라, 쉼이 부족한 상태입니다.',
+          home: ['오늘은 할 일을 하나만 남기고 나머지는 미뤄 주세요. 미루는 연습도 필요합니다.', '잠은 어떤 일보다 먼저 두세요. 자는 시간을 30분 앞당기는 것부터 시작해 주세요.', '가족에게 “오늘은 좀 도와줄래”라고 한 번 말해 보세요.'],
+          counsel: ['번아웃과 우울감을 함께 살피고, 필요하면 의료기관 진료를 안내합니다.', '가사·돌봄 부담을 가족과 나누는 방법을 구체적으로 정리합니다.']
+        }
+      },
+      '2': {
+        calm: {
+          summary: '힘들 때 기댈 사람과 대화가 있습니다. 이 온기가 나와 가정의 바탕이 되고 있습니다.',
+          home: ['지금처럼 마음을 꺼내는 시간을 지켜 주세요.', '고마운 일은 그날 한 번 말로 표현해 보세요.', '서운한 일은 쌓아 두지 말고 가볍게 꺼내 보세요.'],
+          counsel: ['가족 안에서 내가 편하게 말할 수 있는 주제와 시간을 확인합니다.', '역할과 기대가 어떻게 조율되는지 함께 살펴봅니다.']
+        },
+        watch: {
+          summary: '혼자 버티는 느낌과 감정을 삼키는 습관이 함께 보입니다. 지금은 조언보다 내 마음을 먼저 꺼내야 할 때입니다.',
+          home: ['서운한 일은 “나는 그때 서운했어”처럼 사실과 감정을 나누어 말해 보세요.', '자녀에게는 조언보다 “그랬구나”를 먼저 말해 보세요.', '하루 10분, 배우자와 안부를 묻는 시간을 정해 두세요.'],
+          counsel: ['갈등이 반복되는 지점과 그 앞의 사건을 함께 짚어 봅니다.', '감정을 말로 꺼내는 연습을 상담에서 함께 해 봅니다.']
+        },
+        joint: {
+          summary: '혼자 감당하기 어려운 신호가 여러 개 보입니다. 이 상태는 참는다고 해결되지 않습니다.',
+          home: ['폭력이나 위협이 있다면 그날 바로 112·1366으로 도움을 요청해 주세요.', '오늘 하루, 나에게 하는 말을 한 번만 부드럽게 바꿔 보세요.', '혼자 있는 시간이 길다면 하루 한 번 누군가에게 연락해 보세요.'],
+          counsel: ['안전을 먼저 확인하고, 필요한 지원 기관을 함께 연결합니다.', '부부 상담·가족 상담으로 이어 갈 수 있는 길을 안내합니다.']
+        }
+      },
+      '3': {
+        calm: {
+          summary: '내가 원하는 것과 잘하는 것을 알고, 다시 일어서는 힘도 있습니다. 이 힘으로 앞으로의 방향을 그려 갈 수 있습니다.',
+          home: ['잘해낸 일을 하루에 하나씩 적어 보세요. 스스로를 인정하는 기록이 됩니다.', '해 보고 싶은 일은 이번 주 안에 끝낼 수 있는 크기로 쪼개 보세요.', '비교가 올라올 때는 “나는 내 속도로 간다”를 한 번 말해 보세요.'],
+          counsel: ['해 보고 싶은 일과 현실의 시간을 함께 놓고 우선순위를 정합니다.', '내 강점이 어디에서 쓰일 수 있는지 함께 찾아봅니다.']
+        },
+        watch: {
+          summary: '스스로를 낮추는 말과 미루는 습관이 번갈아 나타납니다. 의지가 약해서가 아니라, 안전한 첫 걸음이 없어서입니다.',
+          home: ['시작은 10분으로 정하세요. 10분만 하고 멈춰도 성공입니다.', '눈치를 살피느라 삼킨 말이 있었다면, 그날 한 번은 꺼내 보세요.', '잘한 일을 스스로 칭찬하는 말을 소리 내어 해 보세요.'],
+          counsel: ['스스로를 막는 말이 언제 생겼는지 함께 짚어 봅니다.', '작은 성취를 쌓는 계획을 함께 세웁니다.']
+        },
+        joint: {
+          summary: '지금은 새로운 방향을 세우기보다 나를 다시 세우는 시간이 먼저 필요합니다.',
+          home: ['오늘 할 수 있는 아주 작은 일 하나를 정하고, 해낸 뒤 스스로를 칭찬해 주세요.', '도움을 청하는 것은 실패가 아닙니다. 한 사람에게 오늘 한 번 말해 보세요.', '하루 중 나를 위한 10분을 먼저 달력에 적어 두세요.'],
+          counsel: ['자존감이 무너진 지점과 오래된 경험을 함께 살펴봅니다.', '회복을 먼저 두고, 일과 관계의 계획은 그다음에 세웁니다.']
+        }
+      }
+    }
+  };
+  /* 성인·부모는 ‘집중·에너지’ 지수를 영역 1의 문항으로 셉니다(지정하면 그 문항을 사용). */
+  INDEX_SETS.adult = {
+    stability: ['adult-a2-1', 'adult-a2-3', 'adult-a2-4', 'adult-a2-6', 'adult-a1-1', 'adult-a1-3', 'adult-a1-5'],
+    anxiety: ['adult-a2-2', 'adult-a2-5', 'adult-a2-7', 'adult-a2-10', 'adult-a2-11', 'adult-a2-12', 'adult-a2-13', 'adult-a1-2', 'adult-a1-6'],
+    confidence: ['adult-a3-2', 'adult-a3-3', 'adult-a3-5', 'adult-a3-6', 'adult-a3-7', 'adult-a3-9', 'adult-a3-10'],
+    focus: ['adult-a1-8', 'adult-a1-2', 'adult-a1-4', 'adult-a1-6', 'adult-a1-7', 'adult-a1-9', 'adult-a1-10', 'adult-a1-12']
+  };
+
   var state = { level: 'elem', data: {}, reservation: null, bundle: null, payload: null, mailStatus: null, method: '', round: 1, used: 0, profile: null, prevRound: null, roundKey: '' };
   DATA.order.forEach(function (k) { state.data[k] = { answers: {}, extras: {}, fields: {} }; });
 
@@ -124,9 +268,14 @@
     var stability = stabRisk === null ? null : 100 - stabRisk;
 
     var focusItems = [];
-    L.areas.forEach(function (a) {
-      if (a.key === 2 || a.key === 4) focusItems = focusItems.concat(a.items);
-    });
+    if (set.focus) {
+      /* 성인·부모처럼 집중·에너지를 따로 정의한 대상은 지정 문항으로 셉니다. */
+      focusItems = pick(set.focus);
+    } else {
+      L.areas.forEach(function (a) {
+        if (a.key === 2 || a.key === 4) focusItems = focusItems.concat(a.items);
+      });
+    }
     var focusRisk = indexScore(focusItems, answers);
     var focus = focusRisk === null ? null : 100 - focusRisk;
 
@@ -255,12 +404,46 @@
     }
   }
 
+  /* ── 탭에 따라 대문 문구·안내·회차 한도를 성인 기준으로 바꿉니다 ──
+     아이 대상 설문의 원래 문구는 data 속성에 한 번만 담아 두고 되살립니다. */
+  var ADULT_NOTICE_HTML = '<p><strong>이 설문은 정식 심리검사가 아닙니다.</strong> 병원·임상심리 전문기관의 검사(우울·불안 척도, 종합심리평가 등)가 아니라, 나눔 상담을 준비하기 위한 <em>기초 현황 체크리스트</em>입니다. 수면·피로·정서·관계·자기효능감에서 자주 관찰되는 항목을 참고해 만들었으며, 진단·판정·등급을 내리지 않습니다.</p>';
+  function paintLevelHero(L) {
+    var adult = !!L && L.key === 'adult';
+    if (!STAGE2) {
+      var title = $('.sv-title');
+      if (title) {
+        if (!title.dataset.defaultHtml) title.dataset.defaultHtml = title.innerHTML;
+        title.innerHTML = adult
+          ? '나의 지금을 함께 돌아보는<br>첫 번째 질문'
+          : title.dataset.defaultHtml;
+      }
+      var notice = $('#sv-notice');
+      if (notice) {
+        if (!notice.dataset.defaultHtml) notice.dataset.defaultHtml = notice.innerHTML;
+        notice.innerHTML = adult ? ADULT_NOTICE_HTML : notice.dataset.defaultHtml;
+      }
+    }
+    var footSmall = $('#sv-footer-small');
+    if (footSmall) {
+      footSmall.textContent = adult
+        ? '이 설문의 결과는 나와 가정을 돌아보기 위한 참고 자료이며, 의학적 진단이 아닙니다. 급박한 위기 상황에서는 109(자살예방상담) · 1577-0199(정신건강상담) · 112로 연락해 주세요.'
+        : '이 설문의 결과는 교육·가정 내 안내를 위한 참고 자료이며, 의학적 진단이 아닙니다. 급박한 위기 상황에서는 109(자살예방상담) · 1388(청소년상담) · 112로 연락해 주세요.';
+    }
+    var limitBody = $('#sv-limit-body');
+    if (limitBody) {
+      limitBody.textContent = adult
+        ? '온라인 결과지는 회차별 변화를 정확히 짚어 드리기 위해 한 이름당 두 번까지만 보내 드립니다. 두 번의 기록은 그대로 남아 있으니, 이제는 직접 만나 나의 지금을 함께 들여다보는 시간이 필요합니다.'
+        : '온라인 결과지는 회차별 변화를 정확히 짚어 드리기 위해 한 이름당 두 번까지만 보내 드립니다. 두 번의 기록은 그대로 남아 있으니, 이제는 직접 만나 아이의 지금을 함께 들여다보는 시간이 필요합니다.';
+    }
+  }
+
   /* ── 폼 렌더 ─────────────────────────────────────────── */
   function renderForm() {
     var L = level();
     var host = $('#sv-sections');
     host.innerHTML = '';
     $('#sv-level-lead').textContent = L.lead;
+    paintLevelHero(L);
 
     host.appendChild(basicSection(L));
     L.areas.forEach(function (area) { host.appendChild(areaSection(area)); });
@@ -337,7 +520,7 @@
       });
       card.appendChild(list);
       if (r.category === '부모·가족·성인') {
-        card.appendChild(el('p', 'sv-sec-intro', '이 설문은 초·중·고 자녀를 둔 보호자를 기준으로 만들어졌습니다. 성인 본인 상담은 문항에 얽매이지 마시고 편하게 답해 주세요.'));
+        card.appendChild(el('p', 'sv-sec-intro', '성인·부모님을 위한 설문입니다. 자녀 이야기도, 나의 이야기도 지금 마음에 있는 그대로 답해 주시면 됩니다.'));
       }
 
       if (!STAGE2) {
@@ -350,16 +533,22 @@
         card.appendChild(bRound);
       }
 
+      if (L.key === 'adult') card.appendChild(interestField());
       card.appendChild(methodField(true, letterMode ? 'letter' : 'booking'));
       return card;
     }
 
     /* 셀프 확인 모드 — 부담 없이 이름과 학년만. */
-    card.appendChild(el('p', 'sv-sec-intro', branchSends()
-      ? '이름과 학년만 적으시면 됩니다. 제출하시면 결과지가 협회와 지역본부에 함께 접수됩니다.'
-      : '이름과 학년만 적으시면 됩니다. 응답은 이 브라우저에서만 계산되고 협회로 전송되지 않습니다.'));
-    var name = input('f-name', '예: 김○○');
-    card.appendChild(fieldWrap('학생 이름', true, name, '실명을 밝히기 어려우시면 별명이나 ○○로 적으셔도 됩니다.'));
+    card.appendChild(el('p', 'sv-sec-intro', L.key === 'adult'
+      ? (branchSends()
+        ? '성함과 관심 주제만 적으시면 됩니다. 제출하시면 결과지가 협회와 지역본부에 함께 접수됩니다.'
+        : '성함과 관심 주제만 적으시면 됩니다. 응답은 이 브라우저에서만 계산되고 협회로 전송되지 않습니다.')
+      : (branchSends()
+        ? '이름과 학년만 적으시면 됩니다. 제출하시면 결과지가 협회와 지역본부에 함께 접수됩니다.'
+        : '이름과 학년만 적으시면 됩니다. 응답은 이 브라우저에서만 계산되고 협회로 전송되지 않습니다.')));
+    var name = input('f-name', L.key === 'adult' ? '예: 김○○ (또는 별명)' : '예: 김○○');
+    card.appendChild(fieldWrap(L.key === 'adult' ? '성함(또는 별명)' : '학생 이름', true, name,
+      '실명을 밝히기 어려우시면 별명이나 ○○으로 적으셔도 됩니다.'));
     var nameNotice = el('p', 'sv-name-notice');
     nameNotice.innerHTML = '<strong>회차별 변화와 정확한 안내를 위해 가급적 실명으로 입력해 주세요.</strong>' +
       '<span>입력하신 이름을 기준으로 회차를 기록하며, 온라인 결과지는 한 이름당 최대 2회까지 보내 드립니다.</span>';
@@ -369,26 +558,51 @@
     card.appendChild(roundStatus);
 
     if (STAGE2) {
-      /* 2차 심화는 결과지를 협회로 접수하므로 연락처를 함께 받습니다. */
-      var gInput = input('f-guardian', '예: 홍길동');
-      card.appendChild(fieldWrap('신청자(보호자) 성함', true, gInput));
+      /* 2차 심화는 결과지를 협회로 접수하므로 연락처를 함께 받습니다.
+         성인·부모는 위의 ‘성함’ 한 칸으로 접수되므로 신청자 칸을 따로 두지 않습니다. */
+      if (L.key !== 'adult') {
+        var gInput = input('f-guardian', '예: 홍길동');
+        card.appendChild(fieldWrap('신청자(보호자) 성함', true, gInput));
+      }
       var pInput = input('f-phone', '010-0000-0000', 'tel');
       card.appendChild(fieldWrap('연락처', true, pInput, '결과지와 상담 안내에만 쓰입니다.'));
     }
 
-    var grade = el('select', 'sv-select');
-    grade.id = 'f-grade';
-    var opt0 = el('option', null, '학년 선택 안 함');
-    opt0.value = '';
-    grade.appendChild(opt0);
-    L.grades.forEach(function (g) {
-      var o = el('option', null, g);
-      o.value = g;
-      grade.appendChild(o);
-    });
-    card.appendChild(fieldWrap('학년 (선택)', false, grade));
+    if (L.key === 'adult') {
+      card.appendChild(interestField());
+    } else {
+      var grade = el('select', 'sv-select');
+      grade.id = 'f-grade';
+      var opt0 = el('option', null, '학년 선택 안 함');
+      opt0.value = '';
+      grade.appendChild(opt0);
+      L.grades.forEach(function (g) {
+        var o = el('option', null, g);
+        o.value = g;
+        grade.appendChild(o);
+      });
+      card.appendChild(fieldWrap('학년 (선택)', false, grade));
+    }
     card.appendChild(methodField(false, 'self'));
     return card;
+  }
+
+  /* 관심 주제 (성인·부모) — 상담에서 먼저 나누고 싶은 주제. 고르지 않아도 됩니다. */
+  function interestField() {
+    var wrap = el('div', 'sv-field');
+    var lab = el('label', null, '관심 주제 (선택)');
+    lab.setAttribute('for', 'f-interest');
+    wrap.appendChild(lab);
+    var sel = el('select', 'sv-select');
+    sel.id = 'f-interest';
+    [['', '선택 안 함'], ['부모·양육', '부모·양육'], ['부부·가족', '부부·가족'], ['나의 진로·마음 돌봄', '나의 진로·마음 돌봄']].forEach(function (o) {
+      var opt = el('option', null, o[1]);
+      opt.value = o[0];
+      sel.appendChild(opt);
+    });
+    wrap.appendChild(sel);
+    wrap.appendChild(el('span', 'sv-help', '상담에서 먼저 나누고 싶은 주제입니다. 고르지 않으셔도 됩니다.'));
+    return wrap;
   }
 
   /* 희망 상담 방식 — 두 길을 설명과 함께 카드로 나란히 보여 줍니다.
@@ -554,7 +768,7 @@
   /* ── 입력 복원 ───────────────────────────────────────── */
   function restoreFields() {
     var f = store().fields;
-    ['name', 'grade', 'school', 'guardian', 'relation', 'phone', 'when', 'first'].forEach(function (k) {
+    ['name', 'grade', 'school', 'guardian', 'relation', 'phone', 'when', 'first', 'interest'].forEach(function (k) {
       var node = $('#f-' + k);
       if (node && f[k]) node.value = f[k];
     });
@@ -611,7 +825,7 @@
     /* 화면에서 실제로 골라 둔 희망 상담 방식(라디오)을 그대로 담습니다. */
     var picked = document.querySelector('#f-method input[type="radio"]:checked');
     if (picked && picked.value) f.method = picked.value;
-    ['name', 'grade', 'school', 'guardian', 'relation', 'phone', 'when', 'first'].forEach(function (k) {
+    ['name', 'grade', 'school', 'guardian', 'relation', 'phone', 'when', 'first', 'interest'].forEach(function (k) {
       var node = $('#f-' + k);
       if (node) f[k] = node.value.trim();
     });
@@ -868,7 +1082,21 @@
   function levelFromCategory(cat) {
     if (cat === '중등부') return 'mid';
     if (cat === '고등부') return 'high';
+    if (cat === '부모·가족·성인' || cat === '성인·부모' || cat === '성인' || cat === 'adult') return 'adult';
     return 'elem';
+  }
+
+  /* 주소의 ?level= · ?cat= 은 학교급 키(adult 포함)와 한글 구분을 모두 받아 줍니다.
+     #sos 에서 ‘구분: 부모·가족·성인’으로 신청한 분이 reserve 없이 들어와도 성인 탭이 열립니다. */
+  function levelFromParam(v) {
+    var s = String(v || '').trim();
+    if (!s) return '';
+    if (DATA.levels[s]) return s;
+    if (s === 'elem' || s === '초등부') return 'elem';
+    if (s === 'mid' || s === '중등부') return 'mid';
+    if (s === 'high' || s === '고등부') return 'high';
+    var byCat = levelFromCategory(s);
+    return byCat;
   }
 
   /* 예약 연동 모드: 넘겨받은 일시·성함·연락처·부서를 기본 정보란에 채웁니다. */
@@ -890,7 +1118,8 @@
       f.method = '대면상담';
       state.method = '대면상담';
     }
-    if (r.category === '부모·가족·성인') f.relation = '그 외 보호자';
+    /* 성인·부모는 신청자 본인이므로 ‘그 외 보호자’ 관계 표시를 붙이지 않습니다. */
+    if (r.category && r.category !== '부모·가족·성인') f.relation = f.relation || '';
   }
 
   /* 모드 안내 — 셀프 확인(전송 없음) / 예약 연동(협회 메일 전송) */
@@ -920,7 +1149,7 @@
         if (r.category === '부모·가족·성인' && !$('.sv-booking-note')) {
           var note = document.createElement('p');
           note.className = 'sv-booking-note';
-          note.textContent = '이 설문은 초·중·고 자녀를 둔 보호자를 기준으로 만들어졌습니다. 성인 본인 상담은 방문하실 때 대화로 진행하셔도 좋습니다.';
+          note.textContent = '성인·부모님을 위한 설문입니다. 자녀 이야기도, 나의 이야기도 지금 마음에 있는 그대로 답해 주시면 됩니다.';
           box.appendChild(note);
         }
       }
@@ -1033,7 +1262,9 @@
     if (title) title.innerHTML = '조금 더 가까이,<br>마음의 바탕을 살펴봅니다';
     var notice = $('#sv-notice');
     if (notice) {
-      notice.innerHTML = '<p><strong>2차 심화 설문은 정식 심리검사가 아닙니다.</strong> 1차 편지보다 조금 더 예민한 이야기(가정의 분위기 · 정서 · 관계 · 자기효능감)를 다룹니다. 진단·판정을 내리지 않으며, 답하기 어려운 문항은 비워 두셔도 결과에 무리가 없습니다.</p>';
+      notice.innerHTML = state.level === 'adult'
+        ? '<p><strong>2차 심화 설문은 정식 심리검사가 아닙니다.</strong> 1차 편지보다 조금 더 예민한 이야기(가정 안에서의 역할 · 배우자·자녀와의 소통 · 나의 시간과 자존감 · 지금 나를 지키는 것)를 다룹니다. 진단·판정을 내리지 않으며, 답하기 어려운 문항은 비워 두셔도 결과에 무리가 없습니다.</p>'
+        : '<p><strong>2차 심화 설문은 정식 심리검사가 아닙니다.</strong> 1차 편지보다 조금 더 예민한 이야기(가정의 분위기 · 정서 · 관계 · 자기효능감)를 다룹니다. 진단·판정을 내리지 않으며, 답하기 어려운 문항은 비워 두셔도 결과에 무리가 없습니다.</p>';
     }
     var sub = $('#sv-form .sv-consent-card h2');
     if (sub) sub.textContent = '개인정보 수집·이용 동의 (2차 심화)';
@@ -1081,6 +1312,11 @@
   function onSubmit(e) {
     if (e) e.preventDefault();
     collectFields();
+    /* 성인·부모는 ‘성함’ 한 칸으로 받으므로 신청자 성함을 그대로 채워 둡니다. */
+    if (level().key === 'adult') {
+      var fa = store().fields;
+      if (!fa.guardian && fa.name) fa.guardian = fa.name;
+    }
     if (!STAGE2) {
       syncRound();
       if (state.round > LIMIT) { showLimit(); return; }
@@ -1094,7 +1330,8 @@
       if (f.phone && !/^[0-9+\-\s()]{8,}$/.test(f.phone)) missing.push('연락처 형식');
       if (!f.method) missing.push('희망 상담 방식');
     } else {
-      if (!f.name) missing.push('학생 이름');
+      if (level().key === 'adult') { if (!f.guardian) missing.push('성함'); }
+      else if (!f.name) missing.push('학생 이름');
       if (STAGE2 && !f.guardian) missing.push('신청자 성함');
       if (STAGE2 && !f.phone) missing.push('연락처');
       if (STAGE2 && f.phone && !/^[0-9+\-\s()]{8,}$/.test(f.phone)) missing.push('연락처 형식');
@@ -1238,6 +1475,10 @@
         ' / 자신감·회복 ' + fmtIndex(b.indexes && b.indexes.confidence) + ' (50=보통)',
       '작성일': b.date
     };
+    if (b.L.key === 'adult') {
+      fields['성함'] = [f.name || f.guardian, f.interest].filter(Boolean).join(' · ') || '-';
+      delete fields['학생'];
+    }
 
     b.areas.forEach(function (o) {
       var sol = (b.L.solutions[String(o.area.key)] || {})[o.r.band || 'watch'] || null;
@@ -1331,6 +1572,16 @@
     '3': '아이 마음의 안전감 — 감정을 꺼내는 힘, 실수한 뒤 다시 일어서는 힘, 가정과 친구 곁의 온도에 대한 이야기입니다.',
     '4': '아이가 공부와 어떤 마음으로 마주하고 있는지에 대한 이야기입니다.'
   };
+  /* 성인·부모의 세 영역은 아이가 아니라 ‘나’의 이야기로 읽습니다. */
+  var ADULT_AREA_LEADS = {
+    '1': '하루를 버티는 힘 — 잠과 피로, 집중과 쉼에 대한 이야기입니다.',
+    '2': '마음의 안전감 — 혼자 버티는 감각, 감정을 꺼내는 일, 가족·부부 곁의 온도에 대한 이야기입니다.',
+    '3': '삶의 방향과 다시 일어서는 힘 — 자존감, 목표, 작은 성취에 대한 이야기입니다.'
+  };
+  function areaLead(L, key) {
+    if (L && L.key === 'adult') return ADULT_AREA_LEADS[String(key)] || '이 영역에서 떠올리신 나의 모습을 이야기로 정리해 보았습니다.';
+    return AREA_LEADS[String(key)] || '이 영역에서 보아 오신 모습을 이야기로 정리해 보았습니다.';
+  }
   var STORY_ORDINALS = ['첫 번째 이야기', '두 번째 이야기', '세 번째 이야기', '네 번째 이야기'];
   var METHOD_MAIL_ONLY = '설문만 참여 · 결과지 받아보기';
 
@@ -1389,12 +1640,79 @@
     }
   };
 
+  /* 성인·부모의 2회차 심화 실천 — 아이가 아니라 나를 위해 한 걸음 더. */
+  var ADULT_DEEP_TIPS = {
+    '1': {
+      calm: [
+        '이번 주에는 잘 잔 날의 다음 날 컨디션을 한 줄 적어 보세요. 리듬이 눈에 보이면 지키기 쉬워집니다.',
+        '쉬는 시간에 함께 하던 일을 하나씩 줄여 보세요. 비워야 회복됩니다.',
+        '주말에는 30분 걷기로 몸을 깨워 주세요.'
+      ],
+      watch: [
+        '잠들기 한 시간 전 휴대폰을 다른 방에 두는 일을 2주 더 이어 가 주세요.',
+        '할 일 목록을 세 개로 줄이고, 못 한 일은 내일로 옮기세요.',
+        '피로가 심한 날은 20분 낮잠을 일부러 넣어 보세요.'
+      ],
+      joint: [
+        '이번 주는 “덜 하기”를 목표로 삼아 보세요. 하나를 비우는 것이 회복입니다.',
+        '가족에게 부탁할 일 하나를 구체적으로 정해 말해 보세요.',
+        '협회 상담에서 번아웃 회복 순서를 함께 정리합니다.'
+      ]
+    },
+    '2': {
+      calm: [
+        '대화 시간을 지키는 것에 더해, 서운한 일을 그날 한 번 꺼내는 연습을 해 보세요.',
+        '배우자와 역할을 한 번 점검해 보세요. 바뀐 형편은 말해야 반영됩니다.',
+        '가족에게 고마운 말을 하루 한 번 전해 보세요.'
+      ],
+      watch: [
+        '듣기와 조언을 나눠 달라고 말해 보세요. 대화의 온도가 달라집니다.',
+        '자녀에게 조언을 3초 미루고 “그랬구나”를 먼저 말해 보세요.',
+        '갈등이 반복되는 주제를 적어 보고, 이번 주에 하나만 차분히 꺼내 보세요.'
+      ],
+      joint: [
+        '폭력·위협이 다시 있으면 그날 바로 112·1366에 알려 주세요.',
+        '안전한 장소와 연락할 사람 세 명을 적어 두세요.',
+        '가족·부부 상담으로 이어 갈 자리를 협회 상담에서 함께 정리합니다.'
+      ]
+    },
+    '3': {
+      calm: [
+        '해낸 일 기록을 이번 주에도 이어 가 주세요.',
+        '해 보고 싶은 일 하나를 이번 달 안에 끝낼 크기로 쪼개 보세요.',
+        '잘하는 것을 누군가에게 보여 줄 자리를 한 번 만들어 보세요.'
+      ],
+      watch: [
+        '10분 시작 규칙을 2주 더 이어 가세요.',
+        '눈치 보며 삼킨 말을 이번 주에 한 번은 꺼내 보세요.',
+        '스스로 칭찬하는 말을 하루 한 번 소리 내어 해 보세요.'
+      ],
+      joint: [
+        '오늘 해낸 작은 일 하나를 적고 스스로 칭찬해 주세요.',
+        '도움을 청하는 연습을 이번 주에 한 번 해 보세요.',
+        '협회 상담에서 자존감 회복 순서를 함께 세웁니다.'
+      ]
+    }
+  };
+
+  function deepTipsOf(levelKey, areaKey) {
+    if (levelKey === 'adult') return ADULT_DEEP_TIPS[String(areaKey)] || {};
+    return DEEP_TIPS[String(areaKey)] || {};
+  }
+
   var INDEX_ROWS = [
     { key: 'anxiety', name: '불안지수', sub: '낮을수록 편안', good: 'low' },
     { key: 'stability', name: '마음 안정지수', sub: '높을수록 안정', good: 'high' },
     { key: 'focus', name: '학습·집중지수', sub: '높을수록 집중 잘 됨', good: 'high' },
     { key: 'confidence', name: '자신감·회복지수', sub: '높을수록 다시 일어서는 힘', good: 'high' }
   ];
+  var ADULT_INDEX_ROWS = [
+    { key: 'anxiety', name: '불안지수', sub: '낮을수록 편안', good: 'low' },
+    { key: 'stability', name: '마음 안정지수', sub: '높을수록 안정', good: 'high' },
+    { key: 'focus', name: '집중·에너지지수', sub: '높을수록 힘이 있음', good: 'high' },
+    { key: 'confidence', name: '자신감·회복지수', sub: '높을수록 다시 일어서는 힘', good: 'high' }
+  ];
+  function idxRows(L) { return (L && L.key === 'adult') ? ADULT_INDEX_ROWS : INDEX_ROWS; }
 
   function fmtIndex(v) { return (v === null || v === undefined) ? '—' : String(v); }
 
@@ -1410,7 +1728,7 @@
     var cur = b.indexes || {};
     var prev = b.prev || null;
     var rows = '', aria = [];
-    INDEX_ROWS.forEach(function (r) {
+    idxRows(b.L).forEach(function (r) {
       var v = cur[r.key];
       var pv = prev ? prev[r.key] : null;
       var has = v !== null && v !== undefined;
@@ -1447,7 +1765,7 @@
     var prev = b.prev, cur = b.indexes || {};
     if (!prev) return '';
     var items = [], improved = 0, worsened = 0, flat = 0;
-    INDEX_ROWS.forEach(function (r) {
+    idxRows(b.L).forEach(function (r) {
       var now = cur[r.key], then = prev[r.key];
       if (now === null || now === undefined || then === null || then === undefined) return;
       var d = now - then;
@@ -1481,9 +1799,6 @@
   function listHtml(items) {
     return items.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
   }
-  function areaLead(key) {
-    return AREA_LEADS[String(key)] || '이 영역에서 보아 오신 모습을 이야기로 정리해 보았습니다.';
-  }
 
   /* ── 편지 본문 심화 문구 (assets/survey-letter.js) ─────── */
   var INK = (typeof window !== 'undefined' && window.CJ_LETTER) || {};
@@ -1504,7 +1819,7 @@
     if (!prev) return '';
     var ink = inkRound2(b.L && b.L.key);
     var praise = [], hold = [], flat = false;
-    INDEX_ROWS.forEach(function (r) {
+    idxRows(b.L).forEach(function (r) {
       var now = cur[r.key], then = prev[r.key];
       if (now === null || now === undefined || then === null || then === undefined) return;
       var d = now - then;
@@ -1526,7 +1841,7 @@
     var remain = [];
     b.areas.forEach(function (o) {
       if (!o.r.n || o.r.band === 'calm') return;
-      var deep = (DEEP_TIPS[String(o.area.key)] || {})[o.r.band] || [];
+      var deep = deepTipsOf(b.L && b.L.key, o.area.key)[o.r.band] || [];
       remain.push('<li><strong>' + esc(o.area.title) + '</strong>' +
         (deep[0] ? '<span>' + esc(deep[0]) + '</span>' : '') + '</li>');
     });
@@ -1536,7 +1851,7 @@
     if (praise.length) {
       html += '<ul class="lr2-list">' + praise.join('') + '</ul>';
     } else {
-      html += '<p class="lr2-plain">이번 회차에는 지수가 크게 오르내리지 않았습니다. 변화가 더디게 느껴지셔도, 같은 자리를 지키고 있다는 것 자체가 아이에게는 안전한 바탕이 됩니다.' +
+      html += '<p class="lr2-plain">이번 회차에는 지수가 크게 오르내리지 않았습니다. 변화가 더디게 느껴지셔도, 같은 자리를 지키고 있다는 것 자체가 ' + (b.L && b.L.key === 'adult' ? '버티는 힘입니다.' : '아이에게는 안전한 바탕이 됩니다.') +
         (flat ? '' : ' 이번 주에는 아래 남은 지점부터 천천히 함께 보겠습니다.') + '</p>';
     }
     if (hold.length) html += '<h3 class="lr2-sub">아직 마음을 더 써 볼 지수</h3><ul class="lr2-list lr2-list--hold">' + hold.join('') + '</ul>';
@@ -1553,9 +1868,10 @@
     var r = state.reservation;
     var method = f.method || '';
     var round = b.round || 1;
+    var adult = L.key === 'adult';
     var toLine = f.guardian
       ? esc(f.guardian) + ' 님께'
-      : (f.name ? esc(f.name) + ' 학생의 보호자님께' : '보호자님께');
+      : (f.name ? esc(f.name) + (adult ? ' 님께' : ' 학생의 보호자님께') : (adult ? '나를 돌보는 분께' : '보호자님께'));
     var whenText = (r && r.dateLabel) ? (r.dateLabel + (r.time ? ' ' + r.time : '')) : (f.when || '');
 
     var html = '';
@@ -1582,11 +1898,16 @@
 
     /* 편지지 위쪽의 작은 정보 */
     html += '<dl class="letter-meta">';
-    if (f.guardian) {
-      html += '<div><dt>신청자</dt><dd>' + esc(f.guardian) + (f.relation ? ' (' + esc(f.relation) + ')' : '') + '</dd></div>';
-    }
-    if (f.name) {
-      html += '<div><dt>학생</dt><dd>' + esc([f.name, f.grade, f.school].filter(Boolean).join(' · ')) + '</dd></div>';
+    if (adult) {
+      var adultName = [f.name || f.guardian, f.interest].filter(Boolean).join(' · ');
+      if (adultName) html += '<div><dt>성함</dt><dd>' + esc(adultName) + '</dd></div>';
+    } else {
+      if (f.guardian) {
+        html += '<div><dt>신청자</dt><dd>' + esc(f.guardian) + (f.relation ? ' (' + esc(f.relation) + ')' : '') + '</dd></div>';
+      }
+      if (f.name) {
+        html += '<div><dt>학생</dt><dd>' + esc([f.name, f.grade, f.school].filter(Boolean).join(' · ')) + '</dd></div>';
+      }
     }
     if (whenText) html += '<div><dt>예약 일시</dt><dd>' + esc(whenText) + '</dd></div>';
     html += '<div><dt>구분</dt><dd>' + esc(L.name) + '</dd></div>';
@@ -1606,20 +1927,27 @@
     html += '<div class="letter">';
     html += '<p class="letter-date">' + esc(b.date) + '</p>';
     html += '<p class="letter-to">' + toLine + '</p>';
-    html += '<h1 class="letter-title">' + (round >= LIMIT
-      ? '한 걸음 더 가까워진 마음,<br>두 번째 편지'
-      : '아이의 지금을 함께 이해하는<br>첫 번째 편지') + '</h1>';
+    html += '<h1 class="letter-title">' + (adult
+      ? (round >= LIMIT ? '한 걸음 더 가까이,<br>나를 돌보는 두 번째 편지' : '나의 지금을 함께 돌아보는<br>첫 번째 편지')
+      : (round >= LIMIT ? '한 걸음 더 가까워진 마음,<br>두 번째 편지' : '아이의 지금을 함께 이해하는<br>첫 번째 편지')) + '</h1>';
     html += '<p class="letter-kicker">' + esc(L.name) + ' · 나눔 상담 사전 기초 설문 · ' + round + '회차' +
       (round >= LIMIT ? ' (마지막 온라인 회차)' : '') + '</p>';
 
     html += '<div class="letter-prose">' +
       '<p>안녕하세요. 참인재미래교육협회입니다.</p>' +
       (round >= LIMIT
-        ? '<p>지난 회차에 보내 주신 편지, 잘 읽어 주셨습니다. 오늘 다시 마음을 내어 주신 것만으로도 아이에게는 큰 힘이 됩니다.</p>' +
-          '<p>두 번째 답변을 지난 회차와 나란히 놓고 읽어 보았습니다. 좋아진 곳은 그대로 짚어 드리고, 아직 더 살펴볼 곳은 서두르지 않고 함께 보겠습니다.</p>'
-        : '<p>오늘 이 설문에 마음을 내어 주신 것만으로도 이미 큰 걸음이었습니다. 아이의 하루를 하나씩 떠올리며 답을 고르시는 동안, 마음이 무거워지는 순간도 있으셨을 것입니다. 그 마음까지 함께 받아 두었습니다.</p>') +
+        ? (adult
+          ? '<p>지난 회차에 보내 주신 편지, 잘 읽었습니다. 다시 마음을 내어 주신 것만으로도 나를 잘 돌보고 있다는 뜻입니다.</p>' +
+            '<p>두 번째 답변을 지난 회차와 나란히 놓고 읽어 보았습니다. 좋아진 곳은 그대로 짚어 드리고, 아직 더 살펴볼 곳은 서두르지 않고 함께 보겠습니다.</p>'
+          : '<p>지난 회차에 보내 주신 편지, 잘 읽어 주셨습니다. 오늘 다시 마음을 내어 주신 것만으로도 아이에게는 큰 힘이 됩니다.</p>' +
+            '<p>두 번째 답변을 지난 회차와 나란히 놓고 읽어 보았습니다. 좋아진 곳은 그대로 짚어 드리고, 아직 더 살펴볼 곳은 서두르지 않고 함께 보겠습니다.</p>')
+        : (adult
+          ? '<p>오늘 이 설문에 마음을 내어 주신 것만으로도 이미 큰 걸음이었습니다. 하루하루를 챙기며 살아온 시간 속에서 잠시 나를 돌아볼 자리를 내어 주셨습니다. 답을 고르시는 동안 마음이 무거워지는 순간도 있으셨을 것입니다. 그 마음까지 함께 받아 두었습니다.</p>'
+          : '<p>오늘 이 설문에 마음을 내어 주신 것만으로도 이미 큰 걸음이었습니다. 아이의 하루를 하나씩 떠올리며 답을 고르시는 동안, 마음이 무거워지는 순간도 있으셨을 것입니다. 그 마음까지 함께 받아 두었습니다.</p>')) +
       paraHtml(inkIntro(b.L.key)) +
-      '<p>보내 주신 답을 하나하나 읽으며, 아이의 지금을 세 가지 이야기로 정리해 보았습니다. 점수는 아이를 평가하려고 매긴 것이 아니라, 어디를 함께 살펴보면 좋을지 알려 드리기 위한 작은 표시입니다. 편안한 마음으로 읽어 주세요.</p>' +
+      (adult
+        ? '<p>보내 주신 답을 하나하나 읽으며, 나의 지금을 세 가지 이야기로 정리해 보았습니다. 점수는 나를 평가하려고 매긴 것이 아니라, 어디를 함께 살펴보면 좋을지 알려 드리기 위한 작은 표시입니다. 편안한 마음으로 읽어 주세요.</p>'
+        : '<p>보내 주신 답을 하나하나 읽으며, 아이의 지금을 세 가지 이야기로 정리해 보았습니다. 점수는 아이를 평가하려고 매긴 것이 아니라, 어디를 함께 살펴보면 좋을지 알려 드리기 위한 작은 표시입니다. 편안한 마음으로 읽어 주세요.</p>') +
     '</div>';
 
     /* 2회차: 좋아진 지수에 대한 구체적인 칭찬과 남은 지점의 심화 조언 */
@@ -1652,7 +1980,9 @@
         '<ul>' + listHtml(b.urgent.map(function (u) { return u.item.q.replace(/[.]$/, ''); })) + '</ul>' +
         '<p>이 대목에 표시해 주셨다면, 편지를 다 읽으신 뒤 <a href="tel:' + PHONE.replace(/-/g, '') + '">' + PHONE +
           '</a>로 먼저 연락 주세요. 오늘 바로 이야기를 나누실 수 있습니다.</p>' +
-        '<p>급박한 위기 상황이라면 <strong>109</strong>(자살예방상담) · <strong>1388</strong>(청소년상담) · <strong>112</strong>로 연락하시면 됩니다.</p>' +
+        '<p>급박한 위기 상황이라면 <strong>109</strong>(자살예방상담) · ' +
+          (adult ? '<strong>1577-0199</strong>(정신건강상담) · <strong>1366</strong>(여성긴급전화) · ' : '<strong>1388</strong>(청소년상담) · ') +
+          '<strong>112</strong>로 연락하시면 됩니다.</p>' +
       '</section>';
     }
 
@@ -1668,13 +1998,13 @@
         html += '<p class="story-body">이 이야기에는 아직 답해 주신 내용이 없습니다. 다음에 천천히 들려주셔도 좋습니다.</p></section>';
         return;
       }
-      html += '<p class="story-lead">' + esc(areaLead(area.key)) + '</p>';
+      html += '<p class="story-lead">' + esc(areaLead(b.L, area.key)) + '</p>';
       var dpt = inkDepth(b.L.key, area.key, rr.band || 'watch');
-      html += '<div class="story-mind"><h3>지금 아이 마음속에서 일어나는 일</h3>' +
+      html += '<div class="story-mind"><h3>' + (adult ? '지금 내 마음속에서 일어나는 일' : '지금 아이 마음속에서 일어나는 일') + '</h3>' +
         (sol ? '<p class="story-mind-lead">' + esc(sol.summary) + '</p>' : '') +
         paraHtml(dpt ? dpt.mind : []) + '</div>';
       if (rr.strengths.length) {
-        html += '<div class="story-block story-block--good"><h3>이미 잘 자라고 있는 힘</h3><ul>' +
+        html += '<div class="story-block story-block--good"><h3>' + (b.L.key === 'adult' ? '이미 잘 되고 있는 것' : '이미 잘 자라고 있는 힘') + '</h3><ul>' +
           listHtml(rr.strengths.slice(0, 5).map(function (it) { return it.q; })) + '</ul></div>';
       }
       if (rr.flagged.length) {
@@ -1683,7 +2013,7 @@
       }
       /* 오늘 저녁 건넬 말 — 대화 예시 두 가지와 피할 말 한 가지 */
       if (dpt && dpt.talk && dpt.talk.length) {
-        html += '<div class="story-talk"><h3>오늘 저녁, 아이에게 건네 볼 말 한마디</h3><ul class="talk-list">';
+        html += '<div class="story-talk"><h3>' + (adult ? '오늘 나에게 건네 볼 말 한마디' : '오늘 저녁, 아이에게 건네 볼 말 한마디') + '</h3><ul class="talk-list">';
         dpt.talk.slice(0, 2).forEach(function (t) {
           html += '<li><p class="talk-say">“' + esc(t.say) + '”</p>' +
             (t.note ? '<p class="talk-note">' + esc(t.note) + '</p>' : '') + '</li>';
@@ -1696,10 +2026,12 @@
         html += '</div>';
       }
       if (sol) {
-        html += '<div class="story-tips"><h3>' + ((dpt && dpt.week) ? '이번 주 루틴 · 가정에서 바로 해 볼 수 있는 작은 실천' : '가정에서 바로 해 볼 수 있는 작은 실천') + '</h3><ol>' +
+        html += '<div class="story-tips"><h3>' + (adult
+          ? ((dpt && dpt.week) ? '이번 주 루틴 · 나를 위해 해 볼 작은 실천' : '오늘부터 해 볼 수 있는 작은 실천')
+          : ((dpt && dpt.week) ? '이번 주 루틴 · 가정에서 바로 해 볼 수 있는 작은 실천' : '가정에서 바로 해 볼 수 있는 작은 실천')) + '</h3><ol>' +
           listHtml((dpt && dpt.week && dpt.week.length) ? dpt.week : sol.home) + '</ol></div>';
         if (round >= LIMIT) {
-          var deep = (DEEP_TIPS[String(area.key)] || {})[rr.band || 'watch'];
+          var deep = deepTipsOf(b.L.key, area.key)[rr.band || 'watch'];
           if (deep) html += '<div class="story-deep"><h3>2회차 심화 실천 · 한 걸음 더</h3><ol>' +
             listHtml(deep) + '</ol></div>';
         }
@@ -1754,7 +2086,9 @@
 
     html += '<p class="letter-sign">따뜻한 마음을 담아,<br><strong>참인재미래교육협회</strong> 드림</p>';
 
-    html += '<p class="letter-ps"><strong>한 가지만 덧붙여 드립니다.</strong> 이 편지와 결과지는 K-ABC 등 정식 심리검사의 진단·판정을 대신하지 않습니다. 검사 문항 구성과 부모-자녀 관계·학습 성향에서 자주 관찰되는 항목을 참고해 만든 상담 준비용 체크리스트이며, 점수는 아이를 평가한 성적이 아니라 어디를 함께 살펴보면 좋을지 알려 드리는 표시입니다.</p>';
+    html += adult
+      ? '<p class="letter-ps"><strong>한 가지만 덧붙여 드립니다.</strong> 이 편지와 결과지는 정식 심리검사의 진단·판정을 대신하지 않습니다. 수면·피로·정서·관계·자기효능감에서 자주 관찰되는 항목을 참고해 만든 상담 준비용 체크리스트이며, 점수는 나를 평가한 성적이 아니라 어디를 함께 살펴보면 좋을지 알려 드리는 표시입니다.</p>'
+      : '<p class="letter-ps"><strong>한 가지만 덧붙여 드립니다.</strong> 이 편지와 결과지는 K-ABC 등 정식 심리검사의 진단·판정을 대신하지 않습니다. 검사 문항 구성과 부모-자녀 관계·학습 성향에서 자주 관찰되는 항목을 참고해 만든 상담 준비용 체크리스트이며, 점수는 아이를 평가한 성적이 아니라 어디를 함께 살펴보면 좋을지 알려 드리는 표시입니다.</p>';
 
     html += '</div>';  /* /.letter */
 
@@ -1764,7 +2098,9 @@
     html += '<footer class="rp-foot">' +
       '<p><strong>사단법인 참인재미래교육협회</strong> · 대표 최금란 · 고유번호 505-82-89976</p>' +
       '<p>서울시 중랑구 봉화산로 218, 7층(영창빌딩) · 상담 ' + PHONE + ' · ' + OFFICE_MAIL + '</p>' +
-      '<p class="rp-foot-small">이 결과지는 교육·가정 내 안내를 위한 참고 자료이며 의학적 진단이 아닙니다. 급박한 위기 상황에서는 109(자살예방상담) · 1388(청소년상담) · 112로 연락해 주세요.</p>' +
+      '<p class="rp-foot-small">' + (L.key === 'adult'
+        ? '이 결과지는 나와 가정을 돌아보기 위한 참고 자료이며 의학적 진단이 아닙니다. 급박한 위기 상황에서는 109(자살예방상담) · 1577-0199(정신건강상담) · 112로 연락해 주세요.'
+        : '이 결과지는 교육·가정 내 안내를 위한 참고 자료이며 의학적 진단이 아닙니다. 급박한 위기 상황에서는 109(자살예방상담) · 1388(청소년상담) · 112로 연락해 주세요.') + '</p>' +
     '</footer>';
 
     html += '</article>';
@@ -1808,7 +2144,7 @@
       var has = rr.n > 0 && rr.score !== null && rr.score !== undefined;
       var cls = !has ? 'is-none' : (rr.band === 'calm' ? 'is-good' : rr.band === 'joint' ? 'is-warn' : 'is-even');
       rows += '<div class="idx-row">' +
-        '<div class="idx-name">' + esc(o.area.title) + '<small>' + (has ? esc(BANDS[rr.band].short) : '아직 답하지 않음') + '</small></div>' +
+        '<div class="idx-name">' + esc(o.area.chartTitle || o.area.title) + '<small>' + (has ? esc(BANDS[rr.band].short) : '아직 답하지 않음') + '</small></div>' +
         '<div class="idx-track"><span class="idx-mid" aria-hidden="true"></span>' +
           (has ? '<span class="idx-bar ' + cls + '" style="width:' + Math.max(rr.score, 2) + '%"></span>' : '') +
         '</div>' +
@@ -1831,9 +2167,10 @@
     var f = b.f;
     var D = deepOf(L.key);
     var r = state.reservation;
+    var adult = L.key === 'adult';
     var toLine = f.guardian
       ? esc(f.guardian) + ' 님께'
-      : (f.name ? esc(f.name) + ' 학생의 보호자님께' : '보호자님께');
+      : (f.name ? esc(f.name) + (adult ? ' 님께' : ' 학생의 보호자님께') : (adult ? '나를 돌보는 분께' : '보호자님께'));
     var whenText = (r && r.dateLabel) ? (r.dateLabel + (r.time ? ' ' + r.time : '')) : (f.when || '');
 
     var html = '';
@@ -1854,8 +2191,13 @@
     html += '<p class="rp-mail" id="report-mail-top" hidden></p>';
 
     html += '<dl class="letter-meta">';
-    if (f.guardian) html += '<div><dt>신청자</dt><dd>' + esc(f.guardian) + (f.relation ? ' (' + esc(f.relation) + ')' : '') + '</dd></div>';
-    if (f.name) html += '<div><dt>학생</dt><dd>' + esc([f.name, f.grade, f.school].filter(Boolean).join(' · ')) + '</dd></div>';
+    if (L.key === 'adult') {
+      var adultName2 = [f.name || f.guardian, f.interest].filter(Boolean).join(' · ');
+      if (adultName2) html += '<div><dt>성함</dt><dd>' + esc(adultName2) + '</dd></div>';
+    } else {
+      if (f.guardian) html += '<div><dt>신청자</dt><dd>' + esc(f.guardian) + (f.relation ? ' (' + esc(f.relation) + ')' : '') + '</dd></div>';
+      if (f.name) html += '<div><dt>학생</dt><dd>' + esc([f.name, f.grade, f.school].filter(Boolean).join(' · ')) + '</dd></div>';
+    }
     if (whenText) html += '<div><dt>상담 희망 일시</dt><dd>' + esc(whenText) + '</dd></div>';
     html += '<div><dt>구분</dt><dd>' + esc(L.name) + ' · 2차 심화</dd></div>';
     html += '<div><dt>작성일</dt><dd>' + esc(b.date) + '</dd></div>';
@@ -1870,7 +2212,7 @@
     html += '<div class="letter-prose">' +
       '<p>안녕하세요. 참인재미래교육협회입니다.</p>' +
       paraHtml(D ? D.intro : []) +
-      '<p>이번 편지에서는 네 가지 이야기 — 가정의 온기, 정서를 다루는 방식, 사람 곁에서의 안전감, 스스로 해 보는 힘 — 을 나누어 보았습니다. 점수는 아이를 평가하려고 매긴 것이 아니라, 어디를 함께 살펴보면 좋을지 알려 드리기 위한 작은 표시입니다.</p>' +
+      '<p>' + (D && D.overview ? esc(D.overview) : '이번 편지에서는 네 가지 이야기 — 가정의 온기, 정서를 다루는 방식, 사람 곁에서의 안전감, 스스로 해 보는 힘 — 을 나누어 보았습니다. 점수는 아이를 평가하려고 매긴 것이 아니라, 어디를 함께 살펴보면 좋을지 알려 드리기 위한 작은 표시입니다.') + '</p>' +
     '</div>';
 
     /* 네 가지 이야기 한눈에 */
@@ -1896,7 +2238,9 @@
         '<ul>' + listHtml(b.urgent.map(function (u) { return u.item.q.replace(/[.]$/, ''); })) + '</ul>' +
         '<p>이 대목에 표시해 주셨다면, 편지를 다 읽으신 뒤 <a href="tel:' + PHONE.replace(/-/g, '') + '">' + PHONE +
           '</a>로 먼저 연락 주세요. 오늘 바로 이야기를 나누실 수 있습니다.</p>' +
-        '<p>급박한 위기 상황이라면 <strong>109</strong>(자살예방상담) · <strong>1388</strong>(청소년상담) · <strong>112</strong>로 연락하시면 됩니다.</p>' +
+        '<p>급박한 위기 상황이라면 <strong>109</strong>(자살예방상담) · ' +
+          (adult ? '<strong>1577-0199</strong>(정신건강상담) · <strong>1366</strong>(여성긴급전화) · ' : '<strong>1388</strong>(청소년상담) · ') +
+          '<strong>112</strong>로 연락하시면 됩니다.</p>' +
       '</section>';
     }
 
@@ -1919,7 +2263,7 @@
         (sol ? '<p class="story-mind-lead">' + esc(sol.summary) + '</p>' : '') +
         paraHtml(paras) + '</div>';
       if (rr.strengths.length) {
-        html += '<div class="story-block story-block--good"><h3>이미 잘 자라고 있는 힘</h3><ul>' +
+        html += '<div class="story-block story-block--good"><h3>' + (b.L.key === 'adult' ? '이미 잘 되고 있는 것' : '이미 잘 자라고 있는 힘') + '</h3><ul>' +
           listHtml(rr.strengths.slice(0, 6).map(function (it) { return it.q; })) + '</ul></div>';
       }
       if (rr.flagged.length) {
@@ -1927,11 +2271,11 @@
           listHtml(rr.flagged.slice(0, 6).map(function (it) { return it.q; })) + '</ul></div>';
       }
       if (D && D.letter && D.letter[area.key] && D.letter[area.key].talk) {
-        html += '<div class="story-talk"><h3>오늘 저녁, 건네 볼 말 한마디</h3>' +
+        html += '<div class="story-talk"><h3>' + (b.L.key === 'adult' ? '오늘 나에게 건네 볼 말 한마디' : '오늘 저녁, 건네 볼 말 한마디') + '</h3>' +
           '<ul class="talk-list"><li><p class="talk-say">' + esc(D.letter[area.key].talk) + '</p></li></ul></div>';
       }
       if (sol) {
-        html += '<div class="story-tips"><h3>이번 주, 가정에서 해 볼 작은 실천</h3><ol>' + listHtml(sol.home) + '</ol></div>';
+        html += '<div class="story-tips"><h3>' + (b.L.key === 'adult' ? '이번 주, 나를 위해 해 볼 작은 실천' : '이번 주, 가정에서 해 볼 작은 실천') + '</h3><ol>' + listHtml(sol.home) + '</ol></div>';
         html += '<div class="story-counsel"><h3>상담에서 함께 나눌 이야기</h3><ul>' + listHtml(sol.counsel) + '</ul></div>';
       }
       html += '<p class="story-mark">이 영역의 표시 <strong>' + rr.score + '</strong> / 100' +
@@ -1952,7 +2296,7 @@
     /* 맺음말 + 다음 걸음 */
     html += '<section class="letter-closing letter-closing--final">' +
       paraHtml(D ? D.closing : []) +
-      '<p><strong>2차 다음 걸음은 세 가지입니다.</strong> 지금 마음에 맞는 길 하나만 골라 주세요. 언제든 다른 길로 바꾸실 수 있습니다.</p>' +
+      '<p><strong>2차 다음 걸음은 두 가지입니다.</strong> 지금 마음에 맞는 길 하나만 골라 주세요. 언제든 다른 길로 바꾸실 수 있습니다.</p>' +
       '<div class="lc-actions">' +
         '<a class="lc-btn" href="index.html#sos-meeting">대면 상담 신청하기 <span aria-hidden="true">→</span></a>' +
         '<a class="lc-btn lc-btn--ghost" href="index.html#sos-encourage">잠시 멈추기 · 응원 안부 편지 받기</a>' +
@@ -1961,7 +2305,9 @@
     '</section>';
 
     html += '<p class="letter-sign">따뜻한 마음을 담아,<br><strong>참인재미래교육협회</strong> 드림</p>';
-    html += '<p class="letter-ps"><strong>한 가지만 덧붙여 드립니다.</strong> 이 편지와 결과지는 정식 심리검사의 진단·판정을 대신하지 않습니다. 상담을 준비하기 위한 체크리스트이며, 점수는 아이를 평가한 성적이 아니라 어디를 함께 살펴보면 좋을지 알려 드리는 표시입니다.</p>';
+    html += (L.key === 'adult')
+      ? '<p class="letter-ps"><strong>한 가지만 덧붙여 드립니다.</strong> 이 편지와 결과지는 정식 심리검사의 진단·판정을 대신하지 않습니다. 상담을 준비하기 위한 체크리스트이며, 점수는 나를 평가한 성적이 아니라 어디를 함께 살펴보면 좋을지 알려 드리는 표시입니다.</p>'
+      : '<p class="letter-ps"><strong>한 가지만 덧붙여 드립니다.</strong> 이 편지와 결과지는 정식 심리검사의 진단·판정을 대신하지 않습니다. 상담을 준비하기 위한 체크리스트이며, 점수는 아이를 평가한 성적이 아니라 어디를 함께 살펴보면 좋을지 알려 드리는 표시입니다.</p>';
     html += '</div>';  /* /.letter */
 
     html += '<p class="rp-mail" id="report-mail-bottom" hidden></p>';
@@ -1969,7 +2315,9 @@
     html += '<footer class="rp-foot">' +
       '<p><strong>사단법인 참인재미래교육협회</strong> · 대표 최금란 · 고유번호 505-82-89976</p>' +
       '<p>서울시 중랑구 봉화산로 218, 7층(영창빌딩) · 상담 ' + PHONE + ' · ' + OFFICE_MAIL + '</p>' +
-      '<p class="rp-foot-small">이 결과지는 교육·가정 내 안내를 위한 참고 자료이며 의학적 진단이 아닙니다. 급박한 위기 상황에서는 109(자살예방상담) · 1388(청소년상담) · 112로 연락해 주세요.</p>' +
+      '<p class="rp-foot-small">' + (L.key === 'adult'
+        ? '이 결과지는 나와 가정을 돌아보기 위한 참고 자료이며 의학적 진단이 아닙니다. 급박한 위기 상황에서는 109(자살예방상담) · 1577-0199(정신건강상담) · 112로 연락해 주세요.'
+        : '이 결과지는 교육·가정 내 안내를 위한 참고 자료이며 의학적 진단이 아닙니다. 급박한 위기 상황에서는 109(자살예방상담) · 1388(청소년상담) · 112로 연락해 주세요.') + '</p>' +
     '</footer>';
 
     html += '</article>';
@@ -2003,7 +2351,7 @@
     lines.push(STAGE2 ? '[참인재 나눔 상담] 2차 심화 설문 결과 요약' : '[참인재 나눔 상담] 사전 기초 설문 결과 요약');
     lines.push('- 접수번호: ' + b.ref);
     if (state.reservation) lines.push('- 예약 희망 일시: ' + (state.reservation.dateLabel || '') + ' ' + (state.reservation.time || ''));
-    lines.push('- 학생: ' + (f.name || f.guardian || '') + (f.grade ? ' (' + f.grade + ')' : ''));
+    lines.push((b.L && b.L.key === 'adult' ? '- 성함: ' : '- 학생: ') + (f.name || f.guardian || '') + (f.grade ? ' (' + f.grade + ')' : ''));
     if (f.method) lines.push('- 희망 상담 방식: ' + f.method);
     lines.push('- 작성일: ' + b.date);
     if (!STAGE2) lines.push('- 회차: ' + (b.round || 1) + '회차 / ' + LIMIT + '회');
@@ -2128,7 +2476,7 @@
       applyReservation(state.reservation);
     } else {
       var params = new URLSearchParams(location.search);
-      var lv = params.get('level');
+      var lv = levelFromParam(params.get('level') || params.get('cat'));
       if (lv && DATA.levels[lv]) state.level = lv;
     }
     if (STAGE2) setupStage2();

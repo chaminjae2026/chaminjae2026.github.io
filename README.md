@@ -42,7 +42,9 @@
 | `assets/style.css` | 색·글꼴·레이아웃 |
 | `assets/app.js` | 갤러리·소식·공지·FAQ·협력 기관·연락처를 JSON에서 그리는 스크립트 |
 | `assets/sos.js` | 나눔 상담 위젯 v2 — 1차 서면 만남 + 2차 세 갈래(심화 설문·응원 편지·대면). 대면 일정은 `HOURS`·`FIXED_BLOCKED`·`BOOKED_SLOTS`·`LEAD_MINUTES`(180분)·`CLOSED_DATES` 로 조정 |
-| `assets/survey-deep.js` | 2차 심화 설문 문항·심화 편지 문장(학교급별 4영역: 가정·정서·관계·자기효능감) |
+| `assets/survey.js` | 1차 사전 기초 설문 — **초등부 · 중등부 · 고등부 · 성인·부모** 네 탭. 대상별 3영역 문항·네 지수(불안·안정·집중·자신감)·편지형 결과지·회차(한 이름 2회) 기록 |
+| `assets/survey-letter.js` | 결과지 편지 본문 — 대상별 도입 4문단, 영역·단계별 심화 해설·오늘 건넬 말·주간 루틴, 2회차 칭찬·심화 문구 |
+| `assets/survey-deep.js` | 2차 심화 설문 문항·심화 편지 문장(초·중·고 4영역: 가정·정서·관계·자기효능감 / **성인·부모 4영역: 역할 부담·부부·자녀 소통·나만의 시간과 자존감·위기 체크**) |
 | `assets/village-partners.js` | 지역본부 페이지가 읽는 후원·응원 파트너 데이터(`site-data.json` 에서 생성) |
 | `assets/hero-hands.jpg` · `.webp` | 첫 화면 사진 – 노을 아래 손을 맞잡은 여섯 사람 |
 | `assets/greeting-together.jpg` · `.webp` | 인사말 사진 – 노을을 바라보는 두 사람 |
@@ -68,6 +70,7 @@
 | `assets/regions.css` · `assets/regions.js` | 본점 「전국 지역본부」 섹션 스타일과 서울·경기·부산 탭 |
 | `assets/branch.css` | 지역본부 예시 페이지 전용 스타일 (예시 데모 띠·대문·확장 모델 비교표·상담 카드·개통 안내). `style.css` 위에 얹습니다 |
 | `assets/survey.js` · `weekly.js` | `?branch=gwanak` 이 붙으면 지역본부 예시 모드 — 지역 이름·수신 메일(예시)을 화면에 보여 주고 **실제 전송은 하지 않습니다**. 주간 기록은 `?code=youngi`(별칭 ‘영이’) 로 1~5주차 예시를 열 수 있습니다 |
+| `survey.html` 탭 | 네 대상 — `초등부` · `중등부` · `고등부` · **`성인·부모`**. `#sos` 에서 구분을 `부모·가족·성인` 으로 고르고 넘어오면 성인·부모 탭이 자동 선택되고, 기본 정보도 `성함(또는 별명)`·`관심 주제`(부모·양육 / 부부·가족 / 나의 진로·마음 돌봄)로 바뀝니다. 주소의 `?cat=adult`·`?level=adult` 로도 열립니다 |
 | `survey.html` 인증 코드 | **상담 신청자 전용 잠금**. 코드가 없으면 안내·인증 화면만 보이고 문항은 그리지 않습니다. 본부 공용 `CMJ2026`, 지부 코드 `CMJ-CLS`·`CMJ-GWANAK`·`CMJ-BUCHEON`·`CMJ-NOWON`·`CMJ-BUSAN` 등 `CMJ-`로 시작하는 코드(대소문자 무시). `?code=…` 전용 링크로 들어오면 바로 열립니다 |
 
 ## 지역본부(협력기관) 예시 페이지 — `gwanak/`
