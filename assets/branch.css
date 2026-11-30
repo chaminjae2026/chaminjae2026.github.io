@@ -1088,18 +1088,26 @@ html.is-live #bp-nav-survey{display:none !important}
 }
 
 /* ============================================================
-   2026-11-30 (2) · 본점과 같은 좌우 2열 '네모 사각형 타일' 개편
-   · 대문 아래 핵심 바로가기 띠(세 칸)
-   · 협약 프로그램 · 온라인 결과지 · 개설 안내 · 응원 파트너 · 소식 게시판을
-     접힌 정사각 타일로 (2026-12-01 — 가볍게 시작 · 지역본부 소개 타일 삭제)
-   타일 스타일 자체는 style.css 의 .acc-grid 규칙을 그대로 씁니다.
+   2026-12-01 · 본점과 같은 ‘닫힌 패널(.acc-panels)’ 구조
+   · 대문 아래 핵심 바로가기 띠 — 이제 모든 코너를 여기서 누릅니다
+   · 협약 프로그램 · 온라인 결과지 · 응원 파트너 · 소식 게시판은
+     처음 화면에 보이지 않고(닫힌 동안은 자리도 차지하지 않고),
+     위 메뉴를 누를 때만 제목 + 「닫기 ×」 머리를 단 패널로 펼쳐집니다.
+   · 타일(.acc-grid) 규칙은 2026-11-30 화면의 기록으로 남겨 둡니다.
    ============================================================ */
 
-/* ── 핵심 바로가기 — 흰 띠 세 칸 (본점 빠른 메뉴와 같은 결) ── */
+/* ── 핵심 바로가기 — 흰 띠 (본점 빠른 메뉴와 같은 결) ── */
 .branch-quick{background:#fff}
 .branch-quick .quick-panel{display:flex;border-left:1px solid var(--line)}
 .branch-quick .quick-item{flex:1 1 0;min-width:0}
 .branch-quick .quick-item--village .quick-label{white-space:normal;word-break:keep-all}
+@media (max-width:960px){
+  /* 항목이 다섯∼여섯 칸이라 좁은 화면에서는 본점처럼 두 칸씩 줄을 바꿉니다 */
+  .branch-quick .quick-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .branch-quick .quick-item{flex:none}
+  /* 항목이 홀수면 마지막 한 칸이 두 칸을 다 써서 빈 칸이 남지 않게 */
+  .branch-quick .quick-item:last-child:nth-child(odd){grid-column:1 / -1;border-right:0}
+}
 @media (max-width:760px){
   .branch-quick .quick-item{
     flex-direction:column;align-items:flex-start;justify-content:flex-start;
@@ -1111,12 +1119,22 @@ html.is-live #bp-nav-survey{display:none !important}
   .branch-quick .quick-icon svg{width:16px;height:16px}
 }
 
-/* ── 정식 지역본부에서 감춘 타일(개설 안내 · 초기 응원 파트너) ──
-   카드가 display:contents 라 [hidden] 만으로는 접히지 않습니다. */
+/* ── 감춘 패널은 눌러도 열리지 않게 (정식 지역본부에서 감춘 코너) ── */
+.acc-panels > .acc-card[hidden],
 .acc-grid > .acc-card[hidden]{display:none !important}
 
-/* ── 타일 그리드: 지역본부 페이지 폭에 맞춤 ───────────────── */
-.acc-grid{margin-top:clamp(14px,1.8vw,22px)}
+/* ── 닫힌 패널: 지역본부 페이지 폭에 맞춤 ───────────────── */
+.acc-panels{margin-top:clamp(14px,1.8vw,22px)}
+
+/* 패널 안쪽 첫 머리에 숨 쉴 자리 — 대문 아래에서 바로 이어지므로 위 여백을 조금 더 */
+.acc-panels > .acc-card > .acc-body .acc-inner{padding-top:clamp(12px,1.6vw,20px)}
+.acc-panels > .acc-card > .acc-body .section-head{margin-bottom:clamp(22px,2.8vw,34px)}
+/* 패널 안에서는 띠 배경을 두지 않습니다 (카드 톤 위에 그대로) */
+.acc-panels > .acc-card > .acc-body .section,
+.acc-panels > .acc-card > .acc-body .village{background:none}
+/* 프로그램·단계처럼 카드 목록이 들어간 패널은 폭을 그대로 씁니다 */
+.acc-panels > .acc-card > .acc-body .program-grid{margin-top:0}
+.acc-panels > .acc-card > .acc-body .start-steps{margin-top:0}
 
 /* 패널 안쪽 첫 머리에 숨 쉴 자리 — 대문 아래에서 바로 이어지므로 위 여백을 조금 더 */
 .acc-grid > .acc-card > .acc-body .acc-inner{padding-top:clamp(12px,1.6vw,20px)}
@@ -1133,4 +1151,7 @@ html.is-live #bp-nav-survey{display:none !important}
 .acc-grid > .acc-card > .acc-body .branch-open-box{margin-top:clamp(20px,2.4vw,28px)}
 
 /* 소식 게시판 타일 — 안쪽 목록이 타일 톤 위에서 읽히도록 */
-.acc-grid > .acc-card.branch-board > .acc-body .board-card{background:#fff}
+.acc-grid > .acc-card.branch-board > .acc-body .board-card,
+.acc-panels > .acc-card.branch-board > .acc-body .board-card{background:#fff}
+.acc-panels > .acc-card > .acc-body .consult-grid{margin-top:0}
+.acc-panels > .acc-card > .acc-body .flow-list{margin-top:clamp(22px,2.6vw,30px)}
