@@ -36,7 +36,7 @@
      예시(demo) 지역은 실제 전송하지 않습니다. */
   var BRANCHES = {
     gwanak:  { name: '관악지역본부', org: '쏘윌아이', email: '', demo: true },
-    bucheon: { name: '부천지역본부', org: 'JJ정직수학보습학원', head: '임유정', email: 'studyroom777@naver.com', demo: false },
+    bucheon: { name: '부천지역본부', org: '정직수학보습학원', head: '임유정', email: 'studyroom777@naver.com', demo: false },
     nowon:   { name: '노원지역본부', org: '참인재미래교육협회 노원지역본부', head: '김건희', email: 'na700101@naver.com', demo: false }
   };
   var BRANCH = (function () {

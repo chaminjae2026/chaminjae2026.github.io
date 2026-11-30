@@ -243,7 +243,7 @@
               {
                 "role": "부천본부장",
                 "name": "임유정",
-                "desc": "경기 부천권 지역 사업 총괄 · 제3호 협력기관 JJ정직수학보습학원",
+                "desc": "경기 부천권 지역 사업 총괄 · 제3호 협력기관 정직수학보습학원",
                 "photo": "assets/org-head-bucheon-lim.jpg?v=20261129c",
                 "photoWebp": "assets/org-head-bucheon-lim.webp?v=20261129c"
               },
@@ -297,7 +297,7 @@
           },
           {
             "role": "경기 부천 · 제3호 협력기관",
-            "name": "JJ정직수학보습학원",
+            "name": "정직수학보습학원",
             "desc": "정직하게 가르치고, 끝까지 책임지는 초·중·고 수학·영어 전문 학원",
             "href": "branch/?id=bucheon",
             "linkLabel": "부천지역본부 보기"
@@ -1195,7 +1195,7 @@
       "linkLabel": "관악지역본부 페이지 보기"
     },
     {
-      "name": "JJ정직수학보습학원",
+      "name": "정직수학보습학원",
       "logo": "assets/partner-jj-badge.jpg?v=20261129a",
       "category": "학원 · 교육 기관",
       "region": "경기 부천 · 제3호 협력기관 · 부천지역본부",

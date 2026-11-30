@@ -87,10 +87,10 @@
     yongin:      { label: '용인',      region: 'gyeonggi' },
     goyang:      { label: '고양·일산', region: 'gyeonggi' },
     bucheon:     { label: '부천',      region: 'gyeonggi',
-                   org: 'JJ정직수학보습학원', head: '임유정',
+                   org: '정직수학보습학원', head: '임유정',
                    email: 'studyroom777@naver.com',
                    blog: 'https://blog.naver.com/studyroom777',
-                   note: '경기 부천 · 제3호 협력기관 JJ정직수학보습학원(임유정 본부장)과 함께 여는 지역본부입니다. 나눔 상담 신청과 온라인 결과지는 본부장님 메일(studyroom777@naver.com)과 협회 공식 메일로 함께 접수됩니다.' },
+                   note: '경기 부천 · 제3호 협력기관 정직수학보습학원(임유정 본부장)과 함께 여는 지역본부입니다. 나눔 상담 신청과 온라인 결과지는 본부장님 메일(studyroom777@naver.com)과 협회 공식 메일로 함께 접수됩니다.' },
     anyang:      { label: '안양',      region: 'gyeonggi' },
     hwaseong:    { label: '화성·동탄', region: 'gyeonggi' },
     namyangju:   { label: '남양주',    region: 'gyeonggi' },
@@ -271,7 +271,7 @@
     var footConsult = find('#bp-nav-consult');
     if (footConsult) footConsult.textContent = live ? '나눔 상담' : '나눔 상담 미리보기';
 
-    /* JJ정직수학보습학원 네이버 블로그 — 링크가 있는 지역본부에서만 한 줄을 엽니다. */
+    /* 정직수학보습학원 네이버 블로그 — 링크가 있는 지역본부에서만 한 줄을 엽니다. */
     var blogRow = find('#bp-card-blog-row');
     var blogDd = find('#bp-card-blog');
     if (blogRow) blogRow.hidden = !b.blog;
