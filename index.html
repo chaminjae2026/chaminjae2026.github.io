@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700;800;900&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <link rel="stylesheet" href="assets/style.css?v=20261130g">
-<link rel="stylesheet" href="assets/regions.css?v=20261129c">
+<link rel="stylesheet" href="assets/regions.css?v=20261130a">
 <noscript><style>.reveal{opacity:1 !important;transform:none !important}</style></noscript>
 <noscript><style>.reveal{opacity:1;transform:none;transition:none}</style></noscript>
 </head>
@@ -1730,7 +1730,7 @@
   </section>
 
   <!-- ── 06 공인 협력 기관 ────────────────────────────────── -->
-  <!-- ── 지역본부 미리보기 (서울 · 경기 · 부산) ──────────────── -->
+  <!-- ── 지역본부 미리보기 (전국 17개 시·도 · 2026-11-30 전국 확장) ── -->
   <section class="section" id="regions">
     <div class="wrap">
       <div class="section-head reveal">
@@ -1739,7 +1739,8 @@
           <h2 class="section-title">전국 지역본부</h2>
         </div>
         <p class="section-lead">
-          예비 협력기관과 본부장님께 보여 드리는 지역본부 예시입니다. 정식 협약 시 기관명·본부장 성함·이메일
+          서울·경기·부산에서 시작해 <b>인천·강원·충청·전라·경상·제주</b>까지, 전국 17개 시·도의 거점을 하나씩 열어 갑니다.
+          예비 협력기관과 본부장님께 보여 드리는 지역본부 예시이며, 정식 협약 시 기관명·본부장 성함·이메일
           하나만 등록하면 같은 날 전용 페이지가 열립니다. <b>관악구</b>는 제2호 협력기관 쏘윌아이의 예시 페이지이고,
           <b>경기 부천</b>은 제3호 협력기관 정직수학보습학원(임유정 본부장)과 함께 정식으로 문을 열었으며,
           <b>서울 노원</b>은 김건희 본부장이 이끄는 협회 직영 지역본부로 정식 운영 중입니다.
@@ -1750,7 +1751,13 @@
         <div class="region-tabs" role="tablist" aria-label="지역 선택">
           <button class="region-tab is-active" type="button" role="tab" id="region-tab-seoul" data-region="seoul" aria-selected="true" aria-controls="region-seoul" tabindex="0">서울지역 <span>25개 자치구</span></button>
           <button class="region-tab" type="button" role="tab" id="region-tab-gyeonggi" data-region="gyeonggi" aria-selected="false" aria-controls="region-gyeonggi" tabindex="-1">경기지역 <span>10개 권역</span></button>
+          <button class="region-tab" type="button" role="tab" id="region-tab-incheon" data-region="incheon" aria-selected="false" aria-controls="region-incheon" tabindex="-1">인천지역 <span>5개 권역</span></button>
+          <button class="region-tab" type="button" role="tab" id="region-tab-gangwon" data-region="gangwon" aria-selected="false" aria-controls="region-gangwon" tabindex="-1">강원지역 <span>4개 권역</span></button>
+          <button class="region-tab" type="button" role="tab" id="region-tab-chungcheong" data-region="chungcheong" aria-selected="false" aria-controls="region-chungcheong" tabindex="-1">충청·대전·세종 <span>6개 권역</span></button>
+          <button class="region-tab" type="button" role="tab" id="region-tab-jeolla" data-region="jeolla" aria-selected="false" aria-controls="region-jeolla" tabindex="-1">전라·광주 <span>5개 권역</span></button>
+          <button class="region-tab" type="button" role="tab" id="region-tab-gyeongsang" data-region="gyeongsang" aria-selected="false" aria-controls="region-gyeongsang" tabindex="-1">경상·대구·울산 <span>7개 권역</span></button>
           <button class="region-tab" type="button" role="tab" id="region-tab-busan" data-region="busan" aria-selected="false" aria-controls="region-busan" tabindex="-1">부산지역 <span>8개 권역</span></button>
+          <button class="region-tab" type="button" role="tab" id="region-tab-jeju" data-region="jeju" aria-selected="false" aria-controls="region-jeju" tabindex="-1">제주지역 <span>2개 권역</span></button>
         </div>
 
         <div class="region-panels">
@@ -1801,6 +1808,63 @@
             </ul>
           </div>
 
+          <div class="region-panel" id="region-incheon" role="tabpanel" aria-labelledby="region-tab-incheon" data-region="incheon" hidden>
+            <p class="region-note">인천 5개 권역 — 서해를 끼고 이어진 생활권마다 지역본부가 서서, 학원을 다니지 않는 아이도 가까운 자리에서 문을 두드릴 수 있게 합니다.</p>
+            <ul class="region-chips">
+              <li><a class="region-chip" href="branch/?id=incheon_namdong">남동·연수</a></li>
+              <li><a class="region-chip" href="branch/?id=incheon_bupyeong">부평·계양</a></li>
+              <li><a class="region-chip" href="branch/?id=incheon_seo">서구·청라</a></li>
+              <li><a class="region-chip" href="branch/?id=incheon_jung">미추홀·중구</a></li>
+              <li><a class="region-chip" href="branch/?id=incheon_yeongjong">영종·강화</a></li>
+            </ul>
+          </div>
+
+          <div class="region-panel" id="region-gangwon" role="tabpanel" aria-labelledby="region-tab-gangwon" data-region="gangwon" hidden>
+            <p class="region-note">강원 4개 권역 — 산과 바다 사이 넓은 생활권을 잇는 자리마다 지역 거점을 엽니다. 먼 곳일수록 <b>온라인 설문과 편지형 결과지</b>가 먼저 아이와 가정을 만납니다.</p>
+            <ul class="region-chips">
+              <li><a class="region-chip" href="branch/?id=chuncheon">춘천</a></li>
+              <li><a class="region-chip" href="branch/?id=wonju">원주</a></li>
+              <li><a class="region-chip" href="branch/?id=gangneung">강릉</a></li>
+              <li><a class="region-chip" href="branch/?id=sokcho">속초·동해·삼척</a></li>
+            </ul>
+          </div>
+
+          <div class="region-panel" id="region-chungcheong" role="tabpanel" aria-labelledby="region-tab-chungcheong" data-region="chungcheong" hidden>
+            <p class="region-note">충청·대전·세종 6개 권역 — 대전·세종과 충북·충남의 생활권을 한데 묶어, 아이와 가정이 오가기 쉬운 자리부터 지역본부를 엽니다.</p>
+            <ul class="region-chips">
+              <li><a class="region-chip" href="branch/?id=daejeon">대전</a></li>
+              <li><a class="region-chip" href="branch/?id=sejong">세종</a></li>
+              <li><a class="region-chip" href="branch/?id=cheongju">청주</a></li>
+              <li><a class="region-chip" href="branch/?id=chungju">충주·제천</a></li>
+              <li><a class="region-chip" href="branch/?id=cheonan">천안·아산</a></li>
+              <li><a class="region-chip" href="branch/?id=seosan">서산·당진</a></li>
+            </ul>
+          </div>
+
+          <div class="region-panel" id="region-jeolla" role="tabpanel" aria-labelledby="region-tab-jeolla" data-region="jeolla" hidden>
+            <p class="region-note">전라·광주 5개 권역 — 광주와 전북·전남의 아이와 가정을 만나는 지역 거점입니다. 지역 기관과 본부가 함께 상담과 4대 프로그램을 이어 갑니다.</p>
+            <ul class="region-chips">
+              <li><a class="region-chip" href="branch/?id=gwangju">광주</a></li>
+              <li><a class="region-chip" href="branch/?id=jeonju">전주</a></li>
+              <li><a class="region-chip" href="branch/?id=iksan">익산·군산</a></li>
+              <li><a class="region-chip" href="branch/?id=yeosu">여수·순천·광양</a></li>
+              <li><a class="region-chip" href="branch/?id=mokpo">목포·나주</a></li>
+            </ul>
+          </div>
+
+          <div class="region-panel" id="region-gyeongsang" role="tabpanel" aria-labelledby="region-tab-gyeongsang" data-region="gyeongsang" hidden>
+            <p class="region-note">경상·대구·울산 7개 권역 — 대구·울산과 경북·경남의 생활권마다 지역본부가 섭니다. 부산 8개 구는 아래 <b>부산지역</b> 탭에서 따로 봅니다.</p>
+            <ul class="region-chips">
+              <li><a class="region-chip" href="branch/?id=daegu">대구</a></li>
+              <li><a class="region-chip" href="branch/?id=ulsan">울산</a></li>
+              <li><a class="region-chip" href="branch/?id=pohang">포항·경주</a></li>
+              <li><a class="region-chip" href="branch/?id=gumi">구미·안동</a></li>
+              <li><a class="region-chip" href="branch/?id=changwon">창원</a></li>
+              <li><a class="region-chip" href="branch/?id=gimhae">김해·양산</a></li>
+              <li><a class="region-chip" href="branch/?id=jinju">진주·거제</a></li>
+            </ul>
+          </div>
+
           <div class="region-panel" id="region-busan" role="tabpanel" aria-labelledby="region-tab-busan" data-region="busan" hidden>
             <p class="region-note">부산 8개 권역 — <b>최금옥 부산본부장님</b>이 부산·영남권 지역 사업을 총괄하며, 그 아래에서 지역본부가 아이와 가정을 만납니다.</p>
             <ul class="region-chips">
@@ -1814,11 +1878,21 @@
               <li><a class="region-chip" href="branch/?id=bukgu">북구</a></li>
             </ul>
           </div>
+
+          <div class="region-panel" id="region-jeju" role="tabpanel" aria-labelledby="region-tab-jeju" data-region="jeju" hidden>
+            <p class="region-note">제주 2개 권역 — 제주시와 서귀포시, 섬의 두 생활권을 잇는 지역 거점입니다. 먼 거리만큼 <b>온라인 결과지와 사전 예약제 상담</b>이 먼저 아이와 가정을 만나고, 본부장과 협회가 대면상담으로 이어 드립니다.</p>
+            <ul class="region-chips">
+              <li><a class="region-chip" href="branch/?id=jeju">제주시</a></li>
+              <li><a class="region-chip" href="branch/?id=seogwipo">서귀포시</a></li>
+            </ul>
+          </div>
         </div>
 
         <div class="region-foot">
           <p class="region-foot-text">
-            지역 이름을 누르면 그 지역의 <b>지역본부 페이지</b>가 열립니다. <b>경기 부천</b>은 제3호 협력기관 정직수학보습학원(임유정 본부장)과
+            지역 이름을 누르면 그 지역의 <b>지역본부 페이지</b>가 열립니다. 지금 탭에는 서울 25개 자치구, 경기 10개 권역,
+            인천 5개 권역, 강원 4개 권역, 충청·대전·세종 6개 권역, 전라·광주 5개 권역, 경상·대구·울산 7개 권역,
+            부산 8개 권역, 제주 2개 권역 — <b>전국 72곳의 거점</b>이 올라 있습니다. <b>경기 부천</b>은 제3호 협력기관 정직수학보습학원(임유정 본부장)과
             함께 연 지역본부이고, <b>서울 노원</b>은 김건희 본부장이 이끄는 협회 직영 지역본부로 온라인 설문과 사전 예약제 상담을 운영합니다.
             관악구는 제2호 협력기관 쏘윌아이의 예시 페이지로 연결됩니다. 그 밖의 지역은 협약을 앞두고
             보여 드리는 예시 화면으로, 상담·설문이 <b>실제로 전송되지 않습니다.</b>
@@ -2660,6 +2734,6 @@
 
 <script src="assets/app.js" defer></script>
 <script src="assets/sos.js?v=20261130d" defer></script>
-<script src="assets/regions.js?v=20261129a" defer></script>
+<script src="assets/regions.js?v=20261130a" defer></script>
 </body>
 </html>

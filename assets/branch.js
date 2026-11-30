@@ -39,6 +39,53 @@
       count: '8개 권역',
       lead: '부산본부(최금옥 본부장)와 함께 영남권의 지역 사업을 이어 갑니다.',
       note: '부산지역은 최금옥 부산본부장님이 지역 사업을 총괄하며, 지역본부는 그 아래에서 아이와 가정을 만납니다.'
+    },
+
+    /* ── 2026-11-30 전국 시·도 거점 확장 ──
+       제주 지역본부장 섭외를 포함해 전국 17개 시·도의 거점을 탭에 올렸습니다.
+       여기 없는 지역은 ‘협약 시 등록’으로 표시되고, 기관명·본부장·이메일을
+       REGISTRY 에 채우면 그대로 실운영 화면이 됩니다. */
+    incheon: {
+      label: '인천지역',
+      hq: '인천지역본부',
+      place: '인천광역시',
+      count: '5개 권역',
+      lead: '서해를 끼고 이어진 생활권마다 지역본부가 서서, 아이와 가정이 가까운 자리에서 마음을 내려놓게 합니다.'
+    },
+    gangwon: {
+      label: '강원지역',
+      hq: '강원지역본부',
+      place: '강원특별자치도',
+      count: '4개 권역',
+      lead: '산과 바다 사이 넓은 생활권을 잇는 자리마다 지역 거점을 엽니다. 먼 곳일수록 온라인 결과지가 먼저 손을 내밉니다.'
+    },
+    chungcheong: {
+      label: '충청·대전·세종',
+      hq: '충청·대전·세종 지역본부',
+      place: '충청권',
+      count: '6개 권역',
+      lead: '대전·세종과 충북·충남의 생활권을 한데 묶어, 아이와 가정이 오가기 쉬운 자리부터 지역본부를 엽니다.'
+    },
+    jeolla: {
+      label: '전라·광주',
+      hq: '전라·광주 지역본부',
+      place: '전라권',
+      count: '5개 권역',
+      lead: '광주와 전북·전남의 아이와 가정을 만나는 지역 거점입니다. 지역 기관과 본부가 함께 상담과 4대 프로그램을 이어 갑니다.'
+    },
+    gyeongsang: {
+      label: '경상·대구·울산',
+      hq: '경상·대구·울산 지역본부',
+      place: '경상권',
+      count: '7개 권역',
+      lead: '대구·울산과 경북·경남의 생활권마다 지역본부가 섭니다. 부산 8개 구는 부산지역으로 따로 모았습니다.'
+    },
+    jeju: {
+      label: '제주지역',
+      hq: '제주지역본부',
+      place: '제주특별자치도',
+      count: '2개 권역',
+      lead: '제주시와 서귀포시, 섬의 두 생활권을 잇는 지역 거점입니다. 먼 거리만큼 온라인 결과지와 사전 예약제 상담이 먼저 만납니다.'
     }
   };
 
@@ -105,7 +152,48 @@
     namgu:       { label: '남구',      region: 'busan' },
     yeonje:      { label: '연제구',    region: 'busan' },
     saha:        { label: '사하구',    region: 'busan' },
-    bukgu:       { label: '북구',      region: 'busan' }
+    bukgu:       { label: '북구',      region: 'busan' },
+
+    /* ── 인천 5개 권역 ── */
+    incheon_namdong:  { label: '남동·연수', region: 'incheon', place: '인천광역시 남동구 · 연수구' },
+    incheon_bupyeong: { label: '부평·계양', region: 'incheon', place: '인천광역시 부평구 · 계양구' },
+    incheon_seo:      { label: '서구·청라', region: 'incheon', place: '인천광역시 서구 · 청라국제도시' },
+    incheon_jung:     { label: '미추홀·중구', region: 'incheon', place: '인천광역시 미추홀구 · 중구' },
+    incheon_yeongjong:{ label: '영종·강화', region: 'incheon', place: '인천광역시 영종도 · 강화군' },
+
+    /* ── 강원 4개 권역 ── */
+    chuncheon:   { label: '춘천', region: 'gangwon', place: '강원특별자치도 춘천시' },
+    wonju:       { label: '원주', region: 'gangwon', place: '강원특별자치도 원주시' },
+    gangneung:   { label: '강릉', region: 'gangwon', place: '강원특별자치도 강릉시' },
+    sokcho:      { label: '속초·동해·삼척', region: 'gangwon', place: '강원특별자치도 속초시 · 동해시 · 삼척시' },
+
+    /* ── 충청·대전·세종 6개 권역 ── */
+    daejeon:     { label: '대전', region: 'chungcheong', place: '대전광역시' },
+    sejong:      { label: '세종', region: 'chungcheong', place: '세종특별자치시' },
+    cheongju:    { label: '청주', region: 'chungcheong', place: '충청북도 청주시' },
+    chungju:     { label: '충주·제천', region: 'chungcheong', place: '충청북도 충주시 · 제천시' },
+    cheonan:     { label: '천안·아산', region: 'chungcheong', place: '충청남도 천안시 · 아산시' },
+    seosan:      { label: '서산·당진', region: 'chungcheong', place: '충청남도 서산시 · 당진시' },
+
+    /* ── 전라·광주 5개 권역 ── */
+    gwangju:     { label: '광주', region: 'jeolla', place: '광주광역시' },
+    jeonju:      { label: '전주', region: 'jeolla', place: '전북특별자치도 전주시' },
+    iksan:       { label: '익산·군산', region: 'jeolla', place: '전북특별자치도 익산시 · 군산시' },
+    yeosu:       { label: '여수·순천·광양', region: 'jeolla', place: '전라남도 여수시 · 순천시 · 광양시' },
+    mokpo:       { label: '목포·나주', region: 'jeolla', place: '전라남도 목포시 · 나주시' },
+
+    /* ── 경상·대구·울산 7개 권역 ── */
+    daegu:       { label: '대구', region: 'gyeongsang', place: '대구광역시' },
+    ulsan:       { label: '울산', region: 'gyeongsang', place: '울산광역시' },
+    pohang:      { label: '포항·경주', region: 'gyeongsang', place: '경상북도 포항시 · 경주시' },
+    gumi:        { label: '구미·안동', region: 'gyeongsang', place: '경상북도 구미시 · 안동시' },
+    changwon:    { label: '창원', region: 'gyeongsang', place: '경상남도 창원시' },
+    gimhae:      { label: '김해·양산', region: 'gyeongsang', place: '경상남도 김해시 · 양산시' },
+    jinju:       { label: '진주·거제', region: 'gyeongsang', place: '경상남도 진주시 · 거제시' },
+
+    /* ── 제주 2개 권역 (지역본부장 섭외 중 · 협약 시 등록) ── */
+    jeju:        { label: '제주시', region: 'jeju', place: '제주특별자치도 제주시' },
+    seogwipo:    { label: '서귀포시', region: 'jeju', place: '제주특별자치도 서귀포시' }
   };
 
   window.BRANCH_REGISTRY = REGISTRY;

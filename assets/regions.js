@@ -1,8 +1,11 @@
 /* ============================================================
-   본점 홈페이지 「전국 지역본부 미리보기」 탭 (2026-11-29)
-   · 서울 · 경기 · 부산 세 탭을 오갑니다.
-   · #region-seoul / #region-gyeonggi / #region-busan 으로 들어와도
-     그 탭이 열립니다(지역본부 페이지의 ‘다른 지역 예시 보기’가 쓰는 길).
+   본점 홈페이지 「전국 지역본부 미리보기」 탭 (2026-11-29 · 2026-11-30 전국 확장)
+   · 서울 · 경기 · 인천 · 강원 · 충청·대전·세종 · 전라·광주 ·
+     경상·대구·울산 · 부산 · 제주 탭을 오갑니다.
+   · #region-seoul / #region-jeju 처럼 들어와도 그 탭이 열립니다
+     (지역본부 페이지의 ‘다른 지역 예시 보기’가 쓰는 길).
+   · 좁은 화면에서 탭 줄이 가로로 넘칠 때는 고른 탭이 보이도록
+     탭 줄만 옆으로 밀어 줍니다(페이지는 움직이지 않습니다).
    ============================================================ */
 (function () {
   'use strict';
@@ -11,13 +14,26 @@
   if (!tabs.length) return;
   var panels = Array.prototype.slice.call(document.querySelectorAll('.region-panel'));
 
+  /* 탭 줄이 가로로 스크롤되는 화면(≤720px)에서 고른 탭을 가운데로 */
+  function revealTab(tab) {
+    var box = tab.parentNode;
+    if (!box || box.scrollWidth <= box.clientWidth + 1) return;
+    var b = box.getBoundingClientRect();
+    var t = tab.getBoundingClientRect();
+    if (t.left >= b.left && t.right <= b.right) return;
+    box.scrollLeft += (t.left - b.left) - (box.clientWidth - t.width) / 2;
+  }
+
   function activate(key, moveFocus) {
     tabs.forEach(function (tab) {
       var on = tab.getAttribute('data-region') === key;
       tab.classList.toggle('is-active', on);
       tab.setAttribute('aria-selected', on ? 'true' : 'false');
       tab.setAttribute('tabindex', on ? '0' : '-1');
-      if (on && moveFocus) tab.focus();
+      if (on) {
+        if (moveFocus) tab.focus();
+        revealTab(tab);
+      }
     });
     panels.forEach(function (panel) {
       panel.hidden = panel.getAttribute('data-region') !== key;
