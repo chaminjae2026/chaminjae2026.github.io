@@ -72,7 +72,7 @@
 > `02-493-8899 · chaminjae.office@gmail.com` 세 줄(`.footer-info`)이고, 지역본부·관악 페이지 고유의 `예시 페이지` 표기는
 > 저작권 줄에 그대로 둡니다. 바닥글 연락처를 링크로 다시 그리던 `assets/app.js` 의 `#footer-contact` 생성 코드도
 > 함께 걷었고, `tools/sync-static.py` 의 `footer_contact_html()` 도 링크 대신 글자 세 줄을 내도록 맞췄습니다
-> (`data/site-data.json` 값이 바뀌면 이 세 줄도 같이 바뀝니다). `assets/style.css?v=20261207a`.
+> (`data/site-data.json` 값이 바뀌면 이 세 줄도 같이 바뀝니다). `assets/style.css?v=20261207b`.
 > 검증: 네 페이지 × 모바일 390·데스크톱 1280에서 **바닥글 링크 0개 · 콘솔 오류 0 · 가로 넘침 0**(`/workspace/verify-footer.py`).
 
 > **2026-11-30 네 번째 — 전국 지역본부 · 관악 예시도 같은 2열 네모 타일.** 본점의 좌우 2열 정사각형 타일을
