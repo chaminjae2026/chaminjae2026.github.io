@@ -1,15 +1,19 @@
-/* CLS 어머님 편지쓰기 — 화면 동작 */
+/* CLS 어머님 편지쓰기 v2 — 화면 동작 */
 (function () {
   'use strict';
 
   var E = window.LetterEngine;
   var LS_KEY = 'clsLetter.v1';
+  var LS_AIKEY = 'clsLetter.aiKey';
+  var LS_AIMODEL = 'clsLetter.aiModel';
 
   var state = {
     academy: 'CLS에듀케이션',
     motto: '최고의 가치는 사람입니다',
     signature: 'CLS에듀케이션 원장 최금란 드림',
     signatureTouched: false,
+    roleKey: 'principal',
+    roleLabel: '',
     target: '재원생',
     subject: '영어',
     subjectCustom: '',
@@ -17,6 +21,7 @@
     warmth: 70,
     lovely: 60,
     cool: 40,
+    model: 'gemini-2.5-flash',
     name: '',
     text: '',
     keywords: '',
@@ -26,6 +31,7 @@
   var nameAuto = false;
   var cardSeq = 0;
   var cardStore = {};
+  var busy = false;
 
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -34,12 +40,17 @@
   function load() {
     try {
       var raw = localStorage.getItem(LS_KEY);
-      if (!raw) return;
-      var saved = JSON.parse(raw);
-      Object.keys(state).forEach(function (k) {
-        if (saved[k] !== undefined && saved[k] !== null) state[k] = saved[k];
-      });
+      if (raw) {
+        var saved = JSON.parse(raw);
+        Object.keys(state).forEach(function (k) {
+          if (saved[k] !== undefined && saved[k] !== null && k !== 'model') state[k] = saved[k];
+        });
+      }
     } catch (e) { /* 저장된 값이 없거나 깨졌으면 기본값으로 시작 */ }
+    try {
+      var m = localStorage.getItem(LS_AIMODEL);
+      if (m) state.model = m;
+    } catch (e) {}
   }
   var saveTimer = null;
   function save() {
@@ -49,14 +60,73 @@
     }, 250);
   }
 
+  /* ------------------------------------------------ AI 키 */
+  function aiKey() {
+    try { return (localStorage.getItem(LS_AIKEY) || '').trim(); } catch (e) { return ''; }
+  }
+  function setAiKey(v) {
+    try {
+      if (v) localStorage.setItem(LS_AIKEY, v);
+      else localStorage.removeItem(LS_AIKEY);
+    } catch (e) {}
+  }
+
   /* ------------------------------------------------ 토스트 */
   var toastTimer = null;
-  function toast(msg) {
+  function toast(msg, ms) {
     var el = $('#toast');
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2000);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, ms || 2200);
+  }
+
+  /* ------------------------------------------------ 역할 */
+  function roleTitle() {
+    return E.roleTitle(state.roleKey, state.roleLabel, E.subjectText(state.subject, state.subjectCustom));
+  }
+  function defaultSignature() {
+    return E.defaultSignature({
+      roleKey: state.roleKey,
+      roleLabel: state.roleLabel,
+      subject: state.subject,
+      subjectCustom: state.subjectCustom,
+      academy: state.academy
+    });
+  }
+  function refreshSignature() {
+    if (state.signatureTouched) return;
+    state.signature = defaultSignature();
+    $('#signature').value = state.signature;
+  }
+
+  var ROLE_HINTS = {
+    principal: '학원 전체를 보는 시선으로, 아이의 성장 흐름과 학원 철학을 큰 흐름에서 따뜻하고 든든하게 짚어 드립니다.',
+    teacher: '수업 현장에서 매일 지켜본 디테일과 학습 태도, 실제 변화를 생생하고 친근하게 전합니다.',
+    custom: '적어 주신 이름 그대로 서명하고, 그 역할의 시선으로 씁니다.'
+  };
+
+  /* ------------------------------------------------ 톤 안내 */
+  function toneHintText(kind, v) {
+    if (kind === 'warmth') {
+      if (v <= 40) return '지금은 <b>담백하게</b> — 사실과 관찰을 간결하게 전합니다. <span class="ex">예) “수업 태도가 좋아졌습니다.”</span>';
+      if (v < 70) return '지금은 <b>따뜻하게</b> — 사실에 온기를 더해 전합니다. <span class="ex">예) “요즘 아이의 눈빛이 달라졌습니다.”</span>';
+      return '지금은 <b>다정다감하게</b> — 어머님의 마음까지 어루만지는 말이 늘어납니다. <span class="ex">예) “어머님, 이 아이 참 사랑스럽게 자라고 있습니다.”</span>';
+    }
+    if (kind === 'lovely') {
+      if (v <= 40) return '지금은 <b>차분하게</b> — 아이의 변화를 담담하게 전합니다. <span class="ex">예) “아이의 태도가 조금씩 자리 잡고 있습니다.”</span>';
+      if (v < 70) return '지금은 <b>정감 있게</b> — 아이의 표정과 말투를 살짝 곁들입니다. <span class="ex">예) “그 말이 참 예뻐서 저도 웃었습니다.”</span>';
+      return '지금은 <b>애정 가득하게</b> — 귀여운 순간과 애정을 아낌없이 담습니다. <span class="ex">예) “가끔은 이 아이가 참 예쁘게 자라고 있다는 생각이 듭니다.”</span>';
+    }
+    if (v <= 40) return '지금은 <b>격려·위로 중심</b> — 아이의 힘을 먼저 세워 줍니다. <span class="ex">예) “지금도 충분히 잘하고 있습니다.”</span>';
+    if (v < 70) return '지금은 <b>균형</b> — 칭찬과 다음 과제를 함께 놓습니다. <span class="ex">예) “잘하고 있는 부분과 조금 더 채울 부분을 함께 말씀드립니다.”</span>';
+    return '지금은 <b>객관적인 학습 진단과 보완 전략</b>을 또렷하게 담아냅니다. <span class="ex">예) “앞으로 3주는 어휘 30개씩, 매주 금요일 확인하겠습니다.”</span>';
+  }
+
+  function refreshToneHints() {
+    $('#warmthHint').innerHTML = toneHintText('warmth', Number($('#warmth').value));
+    $('#lovelyHint').innerHTML = toneHintText('lovely', Number($('#lovely').value));
+    $('#coolHint').innerHTML = toneHintText('cool', Number($('#cool').value));
   }
 
   /* ------------------------------------------------ 값 → 화면 */
@@ -70,6 +140,7 @@
     $('#motto').value = state.motto;
     $('#signature').value = state.signature;
     $('#subjectCustom').value = state.subjectCustom;
+    $('#roleCustom').value = state.roleLabel;
     $('#warmth').value = state.warmth;
     $('#lovely').value = state.lovely;
     $('#cool').value = state.cool;
@@ -77,19 +148,31 @@
     $('#lovelyVal').textContent = state.lovely;
     $('#coolVal').textContent = state.cool;
 
+    $$('#roleChips .chip').forEach(function (b) {
+      var on = b.getAttribute('data-role') === state.roleKey;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
     $$('#targetChips .chip').forEach(function (b) {
-      b.classList.toggle('is-on', b.getAttribute('data-target') === state.target);
-      b.setAttribute('aria-pressed', b.getAttribute('data-target') === state.target);
+      var on = b.getAttribute('data-target') === state.target;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     $$('#subjectChips .chip').forEach(function (b) {
-      b.classList.toggle('is-on', b.getAttribute('data-subject') === state.subject);
-      b.setAttribute('aria-pressed', b.getAttribute('data-subject') === state.subject);
+      var on = b.getAttribute('data-subject') === state.subject;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     $$('#lengthChips .chip').forEach(function (b) {
-      b.classList.toggle('is-on', Number(b.getAttribute('data-length')) === Number(state.length));
-      b.setAttribute('aria-pressed', Number(b.getAttribute('data-length')) === Number(state.length));
+      var on = Number(b.getAttribute('data-length')) === Number(state.length);
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     $('#subjectCustom').hidden = state.subject !== '기타과목';
+    $('#roleCustom').hidden = state.roleKey !== 'custom';
+    $('#roleHint').textContent = ROLE_HINTS[state.roleKey] || ROLE_HINTS.principal;
+    $('#rolePreview').innerHTML = '서명 미리보기 · <b>' + esc(state.signature || defaultSignature()) + '</b>';
+    refreshToneHints();
     updateObsCount();
     updateEpCount();
     updateQuoteCount();
@@ -140,7 +223,9 @@
     state.quote = s.quote || '';
     if (s.subject) state.subject = s.subject;
     nameAuto = false;
+    state.signatureTouched = false;
     syncControls();
+    refreshSignature();
     save();
     $$('.chip.sample').forEach(function (b) {
       b.classList.toggle('is-on', b.getAttribute('data-sample') === key);
@@ -167,10 +252,14 @@
       });
       kwChips += '</div>';
     }
+    var engineBadge = res.meta.engine === 'ai'
+      ? '<span class="badge ai">AI 글쓰기</span>'
+      : '<span class="badge plain">기본 엔진</span>';
     var badges = ''
       + '<span class="badge">' + res.chars.toLocaleString('ko-KR') + '자 <span style="opacity:.6">(' + esc(diffLabel) + ')</span></span>'
       + '<span class="badge plain">' + esc(res.meta.target) + ' · ' + esc(res.meta.subject || '과목 미지정') + '</span>'
-      + '<span class="badge plain">' + esc(toneText(res.meta)) + '</span>';
+      + '<span class="badge plain">' + esc(toneText(res.meta)) + '</span>'
+      + engineBadge;
     var lenNote = '';
     if (Math.abs(diff) > res.targetLength * 0.15) {
       lenNote = diff > 0
@@ -213,6 +302,56 @@
     }
   }
 
+  function rewriteCard(card, meta, letter) {
+    if (busy) return;
+    if (!meta) return;
+    meta.opts.seed = (meta.opts.seed || 0) + 1;
+    var btn = $('[data-act="rewrite"]', card);
+    var useAi = meta.last && meta.last.meta.engine === 'ai' && !!aiKey();
+    if (!useAi) {
+      applyRewrite(card, letter, meta, E.compose(meta.opts), '기본 엔진');
+      toast('다른 표현으로 다시 썼습니다');
+      return;
+    }
+    busy = true;
+    if (btn) { btn.disabled = true; btn.textContent = 'AI가 다시 쓰는 중…'; }
+    callGemini(buildPrompt(meta.opts, true), SYSTEM_TEXT, 2048)
+      .then(function (raw) {
+        var res = E.fromText(raw, meta.opts);
+        applyRewrite(card, letter, meta, res, 'AI 글쓰기');
+        toast('AI가 다른 표현으로 다시 썼습니다');
+      })
+      .catch(function (err) {
+        applyRewrite(card, letter, meta, E.compose(meta.opts), '기본 엔진');
+        toast(aiErrorMessage(err) + ' 기본 엔진으로 다시 썼습니다', 3600);
+      })
+      .then(function () {
+        busy = false;
+        if (btn) { btn.disabled = false; btn.textContent = '다시 쓰기'; }
+      });
+  }
+
+  function applyRewrite(card, letter, meta, res, engineLabel) {
+    letter.innerText = res.text;
+    var badges = $('.badges', card);
+    if (badges) {
+      badges.innerHTML = '<span class="badge">' + res.chars.toLocaleString('ko-KR') + '자</span>'
+        + '<span class="badge plain">' + esc(res.meta.target) + ' · ' + esc(res.meta.subject || '과목 미지정') + '</span>'
+        + '<span class="badge plain">' + esc(toneText(res.meta)) + '</span>'
+        + '<span class="badge ' + (engineLabel === 'AI 글쓰기' ? 'ai' : 'plain') + '">' + esc(engineLabel) + '</span>';
+    }
+    var kwBox = $('.kw-status', card);
+    if (kwBox && res.keywords.length) {
+      var html = '<span class="label">필수 단어</span>';
+      res.keywords.forEach(function (k) {
+        var ok = res.includedKeywords.indexOf(k) >= 0;
+        html += '<span class="' + (ok ? 'kw-ok' : 'kw-no') + '">' + esc(ok ? '✓ ' : '· ') + esc(k) + '</span>';
+      });
+      kwBox.innerHTML = html;
+    }
+    meta.last = res;
+  }
+
   function bindCards() {
     $$('.result').forEach(function (card) {
       var letter = $('.letter', card);
@@ -226,18 +365,7 @@
         copyText(letter.innerText);
       });
       $('[data-act="rewrite"]', card).addEventListener('click', function () {
-        if (!meta) return;
-        meta.opts.seed = (meta.opts.seed || 0) + 1;
-        var res = E.compose(meta.opts);
-        letter.innerText = res.text;
-        var badges = $('.badges', card);
-        if (badges) {
-          badges.innerHTML = '<span class="badge">' + res.chars.toLocaleString('ko-KR') + '자</span>'
-            + '<span class="badge plain">' + esc(res.meta.target) + ' · ' + esc(res.meta.subject || '과목 미지정') + '</span>'
-            + '<span class="badge plain">' + esc(toneText(res.meta)) + '</span>';
-        }
-        meta.last = res;
-        toast('다른 표현으로 다시 썼습니다');
+        rewriteCard(card, meta, letter);
       });
     });
   }
@@ -267,6 +395,169 @@
     }
   }
 
+  /* ------------------------------------------------ AI (Gemini) */
+  var SYSTEM_TEXT = [
+    '당신은 한국의 학원에서 어머님께 편지를 쓰는 필자입니다.',
+    '정중한 "-습니다"체로, 따뜻하지만 사실에 근거해 씁니다.',
+    '주어진 관찰 기록·에피소드·아이의 말에 없는 사실은 절대 지어내지 않습니다.',
+    '결과는 편지 본문만 출력합니다. 목록, 번호, 마크다운, 이모지, 설명 문장은 넣지 않습니다.'
+  ].join(' ');
+
+  function levelWord(v, kind) {
+    if (kind === 'warmth') return v <= 40 ? '담백함' : (v < 70 ? '따뜻함' : '다정다감함');
+    if (kind === 'lovely') return v <= 40 ? '차분함' : (v < 70 ? '정감' : '애정 가득함');
+    return v <= 40 ? '격려와 위로 중심' : (v < 70 ? '칭찬과 과제의 균형' : '객관적인 진단과 보완 전략 중심');
+  }
+
+  function buildPrompt(opts, isRewrite) {
+    var roleKey = opts.roleKey || 'principal';
+    var title = E.roleTitle(roleKey, opts.roleLabel, E.subjectText(opts.subject, opts.subjectCustom));
+    var roleDesc = roleKey === 'principal'
+      ? '학원 전체를 보는 원장님. 학원 철학과 아이의 성장 흐름을 큰 시선에서 따뜻하고 든든하게 짚어 주는 어조. 아이를 오래 지켜본 사람의 안정감이 느껴져야 합니다.'
+      : '수업 현장에서 아이와 매일 호흡하는 ' + title + '. 수업에서 직접 본 디테일, 학습 태도, 실제 변화를 생생하고 친근하게 전하는 어조. 오늘 수업의 장면이 눈에 보이듯 구체적이어야 합니다.';
+    var L = [];
+    L.push('아래 정보로 어머님께 드리는 편지 한 편을 써 주세요.');
+    L.push('');
+    L.push('[작성자]');
+    L.push('- 역할: ' + (roleKey === 'principal' ? '원장님 (최금란)' : title));
+    L.push('- 시선: ' + roleDesc);
+    L.push('- 학원: ' + (opts.academy || 'CLS에듀케이션'));
+    L.push('- 학원 철학: "' + (opts.motto || '최고의 가치는 사람입니다') + '"');
+    L.push('');
+    L.push('[편지 정보]');
+    L.push('- 받는 분: ' + (opts.name ? opts.name + ' 어머님' : '어머님') + ' / 대상: ' + (opts.target || '재원생'));
+    L.push('- 학생: ' + (opts.name || '(이름 없음)') + ' / 과목: ' + (E.subjectText(opts.subject, opts.subjectCustom) || '미지정'));
+    L.push('- 목표 글자수: ' + (opts.length || 500) + '자 (공백·줄바꿈 제외, ±10% 안)');
+    L.push('');
+    L.push('[어조] (10~100)');
+    L.push('- 다정감 ' + (opts.warmth == null ? 70 : opts.warmth) + ' → ' + levelWord(opts.warmth == null ? 70 : opts.warmth, 'warmth'));
+    L.push('- 사랑스러움 ' + (opts.lovely == null ? 60 : opts.lovely) + ' → ' + levelWord(opts.lovely == null ? 60 : opts.lovely, 'lovely'));
+    L.push('- 냉철함 ' + (opts.cool == null ? 40 : opts.cool) + ' → ' + levelWord(opts.cool == null ? 40 : opts.cool, 'cool'));
+    L.push('');
+    if ((opts.keywords || []).length) {
+      L.push('[꼭 들어가야 하는 표현] 아래 표현을 글자 그대로 모두 넣어 주세요.');
+      opts.keywords.forEach(function (k) { L.push('- ' + k); });
+      L.push('');
+    }
+    var q = String(opts.quote || '').replace(/^[\s"'“”‘’]+|[\s"'“”‘’]+$/g, '').trim();
+    if (q) {
+      L.push('[아이의 오늘 한마디] 아이가 수업 중 실제로 한 말입니다. 편지 중간에 따옴표로 그대로 인용해 주세요.');
+      L.push('"' + q + '"');
+      L.push('');
+    }
+    var ep = String(opts.episode || '').trim();
+    if (ep) {
+      L.push('[에피소드] 칭찬하고 싶은 작은 장면입니다. 따뜻한 일화로 자연스럽게 녹여 주세요.');
+      L.push(ep);
+      L.push('');
+    }
+    L.push('[관찰 기록] (선생님이 적은 메모입니다. 문장을 그대로 옮기지 말고 편지 말투로 새로 써 주세요.)');
+    L.push(String(opts.text || '').trim());
+    L.push('');
+    L.push('[편지 구성]');
+    L.push('1문단: 인사와 편지를 쓰는 이유 (첫 줄은 "' + (opts.name ? opts.name + ' 어머님께' : '어머님께') + '")');
+    L.push('2문단: 학원 철학과 아이를 보는 시선');
+    L.push('3문단: 요즘 아이의 좋은 변화 (관찰 기록의 긍정적인 내용을 편지 말투로)');
+    L.push('4문단: 아이가 한 말이나 작은 장면 (있으면)');
+    L.push('5문단: 조금 더 채워 갈 부분과 앞으로의 계획');
+    L.push('6문단: 가정에 부탁드리는 말과 맺음말');
+    L.push('마지막 줄: 서명 "' + (String(opts.signature || '').trim() || E.defaultSignature(opts)) + '"');
+    L.push('');
+    L.push('[지켜야 할 것]');
+    L.push('- 관찰 기록의 딱딱한 문장("~모습입니다", "~보입니다", "~부족합니다")을 그대로 쓰지 말고 "~하는 모습이 참 대견했습니다", "~이 부분은 조금씩 채워 가려 합니다"처럼 편지 말투로 바꿔 주세요.');
+    L.push('- 없는 사실, 없는 점수, 없는 사건을 만들지 마세요.');
+    L.push('- 문단은 빈 줄 하나로 구분하고, 목록·기호·이모지·마크다운 없이 편지만 출력하세요.');
+    if (isRewrite) L.push('- 앞서 쓴 편지와 다른 표현과 문단 흐름으로 다시 써 주세요. 같은 문장을 반복하지 마세요.');
+    return L.join('\n');
+  }
+
+  function aiErrorMessage(err) {
+    if (!err) return 'AI 연결에 실패했습니다.';
+    if (err.name === 'AbortError') return 'AI 응답이 늦어 그만두었습니다.';
+    if (err.status === 400) return 'AI 키가 올바르지 않은 것 같습니다.';
+    if (err.status === 403) return 'AI 키 권한이 막혀 있습니다(403). 새 키를 만들어 주세요.';
+    if (err.status === 429) return '무료 사용량 한도를 넘었습니다.';
+    if (err.status === 404) return '선택한 AI 모델을 찾을 수 없습니다.';
+    return 'AI 연결에 실패했습니다.';
+  }
+
+  function callGemini(prompt, systemText, maxTokens) {
+    return new Promise(function (resolve, reject) {
+      var key = aiKey();
+      if (!key) { var e0 = new Error('nokey'); e0.status = 'nokey'; reject(e0); return; }
+      var model = state.model || 'gemini-2.5-flash';
+      var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key);
+      var payload = {
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.9, topP: 0.95, maxOutputTokens: maxTokens || 2048 }
+      };
+      if (systemText) payload.systemInstruction = { parts: [{ text: systemText }] };
+      if (model.indexOf('2.5') === 0) payload.generationConfig.thinkingConfig = { thinkingBudget: 0 };
+
+      var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 40000);
+
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          clearTimeout(timer);
+          if (!res.ok) {
+            var msg = (data && data.error && data.error.message) || ('HTTP ' + res.status);
+            var err = new Error(msg);
+            err.status = res.status;
+            reject(err);
+            return;
+          }
+          var cand = data.candidates && data.candidates[0];
+          var parts = (cand && cand.content && cand.content.parts) || [];
+          var out = parts.map(function (p) { return p.text || ''; }).join('').trim();
+          if (!out) { reject(new Error('빈 응답')); return; }
+          resolve(out);
+        });
+      }).catch(function (err) {
+        clearTimeout(timer);
+        reject(err);
+      });
+    });
+  }
+
+  function refreshAiUI() {
+    var key = aiKey();
+    var el = $('#aiStatus');
+    var hint = $('#aiSummaryHint');
+    if (key) {
+      var tail = key.length > 6 ? key.slice(0, 3) + '…' + key.slice(-4) : '저장됨';
+      el.className = 'ai-status on';
+      el.textContent = 'AI 엔진 연결됨 · ' + state.model + ' · 키 ' + tail + ' (이 폰에만 저장)';
+      hint.textContent = 'AI 연결됨';
+      $('#apiKey').value = '';
+      $('#apiKey').placeholder = '저장된 키를 쓰는 중 · 바꾸려면 새 키를 붙여넣으세요';
+      $('#btnSaveKey').textContent = '키 바꾸기';
+      $('#btnCompose').textContent = 'AI로 편지글 작성';
+    } else {
+      el.className = 'ai-status';
+      el.textContent = '아직 키가 없습니다. 기본 엔진으로 편지를 만듭니다.';
+      hint.textContent = '기본 엔진으로 쓰는 중';
+      $('#apiKey').value = '';
+      $('#apiKey').placeholder = 'AIza...';
+      $('#btnSaveKey').textContent = '저장';
+      $('#btnCompose').textContent = '설정 · 편지글 작성';
+    }
+    $('#aiModel').value = state.model;
+  }
+
+  function setBusy(on, label) {
+    busy = on;
+    var b = $('#btnCompose');
+    b.disabled = on;
+    if (on) b.textContent = label || '편지를 쓰고 있습니다…';
+    else refreshAiUI();
+  }
+
   /* ------------------------------------------------ 편지 작성 */
   function currentOptions(overrides) {
     var opts = {
@@ -274,7 +565,9 @@
       name: state.name,
       academy: state.academy,
       motto: state.motto,
-      signature: state.signature,
+      signature: state.signature || defaultSignature(),
+      roleKey: state.roleKey,
+      roleLabel: state.roleLabel,
       target: state.target,
       subject: state.subject,
       subjectCustom: state.subjectCustom,
@@ -292,34 +585,59 @@
   }
 
   function composeOne() {
+    if (busy) return;
     if (!state.text.trim()) {
       toast('관찰 내용을 먼저 적어 주세요');
       $('#observation').focus();
       return;
     }
     var opts = currentOptions();
-    var res = E.compose(opts);
+    var key = aiKey();
+
+    if (!key) {
+      finishCompose(opts, E.compose(opts), '기본 엔진');
+      return;
+    }
+
+    setBusy(true, 'AI가 편지를 쓰고 있습니다…');
+    toast('AI가 관찰 기록을 읽고 편지를 쓰고 있습니다 (10~20초)');
+    callGemini(buildPrompt(opts, false), SYSTEM_TEXT, 2048)
+      .then(function (raw) {
+        var res = E.fromText(raw, opts);
+        setBusy(false);
+        finishCompose(opts, res, 'AI 글쓰기');
+      })
+      .catch(function (err) {
+        setBusy(false);
+        toast(aiErrorMessage(err) + ' 기본 엔진으로 만들었습니다', 3800);
+        finishCompose(opts, E.compose(opts), '기본 엔진');
+      });
+  }
+
+  function finishCompose(opts, res, engineLabel) {
     var id = nextId();
     var html = resultCardHTML(res, res.meta, '완성된 편지', id);
     renderResults([{ id: id, html: html, opts: opts, last: res }], true);
     $$('.chip.sample').forEach(function (b) { b.classList.remove('is-on'); });
-    toast('편지가 완성되었습니다 (' + res.chars + '자)');
+    var name = opts.name ? opts.name + ' ' : '';
+    toast(name + '어머님 편지가 완성되었습니다 (' + res.chars + '자·' + engineLabel + ')', 2600);
   }
 
   function composeAll() {
+    if (busy) return;
     var list = E.SAMPLES.map(function (s) {
       var opts = currentOptions({
         text: s.text,
         name: s.name,
         subject: s.subject || state.subject,
         quote: s.quote || '',
-        episode: ''
+        episode: '',
+        seed: Math.floor(Math.random() * 7)
       });
       var res = E.compose(opts);
       var id = nextId();
-      return { id: id, html: resultCardHTML(res, res.meta, s.name + ' 어머님께', id), opts: opts, last: res };
+      return { id: id, html: resultCardHTML(res, res.meta, '완성된 편지', id), opts: opts, last: res };
     });
-    // cardStore key는 카드마다 달라야 하므로 id를 미리 확정
     var col = $('#resultColumn');
     col.innerHTML = list.map(function (item) {
       cardStore[item.id] = item;
@@ -328,7 +646,7 @@
     bindCards();
     var first = col.querySelector('.result');
     if (first) first.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    toast('네 분의 편지를 모두 만들었습니다');
+    toast('네 분의 편지를 모두 만들었습니다 (기본 엔진)');
   }
 
   /* ------------------------------------------------ 이벤트 */
@@ -368,6 +686,27 @@
       save();
     });
 
+    // 작성자 역할
+    $('#roleChips').addEventListener('click', function (e) {
+      var b = e.target.closest('.chip'); if (!b) return;
+      state.roleKey = b.getAttribute('data-role');
+      if (state.roleKey !== 'custom') state.roleLabel = '';
+      syncControls();
+      refreshSignature();
+      syncControls();
+      save();
+      if (state.roleKey === 'custom') $('#roleCustom').focus();
+    });
+    $('#roleCustom').addEventListener('input', function () {
+      state.roleLabel = this.value;
+      refreshSignature();
+      $('#roleHint').textContent = this.value.trim()
+        ? '‘' + this.value.trim() + '’의 시선으로 씁니다. 서명도 그 이름으로 바뀝니다.'
+        : ROLE_HINTS.custom;
+      $('#rolePreview').innerHTML = '서명 미리보기 · <b>' + esc(state.signature || defaultSignature()) + '</b>';
+      save();
+    });
+
     // 칩
     $('#targetChips').addEventListener('click', function (e) {
       var b = e.target.closest('.chip'); if (!b) return;
@@ -377,7 +716,10 @@
     $('#subjectChips').addEventListener('click', function (e) {
       var b = e.target.closest('.chip'); if (!b) return;
       state.subject = b.getAttribute('data-subject');
-      syncControls(); save();
+      syncControls();
+      refreshSignature();
+      syncControls();
+      save();
       if (state.subject === '기타과목') $('#subjectCustom').focus();
     });
     $('#lengthChips').addEventListener('click', function (e) {
@@ -386,7 +728,10 @@
       syncControls(); save();
     });
     $('#subjectCustom').addEventListener('input', function () {
-      state.subjectCustom = this.value; save();
+      state.subjectCustom = this.value;
+      refreshSignature();
+      $('#rolePreview').innerHTML = '서명 미리보기 · <b>' + esc(state.signature || defaultSignature()) + '</b>';
+      save();
     });
 
     // 슬라이더
@@ -395,6 +740,7 @@
       input.addEventListener('input', function () {
         state[pair[0]] = Number(input.value);
         $(pair[1]).textContent = input.value;
+        refreshToneHints();
         save();
       });
     });
@@ -424,20 +770,79 @@
       save();
     });
 
-    // 학원 정보
+    // 작성자 정보
     $('#academy').addEventListener('input', function () {
       state.academy = this.value;
-      if (!state.signatureTouched) {
-        state.signature = this.value + ' 원장 최금란 드림';
-        $('#signature').value = state.signature;
-      }
+      refreshSignature();
+      syncControls();
       save();
     });
     $('#motto').addEventListener('input', function () { state.motto = this.value; save(); });
     $('#signature').addEventListener('input', function () {
       state.signature = this.value;
       state.signatureTouched = true;
+      $('#rolePreview').innerHTML = '서명 미리보기 · <b>' + esc(state.signature) + '</b>';
       save();
+    });
+
+    // AI 설정
+    $('#btnSaveKey').addEventListener('click', function () {
+      var v = $('#apiKey').value.trim();
+      if (!v) {
+        toast(aiKey() ? '이미 키가 저장되어 있습니다. 바꾸려면 새 키를 붙여넣으세요' : 'API 키를 붙여 넣어 주세요', 3000);
+        return;
+      }
+      if (!/^AIza[0-9A-Za-z\-_]{10,}$/.test(v)) { toast('AIza로 시작하는 키를 확인해 주세요', 3000); }
+      setAiKey(v);
+      state.model = $('#aiModel').value || state.model;
+      try { localStorage.setItem(LS_AIMODEL, state.model); } catch (e) {}
+      refreshAiUI();
+      toast('AI 키를 이 폰에 저장했습니다');
+    });
+    $('#btnClearKey').addEventListener('click', function () {
+      setAiKey('');
+      refreshAiUI();
+      toast('AI 키를 지웠습니다. 이제 기본 엔진으로 만듭니다');
+    });
+    $('#btnTestKey').addEventListener('click', function () {
+      var v = $('#apiKey').value.trim();
+      if (v) setAiKey(v);
+      if (!aiKey()) { toast('먼저 API 키를 넣고 저장해 주세요'); return; }
+      state.model = $('#aiModel').value || state.model;
+      try { localStorage.setItem(LS_AIMODEL, state.model); } catch (e) {}
+      var el = $('#aiStatus');
+      el.className = 'ai-status';
+      el.textContent = '연결을 확인하고 있습니다…';
+      callGemini('한국어로 "연결 확인"이라고만 답해 주세요.', '', 32)
+        .then(function () {
+          refreshAiUI();
+          el.className = 'ai-status on';
+          el.textContent = '연결 확인 완료 · ' + state.model + ' · 키가 정상입니다';
+          toast('AI 연결이 잘 됩니다');
+        })
+        .catch(function (err) {
+          el.className = 'ai-status err';
+          el.textContent = aiErrorMessage(err) + ' (' + (err.message || '') + ')';
+          toast(aiErrorMessage(err), 3600);
+        });
+    });
+    $('#aiModel').addEventListener('change', function () {
+      state.model = this.value;
+      try { localStorage.setItem(LS_AIMODEL, state.model); } catch (e) {}
+      refreshAiUI();
+    });
+    $('#btnEye').addEventListener('click', function () {
+      var f = $('#apiKey');
+      var show = f.type === 'password';
+      if (show) {
+        if (!f.value.trim() && aiKey()) f.value = aiKey();
+        f.type = 'text';
+        this.textContent = '숨기기';
+      } else {
+        if (aiKey() && f.value.trim() === aiKey()) f.value = '';
+        f.type = 'password';
+        this.textContent = '보기';
+      }
     });
 
     // 작성
@@ -476,6 +881,7 @@
   load();
   bind();
   syncControls();
+  refreshAiUI();
   registerSW();
 
   if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
