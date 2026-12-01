@@ -336,7 +336,7 @@
     };
     addPara('greet', [
       T(greet, 10, true),
-      T(targetLines[target] || targetLines['재원생'], 9, 'soft'),
+      T(targetLines[target] || targetLines['재원생'], 9, compact ? 'soft' : true),
       compact ? null : T('오늘은 ' + (name ? name + '의 지금 모습' : '아이의 지금 모습') + '을 어머님께 그대로 말씀드리고 싶어 이렇게 글을 씁니다.', 8)
     ]);
 
@@ -394,6 +394,13 @@
     var negatives = sents.filter(function (s) { return s.tag === 'neg'; });
     var strategies = sents.filter(function (s) { return s.tag === 'strategy'; });
     var homes = sents.filter(function (s) { return s.tag === 'home'; });
+    if (compact) {
+      // 300자짜리 짧은 편지는 가장 중요한 문장만 남긴다
+      positives = positives.slice(0, 1);
+      negatives = negatives.slice(-1);
+      strategies = [];
+      homes = [];
+    }
 
     var hasPos = positives.length > 0;
     if (hasPos) {
@@ -416,7 +423,9 @@
       }
       positives.forEach(function (s, i) {
         var pr = compact ? (i === 0 ? 9 : 7) : (s.tag === 'pos' ? 9 : 8);
-        posItems.push(T(s.t, pr, 'content'));
+        var item = T(s.t, pr, 'content');
+        item.pos = true;
+        posItems.push(item);
       });
       if (lovely >= 60) {
         posItems.push(T('이 부분은 제가 옆에서 지켜보면서 참 기특하게 느꼈습니다.', lovely >= 70 ? 8 : 7));
@@ -477,7 +486,7 @@
         conItems.push(T(conLead, 8, true));
       }
       negatives.forEach(function (s, i) {
-        conItems.push(T(s.t, cool >= 60 ? 9 : 8, 'content'));
+        conItems.push(T(s.t, 10, 'content'));
       });
       strategies.forEach(function (s) { conItems.push(T(s.t, 7, 'content')); });
 
@@ -501,14 +510,14 @@
     /* ---- 6. 가정과 함께 ---- */
     var homeItems = [];
     if (homes.length) {
-      homes.forEach(function (s) { homeItems.push(T(s.t, 8, 'content')); });
+      homes.forEach(function (s) { homeItems.push(T(s.t, 9, 'content')); });
       homeItems.push(T(isPrincipal
         ? '저도 학원에서 계속 살피겠습니다.'
         : '제가 수업에서 다시 한 번 짚어 보겠습니다.', 7, true));
     } else {
       homeItems.push(T(isPrincipal
         ? '가정에서 함께 챙겨 주시는 것만으로도 아이에게는 큰 힘이 됩니다.'
-        : '가정에서도 함께 챙겨 주시면 큰 힘이 되겠습니다. 제가 수업에서 다시 한 번 짚어 보겠습니다.', 7));
+        : '가정에서도 함께 챙겨 주시면 큰 힘이 되겠습니다.', 7));
     }
     if (isPrincipal && warmth >= 70 && !homes.length) {
       homeItems.push(T('집에서 오늘 하루 어땠는지 물어봐 주시는 것만으로도 아이에게는 큰 힘이 됩니다.', 6));
@@ -611,7 +620,8 @@
     guard = 0;
     while (guard++ < 300 && lenOf(renderFull(set)) > targetLength * 1.15) {
       var contentCount = all.filter(function (x) { return set.has(x) && x.mand === 'content'; }).length;
-      if (contentCount <= 2) break;
+      var posLeft = all.filter(function (x) { return set.has(x) && x.pos; }).length;
+      if (contentCount <= 2 || posLeft <= 1) break;
       if (!dropOne(function (x) { return x.mand === 'content'; })) break;
     }
     // 살짝 모자라면 한 번 더 채움
@@ -677,6 +687,22 @@
         }).sort(function (a, b) { return (a.prio - b.prio) || (all.indexOf(b) - all.indexOf(a)); });
         if (!drop2.length) break;
         set.delete(drop2[0]);
+      }
+    }
+
+    // 가정 문단에 원문 문장이 하나도 남지 않았으면 일반 문장으로 채운다
+    var homePara = paras.filter(function (p) { return p.id === 'home'; })[0];
+    if (homePara) {
+      var keptHome = homePara.items.some(function (x) { return set.has(x) && x.mand === 'content'; });
+      if (!keptHome) {
+        homePara.items = homePara.items.filter(function (x) { return x.mand !== 'content'; });
+        var gLine = T('가정에서도 함께 챙겨 주시면 큰 힘이 되겠습니다.', 6, true);
+        homePara.items.unshift(gLine);
+        set.add(gLine);
+        guard = 0;
+        while (guard++ < 60 && lenOf(renderFull(set)) > targetLength * 1.18) {
+          if (!dropOne(function (x) { return !x.mand; })) break;
+        }
       }
     }
 
