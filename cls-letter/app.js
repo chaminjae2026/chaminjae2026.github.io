@@ -1118,6 +1118,13 @@
     $('#btnCancelSample').addEventListener('click', closeSampleForm);
     $('#btnSaveSample').addEventListener('click', saveSampleForm);
     $('#sheetClose').addEventListener('click', closePreview);
+    $('#btnUseSample').addEventListener('click', function () {
+      var id = previewId;
+      closePreview();
+      if (id) selectSample(id);
+      var form = document.querySelector('.col-form');
+      if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
     $$('#sampleSheet [data-close]').forEach(function (el) { el.addEventListener('click', closePreview); });
 
     /* 표현 설정 */
