@@ -1,4 +1,4 @@
-/* CLS 편지쓰기 v2 - 편지 생성 엔진
+/* 오늘편지 v2 - 편지 생성 엔진
    기본 엔진은 브라우저 안에서만 동작합니다. (API 키 불필요)
    AI 글쓰기는 app.js가 Gemini API로 호출하고, 받은 글은 fromText()로 정리합니다. */
 (function (global) {

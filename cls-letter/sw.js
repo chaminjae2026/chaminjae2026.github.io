@@ -1,5 +1,5 @@
 /* CLS 어머님 편지쓰기 — 오프라인에서도 열리도록 앱 파일을 저장합니다 */
-var CACHE = 'cls-letter-v2';
+var CACHE = 'cls-letter-v3';
 var ASSETS = [
   './',
   './index.html',
@@ -9,7 +9,9 @@ var ASSETS = [
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/icon-180.png'
+  './icons/icon-180.png',
+  './icons/icon-maskable-512.png',
+  './icons/icon.svg'
 ];
 
 self.addEventListener('install', function (e) {
