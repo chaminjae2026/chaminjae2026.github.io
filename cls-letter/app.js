@@ -975,6 +975,7 @@
     if (state.target === '반 전체') {
       state.target = '학부모';
       syncControls();
+      toast('여러 명 모드는 한 명씩 보내는 편지로 만듭니다 (받는 분: 학부모)');
     }
     var baseVariant = historyIndex('', state.sibling);
     var jobs = rows.map(function (r, i) {
