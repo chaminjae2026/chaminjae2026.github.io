@@ -509,7 +509,8 @@
     }
     var html = '';
     history.slice(0, 30).forEach(function (h) {
-      var snip = String(h.text || '').replace(/\n+/g, ' ').slice(0, 54);
+      var bodyText = String(h.text || '').replace(/^[^\n]*\n+/, '');
+      var snip = bodyText.replace(/\n+/g, ' ').slice(0, 54);
       html += '<div class="hist-item">'
         + '<div class="hist-main">'
         + '<div class="hist-top"><b>' + esc(h.name || '이름 없음') + '</b>'
