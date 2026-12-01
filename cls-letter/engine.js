@@ -267,7 +267,7 @@
     return core;
   }
 
-  function toFormalCore(core) {
+  function toFormalCore(core, idx) {
     var s = core.replace(/[~〜\s]+$/, '');
     if (!s) return s;
     if (/(습니다|입니다|합니다|됩니다|십니다)$/.test(s)) return s;
@@ -299,7 +299,9 @@
       return s.slice(0, -1) + conv + '니다';
     }
     // 메모에 흔한 명사형 지시(준비·지참·등원 등)를 문장으로
-    if (/(준비|지참|제출|확인|등원|참석|숙지|완료|체크)$/.test(s)) return s + '해 주시면 됩니다';
+    if (/(준비|지참|제출|확인|등원|참석|숙지|완료|체크)$/.test(s)) {
+      return s + ((idx % 2) ? ' 부탁드립니다' : '해 주시면 됩니다');
+    }
     if (/예정$/.test(s)) return s + '입니다';
     if (/필요$/.test(s)) return s + '합니다';
     return s;
@@ -344,9 +346,9 @@
   function memoText(text, styleKey) {
     var sents = splitMemo(text);
     if (!sents.length) return '';
-    var formal = sents.map(function (s) {
+    var formal = sents.map(function (s, i) {
       var core = s.replace(/[.!?]+$/, '');
-      return toFormalCore(softenWords(core)) + '.';
+      return toFormalCore(softenWords(core), i) + '.';
     });
     if (!styleKey || styleKey === 'formal') return formal.join(' ');
     return formal.map(function (s) {
@@ -610,7 +612,7 @@
             '{{addr}}\n\n{{academy}} {{title}}입니다. 이 편지를 쓰기까지 며칠 마음이 무거웠습니다. 아이를 생각하는 마음으로 읽어 주시면 감사하겠습니다.'
           ],
           paras: [
-            { need: 'memo', prio: 10, t: '먼저 {{name}}의 좋은 모습부터 전해 드립니다. {{memo}}' },
+            { need: 'memo', prio: 10, t: '먼저 요즘 {{name}}의 모습부터 전해 드립니다. {{memo}}' },
             { need: 'quote', prio: 9, t: '{{when}} {{nameI}} “{{quote}}”라고 말해 주었습니다. 그 말을 들으며 이 아이가 배움을 즐기고 있다는 것을 느꼈습니다.' },
             { prio: 9, t: '이야기를 꺼내는 것이 조심스러워 며칠 마음에 두었습니다. 아이가 수업 중 책을 가까이에서 보거나, 칠판을 볼 때 눈을 가늘게 뜨는 순간이 있습니다. 아이가 불편을 말하지 않아 더 살펴보게 되었습니다.' },
             { prio: 8, t: '학원에서는 수업 중 자세와 책과의 거리를 함께 살피고, 쉬는 시간마다 눈을 쉬게 하겠습니다.' },
@@ -630,7 +632,7 @@
             '{{addr}}\n\n{{academy}} {{title}}입니다. 이 편지를 쓰기까지 며칠 마음이 무거웠어요. 아이를 생각하는 마음으로 읽어 주시면 감사하겠습니다.'
           ],
           paras: [
-            { need: 'memo', prio: 10, t: '먼저 {{name}}의 좋은 모습부터 전해 드릴게요. {{memo}}' },
+            { need: 'memo', prio: 10, t: '먼저 요즘 {{name}}의 모습부터 전해 드릴게요. {{memo}}' },
             { need: 'quote', prio: 9, t: '{{when}} {{nameI}} “{{quote}}”라고 말해 주었어요. 그 말을 들으며 이 아이가 배움을 즐기고 있다는 것을 느꼈어요.' },
             { prio: 9, t: '이야기를 꺼내는 게 조심스러워 며칠 마음에 두었어요. 아이가 수업 중 책을 가까이에서 보거나, 칠판을 볼 때 눈을 가늘게 뜨는 순간이 있습니다. 아이가 불편을 말하지 않아 더 살펴보게 되었어요.' },
             { prio: 8, t: '학원에서는 수업 중 자세와 책과의 거리를 함께 살피고, 쉬는 시간마다 눈을 쉬게 하겠습니다.' },
@@ -650,7 +652,7 @@
             '{{addr}}\n\n{{academy}} {{title}}입니다. 이 편지를 쓰기까지 며칠 마음을 들여다봤습니다. 좋은 뜻으로 읽어 주시면 감사하겠습니다.'
           ],
           paras: [
-            { need: 'memo', prio: 10, t: '먼저 {{name}}의 좋은 모습부터 전해 드릴게요. {{memo}}' },
+            { need: 'memo', prio: 10, t: '먼저 요즘 {{name}}의 모습부터 전해 드릴게요. {{memo}}' },
             { need: 'quote', prio: 9, t: '{{when}} {{nameI}} “{{quote}}”라고 말해 줬어요. 그 말을 들으며 이 아이가 배움을 즐기고 있다는 걸 느꼈습니다.' },
             { prio: 9, t: '이야기를 꺼내는 게 조심스러워 며칠 마음에 두었어요. 아이가 수업 중 책을 가까이에서 보거나, 칠판을 볼 때 눈을 가늘게 뜨는 순간이 있습니다. 아이가 불편을 말하지 않아 더 살펴보게 되었습니다.' },
             { prio: 8, t: '학원에서는 수업 중 자세와 책과의 거리를 함께 보고, 쉬는 시간마다 눈을 쉬게 하겠습니다.' },
@@ -772,7 +774,7 @@
         },
         guide: {
           greet: [
-            '{{addr}}\n\n안녕하세요. {{academy}} {{title}}입니다. 늘 {{classNameEul}} 믿고 맡겨 주셔서 감사드려요. 오늘은 {{className}} 가정에 꼭 알려 드릴 일이 있어 이렇게 글을 씁니다.',
+            '{{addr}}\n\n안녕하세요. {{academy}} {{title}}입니다. 늘 {{classNameEul}} 믿고 맡겨 주셔서 감사드려요. 오늘은 {{className}} 가정에 꼭 알려 드릴 일이 있어 이렇게 글을 써요.',
             '{{addr}}\n\n{{academy}} {{title}}입니다. {{className}} 아이들과 함께하는 시간이 늘 감사합니다. 다가오는 일정을 미리 알려 드리려고 해요.'
           ],
           paras: [
