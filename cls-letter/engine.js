@@ -1,308 +1,86 @@
-/* 오늘편지 v3 - 편지 생성 엔진
-   기본 엔진은 브라우저 안에서만 동작합니다. (API 키 불필요)
-   AI 글쓰기는 app.js가 Gemini API로 호출하고, 받은 글은 fromText()로 정리합니다. */
+/* 오늘편지 v4 — 샘플(편지 예시) 기반 편지 엔진
+   - 편지 예시(샘플)의 인사·흐름·어조·맺음말을 그대로 본떠서,
+     선생님이 적은 짧은 메모와 아이의 한마디를 그 안에 자연스럽게 녹여 씁니다.
+   - 브라우저 안에서만 동작합니다. (API 키 필요 없음)
+   - AI(Gemini)로 쓸 때는 app.js가 선택한 샘플을 예시 원문으로 함께 보냅니다. */
 (function (global) {
   'use strict';
 
-  /* --------------------------------------------------------------
-     샘플 원문 (실제 관찰 기록 그대로)
-  -------------------------------------------------------------- */
-  var SAMPLES = [
-    {
-      key: 'suhyeon',
-      name: '수현',
-      org: 'academy',
-      subject: '국어',
-      quote: '선생님, 요즘 국어 지문 읽는 게 재밌어요!',
-      text:
-        '최근 수업에 임하는 태도가 눈에 띄게 좋아졌습니다. 과제를 성실히 해오려는 책임감이 생겼고, 수업 시간 역시 최대한 맞추어 오려 노력하는 모습이 보입니다. 학습 자체를 대하는 태도가 긍정적으로 변화하면서 자연스럽게 학습량도 이전보다 수 배 이상 늘어났습니다. 본래 이해력과 습득력이 뛰어나 배운 내용을 빠르게 적용하는 장점이 있었으나 그동안 학습량이 다소 부족해 아쉬움이 있었는데, 최근에는 뛰어난 이해력에 성실한 태도와 충분한 학습량이 더해져 매우 좋은 시너지를 내고 있습니다.'
-    },
-    {
-      key: 'geonhyeong',
-      name: '건형',
-      org: 'academy',
-      subject: '영어',
-      text:
-        '학습에 대한 호기심이 풍부하며, 지난 중간고사 이후 차곡차곡 쌓아온 기본기가 어우러지면서 이해의 폭이 한층 넓어지고 있습니다. 어휘와 주요 표현을 활용해 대화문 문장들을 스스로 해석하기 시작하면서 영어 읽기에 대한 부담도 한결 줄어든 모습입니다. 평소 글 읽기에 큰 거부감이 없던 학생이라 학습 흥미가 떨어지기 전에 적절한 동기부여가 되어 다행스럽게 생각합니다. 최근에는 대화문 해석과 암기를 넘어 본문의 긴 지문까지 소화하고 암기할 정도로 크게 발전했습니다.'
-    },
-    {
-      key: 'eunsong',
-      name: '은송',
-      org: 'academy',
-      subject: '영어',
-      text:
-        '어휘량 부족과 특히 영작 영역에서 어려움을 느끼며 영어 학습에 다소 부담을 갖고 있습니다. 다행히 이번 시험에는 서술형 문항이 출제되지 않아 영작은 시간적 여유를 두고 차근차근 보완할 수 있도록 안심시켜 주었으며, 우선은 시험 대비를 위해 핵심 어휘 암기에 집중하기로 했습니다. 문법의 경우 스스로 적용하고 응용하는 데 다소 확신이 부족해 보이나, 실제 문제 풀이에서는 오답률이 높지 않은 편입니다.'
-    },
-    {
-      key: 'hayun',
-      name: '하윤',
-      org: 'academy',
-      subject: '영어',
-      text:
-        '늦은 시간까지 남아 함께 공부하느라 많이 고생스러웠을 텐데도 끝까지 집중력을 잃지 않고 성실히 참여해 주었습니다. 여타 다른 친구들도 쉽게 시도하기 어려워하는 서술형 문제도 조금씩 풀어보며 정답을 맞혀가는 과정에서 나름의 흥미와 성취감을 느끼는 모습이었습니다. 기초 문법 용어의 이해와 암기부터 차근차근 다져나가며 실력이 채워지고 있습니다. 아울러 평소 판서 수업 시 집중력이 다소 떨어지는 이유가 시력 문제 때문인 것으로 확인되었습니다. 책상 위 교재 글씨조차 가까이서 보아야 할 정도로 시력이 불편해 칠판 판서를 보는 데 어려움을 겪고 있어, 수업이나 학습 시에만이라도 안경을 착용할 수 있도록 권유해 두었습니다. 가정에서도 함께 챙겨주시면 학습 집중도를 높이는 데 큰 도움이 될 것 같습니다.'
-    },
-    {
-      key: 'seoyun',
-      name: '서윤',
-      org: 'arts',
-      subject: '미술',
-      quote: '선생님, 오늘은 하늘색이 제일 예뻐요!',
-      text:
-        '색을 고르는 손이 조금씩 단단해지고 있습니다. 처음에는 물감을 두려워해 작은 종이에만 그리던 아이가, 요즘은 큰 캔버스를 펴 놓고 하늘과 나무를 마음껏 칠합니다. 물감이 마르기 전에 겹쳐 칠하는 법을 스스로 터득해서 화면에 깊이가 생겼습니다. 다만 마무리를 서두르는 습관이 있어 완성도를 조금 더 챙길 필요가 있습니다. 다음 시간에는 배경을 천천히 칠하며 여백을 남기는 연습을 함께 해 보려 합니다. 집에서도 작품을 크게 칭찬해 주시면 아이가 더 용기를 낼 것 같습니다.'
-    },
-    {
-      key: 'yeeun',
-      name: '예은',
-      org: 'church',
-      subject: '주일학교',
-      quote: '선생님, 오늘 이야기 정말 재밌어요!',
-      text:
-        '예배 시간에 찬양을 따라 부르는 목소리가 점점 커지고 있습니다. 처음에는 친구들 뒤에 숨어 작게 따라 부르던 아이가 요즘은 앞자리에 앉아 손을 들고 찬양합니다. 성경 이야기를 들을 때도 질문을 스스로 만들어 물어보는 모습이 보입니다. 다만 마음이 앞서 친구의 말을 끊는 경우가 있어, 서로의 이야기를 끝까지 들어 주는 연습을 함께 나누고 있습니다. 가정에서도 하루 한 가지 감사한 일을 나눠 주시면 아이의 신앙이 훨씬 따뜻하게 자랄 것 같습니다.'
-    }
-  ];
+  var WRITER_NAME = '최금란';
 
   /* --------------------------------------------------------------
-     기관 유형 · 작성자 역할 · 문체 · 어미
+     기본 정보
   -------------------------------------------------------------- */
   var ORGS = {
     academy: {
-      key: 'academy',
-      label: '교과학원',
+      key: 'academy', label: '교과학원', subjectWord: '과목',
       subjects: ['국어', '영어', '수학', '과학', '논술'],
       defaultMotto: '최고의 가치는 사람입니다',
       defaultRole: 'principal',
-      subjectWord: '과목',
-      phrase: { class: '수업', study: '학습', place: '학원', when: '수업 중' }
+      when: '수업 중', place: '학원'
     },
     arts: {
-      key: 'arts',
-      label: '예체능',
+      key: 'arts', label: '예체능', subjectWord: '과목',
       subjects: ['미술', '음악', '태권도', '수영', '댄스'],
       defaultMotto: '아이의 빛을 믿습니다',
       defaultRole: 'principal',
-      subjectWord: '과목',
-      phrase: { class: '수업', study: '연습', place: '학원', when: '수업 중' }
+      when: '수업 중', place: '학원'
     },
     church: {
-      key: 'church',
-      label: '교회·신앙공동체',
+      key: 'church', label: '교회·신앙공동체', subjectWord: '부서',
       subjects: ['주일학교', '청년부', '찬양팀', '성경공부', '기도'],
       defaultMotto: '한 사람을 사랑하는 마음으로',
       defaultRole: 'pastor',
-      subjectWord: '부서',
-      phrase: { class: '모임', study: '나눔', place: '교회', when: '예배 시간에' }
+      when: '예배 시간에', place: '교회'
     },
     custom: {
-      key: 'custom',
-      label: '기타(직접 입력)',
+      key: 'custom', label: '기타', subjectWord: '분야',
       subjects: [],
-      defaultMotto: '',
-      defaultRole: 'teacher',
-      subjectWord: '분야',
-      phrase: { class: '수업', study: '활동', place: '기관', when: '활동 중' }
+      defaultMotto: '', defaultRole: 'teacher',
+      when: '수업 중', place: '기관'
     }
   };
 
-  var ROLE_LABELS = {
-    principal: '원장',
-    teacher: '담임강사',
-    pastor: '전도사·교사',
-    custom: '직접 입력'
+  var ROLES = {
+    principal: { label: '원장', hint: '기관 전체를 보는 시선으로, 아이의 성장 흐름과 철학을 큰 흐름에서 짚습니다.' },
+    teacher: { label: '담임강사', hint: '수업 현장에서 매일 지켜본 변화와 학습 태도를 생생하게 전합니다.' },
+    pastor: { label: '전도사·교사', hint: '말씀과 기도로 아이를 만나는 시선으로, 신앙의 성장을 함께 짚습니다.' },
+    custom: { label: '직접 입력', hint: '적어 주신 이름 그대로 서명하고, 그 역할의 시선으로 씁니다.' }
   };
-
-  var WRITER_NAME = '최금란';
 
   var STYLES = {
-    formal: {
-      key: 'formal',
-      label: '점잖은 문어체',
-      hint: '차분하고 격식 있는 문어체로, 편지지에 적는 글처럼 씁니다.',
-      greetTail: [
-        '오늘은 아이의 지금 모습을 글로 적어 보내 드립니다.',
-        '아이의 요즘 이야기를 몇 자 적어 보내 드립니다.',
-        '지금의 아이를 어머님께 글로 전해 드리고자 합니다.'
-      ],
-      posLead: [
-        '먼저 아이의 좋은 변화부터 말씀드리고자 합니다.',
-        '요즘 아이에게서 보이는 변화를 먼저 말씀드리겠습니다.',
-        '아이의 좋은 점부터 차분히 말씀드리겠습니다.'
-      ],
-      conLead: [
-        '다만 함께 살펴야 할 지점이 있어 적어 보내 드립니다.',
-        '한 가지 더 살펴 주시면 좋을 부분이 있습니다.',
-        '조금 더 채워 갈 부분도 있어 함께 적어 봅니다.'
-      ],
-      homeLead: [
-        '가정에서 함께 살펴 주시면 아이에게 적잖은 힘이 됩니다.',
-        '집에서의 관심이 아이에게는 큰 버팀목이 됩니다.'
-      ],
-      closer: [
-        '이만 줄입니다. 늘 아이 편에 서 있겠습니다.',
-        '긴 글이 되었습니다. 언제든 편하게 말씀 주십시오.'
-      ],
-      fillers: [
-        '아이는 저마다의 속도로 자랍니다. 그 속도를 함께 지켜봐 주십시오.',
-        '한 번의 결과보다 그 결과를 받아들이는 태도가 오래 남습니다.',
-        '배움은 습관이 될 때 비로소 아이의 것이 됩니다.',
-        '작은 변화가 쌓여 아이의 태도가 됩니다.'
-      ],
-      epLead: '기억에 남는 장면이 하나 있어 먼저 적어 보내 드립니다.'
-    },
-    guide: {
-      key: 'guide',
-      label: '상냥한 안내체',
-      hint: '안내하듯 상냥하게, 부모님이 읽기 편한 말투로 씁니다.',
-      greetTail: [
-        '오늘은 아이의 요즘 모습을 편하게 전해 드리려고 합니다.',
-        '아이 이야기를 조금 나눠 보려고 편지를 씁니다.',
-        '요즘 아이가 어떻게 지내는지 살짝 알려 드릴게요.'
-      ],
-      posLead: [
-        '먼저 기분 좋은 이야기부터 전해 드릴게요.',
-        '요즘 아이의 좋은 변화가 참 눈에 띕니다.',
-        '아이의 좋은 점부터 하나씩 말씀드릴게요.'
-      ],
-      conLead: [
-        '그리고 조금만 함께 짚어 보면 좋을 부분이 있어요.',
-        '한 가지만 살짝 부탁드리고 싶은 부분이 있습니다.',
-        '여기서 조금만 더 챙겨 주시면 좋겠습니다.'
-      ],
-      homeLead: [
-        '가정에서 함께 챙겨 주시면 아이에게 큰 힘이 됩니다.',
-        '집에서 한 번만 짚어 주셔도 아이가 훨씬 편해집니다.'
-      ],
-      closer: [
-        '궁금하신 점은 언제든 편하게 연락 주세요.',
-        '오늘 이야기는 여기까지입니다. 늘 응원하겠습니다.'
-      ],
-      fillers: [
-        '아이는 자기 이야기를 들어주는 어른 앞에서 조금씩 달라집니다.',
-        '잘하는 부분은 크게 인정해 주시면 좋겠습니다.',
-        '하루에 한 번, 아이 이야기를 물어봐 주시면 충분합니다.',
-        '조급해하지 않으셔도 됩니다. 한 걸음씩 가고 있습니다.'
-      ],
-      epLead: '어머님께 꼭 말씀드리고 싶은 장면이 하나 있어요.'
-    },
-    casual: {
-      key: 'casual',
-      label: '캐주얼 대화체',
-      hint: '친근하게 이야기하듯, 짧고 편한 문장으로 씁니다.',
-      greetTail: [
-        '오늘은 아이 이야기 좀 해 볼게요.',
-        '요즘 아이 모습이 좋아서 몇 자 적어요.',
-        '아이 근황, 편하게 전해 드릴게요.'
-      ],
-      posLead: [
-        '요즘 아이, 진짜 달라졌어요.',
-        '좋은 이야기부터 꺼내 볼게요.',
-        '요즘 아이 보면 흐뭇한 순간이 많습니다.'
-      ],
-      conLead: [
-        '다만 요건 조금 같이 챙겨 주시면 좋겠어요.',
-        '한 가지만 살짝 짚고 갈게요.',
-        '요건 조금 더 신경 쓰면 좋을 것 같아요.'
-      ],
-      homeLead: [
-        '집에서 한 번만 챙겨 주시면 아이가 훨씬 좋아질 거예요.',
-        '가정에서 조금만 도와주시면 큰 힘이 됩니다.'
-      ],
-      closer: [
-        '궁금한 건 언제든 물어보세요. 바로 답 드릴게요.',
-        '오늘은 여기까지! 늘 아이 편이에요.'
-      ],
-      fillers: [
-        '아이들은 관심을 받으면 금방 달라져요.',
-        '잘한 건 바로 칭찬해 주시면 좋아요.',
-        '조급해하지 않아도 됩니다. 잘 가고 있어요.',
-        '하루 한 번 대화만으로도 분위기가 달라집니다.'
-      ],
-      epLead: '수업 중에 이런 장면이 있었어요.'
-    },
-    spoken: {
-      key: 'spoken',
-      label: '편안한 구어체',
-      hint: '마주 앉아 말씀드리듯 편안하게 씁니다.',
-      greetTail: [
-        '오늘은 아이 이야기를 말씀드리려고 합니다.',
-        '아이 근황을 조금 말씀드릴까 합니다.',
-        '요즘 아이 모습을 편하게 말씀드려요.'
-      ],
-      posLead: [
-        '먼저 좋은 이야기부터 말씀드릴게요.',
-        '요즘 아이가 참 달라지고 있습니다.',
-        '아이의 좋은 점부터 말씀드리겠습니다.'
-      ],
-      conLead: [
-        '다만 조금 함께 챙겨 볼 부분이 있습니다.',
-        '말씀드리기 조심스럽지만, 한 가지 더 있습니다.',
-        '조금 더 챙기면 좋을 부분도 있어 말씀드립니다.'
-      ],
-      homeLead: [
-        '가정에서 함께 챙겨 주시면 참 좋겠습니다.',
-        '집에서의 관심이 아이에게 큰 힘이 됩니다.'
-      ],
-      closer: [
-        '말씀은 여기까지 드릴게요. 궁금한 점은 언제든 물어보세요.',
-        '오늘은 이만 말씀드리겠습니다. 늘 함께하겠습니다.'
-      ],
-      fillers: [
-        '아이는 누군가 자기 이야기를 들어줄 때 힘을 냅니다.',
-        '잘한 부분은 바로 알아봐 주시면 좋겠습니다.',
-        '조금씩 가도 괜찮습니다. 방향이 맞으면 됩니다.',
-        '대화 한 번이 아이에게는 오래 남습니다.'
-      ],
-      epLead: '수업 중에 참 기억에 남는 장면이 있어 말씀드립니다.'
-    }
+    formal: { key: 'formal', label: '점잖은 문어체', hint: '차분하고 격식 있는 문어체. 편지지에 적는 글처럼 씁니다.' },
+    guide: { key: 'guide', label: '상냥한 안내체', hint: '안내하듯 상냥하게, 부모님이 읽기 편한 말투로 씁니다.' },
+    casual: { key: 'casual', label: '편안한 구어체', hint: '가까운 사이처럼 편안하게, 이야기하듯 씁니다.' }
   };
 
-  var ENDINGS = {
-    seumnida: { key: 'seumnida', label: '~습니다체', hint: '정중하고 단정한 기본 어미입니다.' },
-    haeyo: { key: 'haeyo', label: '~했어요체', hint: '부드럽고 다정한 말투로 전합니다.' },
-    simnida: { key: 'simnida', label: '~십니다체', hint: '어머님을 높여 쓰는 정중한 어미입니다.' },
-    banmal: { key: 'banmal', label: '다정한 반말(야자체)', hint: '학생 본인에게 보내는 다정한 반말입니다.' }
-  };
+  var DEFAULT_MEMO = '요즘 수업에 잘 참여하고 있고, 어려운 문제도 포기하지 않고 끝까지 풀어 냅니다.';
 
   /* --------------------------------------------------------------
-     조사 처리 / 한글 도우미
+     한글 도우미 (조사·받침)
   -------------------------------------------------------------- */
-  function hasBatchim(word) {
-    if (!word) return false;
-    var c = word.charCodeAt(word.length - 1);
-    if (c < 0xac00 || c > 0xd7a3) return false;
-    return (c - 0xac00) % 28 !== 0;
-  }
-  function jongIndex(ch) {
-    var c = ch.charCodeAt(0);
-    if (c < 0xac00 || c > 0xd7a3) return -1;
-    return (c - 0xac00) % 28;
-  }
-  function vowelIndex(ch) {
-    var c = ch.charCodeAt(0);
-    if (c < 0xac00 || c > 0xd7a3) return -1;
-    return Math.floor(((c - 0xac00) % 588) / 28);
-  }
+  function lastChar(s) { return String(s || '').slice(-1); }
+  function codeOf(ch) { return ch ? ch.charCodeAt(0) : 0; }
+  function isHangul(ch) { var c = codeOf(ch); return c >= 0xac00 && c <= 0xd7a3; }
+  function jong(ch) { if (!isHangul(ch)) return -1; return (codeOf(ch) - 0xac00) % 28; }
+  function vowel(ch) { if (!isHangul(ch)) return -1; return Math.floor(((codeOf(ch) - 0xac00) % 588) / 28); }
+  function hasBatchim(w) { var j = jong(lastChar(w)); return j > 0; }
+  function withB(w, a, b) { return w + (hasBatchim(w) ? a : b); }
+
   var J = {
-    i: function (w) { return w + (hasBatchim(w) ? '이' : '가'); },
-    eun: function (w) { return w + (hasBatchim(w) ? '은' : '는'); },
-    eul: function (w) { return w + (hasBatchim(w) ? '을' : '를'); },
-    eulName: function (w) { return w + (hasBatchim(w) ? '이를' : '를'); },
-    gwa: function (w) { return w + (hasBatchim(w) ? '과' : '와'); },
-    wa: function (w) { return w + (hasBatchim(w) ? '과' : '와'); },
-    a: function (w) { return w + (hasBatchim(w) ? '아' : '야'); },
-    ege: function (w) { return w + (hasBatchim(w) ? '에게' : '에게'); }
+    eun: function (w) { return withB(w, '은', '는'); },
+    i: function (w) { return withB(w, '이', '가'); },
+    eul: function (w) { return withB(w, '을', '를'); },
+    wa: function (w) { return withB(w, '과', '와'); },
+    a: function (w) { return withB(w, '아', '야'); },
+    ege: function (w) { return w + '에게'; },
+    egeGge: function (w) { return w + '께'; }
   };
 
-  function pick(arr, seed) {
-    if (!arr || !arr.length) return '';
-    var i = Math.abs(seed) % arr.length;
-    return arr[i];
-  }
-  function clamp(n, lo, hi) {
-    n = Number(n);
-    if (isNaN(n)) n = lo;
-    return Math.max(lo, Math.min(hi, n));
-  }
   function trim(s) { return String(s == null ? '' : s).trim(); }
+  function clean(s) { return trim(s).replace(/\s+/g, ' '); }
+
+  function charCount(text) { return String(text || '').replace(/\n/g, '').length; }
 
   function subjectText(sub, custom) {
     if (!sub) return '';
@@ -310,12 +88,7 @@
     return sub;
   }
 
-  function roleLabel(roleKey, roleLabelText) {
-    if (roleKey === 'custom') return trim(roleLabelText) || '선생님';
-    return ROLE_LABELS[roleKey] || '선생님';
-  }
-
-  function roleTitle(roleKey, roleLabelText, sub, orgKey) {
+  function roleTitle(roleKey, roleLabelText, sub) {
     var label = trim(roleLabelText);
     if (roleKey === 'custom' && label) return label;
     if (roleKey === 'principal') return '원장 ' + WRITER_NAME;
@@ -330,240 +103,256 @@
     return sub ? sub + ' 담임강사' : '담임강사';
   }
 
+  function defaultMotto(orgKey) {
+    var o = ORGS[orgKey] || ORGS.academy;
+    return o.defaultMotto || '아이 한 사람을 소중히 여깁니다';
+  }
+
   function defaultSignature(opt) {
     opt = opt || {};
     var academy = trim(opt.academy) || 'CLS에듀케이션';
     var sub = subjectText(opt.subject, opt.subjectCustom);
-    var title = roleTitle(opt.roleKey || 'principal', opt.roleLabel, sub, opt.org);
+    var title = roleTitle(opt.roleKey || 'principal', opt.roleLabel, sub);
     return academy + ' ' + title + ' 드림';
   }
 
-  function defaultMotto(orgKey) {
-    var o = ORGS[orgKey] || ORGS.academy;
-    return o.defaultMotto || '한 사람을 소중히 여깁니다';
+  /* --------------------------------------------------------------
+     메모 다듬기 — 선생님이 적은 딱딱한 메모를 편지 말투로
+     (1) ~다 / ~함 / ~음 / ~요 → 점잖은 문어체(~습니다)
+     (2) 문어체 → 상냥한 말투(~해요)
+     규칙에 없는 낱말은 그대로 두어 문장이 깨지지 않게 합니다.
+  -------------------------------------------------------------- */
+
+  /* 점잖은 문어체(~습니다) → 상냥한 말투(~해요). 자주 틀리는 불규칙 동사는 표로 처리합니다. */
+  // 습니다/ㅂ니다형 불규칙: 어간 → ~해요
+  var STEM_HAEYO_MAP = {
+    '들': '들어요', '듣': '들어요', '싣': '실어요', '깨닫': '깨달아요',
+    '모르': '몰라요', '모릅': '몰라요', '부르': '불러요', '부릅': '불러요',
+    '누르': '눌러요', '누릅': '눌러요', '흐르': '흘러요', '흐릅': '흘러요',
+    '이르': '일러요', '이릅': '일러요', '다릅': '달라요', '서두르': '서둘러요', '기르': '길러요',
+    '바쁘': '바빠요', '바쁩': '바빠요', '예쁘': '예뻐요', '예쁩': '예뻐요',
+    '기쁩': '기뻐요', '슬픕': '슬퍼요', '아픕': '아파요', '크': '커요', '큽': '커요',
+    '낫': '나아요', '붓': '부어요', '푸르': '푸르러요', '치르': '치러요',
+    '어렵': '어려워요', '쉽': '쉬워요', '가깝': '가까워요', '무겁': '무거워요', '가볍': '가벼워요',
+    '돕': '도와요', '곱': '고와요', '덥': '더워요', '춥': '추워요'
+  };
+  // ~해요 → 점잖은 문어체 (불규칙)
+  var HAEYO_TO_FORMAL_MAP = {
+    '들어': '듣습니다', '실어': '싣습니다', '깨달아': '깨닫습니다',
+    '몰라': '모릅니다', '불러': '부릅니다', '눌러': '누릅니다', '흘러': '흐릅니다', '일러': '이릅니다',
+    '달라': '다릅니다', '바빠': '바쁩니다', '예뻐': '예쁩니다', '기뻐': '기쁩니다',
+    '슬퍼': '슬픕니다', '아파': '아픕니다', '커': '큽니다', '나아': '낫습니다', '부어': '붓습니다',
+    '어려워': '어렵습니다', '쉬워': '쉽습니다', '가까워': '가깝습니다', '무거워': '무겁습니다',
+    '가벼워': '가볍습니다', '도와': '돕습니다', '고와': '곱습니다', '더워': '덥습니다', '추워': '춥습니다',
+    '어울려': '어울립니다', '흐려': '흐립니다', '늘어': '늘어납니다'
+  };
+
+  var VOWEL_A = [0, 2, 8, 9, 10, 11, 12]; // ㅏ ㅑ ㅗ ㅛ ㅘ ㅙ ㅚ
+
+  function dropFinal(stem) {
+    var last = lastChar(stem);
+    if (!isHangul(last)) return stem;
+    var j = jong(last);
+    return stem.slice(0, -1) + String.fromCharCode(codeOf(last) - j);
   }
 
-  /* --------------------------------------------------------------
-     어미 변환 (~습니다 → ~해요 / ~십니다 / 반말)
-  -------------------------------------------------------------- */
-  var VOWEL_A = [0, 2, 8, 9, 10, 11, 12]; // ㅏㅑㅗㅛㅘㅙㅚ
+  function swapVowel(ch, newV) {
+    var c = codeOf(ch) - 0xac00;
+    var j = c % 28;
+    var initial = Math.floor(c / 588);
+    return String.fromCharCode(0xac00 + initial * 588 + newV * 28 + (j === 0 ? 0 : 0));
+  }
 
-  function haeyoStem(stem) {
-    var last = stem.charAt(stem.length - 1);
-    var j = jongIndex(last);
-    if (j === 20) return stem + '어요';          // 과거 ㅆ (했, 갔, 왔)
-    var v = vowelIndex(last);
-    if (v >= 0 && VOWEL_A.indexOf(v) >= 0) return stem + '아요';
+  /* '~어요'를 앞말에 자연스럽게 붙인다 (좋+아요, 어울리+어요→어울려요) */
+  function attachEo(stem) {
+    if (!stem) return '';
+    var last = lastChar(stem);
+    if (!isHangul(last)) return stem + '어요';
+    var j = jong(last), v = vowel(last);
+    if (/하$/.test(stem)) return stem.slice(0, -1) + '해요';
+    if (last === '해') return stem + '요';
+    if (j === 20) return stem + '어요';                    // 했·갔·왔
+    if (j > 0) return stem + (VOWEL_A.indexOf(v) >= 0 ? '아요' : '어요');
+    // 받침이 없는 어간: 모음을 합칩니다
+    if (v === 8) return stem.slice(0, -1) + swapVowel(last, 9) + '요';   // 오 → 와
+    if (v === 13) return stem.slice(0, -1) + swapVowel(last, 14) + '요'; // 우 → 워
+    if (v === 18) return stem.slice(0, -1) + swapVowel(last, 4) + '요';  // 으 → 어 (쓰→써)
+    if (v === 20) return stem.slice(0, -1) + swapVowel(last, 6) + '요';  // 이 → 여 (지→져)
+    if (v === 0 || v === 4 || v === 2 || v === 6) return stem + '요';     // 가 → 가요, 서 → 서요
     return stem + '어요';
   }
 
-  var HAEYO_MAP = [
-    [/입니다$/, '이에요'],
-    [/아닙니다$/, '아니에요'],
-    [/하십니다$/, '하세요'],
-    [/됩니다$/, '돼요'],
-    [/씁니다$/, '써요'],
-    [/봅니다$/, '봐요'],
-    [/드립니다$/, '드려요'],
-    [/보입니다$/, '보여요'],
-    [/갑니다$/, '가요'],
-    [/줍니다$/, '줘요'],
-    [/옵니다$/, '와요'],
-    [/겠습니다$/, '겠어요'],
-    [/합니다$/, '해요'],
-    [/습니다$/, null]
-  ];
-
-  function toHaeyo(sent) {
-    if (/아닙니다$/.test(sent)) return sent.replace(/아닙니다$/, '아니에요');
-    var EXCEPT = [/보입니다$/, /드립니다$/, /씁니다$/, /봅니다$/, /갑니다$/, /줍니다$/, /옵니다$/, /하십니다$/, /됩니다$/, /겠습니다$/, /합니다$/];
-    for (var j = 0; j < EXCEPT.length; j++) {
-      if (EXCEPT[j].test(sent)) {
-        for (var k = 0; k < HAEYO_MAP.length; k++) {
-          if (HAEYO_MAP[k][0].test(sent)) return sent.replace(HAEYO_MAP[k][0], HAEYO_MAP[k][1]);
-        }
+  function dictEnd(s, dict) {
+    var keys = Object.keys(dict);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (k && s.length >= k.length && s.slice(-k.length) === k) {
+        return s.slice(0, s.length - k.length) + dict[k];
       }
     }
-    if (/입니다$/.test(sent)) {
-      var base = sent.replace(/입니다$/, '');
-      return base + (hasBatchim(base.charAt(base.length - 1)) ? '이에요' : '예요');
+    return null;
+  }
+
+  function stemToHaeyo(stem) {
+    if (!stem) return '';
+    var d = dictEnd(stem, STEM_HAEYO_MAP);
+    if (d) return d;
+    var last = lastChar(stem);
+    if (isHangul(last) && jong(last) === 17) return attachEo(dropFinal(stem)); // ㅂ 불규칙
+    return attachEo(stem);
+  }
+
+  /* 점잖은 문어체 한 문장 → 상냥한 말투 한 문장 */
+  function formalToHaeyo(core) {
+    if (!core) return core;
+    var m;
+    if ((m = core.match(/^(.*)보입니다$/))) return m[1] + '보여요';
+    if ((m = core.match(/^(.*)아닙니다$/))) return m[1] + '아니에요';
+    if ((m = core.match(/^(.*)입니다$/))) {
+      var b = m[1];
+      return b + (hasBatchim(lastChar(b)) ? '이에요' : '예요');
     }
-    for (var i = 0; i < HAEYO_MAP.length; i++) {
-      var re = HAEYO_MAP[i][0], rep = HAEYO_MAP[i][1];
-      if (re.test(sent)) {
-        if (rep === null) return haeyoStem(sent.replace(/습니다$/, ''));
-        return sent.replace(re, rep);
+    var STR = [
+      [/하십니다$/, '하세요'], [/되십니다$/, '되세요'], [/있으십니다$/, '있으세요'], [/없으십니다$/, '없으세요'],
+      [/됩니다$/, '돼요'], [/씁니다$/, '써요'], [/봅니다$/, '봐요'], [/드립니다$/, '드려요'],
+      [/지냅니다$/, '지내요'], [/갑니다$/, '가요'], [/옵니다$/, '와요'], [/줍니다$/, '줘요'],
+      [/있습니다$/, '있어요'], [/없습니다$/, '없어요'], [/겠습니다$/, '겠어요'], [/합니다$/, '해요']
+    ];
+    for (var i = 0; i < STR.length; i++) {
+      if (STR[i][0].test(core)) return core.replace(STR[i][0], STR[i][1]);
+    }
+    if (/습니다$/.test(core)) return stemToHaeyo(core.slice(0, -3));
+    if (/니다$/.test(core)) {                             // 모릅니다·어울립니다
+      var body = core.slice(0, -2);
+      var d = dictEnd(body, STEM_HAEYO_MAP);
+      if (d) return d;
+      if (isHangul(lastChar(body)) && jong(lastChar(body)) === 17) return attachEo(dropFinal(body));
+      return core;
+    }
+    return core;
+  }
+
+  /* 상냥한 말투 한 문장 → 점잖은 문어체 한 문장 */
+  function haeyoToFormal(core) {
+    if (!core) return core;
+    var m;
+    if ((m = core.match(/^(.*)아니에요$/))) return m[1] + '아닙니다';
+    if ((m = core.match(/^(.*)이에요$/))) return m[1] + '입니다';
+    if ((m = core.match(/^(.*)예요$/))) return m[1] + '입니다';
+    if ((m = core.match(/^(.*)해요$/))) return m[1] + '합니다';
+    if ((m = core.match(/^(.*)돼요$/))) return m[1] + '됩니다';
+    if ((m = core.match(/^(.*)줘요$/))) return m[1] + '줍니다';
+    if ((m = core.match(/^(.*)봐요$/))) return m[1] + '봅니다';
+    if ((m = core.match(/^(.*)있어요$/))) return m[1] + '있습니다';
+    if ((m = core.match(/^(.*)없어요$/))) return m[1] + '없습니다';
+    if ((m = core.match(/^(.*)겠어요$/))) return m[1] + '겠습니다';
+    if (/네요$/.test(core)) return core.slice(0, -2) + '습니다';
+    if (/지요$/.test(core)) return core.slice(0, -2) + '습니다';
+    if (/죠$/.test(core)) return core.slice(0, -1) + '습니다';
+    if (/요$/.test(core)) {
+      var bodyWhole = core.slice(0, -1);
+      var dw = dictEnd(bodyWhole, HAEYO_TO_FORMAL_MAP);
+      if (dw) return dw;
+      var m2 = core.match(/^(.*)[아어]요$/);
+      if (m2) {
+        var body = core.slice(0, -2);
+        if (/하$/.test(body)) return body.slice(0, -1) + '합니다';
+        if (/으$/.test(body)) return body.slice(0, -1) + '습니다';
+        return body + '습니다';
       }
+      if (/와요$/.test(core)) return core.slice(0, -2) + '옵니다';
+      if (/가요$/.test(core)) return core.slice(0, -2) + '갑니다';
+      if (/워요$/.test(core)) return core.slice(0, -1).replace(/워$/, '우') + '습니다';
     }
-    if (/주세요$/.test(sent)) return sent;
-    return sent;
+    return core;
   }
 
-  function toBanmal(sent) {
-    var s = toHaeyo(sent);
-    return s
-      .replace(/이에요$/, '이야')
-      .replace(/예요$/, '야')
-      .replace(/거예요$/, '거야')
-      .replace(/주세요$/, '줘')
-      .replace(/하세요$/, '해')
-      .replace(/보세요$/, '봐')
-      .replace(/드려요$/, '드려')
-      .replace(/세요$/, '어')
-      .replace(/요$/, '');
-  }
-
-  function honorify(sent) {
-    if (/입니다$/.test(sent)) return sent;
-    if (/있습니다$/.test(sent)) return sent.replace(/있습니다$/, '있으십니다');
-    if (/없습니다$/.test(sent)) return sent.replace(/없습니다$/, '없으십니다');
-    if (/합니다$/.test(sent)) return sent.replace(/합니다$/, '하십니다');
-    if (/됩니다$/.test(sent)) return sent.replace(/됩니다$/, '되십니다');
-    if (/습니다$/.test(sent)) {
-      var stem = sent.replace(/습니다$/, '');
-      var last = stem.charAt(stem.length - 1);
-      return stem + (hasBatchim(last) ? '으십니다' : '십니다');
+  function toFormalCore(core) {
+    var s = core.replace(/[~〜\s]+$/, '');
+    if (!s) return s;
+    if (/(습니다|입니다|합니다|됩니다|십니다)$/.test(s)) return s;
+    if (/[^아]니다$/.test(s)) return s;
+    if (/[요]$/.test(s)) {
+      // ~했어요체 / ~해요체
+      var f = haeyoToFormal(s);
+      if (f !== s) return f;
+      // 그 밖의 ~요체는 '~습니다'로
+      var stem0 = s.slice(0, -1);
+      if (/해$/.test(stem0)) return stem0.slice(0, -1) + '합니다';
+      return stem0 + '습니다';
     }
-    return sent;
-  }
-
-  function endSentence(sent, ending, honorTarget) {
-    if (!sent || ending === 'seumnida') return sent;
-    var str = String(sent);
-    var tail = '';
-    var m = str.match(/([.!?])\s*$/);
-    if (m) { tail = m[1]; str = str.slice(0, str.length - m[0].length); }
-    var out;
-    if (ending === 'haeyo') out = toHaeyo(str);
-    else if (ending === 'banmal') out = toBanmal(str);
-    else if (ending === 'simnida') out = /어머님|부모님|학부모님/.test(str) ? honorify(str) : str;
-    else out = str;
-    return out + tail;
-  }
-
-  /* 문장 단위로 어미만 바꾼다. 따옴표 안 문장은 건드리지 않는다. */
-  function applyEnding(text, ending, honorTarget) {
-    if (!text || ending === 'seumnida') return text;
-    var parts = String(text).split(/(“[^”]*”|"[^"]*")/);
-    return parts.map(function (seg) {
-      if (!seg) return '';
-      if (/^[“"]/.test(seg)) return seg;
-      return seg.replace(/([^.!?\n]+)([.!?]?)/g, function (m, sent, punc) {
-        var lead = sent.match(/^(\s*)/)[0];
-        var core = sent.slice(lead.length);
-        var tail = core.match(/(\s*)$/)[0];
-        core = core.slice(0, core.length - tail.length);
-        return lead + endSentence(core, ending, honorTarget) + punc + tail;
-      });
-    }).join('');
-  }
-
-  /* --------------------------------------------------------------
-     문장 다듬기 — 관찰 메모의 딱딱한 종결을 편지 구어체로
-  -------------------------------------------------------------- */
-  var POLISH = [
-    { re: /모습이 보입니다\.$/, warm: '모습이 참 대견했습니다.', cool: '모습을 또렷하게 확인했습니다.', tags: ['pos', 'mixed', 'plain'] },
-    { re: /모습입니다\.$/, warm: '모습이 참 대견했습니다.', cool: '모습이었습니다.', tags: ['pos', 'mixed', 'plain', 'strategy'] },
-    { re: /모습입니다\.$/, warm: '모습이 조금 아쉽습니다.', cool: '모습입니다.', tags: ['neg'] },
-    { re: /모습이었습니다\.$/, warm: '모습이 참 좋았습니다.', cool: '모습이었습니다.', tags: ['pos', 'mixed', 'plain'] },
-    { re: /모습이었습니다\.$/, warm: '모습이 마음에 걸렸습니다.', cool: '모습이었습니다.', tags: ['neg'] },
-    { re: /부족합니다\.$/, warm: '아직 조금 모자란 부분이 있습니다.', cool: '부족한 지점이 분명히 있습니다.', tags: ['neg', 'mixed'] },
-    { re: /부족해 보입니다\.$/, warm: '아직 조금 모자라 보입니다.', cool: '부족해 보입니다.', tags: ['neg', 'mixed'] },
-    { re: /어려움을 느끼며/, warm: '어려움을 느끼고 있어', cool: '어려움을 느끼며', tags: ['neg', 'mixed'] },
-    { re: /어휘량 부족과/, warm: '어휘량이 조금 모자라고,', cool: '어휘량이 부족하고,', tags: ['neg', 'mixed'] },
-    { re: /다소 부담을/, warm: '조금 부담을', cool: '다소 부담을', tags: ['neg', 'mixed'] },
-    { re: /다소 확신이 부족해 보이나/, warm: '확신이 아직 서지 않아 보이지만', cool: '확신이 부족해 보이지만', tags: ['neg', 'mixed'] },
-    { re: /^아울러 /, warm: '', cool: '', tags: ['neg'] },
-    { re: /부담을 갖고 있습니다\.$/, warm: '부담을 느끼고 있습니다.', cool: '부담을 갖고 있습니다.', tags: ['neg', 'mixed'] },
-    { re: /안심시켜 주었으며/, warm: '안심시켜 주었고', cool: '안심시켜 주었으며', tags: ['pos', 'neg', 'mixed', 'strategy', 'plain'] },
-    { re: /다행스럽게 생각합니다\.$/, warm: '참 다행스럽게 생각합니다.', cool: '다행스럽게 생각합니다.', tags: ['pos', 'mixed'] },
-    { re: /확인되었습니다\.$/, warm: '알게 되었습니다.', cool: '확인되었습니다.', tags: ['neg', 'plain', 'strategy', 'mixed'] },
-    { re: /권유해 두었습니다\.$/, warm: '미리 권유해 두었습니다.', cool: '권유해 두었습니다.', tags: ['neg', 'strategy', 'plain', 'mixed'] },
-    { re: /있었으나/, warm: '있었지만', cool: '있었으나', tags: ['pos', 'mixed', 'neg', 'plain'] },
-    { re: /하며, /, warm: '하고, ', cool: '하며, ', tags: ['pos', 'mixed', 'neg', 'plain', 'strategy'] },
-    { re: /그리던 아이가/, warm: '그리던 아이가,', cool: '그리던 아이가', tags: ['pos', 'mixed'] }
-  ];
-
-  function polishSentence(s, tone, tag) {
-    var out = s.replace(/^다만,?\s+/, '');
-    for (var i = 0; i < POLISH.length; i++) {
-      var r = POLISH[i];
-      if (r.tags && r.tags.indexOf(tag) < 0) continue;
-      if (r.re.test(out)) out = out.replace(r.re, tone === 'cool' ? r.cool : r.warm);
+    if (/다$/.test(s)) {
+      if (/아니다$/.test(s)) return s.slice(0, -3) + '아닙니다';
+      if (/이다$/.test(s)) return s.slice(0, -2) + '입니다';
+      return s.slice(0, -1) + '습니다';
     }
-    return out;
+    var last = lastChar(s);
+    if (isHangul(last) && jong(last) === 16) { // ㅁ
+      if (last === '음') {
+        var before = s.slice(0, -1);
+        if (before === '아니') return '아닙니다';
+        return before + '습니다';
+      }
+      if (last === '임') return s.slice(0, -1) + '입니다';
+      var c = codeOf(last) - 0xac00;
+      var conv = String.fromCharCode(0xac00 + c - 16 + 17); // ㅁ → ㅂ
+      return s.slice(0, -1) + conv + '니다';
+    }
+    // 메모에 흔한 명사형 지시(준비·지참·등원 등)를 문장으로
+    if (/(준비|지참|제출|확인|등원|참석|숙지|완료|체크)$/.test(s)) return s + '해 주시면 됩니다';
+    if (/예정$/.test(s)) return s + '입니다';
+    if (/필요$/.test(s)) return s + '합니다';
+    return s;
   }
 
-  function splitSentences(text) {
+  /* 메모에 흔한 딱딱한 말을 편지 말투로 (뜻은 바꾸지 않음) */
+  function softenWords(t) {
+    return t
+      .replace(/여타\s*다른/g, '다른')
+      .replace(/여타/g, '다른')
+      .replace(/다소/g, '조금')
+      .replace(/매우/g, '참')
+      .replace(/아울러/g, '그리고')
+      .replace(/본\s*학생/g, '아이')
+      .replace(/해당\s*학생/g, '아이')
+      .replace(/상기/g, '위의')
+      .replace(/학생회|학생증|학생수/g, function (m) { return m.replace('학생', '아이'); })
+      .replace(/학생/g, '아이')
+      .replace(/아이아이/g, '아이')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function splitMemo(text) {
     var out = [];
-    String(text || '')
-      .replace(/\r/g, '')
-      .split(/\n+/)
-      .forEach(function (line) {
-        var t = line.trim();
-        if (!t) return;
-        var parts = t.match(/[^.!?。]+[.!?。]*/g) || [];
-        parts.forEach(function (p) {
-          p = p.trim();
-          if (!p) return;
-          p = p.replace(/。$/, '.');
-          if (!/[.!?]$/.test(p)) p += '.';
-          out.push(p);
-        });
+    String(text || '').replace(/\r/g, '').split(/\n+/).forEach(function (line) {
+      var t = line.trim();
+      if (!t) return;
+      var parts = t.match(/[^.!?。]+[.!?。]*/g) || [];
+      parts.forEach(function (p) {
+        var s = p.trim().replace(/。$/, '.');
+        if (!s) return;
+        // 문장 부호만 있는 조각은 버린다
+        if (/^[.!?,]+$/.test(s)) return;
+        out.push(s);
       });
+    });
     return out;
   }
 
-  var KW = {
-    pos: ['좋아졌', '좋아지', '늘었', '늘어', '늘어났', '뛰어난', '뛰어나', '성실', '발전', '향상',
-      '흥미', '성취', '장점', '이해력', '성장', '기특', '자신감', '노력', '책임감', '시너지',
-      '긍정적', '빠르게', '넓어지', '줄어든', '줄었', '다행', '안정', '칭찬', '즐거', '재미',
-      '잘하고', '기본기', '습득력', '채워지', '집중력', '암기할 정도', '소화', '단단해지', '커지고',
-      '터득', '깊이가', '용기를'],
-    neg: ['부족', '어려움', '어려워', '부담을 갖', '부담이 크', '부담감', '떨어', '걱정', '아쉬',
-      '오답', '불편', '힘들', '미흡', '부진', '약점', '느리', '버거', '확신이', '서두르', '끊는'],
-    home: ['가정에서', '챙겨', '부모님', '어머님께서', '집에서', '가족과'],
-    strat: ['우선', '보완', '계획', '앞으로', '차근차근', '집중하기로', '목표', '다음 단계', '안심', '연습']
-  };
-
-  function classify(s) {
-    var home = 0, strat = 0, p = 0, n = 0, k, i;
-    for (i = 0; i < KW.home.length; i++) if (s.indexOf(KW.home[i]) >= 0) home++;
-    for (i = 0; i < KW.strat.length; i++) if (s.indexOf(KW.strat[i]) >= 0) strat++;
-    for (i = 0; i < KW.pos.length; i++) if (s.indexOf(KW.pos[i]) >= 0) p++;
-    for (i = 0; i < KW.neg.length; i++) if (s.indexOf(KW.neg[i]) >= 0) n++;
-
-    if (home && (s.indexOf('가정에서') >= 0 || s.indexOf('챙겨') >= 0)) return 'home';
-    if (strat >= 2 && strat > p) return 'strategy';
-    if (p > 0 && n > 0) return n >= p ? 'neg' : 'mixed';
-    if (p > 0) return 'pos';
-    if (n > 0) return 'neg';
-    if (strat > 0) return 'strategy';
-    return 'plain';
-  }
-
-  function tidy(s) {
-    var t = String(s).trim().replace(/\s+/g, ' ');
-    t = t
-      .replace(/학생이라/g, '아이라')
-      .replace(/학생이/g, '아이가')
-      .replace(/학생은/g, '아이는')
-      .replace(/학생을/g, '아이를')
-      .replace(/학생의/g, '아이의')
-      .replace(/학생도/g, '아이도')
-      .replace(/학생에게/g, '아이에게')
-      .replace(/학생께/g, '아이에게')
-      .replace(/학생/g, '아이');
-    if (!/[.!?]$/.test(t)) t += '.';
-    return t;
-  }
-
-  function parse(text, tone) {
-    return splitSentences(text).map(function (t) {
-      var tag = classify(t);
-      var clean = tidy(t);
-      return { t: polishSentence(clean, tone || 'warm', tag), orig: clean, tag: tag };
+  /* 메모 → 고른 문체의 편지 문장 */
+  function memoText(text, styleKey) {
+    var sents = splitMemo(text);
+    if (!sents.length) return '';
+    var formal = sents.map(function (s) {
+      var core = s.replace(/[.!?]+$/, '');
+      return toFormalCore(softenWords(core)) + '.';
     });
+    if (!styleKey || styleKey === 'formal') return formal.join(' ');
+    return formal.map(function (s) {
+      var core = s.replace(/[.!?]+$/, '');
+      return formalToHaeyo(core) + '.';
+    }).join(' ');
   }
 
   function detectName(text) {
@@ -574,526 +363,902 @@
     return '';
   }
 
-  function polishEpisode(text) {
-    var t = String(text || '').trim().replace(/[\s.]+$/, '');
-    if (!t) return '';
-    if (/(습니다|입니다)$/.test(t)) return t + '.';
-    if (/해요$/.test(t)) return t.replace(/해요$/, '합니다') + '.';
-    if (/[어아]요$/.test(t)) return t.replace(/[어아]요$/, '습니다') + '.';
-    if (/네요$/.test(t)) return t.replace(/네요$/, '습니다') + '.';
-    if (/요$/.test(t)) return t.replace(/요$/, '습니다') + '.';
-    if (/다$/.test(t)) return t.replace(/다$/, '습니다') + '.';
-    return t + '습니다.';
-  }
+  /* --------------------------------------------------------------
+     편지 예시(샘플) 라이브러리
+     - 추천 샘플 5종. 문체별로 인사·문단·맺음말을 따로 적어 두었습니다.
+     - {{...}} 자리에 이름·기관·철학·메모·한마디·필수 단어가 들어갑니다.
+     - paras.prio: 9 이상은 꼭 들어가는 문단, 그 아래는 글자수에 맞춰 더하거나 뺍니다.
+     - minWarm: 상냥·친절 값이 이 이상일 때, minTouch: 감동 값이 이 이상일 때 들어갑니다.
+  -------------------------------------------------------------- */
 
-  function subjectLine(sub, orgKey) {
-    var map = {
-      '국어': '국어는 결국 글을 읽고 자기 생각을 말로 풀어내는 힘에서 갈립니다.',
-      '영어': '영어는 단어와 문장이 차곡차곡 쌓여야 비로소 숨이 트립니다.',
-      '수학': '수학은 개념을 이해한 뒤 스스로 문제를 풀어 보는 시간이 무엇보다 중요합니다.',
-      '과학': '과학은 궁금증을 직접 확인해 보는 과정에서 힘이 붙습니다.',
-      '논술': '논술은 자기 생각을 자기 말로 세우는 연습에서 자랍니다.',
-      '미술': '미술은 손이 기억하는 만큼 마음도 함께 자랍니다.',
-      '음악': '음악은 매일의 작은 소리가 쌓여 하나의 흐름이 됩니다.',
-      '태권도': '태권도는 몸의 중심이 잡힐 때 마음도 함께 단단해집니다.',
-      '수영': '수영은 물과 친해지는 시간이 쌓여야 비로소 편해집니다.',
-      '댄스': '댄스는 리듬을 몸으로 익히는 만큼 표현이 살아납니다.',
-      '주일학교': '주일학교는 한 사람을 사랑하는 마음을 함께 배우는 자리입니다.',
-      '청년부': '청년부는 서로의 이야기를 나누며 함께 자라는 자리입니다.',
-      '찬양팀': '찬양은 마음을 모아 소리로 내는 일입니다.',
-      '성경공부': '성경공부는 말씀을 자기 삶에 옮겨 보는 시간입니다.',
-      '기도': '기도는 마음을 조용히 내려놓는 시간입니다.'
-    };
-    return map[sub] || (J.eun(sub) + ' 아이가 스스로 해 보는 시간이 쌓여야 실력이 됩니다.');
-  }
+  var SAMPLES = [
+    {
+      id: 'principal-warm',
+      title: '원장님의 따뜻한 격려',
+      cat: '원장·격려',
+      desc: '‘사람이 먼저’라는 철학을 담아 아이의 성장을 큰 시선으로 격려합니다.',
+      org: 'academy',
+      role: 'principal',
+      target: '재원생',
+      demoName: '하윤',
+      demoSubject: '영어',
+      demoMemo: '늦은 시간까지 남아 공부했고, 어려워하던 서술형 문제도 조금씩 풀어내고 있음',
+      demoQuote: '선생님, 오늘 영어가 쏙쏙 이해돼요!',
+      tpl: {
+        formal: {
+          greet: [
+            '{{addr}}\n\n안녕하세요. {{academy}} {{title}}입니다. 오늘은 {{name}}의 요즘 모습을, 제 눈에 비친 그대로 몇 자 적어 보내 드립니다.',
+            '{{addr}}\n\n{{academy}} {{title}}입니다. 늘 아이를 믿고 맡겨 주시는 마음에 감사드리며, 오늘은 {{name}} 이야기를 글로 전해 드리려 합니다.'
+          ],
+          paras: [
+            { need: 'philo', prio: 10, t: '저희는 아이를 가르칠 때 ‘{{motto}}’라는 말을 먼저 떠올립니다. 성적표에 적히는 숫자보다 그 숫자를 만들어 내는 아이의 마음과 태도를 먼저 보려 합니다. 그 마음이 자라면 실력은 조금 늦더라도 반드시 따라옵니다.' },
+            { need: 'memo', prio: 10, t: '그런 마음으로 {{nameEul}} 지켜보면, 요즘 참 대견한 장면이 있습니다. {{memo}}' },
+            { need: 'quote', prio: 9, t: '{{when}} {{nameI}} “{{quote}}”라고 말해 주었습니다. 그 말을 들은 자리에서 저도 모르게 웃음이 났습니다. 아이가 스스로 알아차린 즐거움은 오래 갑니다.' },
+            { prio: 8, minTouch: 55, t: '수업이 끝난 뒤에도 그 표정이 마음에 남아 오늘은 이렇게 글을 씁니다. 아이가 잘 자라는 모습을 옆에서 지켜보는 일은 저에게도 기쁨입니다.' },
+            { prio: 7, minWarm: 55, t: '가정에서 오늘 하루 어땠는지 한 번만 물어봐 주세요. 아이는 자기 이야기를 들어주는 어른 앞에서 조금씩 달라집니다.' },
+            { prio: 6, minTouch: 70, t: '어머님, 아이를 키우는 일은 눈에 보이는 성과보다 보이지 않는 시간이 더 많은 일인 것 같습니다. 그 시간을 견디고 계신 어머님께 오늘은 이 말을 꼭 전하고 싶습니다. 지금도 충분히 잘하고 계십니다.' },
+            { prio: 5, t: '앞으로도 {{name}}의 작은 변화를 놓치지 않고 살피겠습니다. 궁금하신 점은 언제든 편하게 연락 주십시오.' }
+          ],
+          close: [
+            '다음에 또 아이 이야기로 인사드리겠습니다. 늘 아이 편에 서 있겠습니다.\n\n{{sig}}',
+            '긴 글 읽어 주셔서 감사합니다. 늘 아이 편에 서 있겠습니다.\n\n{{sig}}'
+          ]
+        },
+        guide: {
+          greet: [
+            '{{addr}}\n\n안녕하세요. {{academy}} {{title}}입니다. 오늘은 {{name}}의 요즘 모습을 편하게 알려 드리려고 해요.',
+            '{{addr}}\n\n{{academy}} {{title}}입니다. 아이를 믿고 맡겨 주셔서 늘 감사드려요. 오늘은 {{name}} 이야기를 조금 전해 드릴게요.'
+          ],
+          paras: [
+            { need: 'philo', prio: 10, t: '저희는 아이를 가르칠 때 ‘{{motto}}’라는 말을 먼저 떠올려요. 성적표에 적히는 숫자보다 그 숫자를 만들어 내는 아이의 마음과 태도를 먼저 보려고 해요. 그 마음이 자라면 실력은 조금 늦더라도 꼭 따라온답니다.' },
+            { need: 'memo', prio: 10, t: '그런 마음으로 {{nameEul}} 지켜보면 요즘 참 대견한 순간이 있어요. {{memo}}' },
+            { need: 'quote', prio: 9, t: '{{when}} {{nameI}} “{{quote}}”라고 말해 주었어요. 그 말을 들은 자리에서 저도 모르게 웃음이 났어요. 아이가 스스로 알아차린 즐거움은 오래 남아요.' },
+            { prio: 8, minTouch: 55, t: '수업이 끝난 뒤에도 그 표정이 마음에 남아 이렇게 글을 써요. 아이가 잘 자라는 모습을 옆에서 지켜보는 일은 저에게도 참 기쁨이랍니다.' },
+            { prio: 7, minWarm: 55, t: '가정에서 오늘 하루 어땠는지 한 번만 물어봐 주세요. 아이는 자기 이야기를 들어주는 어른 앞에서 조금씩 달라진답니다.' },
+            { prio: 6, minTouch: 70, t: '어머님, 아이를 키우는 일은 눈에 보이는 성과보다 보이지 않는 시간이 더 많은 일 같아요. 그 시간을 견디고 계신 어머님께 오늘은 이 말을 꼭 전하고 싶어요. 지금도 충분히 잘하고 계세요.' },
+            { prio: 5, t: '앞으로도 {{name}}의 작은 변화를 놓치지 않고 살필게요. 궁금하신 점은 언제든 편하게 연락 주세요.' }
+          ],
+          close: [
+            '다음에 또 아이 이야기로 인사드릴게요. 늘 아이 편에 서 있겠습니다.\n\n{{sig}}',
+            '읽어 주셔서 고맙습니다. 늘 아이 편에 있겠습니다.\n\n{{sig}}'
+          ]
+        },
+        casual: {
+          greet: [
+            '{{addr}}\n\n안녕하세요. {{academy}} {{title}}입니다. 오늘은 {{name}} 이야기를 조금 해 볼까 합니다.',
+            '{{addr}}\n\n{{academy}} {{title}}입니다. 요즘 {{name}}의 모습이 좋아서 몇 자 적어 봅니다.'
+          ],
+          paras: [
+            { need: 'philo', prio: 10, t: '저희는 ‘{{motto}}’라는 말을 늘 마음에 두고 아이를 가르칩니다. 숫자보다 그 숫자를 만들어 내는 아이의 마음과 태도를 먼저 보려고 하거든요. 그 마음이 자라면 실력은 조금 늦어도 결국 따라오더라고요.' },
+            { need: 'memo', prio: 10, t: '그런 눈으로 {{nameEul}} 보면요, 요즘 참 대견한 순간이 있습니다. {{memo}}' },
+            { need: 'quote', prio: 9, t: '{{when}} {{nameI}} “{{quote}}”라고 말해 줬어요. 그 말을 듣고 저도 모르게 웃음이 났습니다. 아이가 스스로 알아차린 즐거움은 오래 가더라고요.' },
+            { prio: 8, minTouch: 55, t: '수업이 끝난 뒤에도 그 표정이 마음에 남아 이렇게 글을 씁니다. 아이가 잘 자라는 걸 옆에서 보는 건 참 좋은 일이에요.' },
+            { prio: 7, minWarm: 55, t: '집에서 오늘 하루 어땠는지 한 번만 물어봐 주세요. 아이는 자기 이야기를 들어주는 어른 앞에서 조금씩 달라지거든요.' },
+            { prio: 6, minTouch: 70, t: '어머님, 아이 키우는 일은 눈에 보이는 것보다 보이지 않는 시간이 더 많은 일 같아요. 그 시간을 견디고 계신 어머님께 오늘은 꼭 이 말을 전하고 싶습니다. 지금도 충분히 잘하고 계세요.' },
+            { prio: 5, t: '앞으로도 {{name}}의 작은 변화는 놓치지 않고 살피겠습니다. 궁금한 점은 언제든 편하게 연락 주세요.' }
+          ],
+          close: [
+            '오늘은 이만 쓸게요. 늘 아이 편에 있겠습니다.\n\n{{sig}}',
+            '읽어 주셔서 고맙습니다. 다음에 또 아이 이야기로 찾아올게요.\n\n{{sig}}'
+          ]
+        }
+      }
+    },
+
+    {
+      id: 'teacher-care',
+      title: '과목 담임의 세심한 케어',
+      cat: '담임·케어',
+      desc: '수업에서 지켜본 강점과 보완점, 다음 계획을 차분히 짚어 드립니다.',
+      org: 'academy',
+      role: 'teacher',
+      target: '재원생',
+      demoName: '수현',
+      demoSubject: '국어',
+      demoMemo: '과제를 성실히 해 오고, 수업 태도가 좋아지면서 학습량이 늘었음. 이해력이 좋아 배운 내용을 빠르게 적용함',
+      demoQuote: '선생님, 요즘 국어 지문 읽는 게 재밌어요!',
+      tpl: {
+        formal: {
+          greet: [
+            '{{addr}}\n\n안녕하세요. {{academy}}에서 {{nameEul}} 가르치는 {{title}}입니다. 오늘은 수업에서 지켜본 {{name}}의 모습을 조금 자세히 적어 보내 드립니다.',
+            '{{addr}}\n\n{{academy}} {{title}}입니다. {{subject}} 수업에서 아이가 어떻게 지내는지, 그동안 지켜본 것을 정리해 전해 드리려 합니다.'
+          ],
+          paras: [
+            { need: 'memo', prio: 10, t: '요즘 {{subject}} 수업에서 {{nameEun}} 이런 모습을 보여 주고 있습니다. {{memo}}' },
+            { prio: 9, t: '{{subjectEun}} 하루아침에 늘지 않습니다. 매일의 작은 반복이 쌓여 어느 순간 아이의 힘이 됩니다. 그래서 저는 결과보다 오늘 아이가 무엇을 해냈는지를 먼저 봅니다.' },
+            { need: 'quote', prio: 9, t: '{{when}} {{nameI}} “{{quote}}”라고 말했습니다. 그 한마디가 저에게는 그날 수업의 성적표였습니다. 이해가 되기 시작하면 아이는 스스로 공부를 찾게 됩니다.' },
+            { prio: 8, t: '잘하는 부분은 아이의 자신감으로 남게 하고, 조금 모자란 부분은 한 번에 다 고치기보다 한 가지씩 차례로 짚어 주려고 합니다.' },
+            { prio: 7, minWarm: 55, t: '가정에서는 오늘 배운 것 중 하나만 물어봐 주세요. 아이가 설명하려고 애쓰는 그 시간이 그대로 복습이 됩니다.' },
+            { prio: 6, t: '앞으로 수업에서는 배운 내용을 아이가 자기 말로 설명해 보는 시간을 조금 더 넣으려 합니다. 설명할 수 있어야 진짜 아는 것이 되기 때문입니다.' },
+            { prio: 5, t: '숙제나 준비물로 어려운 점이 있으면 언제든 말씀해 주십시오. 수업 시간에 맞춰 조정하겠습니다.' }
+          ],
+          close: [
+            '아이의 작은 변화를 하나씩 함께 쌓아 가겠습니다. 감사합니다.\n\n{{sig}}',
+            '다음 상담 때 진행 상황을 자세히 말씀드리겠습니다. 감사합니다.\n\n{{sig}}'
+          ]
+        },
+        guide: {
+          greet: [
+            '{{addr}}\n\n안녕하세요. {{academy}}에서 {{nameEul}} 가르치는 {{title}}입니다. 오늘은 수업에서 지켜본 {{name}}의 모습을 조금 자세히 알려 드리려고 해요.',
+            '{{addr}}\n\n{{academy}} {{title}}입니다. {{subject}} 수업에서 아이가 어떻게 지내는지 정리해서 전해 드릴게요.'
+          ],
+          paras: [
+            { need: 'memo', prio: 10, t: '요즘 {{subject}} 수업에서 {{nameEun}} 이런 모습을 보여 주고 있어요. {{memo}}' },
+            { prio: 9, t: '{{subjectEun}} 하루아침에 늘지 않아요. 매일의 작은 반복이 쌓여 어느 순간 아이의 힘이 됩니다. 그래서 저는 결과보다 오늘 아이가 무엇을 해냈는지를 먼저 봐요.' },
+            { need: 'quote', prio: 9, t: '{{when}} {{nameI}} “{{quote}}”라고 말했어요. 그 한마디가 저에게는 그날 수업의 성적표였습니다. 이해가 되기 시작하면 아이는 스스로 공부를 찾게 되더라고요.' },
+            { prio: 8, t: '잘하는 부분은 아이의 자신감으로 남게 하고, 조금 모자란 부분은 한 번에 다 고치기보다 한 가지씩 차례로 짚어 주려고 해요.' },
+            { prio: 7, minWarm: 55, t: '가정에서는 오늘 배운 것 중 하나만 물어봐 주세요. 아이가 설명하려고 애쓰는 그 시간이 그대로 복습이 된답니다.' },
+            { prio: 6, t: '앞으로 수업에서는 배운 내용을 아이가 자기 말로 설명해 보는 시간을 조금 더 넣으려고 해요. 설명할 수 있어야 진짜 아는 것이 되니까요.' },
+            { prio: 5, t: '숙제나 준비물로 어려운 점이 있으면 언제든 말씀해 주세요. 수업 시간에 맞춰 조정할게요.' }
+          ],
+          close: [
+            '아이의 작은 변화를 하나씩 함께 쌓아 갈게요. 감사합니다.\n\n{{sig}}',
+            '다음 상담 때 진행 상황을 자세히 말씀드리겠습니다. 감사합니다.\n\n{{sig}}'
+          ]
+        },
+        casual: {
+          greet: [
+            '{{addr}}\n\n안녕하세요. {{academy}}에서 {{nameEul}} 가르치는 {{title}}입니다. 오늘은 {{subject}} 수업에서 본 {{name}} 이야기를 해 볼게요.',
+            '{{addr}}\n\n{{academy}} {{title}}입니다. 요즘 {{name}}의 수업 모습이 좋아서 몇 자 적어 봅니다.'
+          ],
+          paras: [
+            { need: 'memo', prio: 10, t: '요즘 {{subject}} 수업에서 {{nameEun}} 이런 모습을 보여 줍니다. {{memo}}' },
+            { prio: 9, t: '{{subjectEun}} 하루아침에 늘지 않더라고요. 매일의 작은 반복이 쌓여 어느 순간 아이의 힘이 됩니다. 그래서 저는 결과보다 오늘 아이가 무엇을 해냈는지를 먼저 봅니다.' },
+            { need: 'quote', prio: 9, t: '{{when}} {{nameI}} “{{quote}}”라고 말했어요. 그 한마디가 저에게는 그날 수업의 성적표였습니다. 이해가 되기 시작하면 아이는 스스로 공부를 찾게 되더라고요.' },
+            { prio: 8, t: '잘하는 부분은 아이의 자신감으로 남게 하고, 조금 모자란 부분은 한 번에 다 고치기보다 한 가지씩 짚어 주려고 합니다.' },
+            { prio: 7, minWarm: 55, t: '집에서는 오늘 배운 것 중 하나만 물어봐 주세요. 아이가 설명하려고 애쓰는 그 시간이 그대로 복습이 되거든요.' },
+            { prio: 6, t: '앞으로 수업에서는 배운 내용을 아이가 자기 말로 설명해 보는 시간을 조금 더 넣으려고 합니다. 설명할 수 있어야 진짜 아는 것이 되니까요.' },
+            { prio: 5, t: '숙제나 준비물로 어려운 점이 있으면 언제든 말씀해 주세요. 제가 수업 시간에 맞춰 조정하겠습니다.' }
+          ],
+          close: [
+            '아이의 작은 변화를 하나씩 함께 쌓아 갈게요. 감사합니다.\n\n{{sig}}',
+            '다음에 또 수업 이야기로 인사드리겠습니다. 감사합니다.\n\n{{sig}}'
+          ]
+        }
+      }
+    },
+
+    {
+      id: 'new-student',
+      title: '신입생·첫 적응 안심',
+      cat: '신입·적응',
+      desc: '새 환경에 첫발을 들인 아이와 부모님의 마음을 다독이는 편지입니다.',
+      org: 'academy',
+      role: 'principal',
+      target: '신입생',
+      demoName: '지우',
+      demoSubject: '수학',
+      demoMemo: '처음 며칠은 어색해했지만 지금은 먼저 인사하고, 모르는 문제를 손들어 물어봄',
+      demoQuote: '선생님, 여기 오는 게 제일 재밌어요!',
+      tpl: {
+        formal: {
+          greet: [
+            '{{addr}}\n\n안녕하세요. {{academy}} {{title}}입니다. 아이를 저희에게 처음 보내 주신 마음, 잘 알고 있습니다. 오늘은 새 환경에 적응해 가는 {{name}}의 모습을 전해 드리려 합니다.',
+            '{{addr}}\n\n{{academy}} {{title}}입니다. {{nameEul}} 처음 뵌 날이 아직도 기억에 남습니다. 오늘은 그동안의 모습을 몇 자 적어 보내 드립니다.'
+          ],
+          paras: [
+            { prio: 10, t: '새로운 곳에 첫발을 들이는 일은 아이에게도 어머님께도 적지 않은 일입니다. 낯선 교실, 낯선 선생님, 낯선 친구들 사이에서 {{nameEun}} 생각보다 잘 해내고 있습니다.' },
+            { need: 'memo', prio: 10, t: '요즘 {{name}}의 모습을 적어 보면 이렇습니다. {{memo}}' },
+            { need: 'quote', prio: 9, t: '{{when}} {{nameI}} “{{quote}}”라고 말했습니다. 그 말을 들었을 때 저는 아이가 이곳을 자기 자리로 여기기 시작했다는 생각이 들었습니다.' },
+            { prio: 8, t: '낯선 곳에서 마음을 여는 데는 시간이 걸립니다. 아이가 마음을 열 때까지 기다려 주는 것이 저희가 첫날부터 지켜 온 약속입니다.' },
+            { prio: 7, minWarm: 55, t: '집에서 “오늘 어땠어?”라고 물어봐 주시고, 아이가 말한 것을 그대로 인정해 주세요. 작은 이야기라도 들어주는 시간이 새 환경에 대한 두려움을 줄여 줍니다.' },
+            { prio: 6, minTouch: 60, t: '어머님께서 아이를 이곳에 보내 주신 것은 저희에게 큰 신뢰입니다. 그 마음에 부끄럽지 않게, 아이가 안심하고 다닐 수 있는 곳으로 만들어 가겠습니다.' },
+            { prio: 5, t: '걱정되는 일이 생기면 언제든 연락 주십시오. 아이가 하루빨리 편안해지도록 함께하겠습니다.' }
+          ],
+          close: [
+            '아이의 첫걸음을 함께 지켜봐 주셔서 감사합니다.\n\n{{sig}}',
+            '아이가 매일 조금씩 편해지는 모습을 함께 지켜봐 주세요. 감사합니다.\n\n{{sig}}'
+          ]
+        },
+        guide: {
+          greet: [
+            '{{addr}}\n\n안녕하세요. {{academy}} {{title}}입니다. 아이를 저희에게 처음 보내 주신 마음 잘 알고 있습니다. 오늘은 새 환경에 적응해 가는 {{name}}의 모습을 전해 드리려고 해요.',
+            '{{addr}}\n\n{{academy}} {{title}}입니다. {{nameEul}} 처음 뵌 날이 아직 기억에 남아요. 그동안의 모습을 조금 적어 드릴게요.'
+          ],
+          paras: [
+            { prio: 10, t: '새로운 곳에 첫발을 들이는 일은 아이에게도 어머님께도 적지 않은 일이에요. 낯선 교실, 낯선 선생님, 낯선 친구들 사이에서 {{nameEun}} 생각보다 잘 해내고 있습니다.' },
+            { need: 'memo', prio: 10, t: '요즘 {{name}}의 모습을 적어 보면 이렇습니다. {{memo}}' },
+            { need: 'quote', prio: 9, t: '{{when}} {{nameI}} “{{quote}}”라고 말했어요. 그 말을 들었을 때 저는 아이가 이곳을 자기 자리로 여기기 시작했다는 생각이 들었습니다.' },
+            { prio: 8, t: '낯선 곳에서 마음을 여는 데는 시간이 걸려요. 아이가 마음을 열 때까지 기다려 주는 것이 저희가 첫날부터 지켜 온 약속이랍니다.' },
+            { prio: 7, minWarm: 55, t: '집에서 “오늘 어땠어?”라고 물어봐 주시고, 아이가 말한 것을 그대로 인정해 주세요. 작은 이야기라도 들어주는 시간이 새 환경에 대한 두려움을 줄여 준답니다.' },
+            { prio: 6, minTouch: 60, t: '아이를 이곳에 보내 주신 것은 저희에게 큰 신뢰예요. 그 마음에 부끄럽지 않게, 아이가 안심하고 다닐 수 있는 곳으로 만들어 가겠습니다.' },
+            { prio: 5, t: '걱정되는 일이 생기면 언제든 연락 주세요. 아이가 하루빨리 편안해지도록 함께할게요.' }
+          ],
+          close: [
+            '아이의 첫걸음을 함께 지켜봐 주셔서 고맙습니다.\n\n{{sig}}',
+            '아이가 매일 조금씩 편해지는 모습을 함께 지켜봐 주세요. 감사합니다.\n\n{{sig}}'
+          ]
+        },
+        casual: {
+          greet: [
+            '{{addr}}\n\n안녕하세요. {{academy}} {{title}}입니다. 아이를 처음 보내 주신 마음 잘 알고 있습니다. 오늘은 {{nameI}} 적응해 가는 모습을 전해 드릴까 합니다.',
+            '{{addr}}\n\n{{academy}} {{title}}입니다. {{nameEul}} 처음 뵌 날이 아직 기억에 남습니다. 그동안의 모습을 몇 자 적어 봅니다.'
+          ],
+          paras: [
+            { prio: 10, t: '새로운 곳에 첫발을 들이는 일은 아이에게도 어머님께도 적지 않은 일이에요. 낯선 교실, 낯선 선생님, 낯선 친구들 사이에서 {{nameEun}} 생각보다 잘 해내고 있습니다.' },
+            { need: 'memo', prio: 10, t: '요즘 {{name}}의 모습을 적어 보면 이렇습니다. {{memo}}' },
+            { need: 'quote', prio: 9, t: '{{when}} {{nameI}} “{{quote}}”라고 말해 줬어요. 그 말을 들었을 때 저는 아이가 이곳을 자기 자리로 여기기 시작했다는 생각이 들었습니다.' },
+            { prio: 8, t: '낯선 곳에서 마음을 여는 데는 시간이 걸립니다. 아이가 마음을 열 때까지 기다려 주는 게 저희가 첫날부터 지켜 온 약속이거든요.' },
+            { prio: 7, minWarm: 55, t: '집에서 “오늘 어땠어?”라고 물어봐 주세요. 아이가 말한 걸 그대로 인정해 주시면 좋겠습니다. 작은 이야기라도 들어주는 시간이 두려움을 줄여 주거든요.' },
+            { prio: 6, minTouch: 60, t: '아이를 이곳에 보내 주신 건 저희에게 큰 신뢰입니다. 그 마음에 부끄럽지 않게, 아이가 안심하고 다닐 수 있는 곳으로 만들어 가겠습니다.' },
+            { prio: 5, t: '걱정되는 일이 생기면 언제든 연락 주세요. 아이가 하루빨리 편안해지도록 함께하겠습니다.' }
+          ],
+          close: [
+            '오늘은 이만 쓸게요. 아이의 첫걸음을 함께 지켜봐 주세요.\n\n{{sig}}',
+            '아이가 매일 조금씩 편해지는 모습, 함께 지켜봐 주세요. 감사합니다.\n\n{{sig}}'
+          ]
+        }
+      }
+    },
+
+    {
+      id: 'habit-care',
+      title: '따뜻한 시선·생활 습관',
+      cat: '생활·가정',
+      desc: '안경·자세·집중력처럼 가정의 협조가 필요한 일을 부드럽게 부탁합니다.',
+      org: 'academy',
+      role: 'teacher',
+      target: '재원생',
+      demoName: '하윤',
+      demoSubject: '영어',
+      demoMemo: '수업에 성실히 참여하고, 서술형 문제도 조금씩 풀어내고 있음',
+      demoQuote: '',
+      tpl: {
+        formal: {
+          greet: [
+            '{{addr}}\n\n안녕하세요. {{academy}} {{title}}입니다. 오늘은 수업에서 지켜본 아이의 모습과 함께, 가정에서 살짝 도와주시면 좋을 부분을 조심스럽게 적어 보내 드립니다.',
+            '{{addr}}\n\n{{academy}} {{title}}입니다. 이 편지를 쓰기까지 며칠 마음이 무거웠습니다. 아이를 생각하는 마음으로 읽어 주시면 감사하겠습니다.'
+          ],
+          paras: [
+            { need: 'memo', prio: 10, t: '먼저 {{name}}의 좋은 모습부터 전해 드립니다. {{memo}}' },
+            { need: 'quote', prio: 9, t: '{{when}} {{nameI}} “{{quote}}”라고 말해 주었습니다. 그 말을 들으며 이 아이가 배움을 즐기고 있다는 것을 느꼈습니다.' },
+            { prio: 9, t: '이야기를 꺼내는 것이 조심스러워 며칠 마음에 두었습니다. 아이가 수업 중 책을 가까이에서 보거나, 칠판을 볼 때 눈을 가늘게 뜨는 순간이 있습니다. 아이가 불편을 말하지 않아 더 살펴보게 되었습니다.' },
+            { prio: 8, t: '학원에서는 수업 중 자세와 책과의 거리를 함께 살피고, 쉬는 시간마다 눈을 쉬게 하겠습니다.' },
+            { prio: 8, minWarm: 50, t: '가정에서는 아이 방의 조명과 책상 높이를 한 번만 확인해 주세요. 작은 환경이 아이의 집중을 오래 붙잡아 줍니다.' },
+            { prio: 7, t: '혹시 안경을 쓰고 있다면 수업 때 쓸 수 있도록 가방에 함께 넣어 주시면 좋겠습니다. 아이가 불편함을 참고 수업을 듣지 않도록 저도 살피겠습니다.' },
+            { prio: 6, minTouch: 60, t: '아이의 건강이 공부의 바탕이라는 말, 늘 마음에 두고 있습니다. 부담 갖지 마시고 편하게 이야기 나눠 주십시오.' },
+            { prio: 5, t: '수업 중간중간 아이가 눈을 감고 10초 쉬는 시간을 갖도록 지도하고 있습니다. 집에서도 책을 읽다가 창밖을 한 번 바라보게 해 주시면 좋겠습니다.' }
+          ],
+          close: [
+            '조심스러운 부탁을 읽어 주셔서 감사합니다. 늘 아이의 건강을 먼저 살피겠습니다.\n\n{{sig}}',
+            '아이를 향한 같은 마음으로 이 글을 썼습니다. 감사합니다.\n\n{{sig}}'
+          ]
+        },
+        guide: {
+          greet: [
+            '{{addr}}\n\n안녕하세요. {{academy}} {{title}}입니다. 오늘은 수업에서 본 아이의 모습과 함께, 가정에서 살짝 도와주시면 좋을 부분을 조심스럽게 적어 보내 드려요.',
+            '{{addr}}\n\n{{academy}} {{title}}입니다. 이 편지를 쓰기까지 며칠 마음이 무거웠어요. 아이를 생각하는 마음으로 읽어 주시면 감사하겠습니다.'
+          ],
+          paras: [
+            { need: 'memo', prio: 10, t: '먼저 {{name}}의 좋은 모습부터 전해 드릴게요. {{memo}}' },
+            { need: 'quote', prio: 9, t: '{{when}} {{nameI}} “{{quote}}”라고 말해 주었어요. 그 말을 들으며 이 아이가 배움을 즐기고 있다는 것을 느꼈어요.' },
+            { prio: 9, t: '이야기를 꺼내는 게 조심스러워 며칠 마음에 두었어요. 아이가 수업 중 책을 가까이에서 보거나, 칠판을 볼 때 눈을 가늘게 뜨는 순간이 있습니다. 아이가 불편을 말하지 않아 더 살펴보게 되었어요.' },
+            { prio: 8, t: '학원에서는 수업 중 자세와 책과의 거리를 함께 살피고, 쉬는 시간마다 눈을 쉬게 하겠습니다.' },
+            { prio: 8, minWarm: 50, t: '가정에서는 아이 방의 조명과 책상 높이를 한 번만 확인해 주세요. 작은 환경이 아이의 집중을 오래 붙잡아 준답니다.' },
+            { prio: 7, t: '혹시 안경을 쓰고 있다면 수업 때 쓸 수 있도록 가방에 함께 넣어 주시면 좋겠어요. 아이가 불편함을 참고 수업을 듣지 않도록 저도 살피겠습니다.' },
+            { prio: 6, minTouch: 60, t: '아이의 건강이 공부의 바탕이라는 말, 늘 마음에 두고 있어요. 부담 갖지 마시고 편하게 이야기 나눠 주세요.' },
+            { prio: 5, t: '수업 중간중간 아이가 눈을 감고 10초 쉬는 시간을 갖도록 지도하고 있어요. 집에서도 책을 읽다가 창밖을 한 번 바라보게 해 주시면 좋겠습니다.' }
+          ],
+          close: [
+            '조심스러운 부탁을 읽어 주셔서 감사합니다. 늘 아이의 건강을 먼저 살피겠습니다.\n\n{{sig}}',
+            '아이를 향한 같은 마음으로 이 글을 썼습니다. 감사합니다.\n\n{{sig}}'
+          ]
+        },
+        casual: {
+          greet: [
+            '{{addr}}\n\n안녕하세요. {{academy}} {{title}}입니다. 오늘은 수업에서 본 아이 모습과 함께, 집에서 살짝 도와주시면 좋을 부분을 조심스럽게 적어 봅니다.',
+            '{{addr}}\n\n{{academy}} {{title}}입니다. 이 편지를 쓰기까지 며칠 마음을 들여다봤습니다. 좋은 뜻으로 읽어 주시면 감사하겠습니다.'
+          ],
+          paras: [
+            { need: 'memo', prio: 10, t: '먼저 {{name}}의 좋은 모습부터 전해 드릴게요. {{memo}}' },
+            { need: 'quote', prio: 9, t: '{{when}} {{nameI}} “{{quote}}”라고 말해 줬어요. 그 말을 들으며 이 아이가 배움을 즐기고 있다는 걸 느꼈습니다.' },
+            { prio: 9, t: '이야기를 꺼내는 게 조심스러워 며칠 마음에 두었어요. 아이가 수업 중 책을 가까이에서 보거나, 칠판을 볼 때 눈을 가늘게 뜨는 순간이 있습니다. 아이가 불편을 말하지 않아 더 살펴보게 되었습니다.' },
+            { prio: 8, t: '학원에서는 수업 중 자세와 책과의 거리를 함께 보고, 쉬는 시간마다 눈을 쉬게 하겠습니다.' },
+            { prio: 8, minWarm: 50, t: '집에서는 아이 방 조명과 책상 높이를 한 번만 확인해 주세요. 작은 환경이 아이의 집중을 오래 붙잡아 주더라고요.' },
+            { prio: 7, t: '혹시 안경을 쓴다면 수업 때 쓸 수 있게 가방에 함께 넣어 주시면 좋겠습니다. 아이가 불편을 참고 수업을 듣지 않도록 저도 살피겠습니다.' },
+            { prio: 6, minTouch: 60, t: '아이 건강이 공부의 바탕이라는 말, 늘 마음에 두고 있습니다. 부담 갖지 마시고 편하게 이야기 나눠 주세요.' },
+            { prio: 5, t: '수업 중간중간 아이가 눈을 감고 10초 쉬는 시간을 갖도록 지도하고 있습니다. 집에서도 책을 읽다가 창밖을 한 번 바라보게 해 주시면 좋겠습니다.' }
+          ],
+          close: [
+            '조심스러운 부탁을 읽어 주셔서 고맙습니다. 늘 아이 건강을 먼저 살피겠습니다.\n\n{{sig}}',
+            '같은 마음으로 이 글을 썼습니다. 감사합니다.\n\n{{sig}}'
+          ]
+        }
+      }
+    },
+
+    {
+      id: 'church-love',
+      title: '교회·신앙공동체의 사랑',
+      cat: '교회·신앙',
+      desc: '아이와 가정을 축복하고, 하루 한 가지 감사를 함께 나누도록 격려합니다.',
+      org: 'church',
+      role: 'pastor',
+      target: '재원생',
+      demoName: '예은',
+      demoSubject: '주일학교',
+      demoMemo: '예배 시간에 찬양을 따라 부르는 목소리가 점점 커지고, 성경 이야기에 스스로 질문을 만들어 물어봄',
+      demoQuote: '선생님, 오늘 이야기 정말 재밌어요!',
+      tpl: {
+        formal: {
+          greet: [
+            '{{addr}}\n\n평안하십니까. {{academy}}에서 아이들을 만나는 {{title}}입니다. 오늘은 {{name}}의 모습과 함께, 이 가정을 위해 마음에 담아 둔 기도를 적어 보내 드립니다.',
+            '{{addr}}\n\n주 안에서 문안드립니다. {{academy}} {{title}}입니다. 아이의 요즘 모습이 참 고마워서 이렇게 편지를 씁니다.'
+          ],
+          paras: [
+            { prio: 10, t: '저희는 아이 한 사람을 오래 바라보는 일이 신앙교육의 시작이라고 믿습니다. ‘{{motto}}’라는 말을 마음에 두고 아이들을 만나고 있습니다.' },
+            { need: 'memo', prio: 10, t: '요즘 {{name}}의 모습을 보면 이런 순간이 있습니다. {{memo}}' },
+            { need: 'quote', prio: 9, t: '{{when}} {{nameI}} “{{quote}}”라고 말했습니다. 그 말에 담긴 마음을 오래 기억하려 합니다.' },
+            { prio: 8, minTouch: 55, t: '믿음은 한 번의 큰 결심보다 매일의 작은 순종으로 자랍니다. 가정에서 하루 한 가지 감사한 일을 아이와 나누어 보시면, 아이의 마음이 훨씬 따뜻하게 자랄 것입니다.' },
+            { prio: 7, t: '이 가정 위에 평안이 가득하기를 기도합니다. 아이가 어디에 있든 사랑받는 사람이라는 것을 잊지 않도록 함께 돌보겠습니다.' },
+            { prio: 6, minWarm: 60, t: '어머님의 수고를 저도 조금은 알고 있습니다. 아이를 믿음 안에서 기르는 일이 쉽지 않다는 것을요. 그 마음 위에 위로와 힘이 있기를 빕니다.' }
+          ],
+          close: [
+            '기도로 함께하겠습니다. 감사합니다.\n\n{{sig}}',
+            '이 가정의 평안을 위해 늘 기도하겠습니다. 감사합니다.\n\n{{sig}}'
+          ]
+        },
+        guide: {
+          greet: [
+            '{{addr}}\n\n안녕하세요. 주 안에서 문안드립니다. {{academy}}에서 아이들을 만나는 {{title}}입니다. 오늘은 {{name}}의 모습과 함께, 이 가정을 위해 마음에 담아 둔 기도를 적어 보내 드려요.',
+            '{{addr}}\n\n주 안에서 문안드립니다. {{academy}} {{title}}입니다. 아이의 요즘 모습이 참 고마워서 이렇게 편지를 씁니다.'
+          ],
+          paras: [
+            { prio: 10, t: '저희는 아이 한 사람을 오래 바라보는 일이 신앙교육의 시작이라고 믿어요. ‘{{motto}}’라는 말을 마음에 두고 아이들을 만나고 있습니다.' },
+            { need: 'memo', prio: 10, t: '요즘 {{name}}의 모습을 보면 이런 순간이 있어요. {{memo}}' },
+            { need: 'quote', prio: 9, t: '{{when}} {{nameI}} “{{quote}}”라고 말했어요. 그 말에 담긴 마음을 오래 기억하려 합니다.' },
+            { prio: 8, minTouch: 55, t: '믿음은 한 번의 큰 결심보다 매일의 작은 순종으로 자라더라고요. 가정에서 하루 한 가지 감사한 일을 아이와 나누어 보시면, 아이의 마음이 훨씬 따뜻하게 자랄 거예요.' },
+            { prio: 7, t: '이 가정 위에 평안이 가득하기를 기도합니다. 아이가 어디에 있든 사랑받는 사람이라는 것을 잊지 않도록 함께 돌보겠습니다.' },
+            { prio: 6, minWarm: 60, t: '어머님의 수고를 저도 조금은 알고 있어요. 아이를 믿음 안에서 기르는 일이 쉽지 않다는 것을요. 그 마음 위에 위로와 힘이 있기를 빕니다.' }
+          ],
+          close: [
+            '기도로 함께하겠습니다. 감사합니다.\n\n{{sig}}',
+            '이 가정의 평안을 위해 늘 기도하겠습니다. 감사합니다.\n\n{{sig}}'
+          ]
+        },
+        casual: {
+          greet: [
+            '{{addr}}\n\n안녕하세요. 주 안에서 문안드립니다. {{academy}}에서 아이들을 만나는 {{title}}입니다. 오늘은 {{name}} 이야기와 함께, 이 가정을 위해 마음에 담아 둔 기도를 적어 봅니다.',
+            '{{addr}}\n\n주 안에서 문안드립니다. {{academy}} {{title}}입니다. 아이의 요즘 모습이 참 고마워서 글을 씁니다.'
+          ],
+          paras: [
+            { prio: 10, t: '저희는 아이 한 사람을 오래 바라보는 일이 신앙교육의 시작이라고 믿습니다. ‘{{motto}}’라는 말을 마음에 두고 아이들을 만나고 있습니다.' },
+            { need: 'memo', prio: 10, t: '요즘 {{name}}의 모습을 보면 이런 순간이 있습니다. {{memo}}' },
+            { need: 'quote', prio: 9, t: '{{when}} {{nameI}} “{{quote}}”라고 말해 줬어요. 그 말에 담긴 마음을 오래 기억하려 합니다.' },
+            { prio: 8, minTouch: 55, t: '믿음은 한 번의 큰 결심보다 매일의 작은 순종으로 자라더라고요. 집에서 하루 한 가지 감사한 일을 아이와 나눠 보시면, 아이 마음이 훨씬 따뜻하게 자랄 거예요.' },
+            { prio: 7, t: '이 가정 위에 평안이 가득하기를 기도합니다. 아이가 어디에 있든 사랑받는 사람이라는 걸 잊지 않도록 함께 돌보겠습니다.' },
+            { prio: 6, minWarm: 60, t: '어머님의 수고를 저도 조금은 알고 있습니다. 아이를 믿음 안에서 기르는 일이 쉽지 않다는 걸요. 그 마음 위에 위로와 힘이 있기를 빕니다.' }
+          ],
+          close: [
+            '기도로 함께하겠습니다. 감사합니다.\n\n{{sig}}',
+            '이 가정의 평안을 위해 늘 기도하겠습니다. 감사합니다.\n\n{{sig}}'
+          ]
+        }
+      }
+    },
+
+    {
+      id: 'class-notice',
+      title: '수업·행사 안내 (반 전체)',
+      cat: '반 안내',
+      desc: '스피치 콘테스트·공개수업처럼 반 전체에 알릴 일을, 아이들을 향한 응원과 함께 전합니다.',
+      org: 'academy',
+      role: 'principal',
+      target: '반 전체',
+      demoName: '',
+      demoClassName: 'Red',
+      demoSubject: '영어',
+      demoMemo: '다음 주 화요일 4시에 스피치 콘테스트가 있음. 원고 1장 준비. 30분 일찍 등원.',
+      demoQuote: '',
+      tpl: {
+        formal: {
+          greet: [
+            '{{addr}}\n\n안녕하세요. {{academy}} {{title}}입니다. 늘 {{classNameEul}} 믿고 맡겨 주셔서 감사드립니다. 오늘은 {{className}} 가정에 꼭 알려 드릴 일이 있어 이렇게 글을 씁니다.',
+            '{{addr}}\n\n{{academy}} {{title}}입니다. {{className}} 아이들과 함께하는 시간이 늘 감사합니다. 다가오는 일정을 미리 알려 드리려 합니다.'
+          ],
+          paras: [
+            { need: 'philo', prio: 10, t: '저희는 아이 한 사람이 자기 목소리로 말할 수 있는 힘을 길러 주고 싶습니다. ‘{{motto}}’라는 말을 마음에 두고 {{className}} 아이들을 만나고 있습니다.' },
+            { need: 'memo', prio: 10, t: '먼저 이번 안내 말씀부터 드립니다. {{memo}}' },
+            { need: 'quote', prio: 9, t: '지난 수업에서 한 아이가 “{{quote}}”라고 말했습니다. 그 말을 들으며 아이들이 자기 차례를 기다리고 있다는 것을 느꼈습니다.' },
+            { prio: 8, t: '준비물이나 시간 때문에 어려움이 있으시면 미리 편하게 말씀해 주십시오. 제가 조정하겠습니다.' },
+            { prio: 7, minWarm: 55, t: '집에서 아이에게 “잘 다녀와” 한마디만 건네 주셔도 아이는 훨씬 든든해 합니다.' },
+            { prio: 6, minTouch: 60, t: '아이들은 저마다 속도가 다릅니다. 잘하는 아이보다 오늘 한 걸음 나아간 아이를 칭찬해 주시면, 그 마음이 오래 갑니다.' },
+            { prio: 5, t: '행사가 끝난 뒤에는 아이들이 서로의 발표를 칭찬해 주는 시간을 가질 예정입니다. 남의 이야기를 끝까지 들어 주는 연습이 이번 행사의 목적입니다.' }
+          ],
+          close: [
+            '{{className}} 아이들과 함께 좋은 하루를 만들겠습니다. 감사합니다.\n\n{{sig}}',
+            '궁금하신 점은 언제든 편하게 연락 주십시오. 감사합니다.\n\n{{sig}}'
+          ]
+        },
+        guide: {
+          greet: [
+            '{{addr}}\n\n안녕하세요. {{academy}} {{title}}입니다. 늘 {{classNameEul}} 믿고 맡겨 주셔서 감사드려요. 오늘은 {{className}} 가정에 꼭 알려 드릴 일이 있어 이렇게 글을 씁니다.',
+            '{{addr}}\n\n{{academy}} {{title}}입니다. {{className}} 아이들과 함께하는 시간이 늘 감사합니다. 다가오는 일정을 미리 알려 드리려고 해요.'
+          ],
+          paras: [
+            { need: 'philo', prio: 10, t: '저희는 아이 한 사람이 자기 목소리로 말할 수 있는 힘을 길러 주고 싶어요. ‘{{motto}}’라는 말을 마음에 두고 {{className}} 아이들을 만나고 있습니다.' },
+            { need: 'memo', prio: 10, t: '먼저 이번 안내 말씀부터 드릴게요. {{memo}}' },
+            { need: 'quote', prio: 9, t: '지난 수업에서 한 아이가 “{{quote}}”라고 말했어요. 그 말을 들으며 아이들이 자기 차례를 기다리고 있다는 것을 느꼈습니다.' },
+            { prio: 8, t: '준비물이나 시간 때문에 어려움이 있으시면 미리 편하게 말씀해 주세요. 제가 조정할게요.' },
+            { prio: 7, minWarm: 55, t: '집에서 아이에게 “잘 다녀와” 한마디만 건네 주셔도 아이는 훨씬 든든해 한답니다.' },
+            { prio: 6, minTouch: 60, t: '아이들은 저마다 속도가 달라요. 잘하는 아이보다 오늘 한 걸음 나아간 아이를 칭찬해 주시면, 그 마음이 오래 갑니다.' },
+            { prio: 5, t: '행사가 끝난 뒤에는 아이들이 서로의 발표를 칭찬해 주는 시간을 가질 예정이에요. 남의 이야기를 끝까지 들어 주는 연습이 이번 행사의 목적이랍니다.' }
+          ],
+          close: [
+            '{{className}} 아이들과 함께 좋은 하루를 만들겠습니다. 감사합니다.\n\n{{sig}}',
+            '궁금하신 점은 언제든 편하게 연락 주세요. 감사합니다.\n\n{{sig}}'
+          ]
+        },
+        casual: {
+          greet: [
+            '{{addr}}\n\n안녕하세요. {{academy}} {{title}}입니다. 늘 {{classNameEul}} 믿고 맡겨 주셔서 고맙습니다. 오늘은 {{className}} 가정에 꼭 알려 드릴 게 있어 글을 씁니다.',
+            '{{addr}}\n\n{{academy}} {{title}}입니다. {{className}} 아이들과 보내는 시간이 참 좋습니다. 다가오는 일정을 미리 알려 드릴게요.'
+          ],
+          paras: [
+            { need: 'philo', prio: 10, t: '저희는 아이 한 사람이 자기 목소리로 말할 수 있는 힘을 길러 주고 싶습니다. ‘{{motto}}’라는 말을 마음에 두고 {{className}} 아이들을 만나고 있습니다.' },
+            { need: 'memo', prio: 10, t: '먼저 이번 안내 말씀부터 드릴게요. {{memo}}' },
+            { need: 'quote', prio: 9, t: '지난 수업에서 한 아이가 “{{quote}}”라고 말했어요. 그 말을 들으며 아이들이 자기 차례를 기다리고 있다는 걸 느꼈습니다.' },
+            { prio: 8, t: '준비물이나 시간 때문에 어려움이 있으시면 미리 편하게 말씀해 주세요. 제가 조정하겠습니다.' },
+            { prio: 7, minWarm: 55, t: '집에서 아이에게 “잘 다녀와” 한마디만 건네 주셔도 아이는 훨씬 든든해 하더라고요.' },
+            { prio: 6, minTouch: 60, t: '아이들은 저마다 속도가 다릅니다. 잘하는 아이보다 오늘 한 걸음 나아간 아이를 칭찬해 주시면, 그 마음이 오래 갑니다.' },
+            { prio: 5, t: '행사가 끝난 뒤에는 아이들이 서로의 발표를 칭찬해 주는 시간을 가질 예정입니다. 남의 이야기를 끝까지 들어 주는 연습이 이번 행사의 목적입니다.' }
+          ],
+          close: [
+            '{{className}} 아이들과 함께 좋은 하루를 만들겠습니다. 감사합니다.\n\n{{sig}}',
+            '궁금한 점은 언제든 편하게 연락 주세요. 감사합니다.\n\n{{sig}}'
+          ]
+        }
+      }
+    }
+  ];
 
   /* --------------------------------------------------------------
-     감동 문장 (감동 지수에 따라 붙습니다)
+     인사·맺음 변주 (여러 명에게 한꺼번에 쓸 때 같은 글로 보이지 않도록)
   -------------------------------------------------------------- */
-  var TOUCH = [
-    '그 모습을 떠올리면 지금도 마음이 뭉클해집니다.',
-    '어머님, 이런 순간이 아이를 키우는 기쁨이 아닐까 생각합니다.',
-    '이 아이의 시간이 참 고맙게 느껴지는 날이 있습니다.',
-    '아이의 그 눈빛을 잊지 못해 이 자리에 앉아 글을 씁니다.',
-    '작은 변화 하나가 이렇게 마음을 데우는구나 싶습니다.',
-    '저도 모르게 웃음이 났던 순간입니다.',
-    '그 하루가 아이에게 오래 남았으면 좋겠습니다.'
-  ];
+  var GREET_OPENERS = {
+    formal: [
+      '요즘 아이의 표정이 참 밝아졌습니다.',
+      '아이 이야기를 적을 때마다 저도 함께 배웁니다.',
+      '이 나이의 아이들은 하루가 다르게 자랍니다.'
+    ],
+    guide: [
+      '요즘 아이의 표정이 참 밝아졌어요.',
+      '아이 이야기를 적다 보면 저도 함께 배우게 됩니다.',
+      '요즘처럼 아이가 쑥쑥 자라는 때가 없더라고요.'
+    ],
+    casual: [
+      '요즘 아이 표정이 참 밝아졌습니다.',
+      '아이 이야기를 적다 보면 저도 배우는 게 많습니다.',
+      '이 나이 아이들은 하루가 다르게 크더라고요.'
+    ]
+  };
+  var CLOSE_TAILS = {
+    formal: ['늘 감사한 마음입니다.', '아이의 오늘을 응원합니다.', '어머님의 하루도 평안하시길 바랍니다.'],
+    guide: ['늘 감사드려요.', '오늘 하루도 평안하세요.', '아이 이야기는 언제든 들려주세요.'],
+    casual: ['늘 고맙습니다.', '오늘 하루도 잘 보내세요.', '아이 이야기는 언제든 들려주세요.']
+  };
+
+  /* 300자처럼 짧게 쓸 때는 철학 문단 대신 한 줄짜리로 */
+  var SHORT_PHILO = {
+    formal: '저희는 ‘{{motto}}’라는 말을 마음에 두고 아이를 가르칩니다.',
+    guide: '저희는 ‘{{motto}}’라는 말을 마음에 두고 아이를 가르쳐요.',
+    casual: '저희는 ‘{{motto}}’라는 말을 마음에 두고 아이를 가르칩니다.'
+  };
+
+  /* 글자수를 넉넉히 늘릴 때 맺음말 앞에 더하는 문단 (짧은 글에는 넣지 않습니다) */
+  var EXTRA_NOTES = {
+    formal: [
+      '아이의 하루에는 저희가 보지 못하는 시간도 많습니다. 그 시간에 아이가 어떤 마음이었는지 편하게 들려주시면, 다음 수업에 꼭 반영하겠습니다.',
+      '한 줄이라도 아이가 남긴 말을 기억해 두고 싶습니다. 그것이 저희가 아이를 오래 바라보는 방법입니다.'
+    ],
+    guide: [
+      '아이의 하루에는 저희가 보지 못하는 시간도 많아요. 그 시간에 아이가 어떤 마음이었는지 편하게 들려주시면, 다음 수업에 꼭 반영할게요.',
+      '한 줄이라도 아이가 남긴 말을 기억해 두고 싶습니다. 그게 저희가 아이를 오래 바라보는 방법이랍니다.'
+    ],
+    casual: [
+      '아이의 하루에는 저희가 보지 못하는 시간도 많습니다. 그 시간에 아이가 어떤 마음이었는지 편하게 들려주시면, 다음 수업에 꼭 반영하겠습니다.',
+      '한 줄이라도 아이가 남긴 말은 기억해 두고 싶습니다. 그게 저희가 아이를 오래 보는 방법이니까요.'
+    ]
+  };
+
+  function sampleById(id) {
+    for (var i = 0; i < SAMPLES.length; i++) if (SAMPLES[i].id === id) return SAMPLES[i];
+    return null;
+  }
+
+  function addrLine(name, toStudent, target, className) {
+    if (target === '반 전체') return (className || '우리 반') + ' 어머님들께';
+    if (toStudent) return name ? J.ege(name) : '우리 아이에게';
+    return name ? name + ' 어머님께' : '어머님께';
+  }
+
+  /* 내 샘플(운영자가 직접 쓴 편지) 문단 나누기 */
+  function splitParagraphs(text) {
+    return String(text || '')
+      .replace(/\r/g, '')
+      .split(/\n{2,}/)
+      .map(function (p) { return p.replace(/[ \t]+$/gm, '').trim(); })
+      .filter(Boolean);
+  }
+
+  function detectStyleOf(text) {
+    var t = String(text || '');
+    var haeyo = (t.match(/(해요|이에요|예요|어요|아요|지요|네요|죠)[.?!]?(\s|$)/g) || []).length;
+    var formal = (t.match(/(습니다|입니다|ㅂ니다)[.?!]?(\s|$)/g) || []).length;
+    return haeyo > formal ? 'haeyo' : 'formal';
+  }
+
+  /* 내 샘플 → 편지 틀.
+     첫 문단(‘○○ 어머님께’)은 받는 분, 바로 다음 문단은 인사말,
+     마지막 문단(드림/올림)은 서명으로 쓰고, 그 앞 문단은 맺음말로 씁니다. */
+  function customTemplate(sample) {
+    var paras = splitParagraphs(sample.text);
+    if (!paras.length) return null;
+    var sig = '';
+    var last = paras[paras.length - 1] || '';
+    if (paras.length > 1 && /(드림|올림|드립니다|올립니다)\s*$/.test(last) && charCount(last) <= 40) {
+      sig = last;
+      paras.pop();
+    }
+    var addr = '';
+    if (paras.length && /(께|에게)\s*$/.test(paras[0].split('\n')[0].trim())) {
+      addr = paras.shift();
+    }
+    var greetBody = [];
+    while (paras.length && /^(안녕|평안|주 안|반갑|오늘은|늘 |항상 )/.test(paras[0].replace(/\n/g, ' ').trim()) && greetBody.length < 2) {
+      greetBody.push(paras.shift());
+    }
+    var styleKind = detectStyleOf(sample.text);
+    return {
+      addr: addr, greetBody: greetBody, close: paras.length ? paras[paras.length - 1] : '',
+      sig: sig, styleKind: styleKind
+    };
+  }
+
+  function substituteSampleName(text, from, to) {
+    if (!from || !to || from === to) return text;
+    var out = String(text).split(from).join(to);
+    // '하윤이' 처럼 받침 없는 이름 뒤에 '이'가 남는 경우 정리
+    if (!hasBatchim(to)) out = out.split(to + '이' + '는').join(to + '는').split(to + '이' + '가').join(to + '가');
+    return out;
+  }
 
   /* --------------------------------------------------------------
      편지 조립
   -------------------------------------------------------------- */
+  function fillTokens(tpl, ctx) {
+    return String(tpl).replace(/\{\{(\w+)\}\}/g, function (m, k) {
+      return ctx[k] == null ? '' : ctx[k];
+    });
+  }
+
+  function kwParagraph(keywords, styleKey, seed) {
+    if (!keywords || !keywords.length) return '';
+    var haeyo = styleKey !== 'formal';
+    var lines = keywords.map(function (kw, i) {
+      var isPhrase = /\s/.test(kw) || kw.length > 8;
+      if (isPhrase) {
+        return haeyo
+          ? pickSeed(['아이에게도 늘 ‘' + kw + '’라고 말하고 있' + (haeyo ? '어요' : '습니다') + '.',
+            '오늘은 이 말을 꼭 전하고 싶습니다. ‘' + kw + '’.'], i + seed)
+          : pickSeed(['아이에게도 늘 ‘' + kw + '’라고 말하고 있습니다.',
+            '오늘은 이 말을 꼭 전하고 싶습니다. ‘' + kw + '’.'], i + seed);
+      }
+      if (haeyo) {
+        return pickSeed([
+          J.eun(kw) + ' 제가 수업에서 특히 신경 쓰고 있는 부분이에요.',
+          kw + '에 대해서는 수업 시간에 한 번 더 짚어 줄게요.',
+          J.eun(kw) + ' 함께 조금 더 살펴보면 좋겠습니다.'
+        ], i + seed);
+      }
+      return pickSeed([
+        J.eun(kw) + ' 제가 수업에서 특히 신경 쓰고 있는 부분입니다.',
+        kw + '에 대해서는 수업 시간에 한 번 더 짚어 주려고 합니다.',
+        J.eun(kw) + ' 함께 조금 더 살펴보면 좋겠습니다.'
+      ], i + seed);
+    });
+    return lines.join(' ');
+  }
+
+  function pickSeed(arr, seed) {
+    if (!arr.length) return '';
+    return arr[Math.abs(seed) % arr.length];
+  }
+
+  function clamp(n, lo, hi) {
+    n = Number(n);
+    if (isNaN(n)) n = lo;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
   function compose(opt) {
     opt = opt || {};
     var orgKey = ORGS[opt.org] ? opt.org : 'academy';
     var org = ORGS[orgKey];
     var academy = trim(opt.academy) || 'CLS에듀케이션';
-    var motto = trim(opt.motto) || org.defaultMotto || defaultMotto(orgKey);
+    var motto = trim(opt.motto) || defaultMotto(orgKey);
     var name = trim(opt.name);
     var target = opt.target || '재원생';
     var toStudent = target === '학생 본인';
     var roleKey = opt.roleKey || org.defaultRole;
     var sub = subjectText(opt.subject, opt.subjectCustom);
-    var title = roleTitle(roleKey, opt.roleLabel, sub, orgKey);
+    var title = roleTitle(roleKey, opt.roleLabel, sub);
     var signature = trim(opt.signature) || defaultSignature({
-      academy: academy, roleKey: roleKey, roleLabel: opt.roleLabel, subject: opt.subject, subjectCustom: opt.subjectCustom, org: orgKey
+      academy: academy, roleKey: roleKey, roleLabel: opt.roleLabel,
+      subject: opt.subject, subjectCustom: opt.subjectCustom
     });
     var targetLength = Number(opt.length) || 500;
     var warmth = clamp(opt.warmth == null ? 70 : opt.warmth, 10, 100);
-    var lovely = clamp(opt.lovely == null ? 60 : opt.lovely, 10, 100);
     var touch = clamp(opt.touch == null ? 60 : opt.touch, 10, 100);
-    var cool = clamp(opt.cool == null ? 40 : opt.cool, 10, 100);
     var styleKey = STYLES[opt.style] ? opt.style : 'formal';
-    var S = STYLES[styleKey];
-    var endingKey = ENDINGS[opt.ending] ? opt.ending : 'seumnida';
-    var variant = Math.abs(Number(opt.variant) || 0);
-    var seed = (Number(opt.seed) || 0) + variant;
-    var episode = trim(opt.episode);
-    var kidQuote = trim(opt.quote).replace(/^[\s"'“”‘’]+|[\s"'“”‘’]+$/g, '');
-    var sibling = trim(opt.sibling);
+    var seed = (Number(opt.seed) || 0) + Math.abs(Number(opt.variant) || 0);
     var keywords = (opt.keywords || []).map(function (k) { return trim(k); }).filter(Boolean);
-    var tone = cool >= 65 ? 'cool' : 'warm';
+    var quote = trim(opt.quote).replace(/^[\s"'“”‘’]+|[\s"'“”‘’]+$/g, '');
+    var sibling = trim(opt.sibling);
+    var memoIn = trim(opt.text);
 
-    var sents = parse(opt.text || '', tone).map(function (s) {
-      s.t = endSentence(s.t.replace(/\.$/, ''), endingKey, false) + '.';
-      return s;
-    });
-
-    var who = name || (toStudent ? '아이' : '');
-    var addr = toStudent
-      ? (name ? J.ege(name) : '우리 아이에게')
-      : (name ? name + ' 어머님' : '어머님');
-    var vocative = toStudent ? (name ? J.a(name) : '아이야') : (name ? name + ' 어머님' : '어머님');
-    var addrLine = toStudent ? (name ? J.ege(name) : '우리 아이에게') : (name ? name + ' 어머님께' : '어머님께');
-    var kidObj = name ? J.eulName(name) : (toStudent ? '네' : '아이를');
-    var honor = endingKey === 'simnida';
-    var end = function (t) { return applyEnding(t, endingKey, honor); };
-
-    var paras = [];
-    function addPara(id, items) {
-      var list = items.filter(Boolean);
-      if (list.length) paras.push({ id: id, items: list });
-    }
-    function T(t, prio, mand) { return { t: end(t), prio: prio, mand: mand === undefined ? false : mand }; }
-
-    var compact = targetLength <= 350;
-
-    /* ---- 1. 인사 ---- */
-    var hello = endingKey === 'simnida' ? '안녕하십니까' : (endingKey === 'banmal' ? '안녕' : '안녕하세요');
-    var verbWord = orgKey === 'church' ? '만나는' : '가르치는';
-    var selfIntro = toStudent
-      ? academy + '에서 ' + kidObj + ' ' + verbWord + ' ' + title + '입니다.'
-      : academy + ' ' + title + '입니다.';
-    var greet;
-    if (toStudent) {
-      greet = pick([
-        vocative + ', ' + hello + '. ' + selfIntro,
-        vocative + '. 오늘은 네 이야기를 적어 보려고 합니다.',
-        vocative + ', 잘 지내고 있니. ' + selfIntro
-      ], seed);
+    var sample;
+    if (trim(opt.sampleText)) {
+      sample = {
+        id: opt.sampleId || 'my-sample',
+        custom: true,
+        title: opt.sampleTitle || '내 샘플',
+        cat: '내 샘플',
+        text: opt.sampleText
+      };
     } else {
-      greet = pick([
-        vocative + ', ' + hello + '. ' + selfIntro,
-        vocative + '. ' + academy + '에서 아이들을 ' + verbWord + ' ' + title + '입니다.',
-        selfIntro + ' ' + vocative + '께 짧은 편지를 드립니다.',
-        vocative + ', ' + hello + '. 아이 이야기를 적어 보내는 ' + title + '입니다.',
-        vocative + ', ' + hello + '. ' + academy + '에서 ' + kidObj + ' 가르치는 ' + title + '입니다.'
-      ], seed);
+      sample = sampleById(opt.sampleId) || SAMPLES[0];
     }
-    var targetLines = {
-      '학부모': compact ? '늘 함께해 주셔서 감사합니다.' : '늘 저희를 믿고 아이의 공부를 함께 고민해 주셔서 감사합니다.',
-      '재원생': compact ? '늘 아이를 믿고 보내 주셔서 감사합니다.' : '지난 시간 동안 ' + kidObj + ' 믿고 함께해 주셔서 늘 감사한 마음입니다.',
-      '신입생': compact ? '아이를 처음 보내 주신 마음, 잘 알고 있습니다.' : '아이를 처음 저희에게 보내 주신 어머님의 마음을 잘 알고 있습니다.',
-      '퇴원생': compact ? '오랜만에 인사드립니다.' : '지난 시간 함께한 아이가 문득 생각나 이렇게 편지를 드립니다.',
-      '학생 본인': compact ? '네가 어떻게 지내는지 늘 궁금했습니다.' : '네가 어떻게 지내는지 늘 궁금했는데, 오늘은 내가 먼저 이야기를 적어 본다.'
+    return composeWithSample(sample, {
+      orgKey: orgKey, org: org, academy: academy, motto: motto, name: name,
+      target: target, toStudent: toStudent, roleKey: roleKey, sub: sub, title: title,
+      signature: signature, targetLength: targetLength, warmth: warmth, touch: touch,
+      styleKey: styleKey, seed: seed, keywords: keywords, quote: quote,
+      sibling: sibling, memoIn: memoIn,
+      className: trim(opt.className) || '우리 반'
+    });
+  }
+
+  function composeWithSample(sample, c) {
+    var custom = !!sample.custom;
+    var styleKey = c.styleKey;
+    var tpl;
+    var sampleStyleNote = '';
+
+    if (custom) {
+      var ct = customTemplate(sample) || { greetBody: [], close: '', sig: '', styleKind: 'formal' };
+      var haeyoStyle = ct.styleKind === 'haeyo';
+      var bridge = haeyoStyle
+        ? {
+          memo: '{{name}}의 요즘 모습은 이렇습니다. {{memo}}',
+          quote: '{{when}} {{nameI}} “{{quote}}”라고 말했어요.',
+          home: '가정에서도 오늘 하루 어땠는지 한 번만 물어봐 주세요. 아이는 자기 이야기를 들어주는 어른 앞에서 조금씩 달라진답니다.'
+        }
+        : {
+          memo: '{{name}}의 요즘 모습은 이렇습니다. {{memo}}',
+          quote: '{{when}} {{nameI}} “{{quote}}”라고 말했습니다.',
+          home: '가정에서도 오늘 하루 어땠는지 한 번만 물어봐 주세요. 아이는 자기 이야기를 들어주는 어른 앞에서 조금씩 달라집니다.'
+        };
+      tpl = {
+        greet: ['{{addr}}' + (ct.greetBody && ct.greetBody.length ? '\n\n' + ct.greetBody.join('\n\n') : '')],
+        close: [((ct.close || '').trim() ? (ct.close + '\n\n') : '') + (ct.sig || '{{sig}}')],
+        sig: ct.sig || '',
+        paras: [
+          { need: 'memo', prio: 10, t: bridge.memo },
+          { need: 'quote', prio: 9, t: bridge.quote },
+          { prio: 7, minWarm: 55, t: bridge.home }
+        ]
+      };
+      sampleStyleNote = haeyoStyle ? 'haeyo' : 'formal';
+    } else {
+      tpl = sample.tpl[styleKey] || sample.tpl.formal;
+      if (!sample.tpl[styleKey]) styleKey = 'formal';
+    }
+
+    var orgWhen = c.org.when || '수업 중';
+    var isClass = c.target === '반 전체';
+    var memoOut = c.memoIn ? memoText(c.memoIn, custom && sampleStyleNote === 'haeyo' ? 'guide' : styleKey) : '';
+
+    var ctx = {
+      addr: addrLine(c.name, c.toStudent, c.target, c.className),
+      name: isClass ? (c.className || '우리 반') : c.name,
+      nameEun: isClass ? '아이들은' : (c.name ? J.eun(c.name) : '아이는'),
+      nameI: isClass ? '아이들이' : (c.name ? J.i(c.name) : '아이가'),
+      nameEul: isClass ? '아이들을' : (c.name ? J.eul(c.name) : '아이를'),
+      nameEge: isClass ? '아이들에게' : (c.name ? J.ege(c.name) : '아이에게'),
+      nameA: c.name ? J.a(c.name) : '아이야',
+      className: c.className || '우리 반',
+      classNameEun: J.eun(c.className || '우리 반'),
+      classNameEul: J.eul(c.className || '우리 반'),
+      academy: c.academy,
+      title: c.title,
+      motto: c.motto,
+      sig: c.signature,
+      when: orgWhen,
+      subject: c.sub || (c.org.subjectWord || '수업'),
+      subjectEun: J.eun(c.sub || (c.org.subjectWord || '수업')),
+      memo: memoOut || '요즘 아이의 모습을 조금씩 적어 보내 드립니다.',
+      quote: c.quote
     };
-    addPara('greet', [
-      T(greet, 10, true),
-      T(toStudent ? targetLines['학생 본인'] : (targetLines[target] || targetLines['재원생']), 9, compact ? 'soft' : true),
-      compact ? null : T(toStudent
-        ? pick(['오늘 네 이야기를 편지로 적어 본다.', '요즘 네가 어떻게 지내는지 적어 볼게.', '네 소식이 궁금해서 몇 자 적는다.'], seed + 1)
-        : S.greetTail[(seed + 1) % S.greetTail.length], 8)
-    ]);
 
-    /* ---- 2. 철학과 시선 ---- */
-    var mottoItems = [];
-    if (toStudent) {
-      mottoItems.push(T('우리 ' + academy + '은 ‘' + motto + '’라는 말을 늘 너희에게 합니다.', 10, true));
-      mottoItems.push(T('나는 그 말을 마음에 두고 너를 대하고 있다.', 8));
-      if (touch >= 60) mottoItems.push(T('한 사람을 소중히 여기는 마음이 무엇보다 먼저라고 믿습니다.', 7));
-    } else if (roleKey === 'principal') {
-      mottoItems.push(T(compact
-        ? '‘' + motto + '’라는 마음으로 아이를 가르칩니다.'
-        : '저희 ' + J.eun(academy) + ' ‘' + motto + '’라는 말을 아이들에게 늘 들려줍니다.', 10, true));
-      mottoItems.push(T('성적보다 먼저 아이를 한 사람으로 보려는 마음, 그것이 저희가 아이를 대하는 방식입니다.', 7));
-      mottoItems.push(T('아이들이 자라는 속도는 저마다 다릅니다. 저는 그 속도보다 방향을 함께 보려 합니다.', warmth >= 55 ? 8 : 6));
-      if (warmth >= 55) mottoItems.push(T('그래서 성적표보다 아이의 눈빛을 먼저 봅니다.', warmth >= 65 ? 8 : 7));
-      if (cool >= 60) mottoItems.push(T('아이의 현재 위치를 정확히 살피고, 다음 단계를 분명히 세우는 것을 중요하게 여깁니다.', 7));
-    } else if (roleKey === 'pastor') {
-      mottoItems.push(T(compact
-        ? '‘' + motto + '’라는 마음으로 아이들을 만납니다.'
-        : '저희 ' + (orgKey === 'church' ? '교회는' : academy + '은') + ' ‘' + motto + '’라는 말을 늘 마음에 두고 있습니다.', 10, true));
-      mottoItems.push(T('아이 한 사람을 오래 바라보는 일이 신앙교육의 시작이라고 생각합니다.', 8));
-      if (touch >= 55) mottoItems.push(T('말씀 한 구절이 아이의 하루를 바꾸는 것을 여러 번 보았습니다.', 7));
-      if (warmth >= 60) mottoItems.push(T('아이의 마음이 자랄 때 믿음도 함께 자란다고 믿습니다.', 7));
-    } else {
-      mottoItems.push(T(compact
-        ? '‘' + motto + '’라는 마음으로 아이를 가르칩니다.'
-        : '저희 ' + J.eun(academy) + ' ‘' + motto + '’라는 말을 아이들에게 늘 들려줍니다.', 10, true));
-      mottoItems.push(T('수업 시간마다 ' + kidObj + ' 마주하며 살펴보는 것이 있습니다.', 9));
-      mottoItems.push(T('저는 그 말을 마음에 두고 ' + kidObj + ' 대하고 있습니다.', 7));
-      if (warmth >= 55) mottoItems.push(T('한 시간 한 시간 아이의 표정과 말소리를 기억해 두려고 합니다.', warmth >= 65 ? 8 : 7));
-      if (cool >= 60) mottoItems.push(T('수업에서 무엇이 막히는지, 어디서 힘이 붙는지를 매주 확인하고 있습니다.', 7));
-    }
-    addPara('motto', mottoItems);
-
-    /* ---- 3. 에피소드 ---- */
-    if (episode) {
-      var ep = end(polishEpisode(episode));
-      var epSeed = seed + 1;
-      var leads = cool >= 70
-        ? ['확인한 장면이 하나 있어 먼저 말씀드립니다.', '기억해 둔 장면이 하나 있습니다.']
-        : [S.epLead, '요즘 자주 떠오르는 장면이 하나 있습니다.'];
-      var reflects = touch >= 70
-        ? TOUCH.slice(0, 3)
-        : (cool >= 70
-          ? ['그 장면에서 아이가 스스로 해낼 수 있는 힘을 확인했습니다.', '이런 순간이 쌓이면 아이의 태도는 분명히 달라집니다.']
-          : ['그 모습을 떠올리면 지금도 마음이 따뜻해집니다.', '그날의 그 모습이 참 기특해서 오래 기억에 남았습니다.']);
-      addPara('episode', [
-        T(end(pick(leads, epSeed)), 10, true),
-        T(ep, 10, true),
-        T(end(pick(reflects, epSeed)), 9, true)
-      ]);
-    }
-
-    /* ---- 4. 강점 · 긍정 변화 ---- */
-    var positives = sents.filter(function (s) { return s.tag === 'pos' || s.tag === 'mixed'; });
-    var negatives = sents.filter(function (s) { return s.tag === 'neg'; });
-    var strategies = sents.filter(function (s) { return s.tag === 'strategy'; });
-    var homes = sents.filter(function (s) { return s.tag === 'home'; });
-    if (compact) {
-      positives = positives.slice(0, 1);
-      negatives = negatives.slice(-1);
-      strategies = [];
-      homes = [];
-    }
-
-    var hasPos = positives.length > 0;
-    if (hasPos) {
-      var posLead = pick(toStudent
-        ? ['요즘 네가 참 달라지고 있어.', '네 좋은 점부터 말해 볼게.', '요즘 네 모습이 참 좋아.']
-        : (roleKey === 'pastor'
-          ? ['요즘 아이의 신앙이 자라는 모습이 보입니다.', '아이의 좋은 변화부터 말씀드리고 싶습니다.', '요즘 아이에게서 참 반가운 변화가 있습니다.']
-          : S.posLead), seed + 2);
-      var posItems = compact ? [] : [T(end(posLead), 9, true)];
-      positives.forEach(function (s, i) {
-        var pr = compact ? (i === 0 ? 9 : 7) : (s.tag === 'pos' ? 9 : 8);
-        var item = T(s.t, pr, 'content');
-        item.pos = true;
-        posItems.push(item);
-      });
-      if (lovely >= 60) {
-        posItems.push(T(toStudent ? '이 부분은 내가 옆에서 지켜보면서 참 기특했어.' : '이 부분은 제가 옆에서 지켜보면서 참 기특하게 느꼈습니다.', lovely >= 70 ? 8 : 7));
+    /* 내 샘플이면 이름·문체를 샘플에 맞춘다 */
+    var sampleName = '';
+    if (custom) {
+      sampleName = detectSampleName(sample.text);
+      if (sampleName) {
+        ['greet', 'close'].forEach(function (k) {
+          tpl[k] = tpl[k].map(function (t) { return substituteSampleName(t, sampleName, c.name); });
+        });
       }
-      if (touch >= 70) {
-        posItems.push(T(pick(TOUCH, seed + 3), 8));
-      }
-      if (sub && !compact) posItems.push(T(end(subjectLine(sub, orgKey)), 6));
-      addPara('strength', posItems);
     }
 
-    /* ---- 4-1. 인용문 ---- */
-    if (kidQuote) {
-      var qLine;
-      var when = org.phrase.when || '수업 중';
-      if (toStudent) {
-        qLine = end('네가 “' + kidQuote + '”라고 말해 준 것, 나는 아직도 기억합니다.');
-      } else if (cool >= 65) {
-        qLine = end(when + ' ' + J.i(name || '아이') + ' “' + kidQuote + '”라고 말했고, 아이 스스로 변화를 느끼고 있다는 점이 의미 있다고 생각합니다.');
-      } else if (touch >= 65) {
-        qLine = end(when + ' ' + J.i(name || '아이') + ' “' + kidQuote + '”라고 말해 주었습니다. 그 말을 듣고 저도 한참 마음이 따뜻해졌습니다.');
-      } else {
-        qLine = end(when + ' ' + J.i(name || '아이') + ' “' + kidQuote + '”라고 환하게 말해 주어 저도 참 뿌듯했습니다.');
+    /* ---------- 문단 고르기 ---------- */
+    var paras = [];
+    tpl.paras.forEach(function (p) {
+      if (p.need === 'quote' && !c.quote) return;
+      if (p.need === 'memo' && !memoOut) return;
+      if (p.minWarm && c.warmth < p.minWarm) return;
+      if (p.minTouch && c.touch < p.minTouch) return;
+      var pr = p.prio == null ? 6 : p.prio;
+      var body = p.t;
+      // 300자처럼 짧게 쓸 때는 철학 문단을 한 줄로 줄이고 인용은 덜어 낸다
+      if (c.targetLength <= 350 && p.need === 'philo') {
+        body = SHORT_PHILO[styleKey] || SHORT_PHILO.formal;
+        pr = 9;
       }
-      addPara('quote', [
-        T(qLine, 10, true),
-        T(end('아이가 자기 입으로 그렇게 말할 수 있다는 것, 그것이 가장 반가운 변화입니다.'), 7)
-      ]);
-    }
-
-    /* ---- 5. 보완점 · 다음 계획 ---- */
-    if (negatives.length || strategies.length) {
-      var conLead = pick(toStudent
-        ? ['다만 함께 챙기면 좋을 부분이 있어.', '조금만 더 신경 쓰면 좋을 부분도 있어.']
-        : S.conLead, seed + 3);
-      var conItems = [];
-      if (!hasPos && !compact) conItems.push(T(end('아이의 지금 상태를 있는 그대로 말씀드리겠습니다.'), 9, 'soft'));
-      else if (hasPos && !compact) conItems.push(T(end(conLead), 8, true));
-      negatives.forEach(function (s) { conItems.push(T(s.t, 10, 'content')); });
-      strategies.forEach(function (s) { conItems.push(T(s.t, 7, 'content')); });
-      if (cool >= 60) {
-        conItems.push(T(end('지금 필요한 것은 막연한 격려보다 구체적인 계획이라고 생각합니다.'), cool >= 70 ? 8 : 7));
-        if (sub) conItems.push(T(end('앞으로 ' + sub + ' ' + (org.phrase.class || '수업') + '에서는 개념 확인, 매일 정해진 양, 틀린 문제 다시 풀기 — 이 세 가지를 중심으로 진행하겠습니다.'), 6));
-      }
-      addPara('concern', conItems);
-    } else if (!compact) {
-      addPara('concern', [T(end('지금은 특별히 걱정되는 부분 없이 아이가 잘 가고 있습니다.'), 8)]);
-    }
-
-    /* ---- 6. 가정과 함께 ---- */
-    var homeItems = [];
-    if (!toStudent) {
-      if (homes.length) {
-        homes.forEach(function (s) { homeItems.push(T(s.t, 9, 'content')); });
-        homeItems.push(T(end(roleKey === 'pastor' ? '가정에서도 함께 기도해 주시면 큰 힘이 되겠습니다.' : '저도 ' + (orgKey === 'church' ? '교회에서' : '학원에서') + ' 계속 살피겠습니다.'), 7, true));
-      } else {
-        homeItems.push(T(end(roleKey === 'pastor'
-          ? '가정에서 함께 기도해 주시면 아이의 마음이 훨씬 따뜻하게 자랄 것입니다.'
-          : S.homeLead[(seed + 1) % S.homeLead.length]), 9, true));
-      }
-      if (warmth >= 70 && !homes.length) {
-        homeItems.push(T(end('집에서 오늘 하루 어땠는지 물어봐 주시는 것만으로도 아이에게는 큰 힘이 됩니다.'), 6));
-      }
-    } else if (warmth >= 50) {
-      homeItems.push(T(end('집에서 힘들었던 일이 있으면 언제든 나에게 말해도 괜찮아.'), 8));
-    }
-    addPara('home', homeItems);
-
-    /* ---- 7. 맺음 ---- */
-    var closeItems = [];
-    if (toStudent) {
-      closeItems.push(T(pick([
-        '오늘은 여기까지 쓸게. 늘 네 편이야.',
-        '네 이야기를 들려줘서 고마워. 다음에 또 들려줘.',
-        '힘들 때는 언제든 나를 찾아와도 괜찮아.'
-      ], seed + 2), 10, true));
-      closeItems.push(T('네가 어떻게 자라는지 나는 계속 지켜볼게.', 8));
-      addPara('close', closeItems);
-    } else {
-    if (touch >= 65) closeItems.push(T(pick(TOUCH, seed + 2), 9, touch >= 80 ? true : 'soft'));
-    if (warmth >= 70) closeItems.push(T(end('아이 안에 있는 힘은 오래 갑니다. 저는 그 힘을 믿습니다.'), 8));
-    if (lovely >= 60 && !toStudent) closeItems.push(T(end('어머님, 이 아이 참 사랑스럽게 자라고 있습니다.'), lovely >= 75 ? 8 : 7));
-    if (target === '퇴원생') closeItems.push(T(end('언제든 아이 이야기를 들려주세요. 저는 늘 여기 있겠습니다.'), 8));
-    var closerLine = S.closer[(seed + 1) % S.closer.length];
-    closeItems.push(T(closerLine, 10, 'soft'));
-    if (!/궁금|연락|물어보/.test(closerLine)) {
-      closeItems.push(T(compact ? '궁금한 점은 언제든 편하게 연락 주세요.' : '궁금한 점이 있으시면 언제든 편하게 연락 주세요.', 9, true));
-    }
-    if (endingKey === 'simnida') closeItems.push(T('어머님, 늘 건강하시고 평안하시길 바랍니다.', 8, true));
-    if (cool >= 65) closeItems.push(T(end('다음 상담 때 지금까지의 진행 상황과 다음 단계를 함께 정리해 말씀드리겠습니다.'), 7));
-    addPara('close', closeItems);
-    }
-
-    /* ---- 8. 채움 문장 ---- */
-    var pool = [];
-    if (cool >= 65) pool = pool.concat([
-      '현재 상태를 정확히 아는 것에서 모든 계획이 시작됩니다.',
-      '원인을 분명히 하고, 우선순위를 정해 매주 확인하겠습니다.',
-      '성적은 결과일 뿐이고, 저는 그 결과를 만드는 과정을 관리합니다.'
-    ]);
-    if (warmth >= 50) pool = pool.concat(S.fillers);
-    if (touch >= 75) pool = pool.concat(TOUCH);
-    var seenFill = {};
-    pool = pool.filter(function (t) {
-      if (seenFill[t]) return false;
-      seenFill[t] = 1;
-      return true;
-    });
-    var order = ['close', 'strength', 'motto', 'concern', 'home'];
-    pool.forEach(function (t, i) {
-      var pid = order[(i + variant) % order.length];
-      var para = paras.filter(function (p) { return p.id === pid; })[0];
-      if (!para) para = paras[paras.length - 1];
-      para.items.push(T(end(t), 5 - Math.min(4, Math.floor(i / 3))));
+      if (c.targetLength <= 350 && p.need === 'quote' && pr >= 9) pr = 8;
+      paras.push({ t: fillTokens(body, ctx), prio: pr });
     });
 
-    /* ---- 글자수 조정 ---- */
-    var all = [];
-    paras.forEach(function (p) { p.items.forEach(function (x) { all.push(x); }); });
+    var greet = fillTokens(pickSeed(tpl.greet, c.seed + (c.sibling ? 1 : 0)), ctx);
+    var close = tpl.close.length ? fillTokens(pickSeed(tpl.close, c.seed + 1), ctx) : fillTokens('{{sig}}', ctx);
 
-    function renderBody(set) {
-      var blocks = [];
-      paras.forEach(function (p) {
-        var lines = p.items.filter(function (x) { return set.has(x); }).map(function (x) { return x.t; });
-        if (lines.length) blocks.push(lines.join(' '));
-      });
-      return blocks.join('\n\n');
-    }
-    function renderFull(set) {
-      return addrLine + '\n\n' + renderBody(set) + '\n\n' + signature;
-    }
-    function lenOf(text) { return text.replace(/\n/g, '').length; }
-
-    var set = new Set(all.filter(function (x) { return x.mand || x.prio >= 8; }));
-    var guard = 0;
-    while (guard++ < 300 && lenOf(renderFull(set)) < targetLength * 0.95) {
-      var cands = all.filter(function (x) { return !set.has(x); })
-        .sort(function (a, b) { return (b.prio - a.prio) || (all.indexOf(a) - all.indexOf(b)); });
-      if (!cands.length) break;
-      set.add(cands[0]);
-    }
-    function dropOne(pred) {
-      var cand = all.filter(function (x) { return set.has(x) && pred(x); })
-        .sort(function (a, b) { return (a.prio - b.prio) || (all.indexOf(b) - all.indexOf(a)); });
-      if (!cand.length) return false;
-      set.delete(cand[0]);
-      return true;
-    }
-    guard = 0;
-    while (guard++ < 300 && lenOf(renderFull(set)) > targetLength * 1.05) {
-      if (!dropOne(function (x) { return !x.mand; })) break;
-    }
-    guard = 0;
-    while (guard++ < 300 && lenOf(renderFull(set)) > targetLength * 1.12) {
-      if (!dropOne(function (x) { return x.mand === 'soft'; })) break;
-    }
-    guard = 0;
-    while (guard++ < 300 && lenOf(renderFull(set)) > targetLength * 1.15) {
-      var contentCount = all.filter(function (x) { return set.has(x) && x.mand === 'content'; }).length;
-      var posLeft = all.filter(function (x) { return set.has(x) && x.pos; }).length;
-      var floorCount = lenOf(renderFull(set)) > targetLength * 1.25 ? 1 : 2;
-      if (contentCount <= floorCount || posLeft <= 1) break;
-      if (!dropOne(function (x) { return x.mand === 'content'; })) break;
-    }
-    guard = 0;
-    while (guard++ < 300 && lenOf(renderFull(set)) < targetLength * 0.9) {
-      var more = all.filter(function (x) { return !set.has(x); })
-        .sort(function (a, b) { return (b.prio - a.prio) || (all.indexOf(a) - all.indexOf(b)); });
-      if (!more.length) break;
-      set.add(more[0]);
-    }
-
-    var homePara = paras.filter(function (p) { return p.id === 'home'; })[0];
-    if (homePara && !toStudent) {
-      var keptHome = homePara.items.some(function (x) { return set.has(x) && x.mand === 'content'; });
-      var hasGenericHome = homePara.items.some(function (x) { return /가정에서|집에서|가족과/.test(x.t); });
-      if (!keptHome && !hasGenericHome) {
-        homePara.items = homePara.items.filter(function (x) { return x.mand !== 'content'; });
-        var gLine = T(end(S.homeLead[(seed + 2) % S.homeLead.length]), 6, true);
-        homePara.items.unshift(gLine);
-        set.add(gLine);
-        guard = 0;
-        while (guard++ < 60 && lenOf(renderFull(set)) > targetLength * 1.18) {
-          if (!dropOne(function (x) { return !x.mand; })) break;
+    /* 같은 예시로 여러 명에게 쓸 때 인사·맺음말을 조금씩 비틀어 준다 */
+    if (!custom) {
+      var vIdx = Math.abs(c.seed);
+      var openerCycle = Math.floor(vIdx / Math.max(1, tpl.greet.length));
+      var openers = GREET_OPENERS[styleKey] || [];
+      if (openers.length && vIdx >= tpl.greet.length) {
+        var opener = openers[openerCycle % openers.length];
+        var gParts = greet.split('\n\n');
+        if (gParts.length > 1 && gParts[1].indexOf(opener) < 0) {
+          gParts[1] = gParts[1] + ' ' + opener;
+          greet = gParts.join('\n\n');
+        }
+      }
+      var tails = CLOSE_TAILS[styleKey] || [];
+      if (tails.length && vIdx >= 2) {
+        var tail = tails[openerCycle % tails.length];
+        var cParts = close.split('\n\n');
+        if (cParts.length && cParts[0].indexOf(tail) < 0) {
+          cParts[0] = cParts[0] + ' ' + tail;
+          close = cParts.join('\n\n');
         }
       }
     }
-
-    var body = renderBody(set);
-
-    /* ---- 필수 단어 ---- */
-    function kwLine(kw, i) {
-      var isPhrase = /\s/.test(kw) || /(다|요|까|죠|네요)$/.test(kw) || kw.length > 10;
-      if (isPhrase) return pick([
-        '어머님께 이 말을 꼭 전하고 싶습니다. ‘' + kw + '’.',
-        '제가 아이를 대할 때 늘 마음에 두는 말이 있습니다. ‘' + kw + '’.',
-        '아이에게도 늘 ‘' + kw + '’라고 말하고 있습니다.'
-      ], i + seed);
-      return pick([
-        '요즘 ' + J.eun(kw) + ' 제가 수업에서 특히 신경 쓰고 있는 부분입니다.',
-        J.eun(kw) + ' 함께 조금 더 살펴보면 좋겠습니다.',
-        kw + '에 대해서는 수업 시간에 한 번 더 짚어 주려고 합니다.'
-      ], i + seed);
+    /* 키워드 문단은 맺음말 앞에 */
+    var kwText = '';
+    if (c.keywords.length) {
+      kwText = kwParagraph(c.keywords, custom && sampleStyleNote === 'haeyo' ? 'guide' : styleKey, c.seed);
     }
-    function placeBeforeClosing(para) {
-      var con = paras.filter(function (p2) { return p2.id === 'concern'; })[0];
-      if (con) {
-        con.items = con.items.concat(para.items);
-        para.items.forEach(function (x) { set.add(x); });
-        return;
+
+    function build(list) {
+      var body = list.map(function (p) { return p.t; });
+      if (kwText) body.push(kwText);
+      return greet + '\n\n' + body.join('\n\n') + '\n\n' + close;
+    }
+    function orderOf(p) { var ix = paras.indexOf(p); return ix < 0 ? 999 : ix; }
+    var sorted = paras.slice().sort(function (a, b) { return b.prio - a.prio; });
+    var kept = sorted.filter(function (p) { return p.prio >= 9; });
+    kept.sort(function (a, b) { return orderOf(a) - orderOf(b); });
+    var optional = sorted.filter(function (p) { return p.prio < 9; });
+    var text = build(kept);
+
+    // 목표 글자수까지 높은 우선순위 문단부터 더한다
+    var i = 0;
+    var guard = 0;
+    while (guard++ < 40 && charCount(text) < c.targetLength * 0.97 && i < optional.length) {
+      var tryList = kept.concat([optional[i]]);
+      tryList.sort(function (a, b) { return orderOf(a) - orderOf(b); });
+      if (charCount(build(tryList)) <= c.targetLength * 1.12) {
+        text = build(tryList);
+        kept = tryList;
       }
-      var idx = -1;
-      paras.forEach(function (p2, i2) {
-        if (idx < 0 && (p2.id === 'home' || p2.id === 'close')) idx = i2;
-      });
-      if (idx < 0) idx = paras.length;
-      paras.splice(idx, 0, para);
-      para.items.forEach(function (x) { set.add(x); });
+      i++;
     }
-
-    var missing = keywords.filter(function (k) { return body.indexOf(k) < 0; });
-    var restored = [];
-    missing = missing.filter(function (kw) {
-      var restore = all.filter(function (x) { return !set.has(x) && x.t.indexOf(kw) >= 0; })
-        .sort(function (a, b) { return b.prio - a.prio; })[0];
-      if (!restore) return true;
-      restore.mand = 'content';
-      set.add(restore);
-      restored.push(restore);
-      return false;
-    });
-    if (missing.length) {
-      placeBeforeClosing({
-        id: 'keywords',
-        items: missing.map(function (kw, i) { return T(end(kwLine(kw, i)), 9, true); })
-      });
-    }
-    if (restored.length) {
-      guard = 0;
-      while (guard++ < 400 && lenOf(renderFull(set)) > targetLength * 1.15) {
-        if (!dropOne(function (x) { return x.mand !== 'content' && x.mand !== true; })) break;
+    // 남은 문단 중 들어갈 수 있는 것을 한 번 더 채운다 (짧게 끝나지 않도록)
+    guard = 0;
+    while (guard++ < 20 && charCount(text) < c.targetLength * 0.95) {
+      var cands = optional.filter(function (p) { return kept.indexOf(p) < 0; });
+      var picked = null;
+      for (var ci = 0; ci < cands.length; ci++) {
+        var t2 = kept.concat([cands[ci]]);
+        t2.sort(function (a, b) { return orderOf(a) - orderOf(b); });
+        if (charCount(build(t2)) <= c.targetLength * 1.12) { picked = t2; break; }
       }
-    }
-    body = renderBody(set);
-    var stillMissing = keywords.filter(function (k) { return body.indexOf(k) < 0; });
-    if (stillMissing.length) {
-      placeBeforeClosing({
-        id: 'keywords2',
-        items: stillMissing.map(function (kw, i) { return T(end(kwLine(kw, i)), 9, true); })
-      });
-      body = renderBody(set);
+      if (!picked) break;
+      kept = picked;
+      text = build(kept);
     }
 
-    var text = addrLine + '\n\n' + body + '\n\n' + signature;
+    // 그래도 짧으면 맺음말 앞에 넉넉한 덧붙임 문단을 더한다
+    var notes = EXTRA_NOTES[styleKey] || [];
+    var ni = 0;
+    guard = 0;
+    while (guard++ < 6 && charCount(text) < c.targetLength * 0.92 && ni < notes.length) {
+      var noteParas = kept.filter(function (p) { return !p.note; });
+      var noteItem = { t: fillTokens(notes[ni], ctx), prio: 4, note: true };
+      var noteList = noteParas.concat([noteItem]);
+      noteList.sort(function (a, b) { return orderOf(a) - orderOf(b); });
+      text = build(noteList);
+      kept = noteList;
+      ni++;
+    }
+    // 너무 길면 낮은 우선순위 문단부터 덜어 낸다
+    guard = 0;
+    while (guard++ < 40 && charCount(text) > c.targetLength * 1.12) {
+      var drop = kept.filter(function (p) { return p.prio < 9; })
+        .sort(function (a, b) { return a.prio - b.prio; })[0];
+      if (!drop) break;
+      kept = kept.filter(function (p) { return p !== drop; });
+      text = build(kept);
+    }
+
     text = text.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    var body = text.split('\n\n').slice(1, -1).join('\n\n');
 
-    var includedKeywords = keywords.filter(function (k) { return text.indexOf(k) >= 0; });
+    var included = c.keywords.filter(function (k) { return text.indexOf(k) >= 0; });
 
     return {
       text: text,
       body: body,
-      paragraphs: body.split('\n\n'),
+      paragraphs: body.split(/\n{2,}/).filter(Boolean),
       chars: charCount(text),
-      targetLength: targetLength,
+      targetLength: c.targetLength,
+      sampleId: sample.id,
+      sampleTitle: sample.title,
+      sampleCustom: custom,
+      sampleStyleNote: sampleStyleNote,
       meta: {
-        name: name,
-        target: target,
-        subject: sub,
-        warmth: warmth,
-        lovely: lovely,
-        touch: touch,
-        cool: cool,
-        academy: academy,
-        motto: motto,
-        org: orgKey,
-        role: roleKey,
-        roleLabel: title,
+        name: c.name,
+        target: c.target,
+        subject: c.sub,
+        warmth: c.warmth,
+        touch: c.touch,
+        academy: c.academy,
+        motto: c.motto,
+        org: c.orgKey,
+        role: c.roleKey,
+        roleLabel: c.title,
         style: styleKey,
-        ending: endingKey,
-        styleLabel: S.label,
-        endingLabel: ENDINGS[endingKey].label,
-        episode: !!episode,
+        styleLabel: STYLES[styleKey].label,
         engine: 'basic',
-        variant: variant
+        variant: c.seed
       },
-      keywords: keywords,
-      includedKeywords: includedKeywords,
-      missingKeywords: keywords.filter(function (k) { return includedKeywords.indexOf(k) < 0; })
+      keywords: c.keywords,
+      includedKeywords: included,
+      missingKeywords: c.keywords.filter(function (k) { return included.indexOf(k) < 0; })
     };
   }
 
+  function detectSampleName(text) {
+    var m = String(text || '').match(/^\s*([가-힣]{2,4})(?:이|가)?\s*(?:어머님|어머니|학부모님|부모님|엄마)?\s*께/m);
+    return m ? m[1] : '';
+  }
+
   /* --------------------------------------------------------------
-     AI가 써 준 글 정리
+     AI가 써 준 글 다듬기 (제목·별표·서명 정리)
   -------------------------------------------------------------- */
   function normalizeAiText(raw) {
     var t = String(raw || '').replace(/\r\n?/g, '\n').trim();
     t = t.replace(/^```[a-zA-Z]*\s*\n?/, '').replace(/\n?```\s*$/, '').trim();
+    t = t.replace(/^﻿/, '');
     t = t.replace(/^\s{0,3}#{1,6}\s*/gm, '');
     t = t.replace(/\*\*(.+?)\*\*/g, '$1').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1$2');
     t = t.replace(/^\s*[-—]{3,}\s*$/gm, '');
     t = t.replace(/^\s*>\s?/gm, '');
     t = t.replace(/\n{3,}/g, '\n\n').trim();
-    t = t.replace(/^["'“”‘’]+|["'“”‘’]+$/g, '').trim();
+    t = t.replace(/^[\s"'“”‘’]+|[\s"'“”‘’]+$/g, '').trim();
     return t;
   }
 
@@ -1105,56 +1270,61 @@
     var motto = trim(opt.motto) || defaultMotto(opt.org);
     var sub = subjectText(opt.subject, opt.subjectCustom);
     var roleKey = opt.roleKey || 'principal';
-    var title = roleTitle(roleKey, opt.roleLabel, sub, opt.org);
+    var title = roleTitle(roleKey, opt.roleLabel, sub);
     var target = opt.target || '재원생';
-    var targetLength = Number(opt.length) || 500;
-    var keywords = (opt.keywords || []).map(function (k) { return trim(k); }).filter(Boolean);
-    var included = keywords.filter(function (k) { return text.indexOf(k) >= 0; });
     var toStudent = target === '학생 본인';
+    var keywords = (opt.keywords || []).map(function (k) { return trim(k); }).filter(Boolean);
+    var targetLength = Number(opt.length) || 500;
 
-    var first = text.split('\n')[0].trim();
-    var expected = toStudent ? (name ? J.ege(name) : '우리 아이에게') : (name ? name + ' 어머님께' : '어머님께');
-    if (!/께$/.test(first) && !/에게$/.test(first)) {
+    var expected = addrLine(name, toStudent, target, trim(opt.className) || '우리 반');
+    var firstLine = text.split('\n')[0].trim();
+    if (!/께\s*$|에게\s*$/.test(firstLine)) {
       text = expected + '\n\n' + text;
+    } else {
+      var lines = text.split('\n');
+      lines[0] = expected;
+      text = lines.join('\n');
     }
+    var sig = trim(opt.signature) || defaultSignature({
+      academy: academy, roleKey: roleKey, roleLabel: opt.roleLabel,
+      subject: opt.subject, subjectCustom: opt.subjectCustom
+    });
     var lastLine = text.split('\n').filter(function (l) { return l.trim(); }).pop() || '';
     if (lastLine.indexOf('드림') < 0 && lastLine.indexOf('올림') < 0) {
-      text = text + '\n\n' + (trim(opt.signature) || defaultSignature({
-        academy: academy, roleKey: roleKey, roleLabel: opt.roleLabel, subject: opt.subject, subjectCustom: opt.subjectCustom, org: opt.org
-      }));
+      text = text + '\n\n' + sig;
     }
-    var lines = text.split('\n');
-    lines.shift();
-    var bodyLines = lines.join('\n').replace(/^\n+/, '').trim().split('\n');
+    text = text.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+
+    var lines2 = text.split('\n');
+    lines2.shift();
+    var bodyLines = lines2.join('\n').replace(/^\n+/, '').trim().split('\n');
     while (bodyLines.length && !bodyLines[bodyLines.length - 1].trim()) bodyLines.pop();
-    var sig = bodyLines.length ? bodyLines[bodyLines.length - 1].trim() : '';
-    if (sig.indexOf('드림') >= 0 || sig.indexOf('올림') >= 0) bodyLines.pop();
+    var last = bodyLines.length ? bodyLines[bodyLines.length - 1].trim() : '';
+    if (last.indexOf('드림') >= 0 || last.indexOf('올림') >= 0) bodyLines.pop();
     var body = bodyLines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    var included = keywords.filter(function (k) { return text.indexOf(k) >= 0; });
 
     return {
       text: text,
       body: body,
-      paragraphs: body.split(/\n{2,}/),
+      paragraphs: body.split(/\n{2,}/).filter(Boolean),
       chars: charCount(text),
       targetLength: targetLength,
+      sampleId: opt.sampleId || '',
+      sampleTitle: opt.sampleTitle || '',
       meta: {
         name: name,
         target: target,
         subject: sub,
         warmth: clamp(opt.warmth == null ? 70 : opt.warmth, 10, 100),
-        lovely: clamp(opt.lovely == null ? 60 : opt.lovely, 10, 100),
         touch: clamp(opt.touch == null ? 60 : opt.touch, 10, 100),
-        cool: clamp(opt.cool == null ? 40 : opt.cool, 10, 100),
         academy: academy,
         motto: motto,
         org: opt.org || 'academy',
         role: roleKey,
         roleLabel: title,
         style: opt.style || 'formal',
-        ending: opt.ending || 'seumnida',
         styleLabel: (STYLES[opt.style] || STYLES.formal).label,
-        endingLabel: (ENDINGS[opt.ending] || ENDINGS.seumnida).label,
-        episode: !!trim(opt.episode),
         engine: 'ai',
         variant: opt.variant || 0
       },
@@ -1164,34 +1334,27 @@
     };
   }
 
-  function previewVoice(styleKey, endingKey, name) {
-    var S = STYLES[styleKey] || STYLES.formal;
-    var hello = endingKey === 'simnida' ? '안녕하십니까' : (endingKey === 'banmal' ? '안녕' : '안녕하세요');
-    var voc = (name || '하윤') + ' 어머님';
-    var s = hello + ', ' + voc + '. ' + S.greetTail[0] + ' ' + S.posLead[0];
-    return applyEnding(s, endingKey || 'seumnida', endingKey === 'simnida');
-  }
-
-  function charCount(text) {
-    return String(text || '').replace(/\n/g, '').length;
-  }
-
+  /* --------------------------------------------------------------
+     내보내기
+  -------------------------------------------------------------- */
   global.LetterEngine = {
     SAMPLES: SAMPLES,
     ORGS: ORGS,
-    ROLE_LABELS: ROLE_LABELS,
+    ROLES: ROLES,
     STYLES: STYLES,
-    ENDINGS: ENDINGS,
+    DEFAULT_MEMO: DEFAULT_MEMO,
+    sampleById: sampleById,
     compose: compose,
     fromText: fromText,
-    parse: parse,
+    memoText: memoText,
     detectName: detectName,
+    detectSampleName: detectSampleName,
+    detectStyleOf: detectStyleOf,
     charCount: charCount,
-    previewVoice: previewVoice,
     subjectText: subjectText,
     roleTitle: roleTitle,
-    roleLabel: roleLabel,
     defaultSignature: defaultSignature,
-    defaultMotto: defaultMotto
+    defaultMotto: defaultMotto,
+    particles: J
   };
 })(window);

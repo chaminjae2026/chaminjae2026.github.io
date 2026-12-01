@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘편지</title>
-<meta name="description" content="오늘의 관찰 기록을 한결같은 톤의 따뜻한 편지로 다듬어 주는 앱입니다.">
+<meta name="description" content="잘 쓴 편지 예시를 고르고, 아이 이름과 짧은 메모만 적으면 그 분위기 그대로 편지가 완성됩니다.">
 <meta name="theme-color" content="#FAF7F2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -31,7 +31,7 @@
     </div>
     <div class="brand-text">
       <h1>오늘편지</h1>
-      <p>오늘의 기록을 한결같은 편지로</p>
+      <p>예시처럼, 그 분위기 그대로</p>
     </div>
   </div>
   <button class="install-line" id="installToggle" aria-expanded="false" aria-controls="installPanel">
@@ -48,195 +48,230 @@
   </div>
 </header>
 
+<div class="wrap">
+  <div class="mode-tabs" role="tablist" aria-label="작성 방식">
+    <button class="mode-tab is-on" id="tabSingle" role="tab" aria-selected="true">✍️ 1명씩 쓰기</button>
+    <button class="mode-tab" id="tabBatch" role="tab" aria-selected="false">👥 여러 명 한꺼번에</button>
+  </div>
+</div>
+
 <div class="layout">
   <div class="col-form">
 
-    <section class="card">
-      <div class="card-head">
-        <span class="step">1</span>
-        <h2>관찰 내용</h2>
-      </div>
-      <p class="guide">수업 중 본 모습이나 메모를 편한 말투로 적으셔도 괜찮아요. 편지 말투로 다듬어 드립니다.</p>
+    <!-- ============================= 1명씩 쓰기 -->
+    <div id="viewSingle">
+      <section class="card">
+        <div class="card-head">
+          <span class="step">1</span>
+          <h2>아이와 메모</h2>
+        </div>
+        <p class="guide">이름과 짧은 메모만 적어 주세요. 나머지 문장은 고르신 편지 예시가 채워 드립니다.</p>
 
-      <div class="sample-row">
-        <span class="sample-label">샘플</span>
-        <button class="chip sample" data-sample="suhyeon">수현</button>
-        <button class="chip sample" data-sample="geonhyeong">건형</button>
-        <button class="chip sample" data-sample="eunsong">은송</button>
-        <button class="chip sample" data-sample="hayun">하윤</button>
-        <button class="chip sample" data-sample="seoyun">서윤</button>
-        <button class="chip sample" data-sample="yeeun">예은</button>
-        <button class="chip sample-all" id="btnLoadAll">모두 만들기</button>
-      </div>
+        <label class="field">
+          <span class="field-label">아이 이름</span>
+          <input id="studentName" type="text" placeholder="예: 하윤" autocomplete="off" enterkeyhint="next">
+        </label>
 
-      <label class="field">
-        <span class="field-label">학생 이름</span>
-        <input id="studentName" type="text" placeholder="예: 하윤" autocomplete="off" enterkeyhint="next">
-      </label>
+        <label class="field" id="classNameField" hidden>
+          <span class="field-label">반 이름 <span class="h3-sub">반 전체 안내</span></span>
+          <input id="className" type="text" maxlength="14" placeholder="예: Red반" autocomplete="off">
+        </label>
 
-      <label class="field">
-        <span class="field-label">관찰 기록</span>
-        <textarea id="observation" rows="9" placeholder="예) 늦은 시간까지 남아 함께 공부하느라 많이 고생스러웠을 텐데도 끝까지 집중력을 잃지 않고 성실히 참여해 주었습니다."></textarea>
-      </label>
-      <div class="meta-row"><span id="obsCount">0자</span></div>
-    </section>
+        <label class="field">
+          <span class="field-label">간단 메모 <span class="h3-sub">편한 말투 그대로</span></span>
+          <textarea id="observation" rows="4" placeholder="예) 늦은 시간까지 남아 공부했고, 어려워하던 서술형 문제도 조금씩 풀어냄"></textarea>
+        </label>
+        <div class="meta-row"><span id="obsCount">0자</span></div>
+        <div class="sample-row" id="memoExamples">
+          <span class="sample-label">메모 예시</span>
+          <button type="button" class="chip sample" data-memo="hayun">하윤</button>
+          <button type="button" class="chip sample" data-memo="suhyeon">수현</button>
+          <button type="button" class="chip sample" data-memo="jiwoo">지우</button>
+          <button type="button" class="chip sample" data-memo="yeeun">예은</button>
+        </div>
 
+        <label class="field">
+          <span class="field-label">💬 아이의 한마디 <span class="h3-sub">(선택 · 100자)</span></span>
+          <textarea id="quote" rows="2" maxlength="100" placeholder='예: "선생님, 오늘 영어가 쏙쏙 이해돼요!"'></textarea>
+        </label>
+        <div class="counter"><span id="quoteCount">0</span> / 100자</div>
+
+        <label class="field">
+          <span class="field-label">꼭 들어가야 하는 단어 <span class="h3-sub">(선택)</span></span>
+          <input id="keywords" type="text" placeholder="예: 서술형, 안경" autocomplete="off">
+        </label>
+        <p class="guide">쉼표(,)로 구분해 넣으면 편지 안에 자연스럽게 넣어 드립니다.</p>
+        <div class="kw-preview" id="keywordPreview"></div>
+      </section>
+    </div>
+
+    <!-- ============================= 여러 명 한꺼번에 -->
+    <div id="viewBatch" hidden>
+      <section class="card">
+        <div class="card-head">
+          <span class="step">1</span>
+          <h2>여러 아이 메모</h2>
+        </div>
+        <p class="guide">아이마다 <b>이름 · 메모 · 한마디</b>만 적으면 됩니다. 아래 편지 예시와 설정을 똑같이 적용해 한 번에 만들어 드립니다.</p>
+
+        <div class="batch-tools">
+          <button type="button" class="btn ghost small" id="btnLoadFour">수현·건형·은송·하윤 4명 불러오기</button>
+        </div>
+
+        <div id="batchList" class="batch-list"></div>
+
+        <button type="button" class="btn ghost add-student" id="btnAddStudent">＋ 학생 추가</button>
+        <p class="hint">학생마다 첫인사와 맺음말이 조금씩 달라집니다. 같은 날 보내도 같은 글로 보이지 않습니다.</p>
+      </section>
+    </div>
+
+    <!-- ============================= 편지 예시 -->
     <section class="card">
       <div class="card-head">
         <span class="step">2</span>
-        <h2>편지 설정</h2>
+        <h2>편지 예시 고르기 <span class="head-badge">핵심</span></h2>
       </div>
+      <p class="guide">마음에 드는 예시를 하나 고르세요. <b>그 예시의 인사·흐름·어조·맺음말</b>을 그대로 본떠 씁니다. 예시를 고르면 받는 분(학부모·신입생·반 전체)과 서명도 그 예시에 맞춰집니다.</p>
 
-      <div class="group group-first">
-        <h3>기관 유형</h3>
-        <div class="chips" id="orgChips">
-          <button class="chip" data-org="academy">교과학원</button>
-          <button class="chip" data-org="arts">예체능</button>
-          <button class="chip" data-org="church">교회·신앙공동체</button>
-          <button class="chip" data-org="custom">기타</button>
+      <div id="sampleList" class="sample-list"></div>
+
+      <div class="my-sample-head">
+        <h3>내가 쓴 예시 <span class="h3-sub" id="mySampleCount"></span></h3>
+        <button type="button" class="btn ghost small" id="btnAddSample">＋ 내 샘플 추가하기</button>
+      </div>
+      <div id="mySampleList" class="sample-list my"></div>
+
+      <div id="sampleForm" class="sample-form" hidden>
+        <h3 id="sampleFormTitle">내 샘플 추가</h3>
+        <label class="field">
+          <span class="field-label">제목</span>
+          <input id="msTitle" type="text" maxlength="30" placeholder="예: 겨울방학 안내 편지">
+        </label>
+        <label class="field">
+          <span class="field-label">분류</span>
+          <select id="msCat" class="select">
+            <option>원장·격려</option>
+            <option>담임·케어</option>
+            <option>신입·적응</option>
+            <option>생활·가정</option>
+            <option>교회·신앙</option>
+            <option>기타</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field-label">편지 본문</span>
+          <textarea id="msText" rows="9" placeholder="그대로 본뜨고 싶은 편지를 붙여 넣으세요.&#10;첫 줄은 ‘○○ 어머님께’처럼 받는 분, 마지막 줄은 ‘… 드림’으로 적어 주세요.&#10;아이 이름 자리에 {이름}을 써도 됩니다."></textarea>
+        </label>
+        <p class="hint">첫 문단은 인사말, 마지막 문단은 맺음말로 씁니다. 가운데 문단은 분위기를 참고합니다.</p>
+        <div class="ai-actions">
+          <button type="button" class="btn primary small" id="btnSaveSample">저장</button>
+          <button type="button" class="btn ghost small" id="btnCancelSample">취소</button>
         </div>
-        <input id="orgCustom" class="sub-input" type="text" maxlength="20" placeholder="예: 독서논술교습소, 지역아동센터" hidden>
-        <p class="guide" id="orgHint">국어·영어·수학·과학·논술을 가르치는 교과학원에 맞춰 씁니다.</p>
+      </div>
+    </section>
+
+    <!-- ============================= 표현 설정 -->
+    <section class="card">
+      <div class="card-head">
+        <span class="step">3</span>
+        <h2>표현 설정</h2>
       </div>
 
-      <div class="group">
-        <h3>작성자 역할</h3>
-        <div class="chips" id="roleChips">
-          <button class="chip" data-role="principal">원장</button>
-          <button class="chip" data-role="teacher">담임강사</button>
-          <button class="chip" data-role="pastor">전도사·교사</button>
-          <button class="chip" data-role="custom">직접 입력</button>
+      <div class="slider-block">
+        <div class="slider-top">
+          <label for="warmth">상냥·친절</label>
+          <span class="value" id="warmthVal">70</span>
         </div>
-        <input id="roleCustom" class="sub-input" type="text" maxlength="20" placeholder="예: 영어 선생님, 수학 담임" hidden>
-        <p class="guide" id="roleHint">학원 전체를 보는 시선으로, 아이의 성장 흐름과 철학을 큰 흐름에서 따뜻하고 든든하게 짚어 드립니다.</p>
-        <p class="role-preview" id="rolePreview"></p>
+        <input id="warmth" type="range" min="10" max="100" step="5" value="70">
+        <div class="slider-scale"><span>담백</span><span>따뜻</span><span>다정다감</span></div>
       </div>
 
-      <div class="group">
-        <h3>수신 대상</h3>
-        <div class="chips" id="targetChips">
-          <button class="chip" data-target="학부모">학부모</button>
-          <button class="chip" data-target="신입생">신입생</button>
-          <button class="chip" data-target="재원생">재원생</button>
-          <button class="chip" data-target="퇴원생">퇴원생</button>
-          <button class="chip" data-target="학생 본인">학생 본인</button>
+      <div class="slider-block">
+        <div class="slider-top">
+          <label for="touch">감동</label>
+          <span class="value" id="touchVal">60</span>
         </div>
-        <p class="guide">‘학생 본인’을 고르면 어머님이 아니라 아이에게 직접 쓰는 편지가 됩니다.</p>
-      </div>
-
-      <div class="group">
-        <h3 id="subjectTitle">과목</h3>
-        <div class="chips" id="subjectChips"></div>
-        <input id="subjectCustom" class="sub-input" type="text" placeholder="과목명 직접 입력 (예: 코딩, 한자)" hidden>
-      </div>
-
-      <div class="group">
-        <h3>글자수</h3>
-        <div class="chips" id="lengthChips">
-          <button class="chip" data-length="300">300자</button>
-          <button class="chip" data-length="500">500자</button>
-          <button class="chip" data-length="750">750자</button>
-          <button class="chip" data-length="1000">1,000자</button>
-        </div>
-        <p class="guide">어머님이 문자로 받아 읽기 좋은 길이를 고르세요. 500자가 가장 무난합니다.</p>
+        <input id="touch" type="range" min="10" max="100" step="5" value="60">
+        <div class="slider-scale"><span>담담</span><span>뭉클</span><span>눈물 한 방울</span></div>
       </div>
 
       <div class="group">
         <h3>문체</h3>
         <div class="chips" id="styleChips">
-          <button class="chip" data-style="formal">점잖은 문어체</button>
-          <button class="chip" data-style="guide">상냥한 안내체</button>
-          <button class="chip" data-style="casual">캐주얼 대화체</button>
-          <button class="chip" data-style="spoken">편안한 구어체</button>
+          <button type="button" class="chip" data-style="formal">점잖은 문어체</button>
+          <button type="button" class="chip" data-style="guide">상냥한 안내체</button>
+          <button type="button" class="chip" data-style="casual">편안한 구어체</button>
         </div>
-        <p class="guide" id="styleHint">차분하고 격식 있는 문어체로, 편지지에 적는 글처럼 씁니다.</p>
+        <p class="guide" id="styleHint"></p>
       </div>
 
       <div class="group">
-        <h3>어미</h3>
-        <div class="chips" id="endingChips">
-          <button class="chip" data-ending="seumnida">~습니다체</button>
-          <button class="chip" data-ending="haeyo">~했어요체</button>
-          <button class="chip" data-ending="simnida">~십니다체</button>
-          <button class="chip" data-ending="banmal">다정한 반말</button>
+        <h3>글자수</h3>
+        <div class="chips" id="lengthChips">
+          <button type="button" class="chip" data-length="300">300자</button>
+          <button type="button" class="chip" data-length="500">500자</button>
+          <button type="button" class="chip" data-length="750">750자</button>
         </div>
-        <p class="guide" id="endingHint">정중하고 단정한 기본 어미입니다.</p>
-        <p class="voice-preview" id="voicePreview"></p>
-      </div>
-
-      <div class="group">
-        <h3>편지의 결</h3>
-        <div class="slider-block">
-          <div class="slider-top">
-            <label for="warmth">다정감</label>
-            <span class="value" id="warmthVal">70</span>
-          </div>
-          <input id="warmth" type="range" min="10" max="100" step="5" value="70">
-          <div class="slider-scale"><span>담백</span><span>따뜻</span><span>다정다감</span></div>
-          <p class="tone-hint" id="warmthHint"></p>
-        </div>
-        <div class="slider-block">
-          <div class="slider-top">
-            <label for="lovely">사랑스러움</label>
-            <span class="value" id="lovelyVal">60</span>
-          </div>
-          <input id="lovely" type="range" min="10" max="100" step="5" value="60">
-          <div class="slider-scale"><span>차분</span><span>정감</span><span>애정 가득</span></div>
-          <p class="tone-hint" id="lovelyHint"></p>
-        </div>
-        <div class="slider-block">
-          <div class="slider-top">
-            <label for="touch">감동</label>
-            <span class="value" id="touchVal">60</span>
-          </div>
-          <input id="touch" type="range" min="10" max="100" step="5" value="60">
-          <div class="slider-scale"><span>담담</span><span>뭉클</span><span>눈물 한 방울</span></div>
-          <p class="tone-hint" id="touchHint"></p>
-        </div>
-        <div class="slider-block">
-          <div class="slider-top">
-            <label for="cool">냉철함</label>
-            <span class="value" id="coolVal">40</span>
-          </div>
-          <input id="cool" type="range" min="10" max="100" step="5" value="40">
-          <div class="slider-scale"><span>격려·위로</span><span>균형</span><span>진단·전략</span></div>
-          <p class="tone-hint" id="coolHint"></p>
-        </div>
-      </div>
-
-      <div class="group">
-        <h3>꼭 들어가야 하는 단어</h3>
-        <input id="keywords" type="text" placeholder="예: 최고의 가치는 사람입니다, 안경, 서술형" autocomplete="off">
-        <p class="guide">꼭 들어갔으면 하는 단어를 쉼표(,)로 구분해 넣으세요.</p>
-        <div class="kw-preview" id="keywordPreview"></div>
-      </div>
-
-      <div class="group">
-        <h3>에피소드 <span class="h3-sub">(선택)</span></h3>
-        <textarea id="episode" rows="3" maxlength="100" placeholder="예) 늦게까지 남아 문제를 다 풀고 갔어요"></textarea>
-        <div class="counter"><span id="epCount">0</span> / 100자</div>
-        <p class="guide">칭찬하고 싶은 작은 장면을 한 줄 적으면 따뜻한 일화로 녹여 드립니다.</p>
-      </div>
-
-      <div class="group">
-        <h3>💬 아이의 오늘 한마디 <span class="h3-sub">(선택)</span></h3>
-        <textarea id="quote" rows="2" maxlength="100" placeholder='예: "선생님, 오늘 영어가 쏙쏙 이해돼요!"'></textarea>
-        <div class="counter"><span id="quoteCount">0</span> / 100자</div>
-        <p class="guide">아이가 수업 중 실제로 한 말을 적으면 편지 중간에 따옴표로 들어가 현장감이 확 살아납니다.</p>
-      </div>
-
-      <div class="group">
-        <h3>형제·자매 <span class="h3-sub">(선택)</span></h3>
-        <input id="sibling" type="text" maxlength="12" placeholder="예: 하준 (같은 집 형제·자매 이름)" autocomplete="off">
-        <p class="guide">형제·자매 이름을 넣으면 같은 날 두 아이에게 보내도 첫인사와 맺음말이 겹치지 않게 다른 문장으로 만들어 드립니다.</p>
+        <p class="guide">문자·카톡으로 읽기 좋은 길이를 고르세요. 500자가 가장 무난합니다.</p>
       </div>
     </section>
 
-    <section class="card card-quiet ai-card">
+    <!-- ============================= 기관·작성자 -->
+    <section class="card card-quiet">
+      <details id="orgPanel">
+        <summary>4 &nbsp;기관·작성자 <span class="summary-hint" id="orgSummary">CLS에듀케이션 · 원장</span></summary>
+        <div class="details-body">
+          <label class="field">
+            <span class="field-label">기관·교회 이름</span>
+            <input id="academy" type="text" placeholder="CLS에듀케이션">
+          </label>
+          <label class="field">
+            <span class="field-label">운영 철학 한 줄</span>
+            <input id="motto" type="text" placeholder="최고의 가치는 사람입니다">
+          </label>
+          <div class="group">
+            <h3>작성자 역할</h3>
+            <div class="chips" id="roleChips">
+              <button type="button" class="chip" data-role="principal">원장</button>
+              <button type="button" class="chip" data-role="teacher">담임강사</button>
+              <button type="button" class="chip" data-role="pastor">전도사·교사</button>
+              <button type="button" class="chip" data-role="custom">직접 입력</button>
+            </div>
+            <input id="roleCustom" class="sub-input" type="text" maxlength="20" placeholder="예: 영어 선생님" hidden>
+            <p class="guide" id="roleHint"></p>
+          </div>
+          <div class="group">
+            <h3>받는 분</h3>
+            <div class="chips" id="targetChips">
+              <button type="button" class="chip" data-target="학부모">학부모</button>
+              <button type="button" class="chip" data-target="신입생">신입생</button>
+              <button type="button" class="chip" data-target="재원생">재원생</button>
+              <button type="button" class="chip" data-target="퇴원생">퇴원생</button>
+              <button type="button" class="chip" data-target="학생 본인">학생 본인</button>
+              <button type="button" class="chip" data-target="반 전체">반 전체 안내</button>
+            </div>
+            <p class="guide">‘학생 본인’은 아이에게 직접, ‘반 전체 안내’는 <b>Red반 어머님들께</b>처럼 반 전체에 보내는 안내문이 됩니다.</p>
+          </div>
+          <div class="group">
+            <h3>과목·부서</h3>
+            <div class="chips" id="subjectChips"></div>
+            <input id="subjectCustom" class="sub-input" type="text" placeholder="직접 입력 (예: 코딩, 한자)" hidden>
+          </div>
+          <label class="field">
+            <span class="field-label">서명</span>
+            <input id="signature" type="text" placeholder="CLS에듀케이션 원장 최금란 드림">
+          </label>
+          <p class="hint">여기 적은 내용은 이 폰에만 저장됩니다. 언제든 다시 고칠 수 있습니다.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ============================= AI -->
+    <section class="card card-quiet">
       <details id="aiPanel">
         <summary>AI 글쓰기 엔진 <span class="summary-hint" id="aiSummaryHint">기본 엔진으로 쓰는 중</span></summary>
         <div class="details-body">
-          <p class="guide">AI(Gemini) 키를 넣으면 관찰 기록을 읽고 <b>문장을 새로 써서</b> 훨씬 자연스러운 편지를 만듭니다. 키가 없어도 기본 엔진으로 편지는 그대로 만들어집니다.</p>
+          <p class="guide">AI(Gemini) 키를 넣으면 고르신 <b>편지 예시를 그대로 보여 주고</b> 그 분위기·흐름대로 새로 써 달라고 부탁합니다. 키가 없어도 예시 기반 편지는 그대로 만들어집니다.</p>
           <a class="ai-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">무료 Gemini API 키 발급받는 법 (1분 안내) →</a>
           <ol class="ai-steps">
             <li>위 링크를 열고 <b>Google 계정</b>으로 로그인합니다.</li>
@@ -268,34 +303,18 @@
       </details>
     </section>
 
+    <!-- ============================= 발송 기록 -->
     <section class="card card-quiet">
       <details id="historyPanel">
         <summary>보낸 편지 기록 <span class="summary-hint" id="historyCount">0편</span></summary>
         <div class="details-body">
-          <p class="guide">편지를 만든 뒤 <b>기록에 남기기</b>를 누르면 학생별·날짜별로 이 폰에 저장됩니다. 같은 아이에게 오늘 또 쓰거나 형제·자매에게 쓸 때 첫인사와 맺음말이 자동으로 달라집니다.</p>
+          <p class="guide">편지를 만든 뒤 <b>기록에 남기기</b>를 누르면 학생별·날짜별로 이 폰에 저장됩니다.</p>
+          <label class="field">
+            <span class="field-label">형제·자매 이름 <span class="h3-sub">(선택)</span></span>
+            <input id="sibling" type="text" maxlength="12" placeholder="예: 하준" autocomplete="off">
+          </label>
+          <p class="guide">형제·자매 이름을 넣으면 같은 날 두 아이에게 보내도 인사말과 맺음말이 겹치지 않게 달라집니다.</p>
           <div id="historyList" class="history-list"></div>
-        </div>
-      </details>
-    </section>
-
-    <section class="card card-quiet">
-      <details>
-        <summary>3 &nbsp;작성자 정보 <span class="summary-hint">기본값 그대로 써도 됩니다</span></summary>
-        <div class="details-body">
-          <label class="field">
-            <span class="field-label">기관·교회 이름</span>
-            <input id="academy" type="text" placeholder="CLS에듀케이션">
-          </label>
-          <label class="field">
-            <span class="field-label">운영 철학 한 줄</span>
-            <input id="motto" type="text" placeholder="최고의 가치는 사람입니다">
-          </label>
-          <label class="field">
-            <span class="field-label">서명</span>
-            <input id="signature" type="text" placeholder="CLS에듀케이션 원장 최금란 드림">
-          </label>
-          <p class="guide">작성자 역할과 과목을 바꾸면 서명이 그에 맞게 자동으로 바뀝니다. 직접 고치셔도 됩니다.</p>
-          <p class="hint">여기 적은 내용은 이 폰에만 저장됩니다. 언제든 다시 고칠 수 있습니다.</p>
         </div>
       </details>
     </section>
@@ -306,13 +325,30 @@
     <div class="empty-state" id="emptyState">
       <div class="empty-seal">✉️</div>
       <p><b>편지가 이곳에 완성됩니다</b></p>
-      <p class="hint">관찰 내용을 넣고 아래 <b>편지글 작성</b>을 눌러 주세요.</p>
+      <p class="hint">편지 예시를 고르고 메모를 적은 뒤 아래 버튼을 눌러 주세요.</p>
     </div>
   </div>
 </div>
 
 <div class="dock">
-  <button class="btn primary" id="btnCompose">설정 · 편지글 작성</button>
+  <button class="btn primary" id="btnCompose">편지 쓰기</button>
+</div>
+
+<div class="sheet" id="sampleSheet" hidden>
+  <div class="sheet-backdrop" data-close="1"></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <h2 id="sheetTitle">편지 예시</h2>
+      <button class="sheet-close" id="sheetClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <p class="sheet-meta" id="sheetMeta"></p>
+      <div class="letter sheet-letter" id="sheetLetter"></div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn primary" id="btnUseSample">이 예시로 쓰기</button>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

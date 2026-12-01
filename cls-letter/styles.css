@@ -437,3 +437,139 @@ details[open] summary::after{content:"−"}
 @media (max-width:359px){
   .result-foot .btn{min-width:calc(50% - 4px);font-size:14.5px}
 }
+
+/* ==========================================================
+   v4 — 샘플(예시) 기반 · 모드 전환 · 여러 명 한꺼번에
+   ========================================================== */
+.wrap{max-width:1040px;margin:0 auto;padding:12px 14px 0}
+.mode-tabs{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;
+  background:#F1EDE4;border:1px solid var(--line);border-radius:16px;padding:5px;
+}
+.mode-tab{
+  appearance:none;border:none;background:transparent;border-radius:12px;
+  min-height:48px;font-size:15px;font-weight:700;color:#7C7466;cursor:pointer;
+  transition:background .18s,color .18s,box-shadow .18s;
+}
+.mode-tab.is-on{
+  background:#FFFDF9;color:var(--sage-deep);
+  box-shadow:0 2px 8px rgba(38,48,59,.10);
+}
+.head-badge{
+  font-size:11px;font-weight:700;color:#8C5B45;background:#FBEDE3;
+  border-radius:6px;padding:2px 7px;vertical-align:middle;margin-left:2px;
+}
+
+/* 편지 예시 카드 */
+.sample-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.sample-card{
+  border:1.5px solid #EBE4D8;background:#fff;border-radius:15px;
+  padding:13px 14px 11px;cursor:pointer;
+  transition:border-color .15s, box-shadow .15s, transform .06s;
+  outline:none;
+}
+.sample-card:active{transform:scale(.995)}
+.sample-card:focus-visible{border-color:#A9BCA6;box-shadow:0 0 0 3px rgba(110,130,114,.15)}
+.sample-card.is-on{
+  border-color:var(--sage);background:#F7FAF5;
+  box-shadow:0 6px 18px rgba(79,99,83,.13);
+}
+.sample-card.mine{border-style:dashed}
+.sample-card.mine.is-on{border-style:solid}
+.sc-top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.sc-cat{
+  font-size:11.5px;font-weight:700;color:#7C7466;background:#F3F0E9;
+  border-radius:6px;padding:2px 8px;
+}
+.sample-card.is-on .sc-cat{background:var(--sage-soft);color:var(--sage-deep)}
+.sc-on{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--sage-deep)}
+.sc-title{font-size:15.5px;font-weight:700;color:var(--ink);letter-spacing:-.01em;line-height:1.35}
+.sc-desc{margin-top:3px;font-size:13px;color:#6E7A6A;line-height:1.5;word-break:keep-all}
+.sc-foot{display:flex;gap:6px;margin-top:9px}
+.sc-view,.sc-edit,.sc-del{
+  appearance:none;border:1px solid var(--line);background:#FCFAF6;color:var(--ink-2);
+  border-radius:9px;min-height:32px;padding:0 11px;font-size:12.5px;font-weight:600;cursor:pointer;
+}
+.sc-view{color:var(--sage-deep);border-color:#D7E1D4;background:#F4F8F2}
+.sc-del{color:#A9604E;border-color:#EFDFD9;background:#FFF9F7}
+.my-sample-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 2px}
+.my-sample-head h3{font-size:14.5px}
+.empty-mine{margin:8px 0 0}
+
+/* 내 샘플 폼 */
+.sample-form{
+  margin-top:14px;padding:14px 13px 15px;border:1.5px dashed #D8CFC0;
+  border-radius:15px;background:#FCFAF6;
+}
+.sample-form h3{font-size:14.5px;margin-bottom:4px}
+.sample-form .select{min-height:48px}
+.sample-form textarea{min-height:150px;font-size:15px;line-height:1.7}
+
+/* 여러 명 */
+.batch-tools{margin:12px 0 4px}
+.batch-tools .btn{width:100%}
+.batch-list{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.batch-row{
+  border:1px solid #EDE6DA;background:#FFFDF9;border-radius:14px;
+  padding:11px 12px 12px;
+}
+.br-head{display:flex;align-items:center;gap:8px}
+.br-no{
+  width:22px;height:22px;border-radius:50%;background:var(--sage-soft);color:var(--sage-deep);
+  font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+}
+.br-name{
+  flex:1 1 auto;min-width:0;min-height:42px;border-radius:11px;
+  border:1px solid var(--line);padding:8px 11px;font-weight:600;
+}
+.br-del{
+  flex:0 0 auto;width:32px;height:32px;border-radius:9px;border:1px solid #EFDFD9;
+  background:#FFF9F7;color:#A9604E;font-size:14px;font-weight:700;cursor:pointer;
+}
+.br-memo,.br-quote{width:100%;margin-top:8px;border-radius:11px;border:1px solid var(--line);padding:9px 11px}
+.br-memo{min-height:64px;line-height:1.6}
+.br-quote{min-height:42px;font-size:15px}
+.add-student{width:100%;border-style:dashed;margin-top:2px}
+
+/* 전체 복사 바 */
+.copy-all-bar{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  background:#F2F6F0;border:1px solid #D5E1D2;border-radius:16px;
+  padding:11px 13px;margin-bottom:12px;font-size:14px;color:var(--sage-deep);
+}
+.copy-all-bar b{font-weight:700}
+.copy-all-bar .btn{margin-left:auto;flex:0 0 auto}
+.copy-all-bar .btn.primary{width:auto;min-height:42px;padding:0 16px;font-size:14.5px;border-radius:11px}
+.badge .dim{opacity:.6}
+
+/* 예시 보기 시트 */
+body.sheet-open{overflow:hidden}
+.sheet{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center}
+.sheet-backdrop{position:absolute;inset:0;background:rgba(28,32,38,.42)}
+.sheet-panel{
+  position:relative;width:100%;max-width:560px;max-height:88vh;
+  background:var(--paper);border-radius:22px 22px 0 0;
+  display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 -8px 30px rgba(20,25,30,.24);
+  animation:sheetUp .26s ease both;
+}
+@keyframes sheetUp{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+.sheet-head{display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
+.sheet-head h2{font-size:16.5px}
+.sheet-close{
+  margin-left:auto;appearance:none;border:1px solid var(--line);background:#fff;
+  width:36px;height:36px;border-radius:10px;font-size:15px;color:var(--ink-2);cursor:pointer;
+}
+.sheet-body{overflow-y:auto;padding:2px 16px 12px;-webkit-overflow-scrolling:touch}
+.sheet-meta{margin:0 0 8px;font-size:12.5px;color:var(--muted)}
+.sheet-letter{font-size:15.5px;padding:16px 15px 18px;line-height:1.85}
+.sheet-foot{padding:10px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.sheet-foot .btn{width:100%}
+
+@media (min-width:560px){
+  .wrap{padding:14px 18px 0}
+  .sheet{align-items:center}
+  .sheet-panel{border-radius:22px;max-height:84vh}
+}
+.sheet[hidden]{display:none}
+#viewSingle[hidden],#viewBatch[hidden],#sampleForm[hidden],#classNameField[hidden]{display:none}
