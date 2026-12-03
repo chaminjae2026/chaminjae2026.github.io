@@ -210,7 +210,7 @@
     var ctrl = null, timer = null;
     if (typeof AbortController === 'function') {
       ctrl = new AbortController();
-      timer = window.setTimeout(function () { ctrl.abort(); }, 20000);
+      timer = window.setTimeout(function () { ctrl.abort(); }, 12000);
     }
     return fetch(MAIL_ENDPOINT, {
       method: 'POST', body: form, redirect: 'follow',
@@ -241,9 +241,31 @@
     });
     return postOnce(form)['catch'](function (err) {
       return new Promise(function (resolve) {
-        window.setTimeout(function () { resolve(); }, 1200);
+        window.setTimeout(function () { resolve(); }, 900);
       }).then(function () { return postOnce(form); })['catch'](function () { throw err; });
     });
+  }
+
+  /* 접수가 늦어질 때 버튼만 '보내고 있습니다…'로 멈춰 있으면 화면이 멈춘 줄 알고
+     다시 누르게 됩니다. 기다리는 동안 안내 문구를 단계로 바꿔 보여 줍니다. */
+  function holdStatus(el, text, slowText, slowMs) {
+    if (!el) return { stop: function () { } };
+    el.hidden = false;
+    el.className = 'sos-status is-info';
+    el.textContent = text;
+    var timer = window.setTimeout(function () {
+      if (el.hidden) return;
+      el.textContent = slowText;
+    }, slowMs || 6000);
+    return {
+      stop: function (cls, html) {
+        window.clearTimeout(timer);
+        if (!cls) { el.hidden = true; el.innerHTML = ''; return; }
+        el.hidden = false;
+        el.className = 'sos-status ' + cls;
+        el.innerHTML = html;
+      }
+    };
   }
 
   /* ── 위젯 초기화 ─────────────────────────────────────── */
@@ -402,7 +424,7 @@
       return p;
     }
     function syncFirst() {
-      var ready = firstProblems().length === 0;
+      var ready = firstProblems().length === 0 && !state.busy;
       if (letterBtn) {
         letterBtn.disabled = !ready;
         letterBtn.setAttribute('aria-disabled', ready ? 'false' : 'true');
@@ -510,7 +532,7 @@
       return p;
     }
     function syncEncourage() {
-      var ready = encProblems().length === 0;
+      var ready = encProblems().length === 0 && !state.busy;
       if (eSubmit) {
         eSubmit.disabled = !ready;
         eSubmit.setAttribute('aria-disabled', ready ? 'false' : 'true');
@@ -531,8 +553,16 @@
         return;
       }
       state.busy = true;
-      if (eSubmit) { eSubmit.disabled = true; eSubmit.textContent = '신청을 보내고 있습니다…'; }
-      if (eStatus) eStatus.hidden = true;
+      if (eSubmit) {
+        eSubmit.disabled = true;
+        eSubmit.setAttribute('aria-disabled', 'true');
+        eSubmit.classList.add('is-sending');
+        eSubmit.textContent = '신청을 보내고 있습니다…';
+      }
+      if (eError) eError.hidden = true;
+      var hold = holdStatus(eStatus,
+        '응원 편지 신청을 보내고 있습니다. 잠시만 기다려 주세요.',
+        '접수 확인 중입니다. 화면을 닫지 마시고 조금만 더 기다려 주세요…', 6000);
       var name = eName ? eName.value.trim() : '';
       var email = eEmail ? eEmail.value.trim() : '';
       var phone = ePhone ? ePhone.value.trim() : '';
@@ -554,10 +584,16 @@
       if (BRANCH_CC) { payload._cc = BRANCH_CC; payload['참조수신'] = BRANCH.name + ' ' + BRANCH_CC; }
       postToBackend(payload).then(function () {
         state.busy = false;
-        if (eSubmit) { eSubmit.disabled = false; eSubmit.textContent = '응원 안부 편지 신청하기'; }
+        hold.stop();
+        if (eSubmit) {
+          eSubmit.classList.remove('is-sending');
+          eSubmit.textContent = '응원 안부 편지 신청하기';
+          eSubmit.setAttribute('aria-disabled', 'false');
+        }
         showDone({
           kind: 'encourage',
-          title: '응원 안부 편지 신청이 접수되었습니다',
+          title: '응원 편지 신청이 접수되었습니다.',
+          lede: '정하신 주기에 맞춰 따뜻한 편지를 보내 드립니다.',
           lines: [
             ['받을 주기', state.period],
             ['받으실 곳', email || phone],
@@ -567,14 +603,15 @@
           note: '가벼운 날씨 인사와 좋은 글, 위로와 격려의 편지를 정한 주기에 맞춰 보내 드립니다. 마음이 바뀌시면 언제든 대면 상담으로 이어가실 수 있습니다.',
           info: { name: name, phone: phone, email: email }
         });
+        syncEncourage();
       }, function () {
         state.busy = false;
-        if (eSubmit) { eSubmit.disabled = false; eSubmit.textContent = '응원 안부 편지 신청하기'; }
-        if (eStatus) {
-          eStatus.hidden = false;
-          eStatus.className = 'sos-status is-error';
-          eStatus.innerHTML = '지금은 접수를 보내지 못했습니다. 잠시 후 다시 시도하시거나, 협회로 전화(<a href="tel:024938899">02-493-8899</a>)해 주세요. 입력하신 내용은 이 화면에 그대로 남아 있습니다.';
+        if (eSubmit) {
+          eSubmit.classList.remove('is-sending');
+          eSubmit.textContent = '응원 안부 편지 신청하기';
         }
+        hold.stop('is-error', '지금은 접수를 보내지 못했습니다. 잠시 후 다시 시도하시거나, 협회로 전화(<a href="tel:024938899">02-493-8899</a>)해 주세요. 입력하신 내용은 이 화면에 그대로 남아 있습니다.');
+        syncEncourage();
       });
     }
     if (eSubmit) eSubmit.addEventListener('click', submitEncourage);
@@ -708,7 +745,7 @@
       return p;
     }
     function syncMeeting() {
-      var ready = meetingProblems().length === 0;
+      var ready = meetingProblems().length === 0 && !state.busy;
       if (mSubmit) {
         mSubmit.disabled = !ready;
         mSubmit.setAttribute('aria-disabled', ready ? 'false' : 'true');
@@ -765,8 +802,16 @@
         return;
       }
       state.busy = true;
-      if (mSubmit) { mSubmit.disabled = true; mSubmit.textContent = '상담 신청을 보내고 있습니다…'; }
-      if (mStatus) mStatus.hidden = true;
+      if (mSubmit) {
+        mSubmit.disabled = true;
+        mSubmit.setAttribute('aria-disabled', 'true');
+        mSubmit.classList.add('is-sending');
+        mSubmit.textContent = '상담 신청을 보내고 있습니다…';
+      }
+      if (mError) mError.hidden = true;
+      var hold = holdStatus(mStatus,
+        '접수를 보내고 있습니다. 잠시만 기다려 주세요.',
+        '접수 확인 중입니다. 화면을 닫지 마시고 조금만 더 기다려 주세요…', 6000);
       var info = {
         mode: 'meeting',
         date: dateKey(state.date), time: state.time,
@@ -795,10 +840,16 @@
       if (BRANCH_CC) { payload._cc = BRANCH_CC; payload['참조수신'] = BRANCH.name + ' ' + BRANCH_CC; }
       postToBackend(payload).then(function () {
         state.busy = false;
-        if (mSubmit) { mSubmit.disabled = false; mSubmit.textContent = '대면상담 약속 신청하기'; }
+        hold.stop();
+        if (mSubmit) {
+          mSubmit.classList.remove('is-sending');
+          mSubmit.textContent = '대면상담 약속 신청하기';
+          mSubmit.setAttribute('aria-disabled', 'false');
+        }
         showDone({
           kind: 'meeting',
-          title: '대면상담 약속이 정상적으로 신청되었습니다',
+          title: '신청이 완료되었습니다.',
+          lede: '대면상담 약속 신청이 정상적으로 접수되었습니다.',
           lines: [
             ['일시', info.dateLabel + ' ' + info.time],
             ['성함', info.name],
@@ -809,14 +860,15 @@
           note: '사무국에서 확인한 뒤 남겨 주신 연락처로 연락드립니다. 상담 전에 1차 편지형 결과지를 먼저 받아 보시면 더 깊은 이야기를 나눌 수 있습니다.',
           info: info
         });
+        syncMeeting();
       }, function () {
         state.busy = false;
-        if (mSubmit) { mSubmit.disabled = false; mSubmit.textContent = '대면상담 약속 신청하기'; }
-        if (mStatus) {
-          mStatus.hidden = false;
-          mStatus.className = 'sos-status is-error';
-          mStatus.innerHTML = '지금은 접수를 보내지 못했습니다. 잠시 후 다시 시도하시거나, 협회로 전화(<a href="tel:024938899">02-493-8899</a>)해 주세요. 입력하신 내용은 이 화면에 그대로 남아 있습니다.';
+        if (mSubmit) {
+          mSubmit.classList.remove('is-sending');
+          mSubmit.textContent = '대면상담 약속 신청하기';
         }
+        hold.stop('is-error', '지금은 접수를 보내지 못했습니다. 잠시 후 다시 시도하시거나, 협회로 전화(<a href="tel:024938899">02-493-8899</a>)해 주세요. 입력하신 내용은 이 화면에 그대로 남아 있습니다.');
+        syncMeeting();
       });
     }
     if (mSubmit) mSubmit.addEventListener('click', submitMeeting);
@@ -845,9 +897,11 @@
         actions = '<button class="btn btn--sm btn--line" type="button" data-sos-done-meeting>대면상담 약속 잡기</button>' +
           '<a class="btn btn--sm btn--line" href="' + letterHref + '">1차 편지형 결과지 받기</a>';
       }
+      doneEl.className = 'sos-panel sos-done sos-done--ok';
       doneEl.innerHTML =
         '<div class="sos-done-mark" aria-hidden="true">✓</div>' +
         '<h3>' + esc(o.title) + '</h3>' +
+        (o.lede ? '<p class="sos-done-lede">' + esc(o.lede) + '</p>' : '') +
         '<dl class="sos-done-list">' + rows + '</dl>' +
         '<p class="sos-done-note">' + esc(o.note || '') + '</p>' +
         '<div class="sos-done-actions">' +
@@ -872,7 +926,10 @@
         doneTitle.setAttribute('tabindex', '-1');
         try { doneTitle.focus({ preventScroll: true }); } catch (e) { /* 무시 */ }
       }
-      try { doneEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { /* 무시 */ }
+      /* 화면이 다 그려진 다음에 완료 카드로 부드럽게 이동 — 가운데에 두어 제목이 한눈에 보이게 */
+      window.setTimeout(function () {
+        try { doneEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { /* 무시 */ }
+      }, 80);
     }
 
     /* ── 시작 ──────────────────────────────────────────── */

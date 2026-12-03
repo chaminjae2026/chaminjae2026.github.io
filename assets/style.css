@@ -8246,3 +8246,60 @@ table tr:nth-child(even){background:#FAFBFC}
   .acc-panels > .acc-card .acc-inner,
   .acc-panels > .acc-card .acc-inner--band{padding:12px 0 26px}
 }
+
+/* ══ 2026-12-03 · 큰 제목 자간 넓히기 (금란 님 요청) ══════════════
+   '한 사람의 마음을 세우는 일, 우리가 하겠습니다.'(마무리 배너)와
+   첫 화면 히어로 제목이 음수 자간(-.05em)으로 빽빽해 보인다는 요청.
+   자간을 살짝 양수로 돌려 글자 사이가 시원하게 떨어지도록 합니다. */
+.hero-title{letter-spacing:.02em;line-height:1.24}
+.closing-copy{letter-spacing:.03em;line-height:1.36}
+@media (max-width:960px){
+  .hero-title{letter-spacing:.015em}
+}
+@media (max-width:720px){
+  .hero-title{letter-spacing:.01em;line-height:1.3}
+  .closing-copy{letter-spacing:.02em;line-height:1.4}
+}
+
+/* ══ 2026-12-03 · 신청 완료 화면 — 제목이 한눈에 들어오게 ══════════ */
+.sos-done--ok{
+  margin-top:6px;
+  padding:22px 16px 18px;
+  border-radius:16px;
+  border:1px solid rgba(47,107,79,.26);
+  background:linear-gradient(180deg,#F2F8F3 0%,#FDFCF7 72%,#FBF6EC 100%);
+  animation:sosDoneIn .5s var(--ease, ease) both;
+}
+@keyframes sosDoneIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.sos-done--ok .sos-done-mark{
+  width:60px;height:60px;margin:0 auto 14px;
+  font-size:1.75rem;
+  background:#2F6B4F;border:1px solid #2F6B4F;color:#FFFFFF;
+  box-shadow:0 16px 30px -18px rgba(47,107,79,.95);
+}
+.sos-done--ok h3{
+  font-family:var(--sans);
+  font-size:clamp(1.36rem,6.2vw,1.66rem);
+  font-weight:800;
+  letter-spacing:-.01em;
+  line-height:1.38;
+  color:#14263F;
+}
+.sos-done--ok .sos-done-lede{
+  margin:9px 0 0;
+  font-size:.86rem;
+  line-height:1.65;
+  font-weight:600;
+  color:#3D6350;
+  word-break:keep-all;
+}
+.sos-done--ok .sos-done-list{margin-top:16px;background:#FFFFFF;border-color:rgba(47,107,79,.22)}
+.sos-done--ok .sos-done-note{margin-top:14px;color:#5C6B60}
+@media (prefers-reduced-motion:reduce){
+  .sos-done--ok{animation:none}
+}
+/* 보내는 동안 — 버튼이 잠겨 있음을 한눈에 */
+.sos-cta.is-sending{opacity:.72;cursor:progress}
+.sos-status.is-info{background:rgba(30,53,87,.07);color:#2B405C}
+/* 완료 카드의 항목 이름이 두 줄로 접히지 않게 */
+.sos-done--ok .sos-done-list dt{width:auto;min-width:3.6em;white-space:nowrap}
