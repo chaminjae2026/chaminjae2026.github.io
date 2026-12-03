@@ -63,18 +63,25 @@
         });
         mo.observe(acc, { attributes: true, attributeFilter: ['class'] });
 
-        /* 누르는 그 자리(사용자 동작)에서 바로 재생 — 아이폰에서도 소리와 함께 시작되도록 */
-        var toggle = acc.querySelector('.acc-toggle');
-        if (toggle) {
-          document.addEventListener('click', function (e) {
-            var hit = e.target && e.target.closest ? e.target.closest('.acc-toggle') : null;
-            if (hit !== toggle) return;
-            /* 이 클릭으로 열리는지 — 아코디언이 상태를 바꾸기 전에 확인합니다 */
-            if (!acc.classList.contains('is-open')) {
-              window.setTimeout(start, 60);
-            }
-          }, true);
+        /* 누르는 그 자리(사용자 동작)에서 바로 재생 — 아이폰에서도 소리와 함께 시작되도록.
+           코너 막대(.acc-toggle)뿐 아니라 #join · #village 로 들어오는 바로가기 링크도 함께 받습니다. */
+        function willOpenFrom(el) {
+          if (!el) return false;
+          var toggle = el.closest ? el.closest('.acc-toggle') : null;
+          if (toggle) return acc.contains(toggle);
+          var a = el.closest ? el.closest('a[href^="#"]') : null;
+          if (!a) return false;
+          var id = a.getAttribute('href').slice(1);
+          try { id = decodeURIComponent(id); } catch (err) {}
+          var t = document.getElementById(id);
+          return !!t && (t === acc || acc.contains(t));
         }
+
+        document.addEventListener('click', function (e) {
+          if (!e.target || !e.target.closest) return;
+          if (acc.classList.contains('is-open')) return;
+          if (willOpenFrom(e.target)) start();
+        }, true);
       }
 
       /* 링크 복사 — 카톡·문자로 초청 영상 주소를 보낼 때 */
