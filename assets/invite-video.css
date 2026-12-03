@@ -1,0 +1,111 @@
+/* ============================================================
+   참인재미래교육협회 — 후원·정기회원 코너 '초청 영상' 카드 (2026-12-03)
+   · 본점(#join), 지역본부·관악(#village) 안에서 공통으로 씁니다.
+   · 세로 영상(1080×1920)에 맞춰 9:16 플레이어로 두고, 누르면 바로 재생.
+   ============================================================ */
+
+.iv-card{
+  display:grid;
+  gap:18px;
+  margin:0 0 30px;
+  padding:20px 20px 18px;
+  background:linear-gradient(180deg,#FFFDF8 0%,#FBF4E8 100%);
+  border:1px solid rgba(59,82,73,.14);
+  border-radius:22px;
+  box-shadow:0 18px 44px -34px rgba(59,82,73,.6);
+}
+
+/* ── 글 ── */
+.iv-copy{min-width:0}
+.iv-label{
+  display:inline-flex;align-items:center;gap:6px;
+  margin:0 0 10px;padding:5px 12px;border-radius:999px;
+  background:rgba(198,125,83,.14);color:#96522F;
+  font-size:.74rem;font-weight:800;letter-spacing:.04em;line-height:1.4;
+}
+.iv-title{
+  margin:0 0 8px;
+  font-family:var(--serif,"Noto Serif KR",serif);
+  font-size:clamp(1.14rem,4.4vw,1.4rem);
+  line-height:1.46;letter-spacing:-.01em;color:#2F443C;
+  word-break:keep-all;
+}
+.iv-desc{margin:0;font-size:.92rem;line-height:1.78;color:#5B5651;word-break:keep-all}
+.iv-desc b{color:#96522F;font-weight:700}
+
+/* ── 플레이어 ── */
+.iv-frame{display:flex;justify-content:center;width:100%;min-width:0}
+.iv-player{
+  position:relative;
+  height:clamp(330px,60svh,500px);
+  aspect-ratio:9/16;
+  margin:0;background:#2F443C;
+  border-radius:18px;overflow:hidden;
+  box-shadow:0 22px 42px -30px rgba(47,68,60,.9);
+}
+.iv-player video{
+  display:block;width:100%;height:100%;
+  object-fit:cover;background:#2F443C;
+}
+.iv-play{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;
+  width:100%;height:100%;padding:16px;
+  border:0;
+  background:linear-gradient(180deg,rgba(24,31,27,.16) 0%,rgba(24,31,27,.30) 45%,rgba(24,31,27,.62) 100%);
+  color:#FFFDF8;cursor:pointer;font:inherit;text-align:center;
+  -webkit-tap-highlight-color:transparent;
+}
+.iv-play-icon{
+  display:grid;place-items:center;
+  width:64px;height:64px;border-radius:50%;
+  background:rgba(255,253,248,.95);color:#3B5249;
+  font-size:1.3rem;line-height:1;
+  box-shadow:0 14px 28px -12px rgba(0,0,0,.55);
+  transition:transform .18s var(--ease,ease);
+}
+.iv-play-icon svg{width:26px;height:26px;display:block;margin-left:3px}
+.iv-play-text{font-size:.95rem;font-weight:800;letter-spacing:-.01em;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.iv-play-sub{font-size:.74rem;font-weight:600;opacity:.92;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.iv-play:hover .iv-play-icon,
+.iv-play:focus-visible .iv-play-icon{transform:scale(1.06)}
+.iv-play:focus-visible{outline:3px solid rgba(255,253,248,.9);outline-offset:-4px}
+.iv-player.is-playing .iv-play{display:none}
+
+/* ── 아래 링크 ── */
+.iv-links{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;
+  margin:12px 0 0;font-size:.8rem;line-height:1.5;
+}
+.iv-links a,
+.iv-copy-btn{
+  padding:0 0 1px;border:0;border-bottom:1px solid rgba(59,82,73,.3);
+  background:none;color:#4E6B5E;font:inherit;font-size:.8rem;font-weight:700;
+  text-decoration:none;cursor:pointer;
+}
+.iv-links a:hover,.iv-copy-btn:hover{color:#96522F;border-bottom-color:rgba(198,125,83,.6)}
+.iv-copy-msg{color:#96522F;font-weight:700}
+
+/* ── 넓은 화면: 글·링크 왼쪽 · 영상 오른쪽 ── */
+@media (min-width:760px){
+  .iv-card{
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:12px 30px;
+    padding:26px 28px;
+  }
+  .iv-copy{grid-column:1;grid-row:1}
+  .iv-frame{grid-column:2;grid-row:1 / span 2}
+  .iv-links{grid-column:1;grid-row:2;justify-content:flex-start;margin-top:0;align-self:start}
+}
+
+/* ── 좁은 화면: 영상이 먼저 눈에 들어오게 ── */
+@media (max-width:759px){
+  .iv-card{gap:14px;padding:18px 16px 16px}
+  .iv-player{height:clamp(320px,58svh,470px)}
+  .iv-links{justify-content:center;row-gap:10px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .iv-play-icon{transition:none}
+}

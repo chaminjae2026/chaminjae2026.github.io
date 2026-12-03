@@ -33,6 +33,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <link rel="stylesheet" href="assets/style.css?v=20261203a">
 <link rel="stylesheet" href="assets/regions.css?v=20261204a">
+<link rel="stylesheet" href="assets/invite-video.css?v=20261203a">
 <noscript><style>.reveal{opacity:1 !important;transform:none !important}</style></noscript>
 <noscript><style>.acc-body{height:auto !important;opacity:1 !important;visibility:visible !important}.acc-panels > .acc-card{display:block !important}.acc-panels > .acc-card > .acc-bar{display:none !important}.acc-cue{display:none !important}</style></noscript>
 <noscript><style>.reveal{opacity:1;transform:none;transition:none}</style></noscript>
@@ -2563,6 +2564,33 @@
     <div class="acc-body" id="join-body" role="region" aria-labelledby="join-toggle">
       <div class="acc-inner">
         <div class="wrap">
+          <!-- ── 초청 영상 — 후원·정기회원 신청 코너를 열면 가장 위에서 바로 재생 (2026-12-03 회장 요청) ── -->
+          <div class="iv-card" data-iv>
+            <div class="iv-copy">
+              <p class="iv-label">🎬 초청 영상 · 48초</p>
+              <h3 class="iv-title">본부장님과 후원·협력자분들께 드리는 초청</h3>
+              <p class="iv-desc">최고의 가치는 사람입니다. 정기후원 동참과 지역에서 활동하실 협력자를 모십니다. <b>누르시면 그 자리에서 바로 재생됩니다.</b></p>
+            </div>
+            <div class="iv-frame">
+              <figure class="iv-player">
+                <video controls playsinline preload="metadata" poster="assets/invite-video-poster.jpg" aria-label="참인재미래교육협회 후원·협력자 초청 영상 (48초)">
+                  <source src="assets/invite-video.mp4" type="video/mp4">
+                  사용하시는 브라우저에서 영상을 재생할 수 없습니다. <a href="invite-video.html">초청 영상 페이지</a>에서 보실 수 있습니다.
+                </video>
+                <button class="iv-play" type="button" data-iv-play>
+                  <span class="iv-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
+                  <span class="iv-play-text">초청 영상 바로 보기</span>
+                  <span class="iv-play-sub">소리와 함께 48초</span>
+                </button>
+              </figure>
+            </div>
+            <p class="iv-links">
+              <a href="invite-video.html">영상만 따로 보기 ↗</a>
+              <button class="iv-copy-btn" type="button" data-iv-copy="https://chaminjae.or.kr/invite-video.html">링크 복사</button>
+              <span class="iv-copy-msg" role="status" aria-live="polite"></span>
+            </p>
+          </div>
+
           <div class="section-head reveal">
             <div>
               <p class="section-label">회원 가입 · 후원</p>
@@ -4389,6 +4417,7 @@
 
 <script src="assets/app.js" defer></script>
 <script src="assets/accordion.js?v=20261201b" defer></script>
+<script src="assets/invite-video.js?v=20261203a" defer></script>
 <script src="assets/news-board.js?v=20261201a" defer></script>
 <script src="assets/letter-archive.js?v=20261203f" defer></script>
 <script src="assets/sos.js?v=20261203a" defer></script>
