@@ -75,7 +75,7 @@
 /* ── 아래 링크 ── */
 .iv-links{
   display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;
-  margin:12px 0 0;font-size:.8rem;line-height:1.5;
+  margin:16px 0 0;font-size:.8rem;line-height:1.5;
 }
 .iv-links a,
 .iv-copy-btn{
@@ -91,12 +91,12 @@
   .iv-card{
     grid-template-columns:minmax(0,1fr) auto;
     align-items:center;
-    gap:12px 30px;
+    gap:30px;
     padding:26px 28px;
   }
   .iv-copy{grid-column:1;grid-row:1}
-  .iv-frame{grid-column:2;grid-row:1 / span 2}
-  .iv-links{grid-column:1;grid-row:2;justify-content:flex-start;margin-top:0;align-self:start}
+  .iv-frame{grid-column:2;grid-row:1}
+  .iv-links{justify-content:flex-start}
 }
 
 /* ── 좁은 화면: 영상이 먼저 눈에 들어오게 (영상 → 글 → 링크) ── */
@@ -104,10 +104,8 @@
   .iv-card{gap:14px;padding:16px 16px 14px}
   .iv-frame{order:-1}
   .iv-copy{order:1}
-  .iv-links{order:2}
   .iv-player{height:clamp(330px,60svh,500px)}
-  .iv-copy .iv-title{margin-top:2px}
-  .iv-links{justify-content:center;row-gap:10px}
+  .iv-links{justify-content:center;row-gap:10px;margin-top:14px}
 }
 
 @media (prefers-reduced-motion:reduce){
