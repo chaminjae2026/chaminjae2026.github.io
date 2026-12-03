@@ -306,6 +306,17 @@
     return { name: (f.name || f.guardian || '').trim(), phone: (f.phone || '').trim() };
   }
 
+  function isUnlimitedTester(id) {
+    var nk = keyOfName(id && id.name);
+    var pk = keyOfPhone(id && id.phone);
+    if (nk === '최금란' || nk.indexOf('테스트') !== -1 || pk === '01022555841') return true;
+    try {
+      if (localStorage.getItem('cjAdminUnlockedV1') === '1') return true;
+      if (sessionStorage.getItem('cjIssueUnlockedV1') === '1') return true;
+    } catch (e) { /* 무시 */ }
+    return false;
+  }
+
   function lookupProfile(id) {
     var st = roundStore();
     var keys = Object.keys(st.profiles);
@@ -360,6 +371,11 @@
   function paintRoundStatus() {
     var n = $('#sv-round-status');
     if (!n) return;
+    if (isUnlimitedTester(identityOf())) {
+      n.className = 'sv-round-status';
+      n.textContent = '테스트·운영자 모드 — 회차 제한 없이 계속 확인하실 수 있습니다 (' + (state.used + 1) + '회차)';
+      return;
+    }
     if (state.used >= LIMIT) {
       n.className = 'sv-round-status is-full';
       n.textContent = '이 이름으로는 온라인 결과지 2회를 모두 받으셨습니다';
@@ -1340,7 +1356,7 @@
     }
     if (!STAGE2) {
       syncRound();
-      if (state.round > LIMIT) { showLimit(); return; }
+      if (!isUnlimitedTester(identityOf()) && state.round > LIMIT) { showLimit(); return; }
     }
     var f = store().fields;
     var booked = !!state.reservation;
@@ -2560,7 +2576,7 @@
     if (!STAGE2) {
       syncRound();
       paintRoundStatus();
-      if (state.reservation && state.round > LIMIT) showLimit();
+      if (state.reservation && !isUnlimitedTester(identityOf()) && state.round > LIMIT) showLimit();
     }
   }
 
