@@ -224,9 +224,19 @@
     <p class="sv-extra-banner" id="sv-extra-banner" hidden aria-live="polite"></p>
     <div id="sv-sections"></div>
 
+    <section class="sv-card sv-card--email" id="sv-email-card">
+      <h2 class="sv-h2">결과지를 받으실 이메일</h2>
+      <p class="sv-body">결과지 편지와 매주 좋은 글(선택)을 보내 드릴 이메일입니다. <strong>꼭 적어 주세요.</strong></p>
+      <div class="sv-field">
+        <label for="f-email">이메일 <em class="sv-req">*</em></label>
+        <input class="sv-input" id="f-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="example@mail.com">
+        <span class="sv-help">이메일을 적어 주셔야 결과지와 주간 편지를 보내 드릴 수 있습니다.</span>
+      </div>
+    </section>
+
     <section class="sv-card sv-consent-card">
       <h2 class="sv-h2">개인정보 수집·이용 동의</h2>
-      <p class="sv-body" id="sv-consent-body">수집 항목: 학생 이름(가명 가능)·학년·학교(선택), 보호자 성함·연락처, 희망 상담 일시, 이 설문의 응답 내용.<br>
+      <p class="sv-body" id="sv-consent-body">수집 항목: 학생 이름(가명 가능)·학년·학교(선택), 보호자 성함·연락처·이메일, 희망 상담 일시, 이 설문의 응답 내용.<br>
         이용 목적: 나눔 상담 진행과 상담 기록 관리, 후속 안내.<br>
         보유 기간: 상담 종료 후 1년(보호자 요청 시 즉시 파기).<br>
         동의를 거부하실 수 있으나, 이 경우 상담 진행이 어렵습니다.</p>
@@ -236,7 +246,7 @@
       </label>
       <label class="sv-check sv-check--weekly">
         <input type="checkbox" id="sv-weekly" name="weekly" checked>
-        <span>매주 한 번, 협회의 따뜻한 좋은 글을 받아보겠습니다. <em class="sv-weekly-opt">(선택 · 받지 않으시려면 해제)</em></span>
+        <span>매주 한 번, 협회의 따뜻한 좋은 글을 위 이메일로 받아보겠습니다. <em class="sv-weekly-opt">(선택 · 받지 않으시려면 해제)</em></span>
       </label>
     </section>
 
@@ -277,6 +287,6 @@
 <script src="assets/survey-adult-types.js?v=20261203a"></script>
 <script src="assets/survey-adult-types-single.js?v=20261203a"></script>
 <script src="assets/survey-adult-types-youth.js?v=20261203a"></script>
-<script src="assets/survey.js?v=20261203n"></script>
+<script src="assets/survey.js?v=20261203p"></script>
 </body>
 </html>

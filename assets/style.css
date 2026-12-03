@@ -5919,6 +5919,8 @@ body::before{display:none}
   box-shadow:0 16px 30px -24px rgba(15,31,56,.8);
 }
 .sos-cta:hover{background:var(--navy-mid)}
+.sos-cta:disabled,.sos-cta[aria-disabled="true"]{opacity:.42;cursor:not-allowed;box-shadow:none}
+.sos-cta:disabled:hover,.sos-cta[aria-disabled="true"]:hover{background:var(--navy)}
 .sos-actions-note{color:#7A8492}
 .sos-meta{color:var(--muted)}
 .sos-meta a{color:var(--navy);font-weight:700}

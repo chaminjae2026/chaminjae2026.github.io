@@ -773,6 +773,8 @@
         paintRoundStatus();
       });
     });
+    var emailInput = $('#f-email');
+    if (emailInput) emailInput.addEventListener('input', clearWarned);
   }
 
   function fieldWrap(labelText, required, control, help) {
@@ -1083,7 +1085,7 @@
   /* ── 입력 복원 ───────────────────────────────────────── */
   function restoreFields() {
     var f = store().fields;
-    ['name', 'grade', 'school', 'guardian', 'relation', 'phone', 'when', 'first', 'interest'].forEach(function (k) {
+    ['name', 'grade', 'school', 'guardian', 'relation', 'phone', 'when', 'first', 'interest', 'email'].forEach(function (k) {
       var node = $('#f-' + k);
       if (node && f[k]) node.value = f[k];
     });
@@ -1140,7 +1142,7 @@
     /* 화면에서 실제로 골라 둔 희망 상담 방식(라디오)을 그대로 담습니다. */
     var picked = document.querySelector('#f-method input[type="radio"]:checked');
     if (picked && picked.value) f.method = picked.value;
-    ['name', 'grade', 'school', 'guardian', 'relation', 'phone', 'when', 'first', 'interest'].forEach(function (k) {
+    ['name', 'grade', 'school', 'guardian', 'relation', 'phone', 'when', 'first', 'interest', 'email'].forEach(function (k) {
       var node = $('#f-' + k);
       if (node) f[k] = node.value.trim();
     });
@@ -1312,6 +1314,12 @@
 
   /* 지역본부 페이지에서 바로 작성한 설문도 본부장님께 접수되는지 */
   function branchSends() { return !!BRANCH_CC; }
+
+  /* 2026-12-03 — 결과지를 실제로 접수하거나 주간 편지를 보내는 화면에서는 이메일을 꼭 받습니다.
+     예시 지역(아무 곳으로도 전송하지 않는 화면)에서는 이메일 없이도 결과지를 볼 수 있게 둡니다. */
+  function emailRequired() {
+    return !!state.reservation || branchSends() || !!gateCodeNow() || (STAGE2 && !(BRANCH && BRANCH.demo));
+  }
 
   /* 대면상담·결과지 안내로 돌아갈 때 지역본부를 함께 들고 갑니다.
      (index.html 의 #sos 위젯이 ?branch= 를 읽어 본부장님 메일을 참조로 겁니다) */
@@ -1527,19 +1535,21 @@
     var consentCard = $('.sv-consent-card');
     var needConsent = r || branchSends() || codeSends || (STAGE2 && !(BRANCH && BRANCH.demo));
     if (consentCard) consentCard.hidden = !needConsent;
+    var emailCard = $('#sv-email-card');
+    if (emailCard) emailCard.hidden = !emailRequired();
     var consentBody = $('#sv-consent-body');
     if (consentBody && r) {
-      consentBody.innerHTML = '수집 항목: 신청자 성함·연락처·구분, 예약한 상담 일시, 이 설문의 응답 내용.<br>' +
+      consentBody.innerHTML = '수집 항목: 신청자 성함·연락처·이메일·구분, 예약한 상담 일시, 이 설문의 응답 내용.<br>' +
         '이용 목적: 나눔 상담 진행과 상담 기록 관리, 후속 안내.<br>' +
         '보유 기간: 상담 종료 후 1년(보호자 요청 시 즉시 파기).<br>' +
         '동의를 거부하실 수 있으나, 이 경우 상담 접수가 어렵습니다.';
     } else if (consentBody && codeSends) {
-      consentBody.innerHTML = '수집 항목: 신청자 성함·연락처, 이 설문의 응답 내용.<br>' +
+      consentBody.innerHTML = '수집 항목: 신청자 성함·연락처·이메일, 이 설문의 응답 내용.<br>' +
         '이용 목적: 나눔 상담 준비와 상담 기록 관리, 후속 안내.<br>' +
         '보유 기간: 상담 종료 후 1년(보호자 요청 시 즉시 파기).<br>' +
         '동의를 거부하실 수 있으나, 이 경우 결과지 접수가 어렵습니다.';
     } else if (consentBody && branchSends()) {
-      consentBody.innerHTML = '수집 항목: 학생 이름(가명 가능)·학년, 이 설문의 응답 내용.<br>' +
+      consentBody.innerHTML = '수집 항목: 학생 이름(가명 가능)·학년, 보호자 이메일, 이 설문의 응답 내용.<br>' +
         '이용 목적: 나눔 상담 준비와 상담 기록 관리, 후속 안내.<br>' +
         '보유 기간: 상담 종료 후 1년(보호자 요청 시 즉시 파기).<br>' +
         '동의를 거부하실 수 있으나, 이 경우 협회·지역본부 접수가 어렵습니다.';
@@ -1562,7 +1572,9 @@
         ? '제출하시면 2차 심층 서면상담 편지형 결과지가 만들어지고, 신청 정보와 함께 ' + mailRoute(false) + '로 접수됩니다.'
         : (r
           ? '제출하시면 편지 형식의 결과지가 만들어지고, 신청 일시·개인정보와 함께 ' + mailRoute(false) + '로 전송됩니다.'
-          : '제출하시면 세 영역의 결과를 편지로 정리해 바로 보여 드립니다. 이 응답은 협회로 전송되지 않습니다.');
+          : (codeSends || branchSends()
+            ? '제출하시면 편지 형식의 결과지가 만들어지고, 적어 주신 이메일과 함께 ' + mailRoute(false) + '로 접수됩니다.'
+            : '제출하시면 세 영역의 결과를 편지로 정리해 바로 보여 드립니다. 이 응답은 협회로 전송되지 않습니다.'));
     }
 
     /* 지역본부 화면에서는 안내 문구와 수신 메일을 지역 것으로 바꿔 보여 줍니다.
@@ -1677,6 +1689,11 @@
     var f = store().fields;
     var booked = !!state.reservation;
     var missing = [];
+    /* 2026-12-03 — 처음 신청할 때부터 이메일을 꼭 받습니다. 결과지와 주간 편지는 이 주소로 보냅니다. */
+    if (emailRequired()) {
+      if (!f.email) missing.push('이메일');
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(f.email).trim())) missing.push('이메일 형식');
+    }
     if (booked) {
       if (!f.guardian) missing.push('신청자 성함');
       if (!f.phone) missing.push('연락처');
@@ -1720,8 +1737,13 @@
           if (firstRadio) firstRadio.focus({ preventScroll: true });
         }
       } else if (missing.length || (needsConsent && consent && !consent.checked)) {
-        var firstId = !booked && !f.name ? 'f-name' : !booked ? 'f-name' : null;
-        if (firstId) { var n = $('#' + firstId); if (n) { n.focus(); n.scrollIntoView({ block: 'center' }); } }
+        if (missing.indexOf('이메일') >= 0 || missing.indexOf('이메일 형식') >= 0) {
+          var em = $('#f-email');
+          if (em) { em.focus(); em.scrollIntoView({ block: 'center' }); }
+        } else {
+          var firstId = !booked && !f.name ? 'f-name' : !booked ? 'f-name' : null;
+          if (firstId) { var n = $('#' + firstId); if (n) { n.focus(); n.scrollIntoView({ block: 'center' }); } }
+        }
       } else if (needsConsent && consent && !consent.checked) {
         consent.focus();
         consent.scrollIntoView({ block: 'center' });
@@ -1864,11 +1886,11 @@
       fields['적어주신내용'] = b.extras.map(function (ex) { return ex.q + ': ' + ex.a; }).join('\n');
     }
     if (r && r.memo) fields['신청메모'] = r.memo;
-    if (r && r.email) fields['수신이메일'] = r.email;
-    else if (f.email) fields['수신이메일'] = f.email;
+    if (f.email) fields['수신이메일'] = f.email;
+    else if (r && r.email) fields['수신이메일'] = r.email;
     /* 2026-12-03 — 매주 한 번 좋은 글 받아보기 (편지 신청 시 기본 신청) */
     fields['주간좋은글수신'] = weeklyLetterOn() ? '신청 (매주 1회)' : '신청 안 함';
-    fields['좋은글수신이메일'] = (r && r.email) || f.email || '-';
+    fields['좋은글수신이메일'] = f.email || (r && r.email) || '-';
     fields['좋은글수신연락처'] = f.phone || (r && r.phone) || '-';
     if (STAGE2) {
       fields['접수종류'] = '나눔 상담 2차 심층 서면상담 결과지';

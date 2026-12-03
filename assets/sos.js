@@ -418,7 +418,8 @@
       if (!fName || !fName.value.trim()) p.push('성함');
       if (!fPhone || !fPhone.value.trim()) p.push('연락처');
       else if (!phoneOk(fPhone.value)) p.push('연락처 형식(예: 010-1234-5678)');
-      if (fEmail && fEmail.value.trim() && !emailOk(fEmail.value)) p.push('이메일 형식');
+      if (!fEmail || !fEmail.value.trim()) p.push('이메일');
+      else if (!emailOk(fEmail.value)) p.push('이메일 형식');
       if (!firstCat) p.push('구분');
       if (!fConsent || !fConsent.checked) p.push('개인정보 수집·이용 동의');
       return p;
@@ -525,8 +526,8 @@
       if (!state.period) p.push('받을 주기');
       var email = eEmail ? eEmail.value.trim() : '';
       var phone = ePhone ? ePhone.value.trim() : '';
-      if (!email && !phone) p.push('받으실 이메일 또는 연락처');
-      else if (email && !emailOk(email)) p.push('이메일 형식');
+      if (!email) p.push('받으실 이메일');
+      else if (!emailOk(email)) p.push('이메일 형식');
       if (phone && !phoneOk(phone)) p.push('연락처 형식');
       if (!eConsent || !eConsent.checked) p.push('개인정보 수집·이용 동의');
       return p;
@@ -739,7 +740,8 @@
       if (!mName || !mName.value.trim()) p.push('성함');
       if (!mPhone || !mPhone.value.trim()) p.push('연락처');
       else if (!phoneOk(mPhone.value)) p.push('연락처 형식(예: 010-1234-5678)');
-      if (mEmail && mEmail.value.trim() && !emailOk(mEmail.value)) p.push('이메일 형식');
+      if (!mEmail || !mEmail.value.trim()) p.push('이메일');
+      else if (!emailOk(mEmail.value)) p.push('이메일 형식');
       if (!meetingCat) p.push('구분');
       if (!mConsent || !mConsent.checked) p.push('개인정보 수집·이용 동의');
       return p;
