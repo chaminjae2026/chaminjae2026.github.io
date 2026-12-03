@@ -1,5 +1,5 @@
 /* AI수학동화 — 인터넷이 느려도 학습지가 바로 열리도록 파일을 저장해 둡니다 */
-var CACHE = 'aimath-v3';
+var CACHE = 'aimath-v4';
 var ASSETS = [
   './',
   './index.html',
