@@ -35,11 +35,13 @@
   var LS_AUTH   = 'cjAdminUnlockedV1'; /* 이 기기 기억 — localStorage */
   var SS_AUTH   = 'cjIssueUnlockedV1'; /* code-issue.html 세션 키 (호환) */
   var LOG_KEY   = 'cjIssueLogV1';      /* 최근 발급 기록 — localStorage */
+  var TARGET_KEY = 'cjIssueTargetV1';  /* 마지막으로 고른 보낼 대상 — localStorage */
   var MAX_LOG   = 20;
 
   var G = global.CJGateCode || null;   /* gate-code.js */
   var current = 'CMJ';                 /* 지금 고른 지역 앞자리 */
   var last = null;                     /* 방금 발급한 코드 */
+  var target = 'elem';                 /* 지금 고른 보낼 대상 (elem · teen · adult) */
   var built = false;
   var els = {};
   var memory = {};
@@ -223,17 +225,79 @@
     return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + p(d.getHours()) + ':' + p(d.getMinutes());
   }
 
-  function messageFor(code, regionName) {
-    var orgLine = regionName.indexOf('협회') === 0
-      ? '참인재미래교육협회' + regionName.replace('협회', '')
-      : '참인재미래교육협회 ' + regionName;
-    return '안녕하세요, ' + orgLine + '입니다.\n' +
-      '나눔 상담 사전 설문에 쓰실 인증 코드를 보내 드립니다.\n\n' +
+  /* ── 보낼 대상 3종 (2026-12-03) ────────────────────────
+     같은 코드라도 받는 분에 따라 말투와 안내가 달라야 해서 안내 문자를
+     세 가지로 나누어 씁니다. 설문 주소는 survey.js 가 이미 받아 주는
+     ?level= 키를 씁니다(초등 elem · 성인 adult). 중고등은 설문에 중등부·
+     고등부 탭이 따로 있어 주소로 하나를 정할 수 없으므로, 문자 안에서
+     자기 학년 탭을 고르게 안내합니다. */
+  var SURVEY_URL = 'https://chaminjae.or.kr/survey.html';
+  var TARGETS = [
+    {
+      key: 'elem', chip: '🎒 초등학생용', name: '초등학생용', level: 'elem',
+      desc: '아이에게 바로 보내는 다정한 말투입니다. 1·2·3·4단계 초간단 안내가 들어 있습니다.'
+    },
+    {
+      key: 'teen', chip: '📚 중고등학생용', name: '중고등학생용', level: '',
+      desc: '학생에게 보내는 부담 없는 말투입니다. 설문 위쪽에서 중등부·고등부 가운데 자기 학년을 고르게 안내합니다.'
+    },
+    {
+      key: 'adult', chip: '🌿 성인·부모용', name: '성인·부모용', level: 'adult',
+      desc: '학부모님께 보내는 정중하고 따뜻한 존댓말입니다. 설문의 성인·부모 탭으로 바로 들어갑니다.'
+    }
+  ];
+
+  function targetOf(key) {
+    for (var i = 0; i < TARGETS.length; i++) if (TARGETS[i].key === key) return TARGETS[i];
+    return TARGETS[0];
+  }
+
+  function surveyUrl(level) {
+    return SURVEY_URL + (level ? '?level=' + level : '');
+  }
+
+  function orgLine(regionName) {
+    var n = String(regionName || '');
+    return n.indexOf('협회') === 0
+      ? '참인재미래교육협회' + n.replace('협회', '')
+      : '참인재미래교육협회 ' + n;
+  }
+
+  function messageFor(code, regionName, targetKey) {
+    var org = orgLine(regionName);
+    var t = targetOf(targetKey);
+    var url = surveyUrl(t.level);
+
+    if (t.key === 'elem') {
+      return '안녕! ' + org + '예요. 😊\n' +
+        '너에게만 보내는 비밀 코드를 쏙 넣으면, 나만의 답장 편지가 와요!\n\n' +
+        '· 비밀 코드: ' + code + '\n' +
+        '· 들어갈 곳: ' + url + '\n\n' +
+        '① 위 주소를 열어요.\n' +
+        '② 비밀 코드를 그대로 넣어요.\n' +
+        '③ 내 이야기 중에서 나에게 맞는 곳에 표시해요. 정답은 없어요.\n' +
+        '④ 다 마치면 나에게 온 편지를 읽어요.\n\n' +
+        '엄마·아빠나 선생님과 함께 해도 좋아요.\n' +
+        '코드가 열리지 않으면 이 문자에 답을 주면 바로 도와줄게요.';
+    }
+
+    if (t.key === 'teen') {
+      return '안녕하세요, ' + org + '입니다.\n' +
+        '나눔 상담 사전 설문에 쓰실 인증 코드를 보내 드립니다.\n\n' +
+        '· 인증 코드: ' + code + '\n' +
+        '· 설문 주소: ' + url + '\n\n' +
+        '성적을 매기는 검사가 아니라, 요즘 공부·진로·마음에서 어디가 무거운지 함께 보려고 만든 질문입니다. 정답도, 잘하고 못하고도 없으니 편하게 적어 주세요.\n' +
+        '들어가시면 위쪽에 초등부·중등부·고등부·성인·부모 탭이 있습니다. 그중 중등부나 고등부에서 자기 학년을 눌러 주세요.\n' +
+        '설문을 마치면 편지형 결과지가 바로 나오고, 결과지는 협회로 함께 접수됩니다. 2차 심화 설문도 같은 코드로 들어가실 수 있습니다.\n\n' +
+        '코드가 열리지 않으면 이 문자에 답을 주세요. 바로 도와 드리겠습니다.';
+    }
+
+    return '안녕하세요, ' + org + '입니다.\n' +
+      '아이와 부모가 함께 걷는 나눔 상담에 마음을 내어 주셔서 고맙습니다. 사전 설문에 쓰실 인증 코드를 보내 드립니다.\n\n' +
       '· 인증 코드: ' + code + '\n' +
-      '· 설문 주소: https://chaminjae.or.kr/survey.html\n\n' +
-      '주소를 여시면 인증 화면이 먼저 나옵니다. 위 코드를 그대로 넣어 주세요.\n' +
-      '1차 사전 설문과 2차 심화 설문 모두 같은 코드로 들어가실 수 있습니다.\n' +
-      '설문을 마치시면 편지형 결과지가 바로 나오고, 결과지는 협회로 함께 접수됩니다.\n\n' +
+      '· 설문 주소: ' + url + '\n\n' +
+      '주소를 여시면 \'성인·부모\' 탭이 열립니다. 자녀 이야기와 함께, 한 사람의 성인으로서 나의 지금도 편하게 적어 주세요. 어느 쪽도 진단하거나 평가하지 않습니다.\n' +
+      '설문을 마치시면 편지형 결과지가 바로 나오고, 결과지는 협회로 함께 접수되어 상담 준비에 쓰입니다. 2차 심화 설문도 같은 코드로 들어가실 수 있습니다.\n\n' +
       '코드가 열리지 않으면 이 문자에 답을 주세요. 바로 도와 드리겠습니다.';
   }
 
@@ -316,7 +380,13 @@
     '#acm-root .acm-copied{display:none;font-size:12px;font-weight:700;color:#2F6B4F}',
     '#acm-root .acm-copied.is-on{display:inline-block}',
     '#acm-root .acm-issued-note{margin:8px 0 0;font-size:12.5px;line-height:1.65;color:#6B3A24;word-break:keep-all}',
-    '#acm-root .acm-msg{margin:12px 0 0;padding:12px 14px;border-radius:11px;background:#fff;border:1px dashed rgba(150,82,47,.4);font-size:12.5px;line-height:1.8;color:#3A3832;white-space:pre-wrap;word-break:keep-all}',
+    '#acm-root .acm-msg{margin:10px 0 0;padding:12px 14px;border-radius:11px;background:#fff;border:1px dashed rgba(150,82,47,.4);font-size:12.5px;line-height:1.8;color:#3A3832;white-space:pre-wrap;word-break:keep-all}',
+    '#acm-root .acm-msg-label{margin:16px 0 0;font-size:13px;font-weight:700;color:var(--forest-deep,#2C3D35)}',
+    '#acm-root .acm-msg-label span{font-weight:800;color:var(--terra-ink,#96522F)}',
+    '#acm-root .acm-targets{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(136px,1fr))}',
+    '#acm-root .acm-target{appearance:none;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:700;line-height:1.4;padding:12px 8px;border-radius:12px;text-align:center;background:#fff;border:1.5px solid rgba(70,54,42,.14);color:var(--forest-deep,#2C3D35);transition:border-color .15s ease,background .15s ease}',
+    '#acm-root .acm-target:hover{border-color:rgba(72,100,86,.42);background:#FBFCFA}',
+    '#acm-root .acm-target.is-on{border-color:var(--sage,#486456);background:#F3F7F2;box-shadow:0 0 0 1px rgba(72,100,86,.18) inset}',
     '#acm-root .acm-hist{margin:0;padding:0;list-style:none;display:grid;gap:6px}',
     '#acm-root .acm-hist li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:8px 11px;border-radius:10px;background:#fff;border:1px solid rgba(70,54,42,.12);font-size:12.5px;color:var(--muted,#5E5A56)}',
     '#acm-root .acm-hist .acm-h-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;letter-spacing:.06em;color:var(--forest-deep,#2C3D35)}',
@@ -402,25 +472,30 @@
     '        <span class="acm-copied" id="acm-copy-ok" role="status" aria-live="polite">복사했습니다</span>',
     '      </div>',
     '      <p class="acm-issued-note" id="acm-issued-note"></p>',
-    '      <div class="acm-msg" id="acm-msg"></div>',
-    '      <div class="acm-row acm-row--tight">',
-    '        <button type="button" class="acm-btn acm-btn--ghost acm-btn--sm" id="acm-copy-msg">학부모 안내 문자 복사</button>',
-    '        <span class="acm-copied" id="acm-msg-ok" role="status" aria-live="polite">복사했습니다</span>',
-    '      </div>',
+    '    </div>',
+
+    '    <h3 class="acm-h">2. 보낼 대상을 고르고 안내 문자를 보냅니다</h3>',
+    '    <div class="acm-targets" id="acm-targets" role="radiogroup" aria-label="보낼 대상 선택"></div>',
+    '    <p class="acm-hint" id="acm-target-hint"></p>',
+    '    <p class="acm-msg-label">안내 문구 미리보기 · <span id="acm-target-name">초등학생용</span></p>',
+    '    <div class="acm-msg" id="acm-msg" aria-live="polite"></div>',
+    '    <div class="acm-row acm-row--tight">',
+    '      <button type="button" class="acm-btn acm-btn--sm" id="acm-copy-msg">선택한 안내 문자 복사</button>',
+    '      <span class="acm-copied" id="acm-msg-ok" role="status" aria-live="polite">복사했습니다</span>',
     '    </div>',
 
     '    <h3 class="acm-h">최근 발급한 코드 (이 기기)</h3>',
     '    <ul class="acm-hist" id="acm-hist"></ul>',
     '    <p class="acm-empty" id="acm-hist-empty">아직 이 기기에서 발급한 코드가 없습니다.</p>',
 
-    '    <h3 class="acm-h">2. 받은 코드가 맞는지 확인합니다</h3>',
+    '    <h3 class="acm-h">3. 받은 코드가 맞는지 확인합니다</h3>',
     '    <div class="acm-row">',
     '      <input class="acm-input acm-input--code" id="acm-check" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="예: NW-7K3Q-9C" aria-label="확인할 인증 코드">',
     '      <button type="button" class="acm-btn acm-btn--ghost" id="acm-check-btn">확인</button>',
     '    </div>',
     '    <p class="acm-check-out" id="acm-check-out" role="status" aria-live="polite"></p>',
 
-    '    <p class="acm-footnote">설문 주소는 <b>chaminjae.or.kr/survey.html</b> 입니다. 1차 사전 설문과 2차 심화 설문 모두 같은 코드로 들어갑니다. 발급한 코드는 문자·카카오톡으로 학부모님께 직접 보내 주세요.</p>',
+    '    <p class="acm-footnote">설문 주소는 <b>chaminjae.or.kr/survey.html</b> 입니다. 1차 사전 설문과 2차 심화 설문 모두 같은 코드로 들어갑니다. 발급한 코드는 문자·카카오톡으로 받으실 분께 직접 보내 주세요.</p>',
     '  </div>',
     '</div>'
   ].join('\n');
@@ -468,6 +543,13 @@
     els.histEmpty = el('acm-hist-empty');
     els.check = el('acm-check');
     els.checkOut = el('acm-check-out');
+    els.targets = el('acm-targets');
+    els.targetName = el('acm-target-name');
+    els.targetHint = el('acm-target-hint');
+    els.copyMsg = el('acm-copy-msg');
+
+    var savedTarget = storeGet('localStorage', TARGET_KEY);
+    if (savedTarget === 'elem' || savedTarget === 'teen' || savedTarget === 'adult') target = savedTarget;
 
     /* 닫기 */
     root.addEventListener('click', function (e) {
@@ -510,8 +592,18 @@
     /* 발급 */
     el('acm-issue').addEventListener('click', issue);
     el('acm-copy').addEventListener('click', function () { if (last) copyText(last, el('acm-copy-ok')); });
-    el('acm-copy-msg').addEventListener('click', function () {
+    els.copyMsg.addEventListener('click', function () {
+      if (els.copyMsg.disabled) return;
       if (els.msg.textContent) copyText(els.msg.textContent, el('acm-msg-ok'));
+    });
+
+    /* 보낼 대상 3종 */
+    els.targets.addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t !== els.targets) {
+        if (t.getAttribute && t.getAttribute('data-target')) { setTarget(t.getAttribute('data-target')); return; }
+        t = t.parentNode;
+      }
     });
 
     /* 기록 복사 */
@@ -550,6 +642,7 @@
     }
     els.regions.innerHTML = html;
     paintHint();
+    paintMessage();
   }
 
   function paintHint() {
@@ -560,6 +653,41 @@
   }
 
   var regionsBound = false;
+
+  /* ── 보낼 대상 칩과 안내 문구 미리보기 ───────────────── */
+  function setTarget(key) {
+    var t = targetOf(key);
+    if (t.key === target) return;
+    target = t.key;
+    storeSet('localStorage', TARGET_KEY, target);
+    paintTargets();
+    paintMessage();
+  }
+
+  function paintTargets() {
+    if (!els.targets) return;
+    var html = '';
+    for (var i = 0; i < TARGETS.length; i++) {
+      var t = TARGETS[i];
+      var on = t.key === target;
+      html += '<button type="button" class="acm-target' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '" data-target="' + esc(t.key) + '">' + esc(t.chip) + '</button>';
+    }
+    els.targets.innerHTML = html;
+  }
+
+  function paintMessage() {
+    if (!els.msg) return;
+    var t = targetOf(target);
+    /* 코드를 아직 발급하지 않았으면 예시 코드로 보여 주고 복사는 잠급니다. */
+    var code = last || (current + '-XXXX-XX');
+    els.msg.textContent = messageFor(code, prefixName(current), t.key);
+    if (els.targetName) els.targetName.textContent = t.name;
+    if (els.copyMsg) els.copyMsg.disabled = !last;
+    if (els.targetHint) {
+      els.targetHint.innerHTML = esc(t.desc) +
+        (last ? '' : '<br><b>아직 코드를 발급하지 않아</b> 예시 코드(' + esc(code) + ')로 보입니다. 위에서 <b>새 랜덤 코드 발급</b>을 누르면 방금 만든 코드가 그 자리에 들어갑니다.');
+    }
+  }
 
   function bindRegions() {
     if (regionsBound) return;
@@ -611,9 +739,9 @@
     els.issued.hidden = false;
     els.issuedRegion.textContent = name;
     els.code.textContent = code;
-    els.issuedNote.textContent = '이 코드는 ' + name + ' 앞자리(' + current + ')로 만들어졌습니다. 같은 코드가 다시 나오지 않으니, 학부모님 한 분께 하나씩 보내 주세요.';
-    els.msg.textContent = messageFor(code, name);
+    els.issuedNote.textContent = '이 코드는 ' + name + ' 앞자리(' + current + ')로 만들어졌습니다. 같은 코드가 다시 나오지 않으니, 받으실 분 한 분께 하나씩 보내 주세요.';
     pushLog(code, current, name);
+    paintMessage();
     revealIssued();
   }
 
@@ -664,6 +792,8 @@
     els.tool.hidden = false;
     paintRegions();
     bindRegions();
+    paintTargets();
+    paintMessage();
     paintLog();
     if (els.dialog) els.dialog.scrollTop = 0;
   }
