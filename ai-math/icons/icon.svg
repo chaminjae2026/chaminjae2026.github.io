@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="AI수학동화 앱 아이콘">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFAF1"/>
+      <stop offset="1" stop-color="#F5E5CB"/>
+    </linearGradient>
+    <linearGradient id="page" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFDF8"/>
+      <stop offset="1" stop-color="#FDF2DE"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="300" r="156" fill="#EFD7B3" opacity=".5"/>
+  <g>
+    <path d="M256 214c-34-24-78-33-124-28-11 1-18 10-18 21v134c0 12 10 21 22 20 42-5 84 1 120 22 0 0 0-169 0-169z" fill="url(#page)" stroke="#2E2A25" stroke-width="14" stroke-linejoin="round"/>
+    <path d="M256 214c34-24 78-33 124-28 11 1 18 10 18 21v134c0 12-10 21-22 20-42-5-84 1-120 22 0 0 0-169 0-169z" fill="url(#page)" stroke="#2E2A25" stroke-width="14" stroke-linejoin="round"/>
+    <path d="M256 214v169" stroke="#2E2A25" stroke-width="12" stroke-linecap="round"/>
+    <path d="M176 256c20-5 38-4 54 2M176 300c20-5 38-4 54 2M176 344c20-5 38-4 54 2" stroke="#C05A3E" stroke-width="11" stroke-linecap="round" opacity=".85"/>
+    <path d="M290 260c16-7 34-8 52-4M290 304c16-7 34-8 52-4M290 348c16-7 34-8 52-4" stroke="#7C9A86" stroke-width="11" stroke-linecap="round" opacity=".9"/>
+  </g>
+  <g>
+    <path d="M400 58l13 31 31 13-31 13-13 31-13-31-31-13 31-13z" fill="#C05A3E"/>
+    <circle cx="132" cy="150" r="11" fill="#C9A227"/>
+    <circle cx="104" cy="204" r="7" fill="#7C9A86"/>
+  </g>
+</svg>

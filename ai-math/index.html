@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI수학동화 — A4 한 장 수학동화 학습지</title>
+<meta name="description" content="학년과 단원을 고르면 수학동화와 기초 브릿지 학습지가 A4 한 장으로 바로 만들어집니다. 이름만 넣고 인쇄하세요.">
+<meta name="theme-color" content="#FBF7F0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AI수학동화">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-tab="panel">
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 512 512" width="38" height="38">
+        <rect width="512" height="512" rx="112" fill="#F7EAD3"/>
+        <path d="M256 214c-34-24-78-33-124-28-11 1-18 10-18 21v134c0 12 10 21 22 20 42-5 84 1 120 22V214z" fill="#FFFDF8" stroke="#2E2A25" stroke-width="16" stroke-linejoin="round"/>
+        <path d="M256 214c34-24 78-33 124-28 11 1 18 10 18 21v134c0 12-10 21-22 20-42-5-84 1-120 22V214z" fill="#FFFDF8" stroke="#2E2A25" stroke-width="16" stroke-linejoin="round"/>
+        <path d="M256 214v169" stroke="#2E2A25" stroke-width="14" stroke-linecap="round"/>
+        <path d="M400 58l13 31 31 13-31 13-13 31-13-31-31-13 31-13z" fill="#C05A3E"/>
+      </svg>
+    </span>
+    <span class="brand-text">
+      <strong>AI수학동화</strong>
+      <small>이야기로 읽고, 한 장으로 인쇄</small>
+    </span>
+  </div>
+  <div class="topbar-actions">
+    <button class="icon-btn" id="btnInstallGuide" type="button" aria-label="홈 화면에 추가하는 방법" title="홈 화면에 추가하는 방법">📱</button>
+    <button class="icon-btn lock" id="btnLock" type="button" aria-pressed="false" aria-label="잠금 상태" title="잠금">🔓</button>
+  </div>
+</header>
+
+<div class="install-bar" id="installBar" hidden>
+  <p>홈 화면에 추가하면 앱처럼 열려요.</p>
+  <button class="link" type="button" id="btnInstallHow">설치 방법</button>
+  <button class="icon-btn small" type="button" id="btnInstallClose" aria-label="안내 닫기">✕</button>
+</div>
+
+<div class="tabs" role="tablist" aria-label="화면 전환">
+  <button class="tab is-on" id="tabPanel" role="tab" aria-selected="true" aria-controls="panelCol" data-goto="panel">⚙️ 학습지 설정</button>
+  <button class="tab" id="tabPreview" role="tab" aria-selected="false" aria-controls="stage" data-goto="preview">📄 A4 미리보기</button>
+</div>
+
+<main class="layout">
+  <section class="panel" id="panelCol" aria-label="학습지 설정">
+    <div class="panel-head">
+      <h2>학습지 설정</h2>
+      <p>고르는 즉시 오른쪽 A4 학습지가 바뀝니다.</p>
+    </div>
+
+    <div class="field">
+      <label for="instInput">학원명 / 기관명 <span class="hint-inline">학습지 맨 위에 들어갑니다</span></label>
+      <input id="instInput" type="text" autocomplete="organization" placeholder="CLS에듀케이션 / 참인재미래교육협회 협력기관" maxlength="46">
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="gradeSel">학년 · 과정</label>
+        <div class="select-wrap">
+          <select id="gradeSel"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="unitSel">단원</label>
+        <div class="select-wrap">
+          <select id="unitSel"></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="studentInput">학생 이름 <span class="hint-inline">비우면 '학생'으로 인쇄됩니다</span></label>
+      <input id="studentInput" type="text" autocomplete="off" placeholder="예: 김하람" maxlength="18">
+    </div>
+
+    <div class="field">
+      <label>기초 브릿지 단계</label>
+      <div class="seg" id="segBridge" role="group" aria-label="기초 브릿지 단계">
+        <button type="button" data-value="start">개념 출발</button>
+        <button type="button" data-value="link" class="is-on">연결 연습</button>
+        <button type="button" data-value="deep">심화 도약</button>
+      </div>
+      <p class="field-note" id="noteBridge"></p>
+    </div>
+
+    <div class="field">
+      <label>문해력 단계</label>
+      <div class="seg" id="segLiteracy" role="group" aria-label="문해력 단계">
+        <button type="button" data-value="story" class="is-on">이야기 중심</button>
+        <button type="button" data-value="principle">원리 탐색</button>
+        <button type="button" data-value="ai">서술 · AI 질문</button>
+      </div>
+      <p class="field-note" id="noteLiteracy"></p>
+    </div>
+
+    <label class="check">
+      <input type="checkbox" id="answersChk">
+      <span>정답을 함께 인쇄 (교사용)</span>
+    </label>
+
+    <button class="btn primary print-btn" id="btnPrintPanel" type="button">🖨️ A4 1장 즉시 인쇄하기</button>
+    <p class="field-note center">인쇄 창에서 용지 A4 · 여백 '기본'으로 두시면 됩니다.</p>
+
+    <details class="admin" id="adminBox">
+      <summary>🔐 관리자 · 회원 배포 설정</summary>
+      <p class="admin-row"><span>인증코드</span><b id="codeView">2026</b>
+        <button class="link" type="button" id="btnChangeCode">변경</button>
+      </p>
+      <p class="admin-row"><span>잠금</span><b id="lockView">OFF</b>
+        <button class="link" type="button" id="btnLockToggle">잠금 켜기</button>
+      </p>
+      <button class="btn ghost small" type="button" id="btnCopyLink">회원 배포용 잠금 링크 복사</button>
+      <p class="admin-note">링크를 받은 원장님의 기기에서는 인증코드를 넣어야 설정과 인쇄가 열립니다. 기본 코드는 <b>2026</b>입니다.</p>
+    </details>
+
+    <p class="credit">참인재미래교육협회 · AI수학동화</p>
+  </section>
+
+  <section class="stage" id="stage" aria-label="A4 미리보기">
+    <div class="stage-head">
+      <span class="stage-label">A4 1장 미리보기</span>
+      <span class="stage-fill" id="fitNote">한 장에 맞춰 자동 조절</span>
+    </div>
+    <div class="sheet-scaler" id="sheetScaler">
+      <article class="sheet" id="sheet" aria-label="학습지">
+        <div class="sheet-inner">
+          <div class="doc" id="doc"></div>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<div class="print-dock" id="printDock">
+  <button class="btn primary" id="btnPrintDock" type="button">🖨️ A4 1장 즉시 인쇄하기</button>
+</div>
+
+<!-- 잠금 화면 -->
+<div class="gate" id="gate" hidden>
+  <div class="gate-card">
+    <span class="gate-icon" aria-hidden="true">🔒</span>
+    <h2>AI수학동화</h2>
+    <p>협회 회원 전용 학습지입니다.<br>인증코드를 넣어 주세요.</p>
+    <form id="gateForm" autocomplete="off">
+      <input id="gateInput" type="password" inputmode="numeric" maxlength="8" placeholder="인증코드" aria-label="인증코드">
+      <button class="btn primary" type="submit">열기</button>
+    </form>
+    <p class="gate-msg" id="gateMsg" role="status"></p>
+    <p class="gate-foot">코드를 잊으셨다면 참인재미래교육협회로 문의해 주세요.</p>
+  </div>
+</div>
+
+<!-- 설치 안내 -->
+<div class="modal" id="installModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+    <button class="icon-btn modal-x" type="button" id="btnInstallModalClose" aria-label="닫기">✕</button>
+    <h2 id="installTitle">1분이면 홈 화면에 앱으로</h2>
+    <div class="steps">
+      <div class="step">
+        <b>안드로이드 (삼성 인터넷 · 크롬)</b>
+        <ol>
+          <li>이 페이지를 엽니다.</li>
+          <li>오른쪽 위 <b>⋮</b> → <b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누릅니다.</li>
+          <li>홈 화면의 <b>AI수학동화</b> 아이콘을 누르면 주소창 없이 열립니다.</li>
+        </ol>
+      </div>
+      <div class="step">
+        <b>아이폰 (사파리)</b>
+        <ol>
+          <li>사파리로 이 페이지를 엽니다.</li>
+          <li>아래 <b>공유</b> → <b>홈 화면에 추가</b>를 누릅니다.</li>
+          <li>홈 화면의 아이콘으로 바로 열립니다.</li>
+        </ol>
+      </div>
+    </div>
+    <button class="btn primary" type="button" id="btnInstallNow" hidden>지금 설치하기</button>
+    <p class="modal-note">한 번 설치하면 인터넷이 느려도 학습지가 바로 열립니다.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data/g5.js"></script>
+<script src="data/g6.js"></script>
+<script src="data/m1.js"></script>
+<script src="data/m2.js"></script>
+<script src="data/m3.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
