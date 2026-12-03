@@ -1185,3 +1185,6 @@ html.is-live #bp-nav-survey{display:none !important}
 .acc-panels > .acc-card.branch-board > .acc-body .board-card{background:#fff}
 .acc-panels > .acc-card > .acc-body .consult-grid{margin-top:0}
 .acc-panels > .acc-card > .acc-body .flow-list{margin-top:clamp(22px,2.6vw,30px)}
+
+/* 상담 카드 버튼 — 낱말이 중간에서 끊기지 않게 (2026-12-03 · 1차 건너뛰기 링크) */
+.consult-actions .btn{word-break:keep-all}
