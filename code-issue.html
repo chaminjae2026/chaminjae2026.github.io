@@ -192,7 +192,7 @@
       </div>
       <p class="lock-err" id="lock-err" role="alert" hidden></p>
     </form>
-    <p class="lock-note">한 번 열면 이 탭을 닫을 때까지 유지됩니다. 비밀번호를 잊으셨다면 협회(02-493-8899)로 알려 주세요.</p>
+    <p class="lock-note">한 번 인증하시면 <b>이 기기</b>에 기억되어, 다음부터는 비밀번호 없이 바로 열립니다. 공용 기기에서는 다 쓰신 뒤 아래 <b>잠그기</b>를 눌러 주세요. 비밀번호를 잊으셨다면 협회(02-493-8899)로 알려 주세요.</p>
   </section>
 
   <div id="tool" hidden>
@@ -277,7 +277,8 @@
      협회가 본부장님께 따로 알려 드리는 운영자 비밀번호입니다.
      한 번 열면 이 탭을 닫을 때까지 유지됩니다. */
   var PASS_HASH = 0x6c14ea93;
-  var UNLOCK_KEY = 'cjIssueUnlockedV1';
+  var UNLOCK_KEY = 'cjIssueUnlockedV1';       /* 이 탭에서만 (예전 키) */
+  var UNLOCK_KEY_LS = 'cjAdminUnlockedV1';    /* 이 기기 기억 — 홈페이지 내장 발급기와 같은 키 */
 
   function hashStr(t) {
     var h = 0x811c9dc5;
@@ -299,15 +300,32 @@
     var input = $('#lock-pass');
     if (input) { input.value = ''; input.focus(); }
   }
+  /* 2026-12-03 — 홈페이지 안 발급기(assets/admin-code.js)와 인증을 나눕니다.
+     한 번 인증하면 이 기기(localStorage)에 남아, 두 화면 모두 비밀번호를 묻지 않습니다. */
   function unlocked() {
-    try { return sessionStorage.getItem(UNLOCK_KEY) === '1'; } catch (e) { return false; }
+    try { if (localStorage.getItem(UNLOCK_KEY_LS) === '1') return true; } catch (e) { /* 무시 */ }
+    try {
+      if (sessionStorage.getItem(UNLOCK_KEY) === '1') {
+        try { localStorage.setItem(UNLOCK_KEY_LS, '1'); } catch (e2) { /* 무시 */ }
+        return true;
+      }
+    } catch (e3) { /* 무시 */ }
+    return false;
+  }
+  function remember() {
+    try { localStorage.setItem(UNLOCK_KEY_LS, '1'); } catch (e) { /* 무시 */ }
+    try { sessionStorage.setItem(UNLOCK_KEY, '1'); } catch (e2) { /* 무시 */ }
+  }
+  function forget() {
+    try { localStorage.removeItem(UNLOCK_KEY_LS); } catch (e) { /* 무시 */ }
+    try { sessionStorage.removeItem(UNLOCK_KEY); } catch (e2) { /* 무시 */ }
   }
 
   $('#lock-form').addEventListener('submit', function (e) {
     if (e) e.preventDefault();
     var val = ($('#lock-pass').value || '').trim();
     if (hashStr(val) === PASS_HASH) {
-      try { sessionStorage.setItem(UNLOCK_KEY, '1'); } catch (e2) { /* 무시 */ }
+      remember();
       $('#lock-err').hidden = true;
       showTool();
     } else {
@@ -319,7 +337,7 @@
     }
   });
   $('#lock-again').addEventListener('click', function () {
-    try { sessionStorage.removeItem(UNLOCK_KEY); } catch (e) { /* 무시 */ }
+    forget();
     showLock();
   });
   $('#lock-pass').addEventListener('input', function () { $('#lock-err').hidden = true; });

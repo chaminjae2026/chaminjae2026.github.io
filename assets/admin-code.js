@@ -1,0 +1,728 @@
+/* ============================================================
+   참인재미래교육협회 — 홈페이지 내장 운영자 코드 발급기 (2026-12-03)
+
+   본점(index.html) · 지역본부(branch/…) · 관악(gwanak/…)의 ‘나눔 상담’ 카드
+   바로 아래에 작은 ‘운영자 전용 · 코드 발급’ 버튼을 만들고, 누르면 페이지를
+   떠나지 않고 그 자리에서 발급기 모달을 엽니다. 주소 끝에 #admin-code 를
+   붙여도 바로 열립니다. (페이지에 [data-acm-slot] 자리가 없으면 바닥글에
+   버튼을 놓습니다.)
+
+   · 운영자 비밀번호는 code-issue.html 과 같은 FNV-1a 해시(0x6c14ea93)로
+     확인합니다. 비밀번호 자체는 이 파일에 들어 있지 않습니다.
+   · 한 번 인증하면 localStorage 에 기억해, 본부장님·회장님 휴대폰에서는
+     다음부터 비밀번호를 다시 묻지 않습니다(‘잠그기’로 언제든 해제).
+     code-issue.html 도 같은 키를 읽고 쓰므로 두 화면의 인증이 이어집니다.
+   · 코드 형식·체크섬은 assets/gate-code.js 한 곳에서만 만듭니다.
+     (이 파일을 못 읽으면 발급하지 않고 안내만 합니다 — 잠기는 쪽으로 실패)
+   · 발급 기록은 이 기기의 localStorage 에 최근 20개까지 남습니다.
+   ============================================================ */
+(function (global) {
+  'use strict';
+
+  var doc = global.document;
+  if (!doc) return;
+
+  /* 이미 붙어 있으면 두 번 만들지 않습니다. */
+  if (global.CJAdminCode && global.CJAdminCode.open) return;
+
+  var PASS_HASH = 0x6c14ea93;          /* 운영자 비밀번호 (code-issue.html 과 동일) */
+  var LS_AUTH   = 'cjAdminUnlockedV1'; /* 이 기기 기억 — localStorage */
+  var SS_AUTH   = 'cjIssueUnlockedV1'; /* code-issue.html 세션 키 (호환) */
+  var LOG_KEY   = 'cjIssueLogV1';      /* 최근 발급 기록 — localStorage */
+  var MAX_LOG   = 20;
+
+  var G = global.CJGateCode || null;   /* gate-code.js */
+  var current = 'CMJ';                 /* 지금 고른 지역 앞자리 */
+  var last = null;                     /* 방금 발급한 코드 */
+  var built = false;
+  var els = {};
+  var memory = {};
+
+  /* ── 작은 도구들 ─────────────────────────────────────── */
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function hashStr(t) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < t.length; i++) {
+      h ^= t.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  /* 저장소 — 사생활 보호 모드처럼 막힌 브라우저에서도 화면이 멈추지 않게 */
+  function storeGet(kind, key) {
+    try {
+      var s = global[kind];
+      if (s) { var v = s.getItem(key); if (v != null) return v; }
+    } catch (e) { /* 무시 */ }
+    return memory[kind + ':' + key] == null ? null : memory[kind + ':' + key];
+  }
+  function storeSet(kind, key, val) {
+    try { var s = global[kind]; if (s) s.setItem(key, val); } catch (e) { /* 무시 */ }
+    memory[kind + ':' + key] = val;
+  }
+  function storeRemove(kind, key) {
+    try { var s = global[kind]; if (s) s.removeItem(key); } catch (e) { /* 무시 */ }
+    delete memory[kind + ':' + key];
+  }
+
+  function isUnlocked() {
+    if (storeGet('localStorage', LS_AUTH) === '1') return true;
+    /* 예전 code-issue.html 에서 이 탭에서만 연 인증도 이어받습니다. */
+    if (storeGet('sessionStorage', SS_AUTH) === '1') {
+      storeSet('localStorage', LS_AUTH, '1');
+      return true;
+    }
+    return false;
+  }
+  function rememberAuth() {
+    storeSet('localStorage', LS_AUTH, '1');
+    storeSet('sessionStorage', SS_AUTH, '1');
+  }
+  function forgetAuth() {
+    storeRemove('localStorage', LS_AUTH);
+    storeRemove('sessionStorage', SS_AUTH);
+  }
+
+  /* ── gate-code.js (코드 형식·체크섬) ─────────────────── */
+  var BASE = (function () {
+    var s = doc.currentScript;
+    if (!s) {
+      var list = doc.getElementsByTagName('script');
+      for (var i = list.length - 1; i >= 0; i--) {
+        if (/admin-code\.js/.test(list[i].src || '')) { s = list[i]; break; }
+      }
+    }
+    var src = s ? String(s.src || '') : '';
+    if (!src) return 'assets/';
+    return src.replace(/admin-code\.js(\?.*)?$/, '');
+  })();
+
+  var gateLoading = false;
+  var gateQueue = [];
+  function whenGate(cb) {
+    if (global.CJGateCode) { G = global.CJGateCode; cb(true); return; }
+    gateQueue.push(cb);
+    if (gateLoading) return;
+    gateLoading = true;
+    var s = doc.createElement('script');
+    s.src = BASE + 'gate-code.js?v=20261203a';
+    s.async = true;
+    s.onload = flush;
+    s.onerror = flush;
+    (doc.head || doc.documentElement).appendChild(s);
+
+    function flush() {
+      G = global.CJGateCode || null;
+      gateLoading = false;
+      var q = gateQueue;
+      gateQueue = [];
+      for (var i = 0; i < q.length; i++) q[i](!!G);
+    }
+  }
+
+  /* ── 이 페이지가 어느 지점인지 ───────────────────────── */
+  /* 전용 앞자리가 있는 지점 — 늘릴 때는 여기 한 줄 + gate-code.js PREFIXES 한 줄 */
+  var BRANCH_PREFIX = {
+    nowon: 'NW',
+    bucheon: 'BC', 'bucheon-wonmi': 'BC', 'bucheon-sosa': 'BC', 'bucheon-ojeong': 'BC'
+  };
+
+  function prefixName(p) {
+    if (G && G.prefixes && G.prefixes[p] && G.prefixes[p].name) return G.prefixes[p].name;
+    if (p === 'NW') return '노원지역본부';
+    if (p === 'BC') return '부천지역본부';
+    return '협회 본점';
+  }
+
+  function queryId(search) {
+    var id = '';
+    try { id = String(new URLSearchParams(search).get('id') || '').trim().toLowerCase(); } catch (e) { id = ''; }
+    if (!id) {
+      var m = /[?&]id=([^&#]+)/.exec(search || '');
+      if (m) { try { id = decodeURIComponent(m[1]).trim().toLowerCase(); } catch (e2) { id = ''; } }
+    }
+    return id;
+  }
+
+  function branchLabel() {
+    var t = '';
+    try { t = String(doc.title || ''); } catch (e) { /* 무시 */ }
+    t = t.replace(/^\[[^\]]*\]\s*/, '').split('|')[0].trim();
+    return /지역본부|본부/.test(t) ? t : '이 지점';
+  }
+
+  function pageContext() {
+    var path = '', search = '';
+    try { path = String(location.pathname || ''); search = String(location.search || ''); } catch (e) { /* 무시 */ }
+    var id = queryId(search);
+    var isGwanak = /\/gwanak\/(index\.html)?$/.test(path) || /\/gwanak$/.test(path);
+    var isBranch = /\/branch\/(index\.html)?$/.test(path) || /\/branch$/.test(path);
+
+    if (isGwanak) {
+      return {
+        prefix: 'CMJ',
+        pageLabel: '관악지역본부(쏘윌아이)',
+        note: '관악지역본부는 아직 전용 앞자리가 없어, 협회 본점(CMJ) 앞자리로 발급됩니다.'
+      };
+    }
+    if (isBranch) {
+      var p = BRANCH_PREFIX[id];
+      if (p) return { prefix: p, pageLabel: prefixName(p), note: '' };
+      var label = branchLabel();
+      return {
+        prefix: 'CMJ',
+        pageLabel: label + ' 페이지',
+        note: label + ' — 아직 전용 앞자리가 없어, 협회 본점(CMJ) 앞자리로 발급됩니다.'
+      };
+    }
+    return { prefix: 'CMJ', pageLabel: '협회 본점', note: '' };
+  }
+
+  /* ── 발급 기록 ───────────────────────────────────────── */
+  function loadLog() {
+    var raw = storeGet('localStorage', LOG_KEY);
+    if (!raw) return [];
+    var arr = null;
+    try { arr = JSON.parse(raw); } catch (e) { arr = null; }
+    if (!arr || Object.prototype.toString.call(arr) !== '[object Array]') return [];
+    var out = [];
+    for (var i = 0; i < arr.length && out.length < MAX_LOG; i++) {
+      var x = arr[i];
+      if (x && x.code) out.push({ code: String(x.code), prefix: String(x.prefix || ''), name: String(x.name || ''), at: Number(x.at) || 0 });
+    }
+    return out;
+  }
+  function saveLog(list) { storeSet('localStorage', LOG_KEY, JSON.stringify(list.slice(0, MAX_LOG))); }
+  function pushLog(code, prefix, name) {
+    var list = loadLog();
+    list.unshift({ code: code, prefix: prefix, name: name, at: Date.now() });
+    saveLog(list);
+    paintLog();
+  }
+
+  function stamp(ms) {
+    var d = ms ? new Date(ms) : new Date();
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function messageFor(code, regionName) {
+    var orgLine = regionName.indexOf('협회') === 0
+      ? '참인재미래교육협회' + regionName.replace('협회', '')
+      : '참인재미래교육협회 ' + regionName;
+    return '안녕하세요, ' + orgLine + '입니다.\n' +
+      '나눔 상담 사전 설문에 쓰실 인증 코드를 보내 드립니다.\n\n' +
+      '· 인증 코드: ' + code + '\n' +
+      '· 설문 주소: https://chaminjae.or.kr/survey.html\n\n' +
+      '주소를 여시면 인증 화면이 먼저 나옵니다. 위 코드를 그대로 넣어 주세요.\n' +
+      '1차 사전 설문과 2차 심화 설문 모두 같은 코드로 들어가실 수 있습니다.\n' +
+      '설문을 마치시면 편지형 결과지가 바로 나오고, 결과지는 협회로 함께 접수됩니다.\n\n' +
+      '코드가 열리지 않으면 이 문자에 답을 주세요. 바로 도와 드리겠습니다.';
+  }
+
+  /* ── 복사 ────────────────────────────────────────────── */
+  function copyText(text, okEl) {
+    function done() {
+      if (!okEl) return;
+      okEl.classList.add('is-on');
+      global.setTimeout(function () { okEl.classList.remove('is-on'); }, 1800);
+    }
+    function fallback() {
+      var ta = doc.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      doc.body.appendChild(ta);
+      ta.select();
+      try { doc.execCommand('copy'); done(); } catch (e) { /* 무시 */ }
+      doc.body.removeChild(ta);
+    }
+    if (global.navigator && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  /* ── 모달 만들기 ─────────────────────────────────────── */
+  var STYLE = [
+    '#acm-root{position:fixed;inset:0;z-index:9000;display:flex;align-items:flex-end;justify-content:center;font-family:var(--sans,"Pretendard Variable",Pretendard,"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif)}',
+    '#acm-root[hidden]{display:none}',
+    '#acm-root .acm-backdrop{position:absolute;inset:0;background:rgba(30,26,22,.52);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);animation:acm-fade .18s ease-out}',
+    '#acm-root .acm-dialog{position:relative;width:min(600px,100%);max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--paper-solid,#FAF7F2);color:var(--ink,#2C2A29);border:1px solid var(--hairline,rgba(70,54,42,.14));border-radius:22px 22px 0 0;box-shadow:0 -20px 60px -30px rgba(30,26,22,.6);padding:22px 20px calc(24px + env(safe-area-inset-bottom,0px));font-size:15.5px;line-height:1.7;animation:acm-up .22s cubic-bezier(.22,.68,.16,1)}',
+    '@media (min-width:680px){#acm-root{align-items:center;padding:24px}#acm-root .acm-dialog{border-radius:20px;padding:26px 26px 24px;box-shadow:0 40px 80px -40px rgba(30,26,22,.65);animation:acm-pop .2s ease-out}}',
+    '@keyframes acm-fade{from{opacity:0}to{opacity:1}}',
+    '@keyframes acm-up{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}',
+    '@keyframes acm-pop{from{transform:translateY(10px) scale(.98);opacity:.4}to{transform:none;opacity:1}}',
+    '#acm-root .acm-head{display:flex;align-items:flex-start;gap:12px;margin:0 0 14px}',
+    '#acm-root .acm-tag{margin:0 0 2px;font-size:11.5px;font-weight:700;letter-spacing:.1em;color:var(--terra-ink,#96522F)}',
+    '#acm-root .acm-title{margin:0;font-family:var(--serif,"Noto Serif KR","Nanum Myeongjo",Georgia,serif);font-size:21px;font-weight:600;letter-spacing:-.01em;color:var(--forest-deep,#2C3D35);line-height:1.35}',
+    '#acm-root .acm-x{margin-left:auto;flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--hairline,rgba(70,54,42,.16));background:transparent;color:var(--muted,#5E5A56);font-size:15px;line-height:1;cursor:pointer;font-family:inherit}',
+    '#acm-root .acm-x:hover{background:rgba(72,100,86,.08);color:var(--forest,#3B5249)}',
+    '#acm-root .acm-lead{margin:0 0 16px;font-size:14.5px;line-height:1.75;color:var(--muted,#5E5A56);word-break:keep-all}',
+    '#acm-root .acm-lead b{color:var(--forest-deep,#2C3D35)}',
+    '#acm-root .acm-label{display:block;margin:0 0 6px;font-size:13px;font-weight:700;color:var(--forest-deep,#2C3D35)}',
+    '#acm-root .acm-row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}',
+    '#acm-root .acm-row--tight{margin-top:10px}',
+    '#acm-root .acm-input{flex:1 1 190px;min-width:0;padding:12px 14px;border-radius:12px;border:1.5px solid rgba(70,54,42,.18);background:#fff;color:var(--forest-deep,#2C3D35);font-family:inherit;font-size:16px;line-height:1.4}',
+    '#acm-root .acm-input:focus{outline:none;border-color:var(--sage,#486456);box-shadow:0 0 0 3px rgba(72,100,86,.12)}',
+    '#acm-root .acm-input--code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase}',
+    '#acm-root .acm-btn{appearance:none;cursor:pointer;font-family:inherit;font-size:15px;font-weight:700;padding:12px 20px;border-radius:999px;border:1px solid transparent;background:var(--sage,#486456);color:#fff;line-height:1.3;transition:background .16s ease,transform .1s ease}',
+    '#acm-root .acm-btn:hover{background:var(--forest-deep,#2C3D35)}',
+    '#acm-root .acm-btn:active{transform:translateY(1px)}',
+    '#acm-root .acm-btn--lg{width:100%;padding:15px 20px;font-size:16px}',
+    '#acm-root .acm-btn--ghost{background:transparent;color:var(--forest,#3B5249);border-color:rgba(72,100,86,.42)}',
+    '#acm-root .acm-btn--ghost:hover{background:rgba(72,100,86,.08)}',
+    '#acm-root .acm-btn--sm{padding:8px 14px;font-size:13px}',
+    '#acm-root .acm-btn[disabled]{opacity:.45;cursor:default}',
+    '#acm-root .acm-err{margin:12px 0 0;padding:9px 12px;border-radius:10px;background:#FBF0E8;border:1px solid rgba(150,82,47,.25);color:#96522F;font-size:13px;line-height:1.6}',
+    '#acm-root .acm-note{margin:14px 0 0;font-size:12px;line-height:1.7;color:var(--muted,#5E5A56)}',
+    '#acm-root .acm-bar{display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:8px 8px 8px 12px;border-radius:12px;background:rgba(72,100,86,.08);border:1px solid rgba(72,100,86,.16)}',
+    '#acm-root .acm-state{font-size:12.5px;font-weight:700;color:var(--forest,#3B5249)}',
+    '#acm-root .acm-mini{margin-left:auto;flex:none;appearance:none;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;border:1px solid rgba(72,100,86,.35);background:#fff;color:var(--forest,#3B5249)}',
+    '#acm-root .acm-mini:hover{background:rgba(72,100,86,.1)}',
+    '#acm-root .acm-h{margin:20px 0 8px;font-size:13.5px;font-weight:800;letter-spacing:.01em;color:var(--forest-deep,#2C3D35)}',
+    '#acm-root .acm-h:first-of-type{margin-top:0}',
+    '#acm-root .acm-regions{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}',
+    '#acm-root .acm-region{display:block;padding:11px 13px;border-radius:12px;cursor:pointer;background:#fff;border:1.5px solid rgba(70,54,42,.14);text-align:left;font-family:inherit}',
+    '#acm-root .acm-region b{display:block;font-size:14px;color:var(--forest-deep,#2C3D35);font-weight:700}',
+    '#acm-root .acm-region span{display:block;margin-top:1px;font-size:11.5px;color:var(--muted,#5E5A56)}',
+    '#acm-root .acm-region.is-on{border-color:var(--sage,#486456);background:#F3F7F2;box-shadow:0 0 0 1px rgba(72,100,86,.18) inset}',
+    '#acm-root .acm-hint{margin:10px 0 0;font-size:12.5px;line-height:1.65;color:var(--muted,#5E5A56);word-break:keep-all}',
+    '#acm-root .acm-hint b{color:var(--terra-ink,#96522F)}',
+    '#acm-root .acm-go{margin:14px 0 0}',
+    '#acm-root .acm-issued{margin:16px 0 0;padding:16px;border-radius:14px;background:linear-gradient(160deg,#FFF9F1,#F8F1E4);border:1px solid rgba(198,125,83,.35)}',
+    '#acm-root .acm-issued[hidden]{display:none}',
+    '#acm-root .acm-eyebrow{margin:0 0 4px;font-size:11.5px;font-weight:700;letter-spacing:.1em;color:var(--terra-ink,#96522F)}',
+    '#acm-root .acm-code{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:clamp(24px,7vw,32px);font-weight:700;letter-spacing:.1em;color:var(--forest-deep,#2C3D35);line-height:1.25;word-break:break-all}',
+    '#acm-root .acm-copied{display:none;font-size:12px;font-weight:700;color:#2F6B4F}',
+    '#acm-root .acm-copied.is-on{display:inline-block}',
+    '#acm-root .acm-issued-note{margin:8px 0 0;font-size:12.5px;line-height:1.65;color:#6B3A24;word-break:keep-all}',
+    '#acm-root .acm-msg{margin:12px 0 0;padding:12px 14px;border-radius:11px;background:#fff;border:1px dashed rgba(150,82,47,.4);font-size:12.5px;line-height:1.8;color:#3A3832;white-space:pre-wrap;word-break:keep-all}',
+    '#acm-root .acm-hist{margin:0;padding:0;list-style:none;display:grid;gap:6px}',
+    '#acm-root .acm-hist li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:8px 11px;border-radius:10px;background:#fff;border:1px solid rgba(70,54,42,.12);font-size:12.5px;color:var(--muted,#5E5A56)}',
+    '#acm-root .acm-hist .acm-h-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;letter-spacing:.06em;color:var(--forest-deep,#2C3D35)}',
+    '#acm-root .acm-hist .acm-h-name{font-weight:600;color:var(--terra-ink,#96522F)}',
+    '#acm-root .acm-hist .acm-h-time{margin-left:auto;font-variant-numeric:tabular-nums;font-size:11.5px}',
+    '#acm-root .acm-hist .acm-mini{margin-left:0;padding:3px 8px;font-size:11px}',
+    '#acm-root .acm-empty{margin:2px 0 0;font-size:12.5px;color:var(--muted,#5E5A56)}',
+    '#acm-root .acm-check-out{margin:10px 0 0;font-size:13.5px;font-weight:700;line-height:1.6}',
+    '#acm-root .acm-check-out.is-ok{color:#2F6B4F}',
+    '#acm-root .acm-check-out.is-no{color:#96522F}',
+    '#acm-root .acm-footnote{margin:18px 0 0;padding-top:14px;border-top:1px solid rgba(70,54,42,.1);font-size:12px;line-height:1.7;color:var(--muted,#5E5A56);word-break:keep-all}',
+    '#acm-root .acm-footnote b{color:var(--forest,#3B5249)}',
+
+    /* 나눔 상담 카드 아래 작은 운영자 진입 버튼 — 방문자 시선을 끌지 않게 낮게 둡니다 */
+    '.acm-foot{display:inline-flex;align-items:center;gap:0.4em;padding:5px 11px;border-radius:999px;border:1px solid rgba(243,236,225,.18);background:rgba(243,236,225,.05);color:rgba(243,236,225,.55);font-family:inherit;font-size:.7rem;font-weight:600;letter-spacing:.01em;line-height:1.5;cursor:pointer;transition:color .16s ease,border-color .16s ease,background .16s ease}',
+    '.acm-foot:hover,.acm-foot:focus-visible{color:rgba(243,236,225,.95);border-color:rgba(243,236,225,.4);background:rgba(243,236,225,.1)}',
+    '.acm-foot svg{width:12px;height:12px;flex:none;opacity:.9}',
+    /* 밝은 바탕(나눔 상담 카드 아래)에 놓이는 자리 */
+    '.acm-slot{position:relative;z-index:2;width:min(1180px,calc(100% - 32px));margin:0 auto;display:flex;justify-content:flex-end;padding:2px 0 10px}',
+    '.acm-slot:empty{display:none}',
+    '.acm-slot .acm-foot{color:var(--muted,#5E5A56);border-color:var(--hairline,rgba(70,54,42,.16));background:transparent;font-size:.72rem;padding:6px 12px}',
+    '.acm-slot .acm-foot:hover,.acm-slot .acm-foot:focus-visible{color:var(--forest,#3B5249);border-color:rgba(72,100,86,.38);background:rgba(72,100,86,.06)}',
+    '@media (max-width:720px){.acm-slot{width:calc(100% - 40px);padding:0 0 12px}}',
+    '@media print{.acm-foot,#acm-root{display:none!important}}',
+    'body.acm-open{overflow:hidden}'
+  ].join('\n');
+
+  var TEMPLATE = [
+    '<div class="acm-backdrop" data-acm-close></div>',
+    '<div class="acm-dialog" role="dialog" aria-modal="true" aria-labelledby="acm-title">',
+    '  <div class="acm-head">',
+    '    <div>',
+    '      <p class="acm-tag">운영자 전용 · <span id="acm-page">협회 본점</span></p>',
+    '      <h2 class="acm-title" id="acm-title">사전 설문 코드 발급</h2>',
+    '    </div>',
+    '    <button type="button" class="acm-x" data-acm-close aria-label="닫기">✕</button>',
+    '  </div>',
+
+    '  <form class="acm-lock" id="acm-lock" autocomplete="off">',
+    '    <p class="acm-lead">협회에서 받으신 <b>운영자 비밀번호</b>를 한 번만 넣어 주세요. 이 기기에서는 다음부터 비밀번호 없이 바로 열립니다.</p>',
+    '    <label class="acm-label" for="acm-pass">운영자 비밀번호</label>',
+    '    <div class="acm-row">',
+    '      <input class="acm-input" id="acm-pass" type="password" inputmode="text" autocomplete="current-password" placeholder="비밀번호" aria-describedby="acm-err">',
+    '      <button class="acm-btn" type="submit">열기</button>',
+    '    </div>',
+    '    <p class="acm-err" id="acm-err" role="alert" hidden></p>',
+    '    <p class="acm-note">공용 기기에서는 다 쓰신 뒤 <b>잠그기</b>를 눌러 주세요. 비밀번호를 잊으셨다면 협회(02-493-8899)로 알려 주세요.</p>',
+    '  </form>',
+
+    '  <div class="acm-tool" id="acm-tool" hidden>',
+    '    <div class="acm-bar">',
+    '      <span class="acm-state">🔓 이 기기에서 운영자 인증됨</span>',
+    '      <button type="button" class="acm-mini" id="acm-forget">잠그기</button>',
+    '    </div>',
+
+    '    <h3 class="acm-h">1. 지역을 고르고 코드를 발급합니다</h3>',
+    '    <div class="acm-regions" id="acm-regions" role="radiogroup" aria-label="지역 선택"></div>',
+    '    <p class="acm-hint" id="acm-hint"></p>',
+    '    <div class="acm-go"><button type="button" class="acm-btn acm-btn--lg" id="acm-issue">새 랜덤 코드 발급</button></div>',
+
+    '    <div class="acm-issued" id="acm-issued" hidden>',
+    '      <p class="acm-eyebrow">새로 발급한 코드 · <span id="acm-issued-region">—</span></p>',
+    '      <p class="acm-code" id="acm-code">—</p>',
+    '      <div class="acm-row acm-row--tight">',
+    '        <button type="button" class="acm-btn acm-btn--ghost acm-btn--sm" id="acm-copy">코드 복사</button>',
+    '        <span class="acm-copied" id="acm-copy-ok" role="status" aria-live="polite">복사했습니다</span>',
+    '      </div>',
+    '      <p class="acm-issued-note" id="acm-issued-note"></p>',
+    '      <div class="acm-msg" id="acm-msg"></div>',
+    '      <div class="acm-row acm-row--tight">',
+    '        <button type="button" class="acm-btn acm-btn--ghost acm-btn--sm" id="acm-copy-msg">학부모 안내 문자 복사</button>',
+    '        <span class="acm-copied" id="acm-msg-ok" role="status" aria-live="polite">복사했습니다</span>',
+    '      </div>',
+    '    </div>',
+
+    '    <h3 class="acm-h">최근 발급한 코드 (이 기기)</h3>',
+    '    <ul class="acm-hist" id="acm-hist"></ul>',
+    '    <p class="acm-empty" id="acm-hist-empty">아직 이 기기에서 발급한 코드가 없습니다.</p>',
+
+    '    <h3 class="acm-h">2. 받은 코드가 맞는지 확인합니다</h3>',
+    '    <div class="acm-row">',
+    '      <input class="acm-input acm-input--code" id="acm-check" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="예: NW-7K3Q-9C" aria-label="확인할 인증 코드">',
+    '      <button type="button" class="acm-btn acm-btn--ghost" id="acm-check-btn">확인</button>',
+    '    </div>',
+    '    <p class="acm-check-out" id="acm-check-out" role="status" aria-live="polite"></p>',
+
+    '    <p class="acm-footnote">설문 주소는 <b>chaminjae.or.kr/survey.html</b> 입니다. 1차 사전 설문과 2차 심화 설문 모두 같은 코드로 들어갑니다. 발급한 코드는 문자·카카오톡으로 학부모님께 직접 보내 주세요.</p>',
+    '  </div>',
+    '</div>'
+  ].join('\n');
+
+  function el(id) { return doc.getElementById(id); }
+
+  /* 스타일은 바닥글 버튼이 보이는 순간부터 필요합니다(첫 방문에 기본 버튼 모양이
+     잠깐이라도 보이지 않도록). 그래서 build() 가 아니라 start() 에서 먼저 넣습니다. */
+  function ensureStyle() {
+    if (doc.getElementById('acm-style')) return;
+    var style = doc.createElement('style');
+    style.id = 'acm-style';
+    style.appendChild(doc.createTextNode(STYLE));
+    (doc.head || doc.documentElement).appendChild(style);
+  }
+
+  function build() {
+    if (built) return;
+    built = true;
+
+    ensureStyle();
+
+    var root = doc.createElement('div');
+    root.id = 'acm-root';
+    root.setAttribute('hidden', '');
+    root.innerHTML = TEMPLATE;
+    doc.body.appendChild(root);
+
+    els.root = root;
+    els.dialog = root.querySelector('.acm-dialog');
+    els.lock = el('acm-lock');
+    els.pass = el('acm-pass');
+    els.err = el('acm-err');
+    els.tool = el('acm-tool');
+    els.page = el('acm-page');
+    els.regions = el('acm-regions');
+    els.hint = el('acm-hint');
+    els.issued = el('acm-issued');
+    els.issuedRegion = el('acm-issued-region');
+    els.code = el('acm-code');
+    els.issuedNote = el('acm-issued-note');
+    els.msg = el('acm-msg');
+    els.hist = el('acm-hist');
+    els.histEmpty = el('acm-hist-empty');
+    els.check = el('acm-check');
+    els.checkOut = el('acm-check-out');
+
+    /* 닫기 */
+    root.addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t !== root) {
+        if (t.getAttribute && t.getAttribute('data-acm-close') !== null) { close(); return; }
+        t = t.parentNode;
+      }
+    });
+
+    /* 비밀번호 */
+    els.lock.addEventListener('submit', function (e) {
+      if (e) e.preventDefault();
+      var val = String(els.pass.value || '').trim();
+      if (hashStr(val) === PASS_HASH) {
+        rememberAuth();
+        els.err.hidden = true;
+        showTool();
+      } else {
+        els.err.textContent = val
+          ? '비밀번호가 맞지 않습니다. 협회에서 받으신 번호를 다시 확인해 주세요.'
+          : '운영자 비밀번호를 넣어 주세요.';
+        els.err.hidden = false;
+        try { els.pass.select(); } catch (e3) { /* 무시 */ }
+      }
+    });
+    els.pass.addEventListener('input', function () { els.err.hidden = true; });
+
+    /* 잠그기 */
+    el('acm-forget').addEventListener('click', function () {
+      forgetAuth();
+      showLock();
+    });
+
+    /* 발급 */
+    el('acm-issue').addEventListener('click', issue);
+    el('acm-copy').addEventListener('click', function () { if (last) copyText(last, el('acm-copy-ok')); });
+    el('acm-copy-msg').addEventListener('click', function () {
+      if (els.msg.textContent) copyText(els.msg.textContent, el('acm-msg-ok'));
+    });
+
+    /* 기록 복사 */
+    els.hist.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t && t.getAttribute && t.getAttribute('data-copy')) {
+        copyText(t.getAttribute('data-copy'), t);
+        t.textContent = '복사됨';
+        global.setTimeout(function () { t.textContent = '복사'; }, 1500);
+      }
+    });
+
+    /* 코드 확인 */
+    el('acm-check-btn').addEventListener('click', check);
+    els.check.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); check(); }
+    });
+    els.check.addEventListener('input', function () {
+      els.checkOut.textContent = '';
+      els.checkOut.className = 'acm-check-out';
+    });
+
+    doc.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !root.hidden) close();
+    });
+  }
+
+  function paintRegions() {
+    var keys = (G && G.prefixes) ? Object.keys(G.prefixes) : ['CMJ', 'NW', 'BC'];
+    var html = '';
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      var p = (G && G.prefixes && G.prefixes[k]) || {};
+      html += '<button type="button" class="acm-region' + (k === current ? ' is-on' : '') + '" role="radio" aria-checked="' + (k === current ? 'true' : 'false') + '" data-key="' + esc(k) + '">' +
+        '<b>' + esc(p.name || prefixName(k)) + '</b><span>' + esc(p.region || '') + '</span></button>';
+    }
+    els.regions.innerHTML = html;
+    paintHint();
+  }
+
+  function paintHint() {
+    var ctx = pageContext();
+    var msg = '고른 지역: <b>' + esc(prefixName(current)) + '</b> · 앞자리 ' + esc(current);
+    if (ctx.note && current === ctx.prefix) msg += '<br>' + esc(ctx.note);
+    els.hint.innerHTML = msg;
+  }
+
+  var regionsBound = false;
+
+  function bindRegions() {
+    if (regionsBound) return;
+    regionsBound = true;
+    els.regions.addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t !== els.regions) {
+        if (t.getAttribute && t.getAttribute('data-key')) {
+          current = t.getAttribute('data-key');
+          paintRegions();
+          return;
+        }
+        t = t.parentNode;
+      }
+    });
+  }
+
+  function paintLog() {
+    if (!els.hist) return;
+    var list = loadLog();
+    if (!list.length) {
+      els.hist.innerHTML = '';
+      els.histEmpty.hidden = false;
+      return;
+    }
+    els.histEmpty.hidden = true;
+    var html = '';
+    for (var i = 0; i < list.length; i++) {
+      var x = list[i];
+      html += '<li><span class="acm-h-code">' + esc(x.code) + '</span>' +
+        '<span class="acm-h-name">' + esc(x.name || prefixName(x.prefix)) + '</span>' +
+        '<span class="acm-h-time">' + esc(stamp(x.at)) + '</span>' +
+        '<button type="button" class="acm-mini" data-copy="' + esc(x.code) + '">복사</button></li>';
+    }
+    els.hist.innerHTML = html;
+  }
+
+  function issue() {
+    if (!G) {
+      whenGate(function (ok) {
+        if (ok) { issue(); }
+        else { els.hint.innerHTML = '발급 모듈을 불러오지 못했습니다. 인터넷 연결을 확인하신 뒤 다시 열어 주세요.'; }
+      });
+      return;
+    }
+    var code = G.make(current);
+    var name = prefixName(current);
+    last = code;
+    els.issued.hidden = false;
+    els.issuedRegion.textContent = name;
+    els.code.textContent = code;
+    els.issuedNote.textContent = '이 코드는 ' + name + ' 앞자리(' + current + ')로 만들어졌습니다. 같은 코드가 다시 나오지 않으니, 학부모님 한 분께 하나씩 보내 주세요.';
+    els.msg.textContent = messageFor(code, name);
+    pushLog(code, current, name);
+    revealIssued();
+  }
+
+  /* 발급한 코드가 화면 아래로 밀렸을 때만 그 카드로 옮겨 줍니다.
+     카드 맨 위부터 보여 주어 머리말이 반쯤 잘려 보이지 않게 합니다. */
+  function revealIssued() {
+    var d = els.dialog;
+    if (!d) return;
+    var dr = d.getBoundingClientRect();
+    var ir = els.issued.getBoundingClientRect();
+    if (ir.bottom <= dr.bottom - 8) return;
+    var top = Math.max(0, els.issued.offsetTop - 12);
+    try { d.scrollTo({ top: top, behavior: 'smooth' }); }
+    catch (e) { d.scrollTop = top; }
+  }
+
+  function check() {
+    var raw = String(els.check.value || '').trim();
+    if (!raw) {
+      els.checkOut.className = 'acm-check-out';
+      els.checkOut.textContent = '확인할 코드를 적어 주세요.';
+      return;
+    }
+    var norm = G ? G.normalize(raw) : '';
+    if (norm) {
+      var info = G.infoOf(norm);
+      els.checkOut.className = 'acm-check-out is-ok';
+      els.checkOut.textContent = '맞는 코드입니다 — ' + (info ? info.name : '') + ' (' + norm + ')';
+    } else {
+      els.checkOut.className = 'acm-check-out is-no';
+      els.checkOut.textContent = '이 코드로는 열리지 않습니다. 철자를 다시 확인하시거나, 새 코드를 발급해 주세요.';
+    }
+  }
+
+  function showTool() {
+    els.lock.hidden = true;
+    els.tool.hidden = false;
+    paintRegions();
+    bindRegions();
+    paintLog();
+    if (els.dialog) els.dialog.scrollTop = 0;
+  }
+
+  function showLock() {
+    els.tool.hidden = true;
+    els.lock.hidden = false;
+    els.err.hidden = true;
+    els.pass.value = '';
+    if (els.dialog) els.dialog.scrollTop = 0;
+    try { els.pass.focus({ preventScroll: true }); } catch (e) { /* 무시 */ }
+  }
+
+  function open() {
+    build();
+    var ctx = pageContext();
+    current = ctx.prefix;
+    els.page.textContent = ctx.pageLabel;
+
+    els.root.hidden = false;
+    doc.body.classList.add('acm-open');
+
+    if (isUnlocked()) showTool(); else showLock();
+
+    /* gate-code.js 가 늦게 도착하면 지역 이름만 새로 그립니다.
+       (이미 열린 화면을 잠그거나 닫지 않습니다) */
+    whenGate(function () {
+      if (!els.tool.hidden) paintRegions();
+    });
+  }
+
+  function close() {
+    if (!built || els.root.hidden) return;
+    els.root.hidden = true;
+    doc.body.classList.remove('acm-open');
+    try {
+      if (location.hash === '#admin-code' && global.history && history.replaceState) {
+        history.replaceState(null, '', location.pathname + location.search);
+      }
+    } catch (e) { /* 무시 */ }
+  }
+
+  /* ── 운영자 진입 버튼 ─────────────────────────────────
+     페이지에 [data-acm-slot] 자리를 두었으면 그 자리(나눔 상담 카드 바로 아래)에,
+     없으면 바닥글 오른쪽에 작게 놓습니다. */
+  function injectEntry() {
+    if (doc.querySelector('[data-acm-open]')) return;
+    var slot = doc.querySelector('[data-acm-slot]');
+    var host = slot || doc.querySelector('.footer-bottom') || doc.querySelector('.site-footer') || doc.body;
+    if (!host) return;
+    var btn = doc.createElement('button');
+    btn.type = 'button';
+    btn.className = 'acm-foot';
+    btn.setAttribute('data-acm-open', '');
+    btn.setAttribute('aria-haspopup', 'dialog');
+    btn.setAttribute('aria-label', '운영자 코드 발급기 열기 (운영자 전용)');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+      '<rect x="5" y="10.4" width="14" height="9.6" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/>' +
+      '<path d="M8.4 10.4V8a3.6 3.6 0 0 1 7.2 0v2.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<circle cx="12" cy="15.2" r="1.35" fill="currentColor"/></svg>' +
+      '<span>운영자 전용 · 코드 발급</span>';
+    host.appendChild(btn);
+  }
+
+  function bindTriggers() {
+    doc.addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t !== doc) {
+        if (t.getAttribute && t.getAttribute('data-acm-open') !== null) {
+          e.preventDefault();
+          open();
+          return;
+        }
+        t = t.parentNode;
+      }
+    });
+  }
+
+  function openFromHash() {
+    try {
+      if (String(location.hash || '').replace(/^#/, '').toLowerCase() === 'admin-code') open();
+    } catch (e) { /* 무시 */ }
+  }
+
+  function start() {
+    ensureStyle();
+    injectEntry();
+    bindTriggers();
+    openFromHash();
+    global.addEventListener('hashchange', openFromHash);
+  }
+
+  if (doc.readyState === 'loading') {
+    doc.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+
+  /* 다른 화면에서 부를 수 있게 (code-issue.html 등) */
+  global.CJAdminCode = {
+    open: open,
+    close: close,
+    isUnlocked: isUnlocked,
+    forget: forgetAuth
+  };
+
+})(window);
