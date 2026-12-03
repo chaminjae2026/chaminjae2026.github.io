@@ -235,11 +235,11 @@
     doc.style.minHeight = '0';
     var fit = 1.1;
     sheet.style.setProperty('--fit', fit.toFixed(3));
-    for (var i = 0; i < 26; i++) {
+    for (var i = 0; i < 42; i++) {
       var need = doc.getBoundingClientRect().height;
       if (need <= inner.clientHeight - 2) break;
       if (fit <= 0.7) break;
-      fit = Math.max(0.7, fit - 0.02);
+      fit = Math.max(0.7, fit - 0.01);
       sheet.style.setProperty('--fit', fit.toFixed(3));
     }
     doc.style.minHeight = '';
