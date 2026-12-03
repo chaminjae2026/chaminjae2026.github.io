@@ -414,7 +414,9 @@
     $('#btnLock').addEventListener('click', function () {
       if (!lockOn) {
         lockOn = true;
+        unlocked = true;
         safeSet(LS.lock, '1');
+        try { sessionStorage.setItem('aimath.unlocked', '1'); } catch (e) {}
         applyLock();
         toast('잠금을 켰습니다 · 다음에 열 때 인증코드가 필요합니다');
         return;
@@ -436,7 +438,8 @@
       if (lockOn && !unlocked) { showGate(function () { }); return; }
       lockOn = !lockOn;
       safeSet(LS.lock, lockOn ? '1' : '0');
-      if (!lockOn) { unlocked = true; try { sessionStorage.setItem('aimath.unlocked', '1'); } catch (e) {} }
+      unlocked = true;
+      try { sessionStorage.setItem('aimath.unlocked', '1'); } catch (e) {}
       applyLock();
       toast(lockOn ? '잠금을 켰습니다' : '잠금을 해제했습니다');
     });
