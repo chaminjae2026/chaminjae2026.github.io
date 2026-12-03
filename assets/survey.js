@@ -267,7 +267,13 @@
 
     if (opts && opts.reset) {
       var slot = state.data.adult;
-      if (slot) { slot.answers = {}; slot.extras = {}; }
+      if (slot) {
+        slot.answers = {};
+        slot.extras = {};
+        /* 유형을 바꾸면 그 유형에 없는 ‘관심 주제’ 선택은 지웁니다. */
+        var fld = slot.fields;
+        if (fld && fld.interest && t.interests && !t.interests.some(function (o) { return o[0] === fld.interest; })) fld.interest = '';
+      }
     }
   }
 
