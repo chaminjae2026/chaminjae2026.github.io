@@ -1164,6 +1164,9 @@
       }
     }
 
+    /* 2026-12-03 — 인증 코드는 본부장님이 학부모님 한 분께 발급하는 개인 코드입니다.
+       코드로 들어오셨다면 상담 신청자로 보고, 결과지를 협회 메일로 남깁니다. */
+    var codeSends = !!gateCodeNow();
     var mode = $('#sv-mode');
     if (mode) {
       if (STAGE2) {
@@ -1193,9 +1196,6 @@
     /* 셀프 확인 모드에서는 협회로 보내는 정보가 없으므로 동의란을 감춥니다.
        다만 본부장님 메일이 연결된 지역본부 페이지에서는 제출한 결과지가 접수되므로 동의를 받습니다. */
     var consentCard = $('.sv-consent-card');
-    /* 2026-12-03 — 인증 코드는 본부장님이 학부모님 한 분께 발급하는 개인 코드입니다.
-       코드로 들어오셨다면 상담 신청자로 보고, 결과지를 협회 메일로 남깁니다. */
-    var codeSends = !!gateCodeNow();
     var needConsent = r || branchSends() || codeSends || (STAGE2 && !(BRANCH && BRANCH.demo));
     if (consentCard) consentCard.hidden = !needConsent;
     var consentBody = $('#sv-consent-body');
