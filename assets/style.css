@@ -6902,6 +6902,19 @@ table tr:nth-child(even){background:#FAFBFC}
   word-break:keep-all;
 }
 .sos-letter-note b{color:#8A5A34;font-weight:600}
+/* 이미 1차를 마친 분 — 2단계로 바로 (2026-12-03) */
+.sos-skip{margin:0 0 12px}
+.sos-skip-btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  padding:11px 13px;border-radius:12px;
+  border:1px dashed rgba(198,125,83,.55);background:linear-gradient(165deg,#FFFCF6,#FBF3E6);
+  color:#6E3F24;font-family:inherit;font-size:.82rem;font-weight:600;line-height:1.45;
+  text-align:center;cursor:pointer;word-break:keep-all;
+  transition:background .2s,border-color .2s,box-shadow .2s;
+}
+.sos-skip-btn:hover{background:#FFF7EF;border-color:rgba(198,125,83,.8);box-shadow:0 12px 22px -20px rgba(150,92,54,.8)}
+.sos-skip-btn:focus-visible{outline:2px solid var(--terra);outline-offset:2px}
+.sos-skip-arrow{flex:none;font-size:.9rem;line-height:1}
 /* 📬 나의 편지 보기 — 1차 서면 만남 화면 아래 (2026-12-03) */
 .sos-letter-archive{
   display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;
@@ -7350,6 +7363,8 @@ table tr:nth-child(even){background:#FAFBFC}
   .sos-consent-detail summary{font-size:14px}
   .sos-consent-detail p{font-size:14px;line-height:1.68}
   .sos-letter-note{font-size:14.5px;line-height:1.7}
+  .sos-skip-btn{font-size:15px;padding:12px 12px;line-height:1.45}
+  .sos-skip-arrow{font-size:16px}
   .sos-pick span{font-size:13px}
   .sos-pick strong{font-size:15px}
   .sos-steps li{font-size:13px}

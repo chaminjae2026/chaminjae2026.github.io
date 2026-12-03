@@ -524,6 +524,9 @@
     /* 대문 아래 핵심 바로가기의 사전 설문도 같은 주소로 (2026-11-30) */
     var quickSurvey = find('#bp-quick-survey');
     if (quickSurvey) quickSurvey.href = surveyHref;
+    /* 이미 1차를 마친 분 — 1차를 건너뛰고 2차 심층 서면상담으로 바로 (2026-12-03) */
+    var deepSurvey = find('#bp-survey-deep');
+    if (deepSurvey) deepSurvey.href = surveyHref + (surveyHref.indexOf('?') >= 0 ? '&' : '?') + 'stage=2';
     text(find('#bp-mail-title'), b.head ? (b.head + ' ' + roleName) : (roleName + ' (협약 시 등록)'));
     text(find('#bp-mail-address'), live
       ? (b.email ? email : '협회 공식 메일로 접수 (본부장 메일 연결 예정)')

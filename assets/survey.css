@@ -115,6 +115,32 @@ p{margin:0 0 .7em}
 .sv-privacy{font-size:12.5px;color:var(--muted);margin:12px 0 0;line-height:1.66;word-break:keep-all}
 .sv-privacy strong{color:var(--forest)}
 
+/* 이미 1차를 마친 분 — 1차를 건너뛰고 2차 심층으로 (2026-12-03) */
+.sv-skip{
+  margin:14px 0 0;padding:14px 16px 15px;border-radius:16px;
+  background:linear-gradient(165deg,#FFFCF6,#FBF3E6);
+  border:1px dashed rgba(198,125,83,.5);
+  text-align:center;
+}
+.sv-skip-q{
+  margin:0;font-family:var(--serif);font-size:14.5px;font-weight:600;
+  color:#6E3F24;line-height:1.6;word-break:keep-all;
+}
+.sv-skip-note{
+  margin:3px 0 10px;font-size:12.5px;line-height:1.66;color:#7B6152;word-break:keep-all;
+}
+.sv-skip-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:11px 18px;border-radius:999px;
+  background:var(--forest,#3B5249);color:#FBF7EF;text-decoration:none;
+  font-size:13.5px;font-weight:600;line-height:1.4;letter-spacing:-.01em;
+  word-break:keep-all;box-shadow:0 14px 26px -22px rgba(59,82,73,.9);
+  transition:background .18s ease,transform .18s ease;
+}
+.sv-skip-btn:hover{background:var(--forest-deep,#2C3D35)}
+.sv-skip-btn:focus-visible{outline:2px solid var(--terra,#C67D53);outline-offset:2px}
+.sv-skip-btn span{font-size:14px}
+
 /* ── sections ───────────────────────────────────────── */
 #sv-form{max-width:820px;margin:0 auto;padding:0 20px}
 .sv-card{
@@ -1324,6 +1350,46 @@ p{margin:0 0 .7em}
   line-height:1.72 !important;color:#6B6157 !important;margin:0 0 4px !important;word-break:keep-all;
 }
 .lc-choice .lc-btn{width:100%;justify-content:center;margin-top:3px;padding:12px 14px;font-size:14.5px;text-align:center}
+
+/* ── 일반 2차 서면상담 · 1~4주 뒤 예약 (2026-12-03) ─────────
+   결과지 하단 카드에서 시기를 고르면 날짜를 계산해 보여 주고,
+   성함·연락처를 확인한 뒤 [예약 남기기]로 협회 메일에 접수합니다. */
+.lc-week{margin:8px 0 2px;padding:12px 12px 13px;border-radius:12px;background:rgba(72,100,86,.05);border:1px solid rgba(72,100,86,.14)}
+.lc-week-q{margin:0 0 8px !important;font-family:var(--sans) !important;font-size:12.5px !important;font-weight:600;color:#3C4A40 !important;line-height:1.6 !important;word-break:keep-all}
+.lc-week-opts{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.lc-week-btn{
+  padding:9px 4px;border-radius:9px;border:1px solid rgba(72,100,86,.24);background:#FFFDFA;
+  color:var(--forest-deep,#2C3D35);font-family:var(--sans);font-size:12.5px;font-weight:600;
+  line-height:1.2;cursor:pointer;transition:background .18s,border-color .18s,color .18s;
+}
+.lc-week-btn:hover{border-color:rgba(198,125,83,.55);background:#FFF7EF}
+.lc-week-btn[aria-pressed="true"]{background:var(--forest,#3B5249);border-color:var(--forest,#3B5249);color:#FBF8F2}
+.lc-week-btn:focus-visible{outline:2px solid var(--terra,#C67D53);outline-offset:2px}
+.lc-week-when{margin:10px 0 0 !important;font-family:var(--sans) !important;font-size:12.5px !important;line-height:1.7 !important;color:#3C4A40 !important;word-break:keep-all}
+.lc-week-when strong{color:#8A5A34;font-weight:700}
+.lc-week-form{display:grid;gap:7px;margin-top:10px}
+.lc-week-form[hidden]{display:none}
+.lc-week-form .lc-btn[disabled]{opacity:.5;cursor:not-allowed;box-shadow:none}
+.lc-week-field{display:grid;gap:3px;font-family:var(--sans);font-size:11.5px;font-weight:600;color:#5C6A60}
+.lc-week-input{
+  width:100%;height:40px;padding:0 11px;border-radius:9px;border:1px solid rgba(72,100,86,.28);
+  background:#fff;color:var(--ink,#2C2A29);font-family:var(--sans);font-size:14px;
+}
+.lc-week-input:focus{outline:none;border-color:var(--sage,#486456);box-shadow:0 0 0 3px rgba(72,100,86,.13)}
+.lc-week-consent{display:flex;align-items:flex-start;gap:6px;font-family:var(--sans);font-size:11.5px;line-height:1.6;color:#6B6157;word-break:keep-all;cursor:pointer}
+.lc-week-consent input{margin-top:2px;flex:none}
+.lc-week-status{margin:8px 0 0 !important;font-family:var(--sans) !important;font-size:12px !important;line-height:1.65 !important;color:#6B6157 !important;word-break:keep-all}
+.lc-week-status.is-error{color:#96522F !important}
+.lc-week-status.is-sent{color:#3B5249 !important;font-weight:600}
+.lc-week-done{margin-top:10px;padding:11px 12px;border-radius:11px;background:#FFFCF6;border:1px solid rgba(198,125,83,.36)}
+.lc-week-done-title{margin:0 0 4px !important;font-family:var(--sans) !important;font-size:12.5px !important;font-weight:700 !important;color:#6E3F24 !important;line-height:1.55 !important}
+.lc-week-done p{margin:0 0 8px !important;font-family:var(--sans) !important;font-size:12px !important;line-height:1.68 !important;color:#7B6152 !important}
+.lc-week-ics{
+  display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:999px;
+  border:1px solid rgba(72,100,86,.35);background:#fff;color:var(--forest,#3B5249);
+  font-family:var(--sans);font-size:12px;font-weight:600;text-decoration:none;
+}
+.lc-week-ics:hover{background:#F4F7F1}
 .letter-closing .lc-defer{
   font-family:var(--sans) !important;font-size:12.5px !important;line-height:1.78;
   color:#8A7A6C !important;margin:14px 0 0 !important;word-break:keep-all;
@@ -1340,6 +1406,10 @@ p{margin:0 0 .7em}
 @media (max-width:560px){
   .lc-choices{grid-template-columns:1fr}
   .lc-btn--wide{max-width:none}
+  .lc-week-btn{padding:11px 2px;font-size:13.5px}
+  .lc-week-input{height:44px;font-size:15px}
+  .lc-week-field{font-size:12.5px}
+  .lc-week-consent,.lc-week-status{font-size:12.5px !important}
 }
 
 /* ============================================================
@@ -1360,6 +1430,10 @@ p{margin:0 0 .7em}
   .sv-lead{font-size:16px;line-height:1.8}
   .sv-notice p{font-size:15px;line-height:1.8}
   .sv-privacy{font-size:14.5px;line-height:1.7}
+  .sv-skip{padding:15px 14px 16px}
+  .sv-skip-q{font-size:16.5px;line-height:1.55}
+  .sv-skip-note{font-size:14.5px;line-height:1.7;margin:4px 0 12px}
+  .sv-skip-btn{display:flex;width:100%;padding:13px 14px;font-size:15px;line-height:1.45}
 
   /* 영역 제목 · 문항 */
   .sv-sec-no{font-size:13px}

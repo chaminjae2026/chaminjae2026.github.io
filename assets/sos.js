@@ -372,6 +372,13 @@
       });
     });
 
+    /* 이미 1차 서면상담을 마친 분 — 성함·연락처를 다시 받지 않고 바로 2단계(2차) 화면으로 (2026-12-03) */
+    var skipFirst = $('[data-sos-skip-first]');
+    if (skipFirst) skipFirst.addEventListener('click', function () {
+      setMode('second', '');
+      openPath('', true);
+    });
+
     /* ── 1차 · 서면 만남 ──────────────────────────────── */
     if (fCats) {
       fCats.querySelectorAll('[data-sos-first-cat]').forEach(function (b) {

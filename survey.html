@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/survey.css?v=20261203i">
+<link rel="stylesheet" href="assets/survey.css?v=20261203j">
 <style>
   /* ── 상담 신청자 전용 잠금 화면 (2026-11-30) ────────────────
      유효한 인증 코드가 없으면 설문 문항을 그리지도 보여 주지도 않습니다.
@@ -200,6 +200,13 @@
     <div class="sv-notice" id="sv-notice">
       <p><strong>이 설문은 정식 심리검사가 아닙니다.</strong> 병원의 지능검사와 달리 상담을 준비하는 <em>기초 현황 체크리스트</em>이며, 진단·판정·등급을 내리지 않습니다.</p>
     </div>
+
+    <!-- 이미 1차를 마친 분 — 1차 문항을 건너뛰고 2차 심층으로 (2026-12-03) -->
+    <div class="sv-skip" id="sv-skip-deep">
+      <p class="sv-skip-q">이미 1차 설문을 마치셨나요?</p>
+      <p class="sv-skip-note">1차를 건너뛰고 2차 심층 서면상담으로 바로 이동할 수 있어요.</p>
+      <a class="sv-skip-btn" id="sv-skip-deep-link" href="survey.html?stage=2">1차 했어요 · 2차 심층 설문 바로 작성하기 <span aria-hidden="true">→</span></a>
+    </div>
     <p class="sv-privacy" id="sv-privacy">
       응답은 <strong>이 브라우저 안에서 계산됩니다.</strong> 개인정보 수집·이용 안내는 설문 맨 아래에 있습니다.
     </p>
@@ -261,11 +268,11 @@
   </div>
 </footer>
 
-<script src="assets/branch.js?v=20261203a"></script>
+<script src="assets/branch.js?v=20261203c"></script>
 <script src="assets/gate-code.js?v=20261203a"></script>
 <script src="assets/letter-archive.js?v=20261203f"></script>
 <script src="assets/survey-letter.js?v=20261203a"></script>
 <script src="assets/survey-deep.js?v=20261203a"></script>
-<script src="assets/survey.js?v=20261203g"></script>
+<script src="assets/survey.js?v=20261203l"></script>
 </body>
 </html>

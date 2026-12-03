@@ -716,12 +716,18 @@
     card.appendChild(fieldWrap(L.key === 'adult' ? '성함(또는 별명)' : '학생 이름', true, name,
       '실명을 밝히기 어려우시면 별명이나 ○○으로 적으셔도 됩니다.'));
     var nameNotice = el('p', 'sv-name-notice');
-    nameNotice.innerHTML = '<strong>회차 확인을 위해 가급적 실명으로 입력해 주세요.</strong>' +
-      '<span>입력하신 이름으로 회차를 기록합니다. 편지글은 기본 2회까지이고, 다 받으신 뒤 [편지글 2회 추가 신청하기]로 2회를 더 받으실 수 있습니다.</span>';
+    nameNotice.innerHTML = STAGE2
+      ? '<strong>1차에서 적으신 것과 같은 이름으로 적어 주세요.</strong>' +
+        '<span>입력하신 이름으로 1차 편지와 2차 편지를 이어서 봅니다.</span>'
+      : '<strong>회차 확인을 위해 가급적 실명으로 입력해 주세요.</strong>' +
+        '<span>입력하신 이름으로 회차를 기록합니다. 편지글은 기본 2회까지이고, 다 받으신 뒤 [편지글 2회 추가 신청하기]로 2회를 더 받으실 수 있습니다.</span>';
     card.appendChild(nameNotice);
-    var roundStatus = el('p', 'sv-round-status');
-    roundStatus.id = 'sv-round-status';
-    card.appendChild(roundStatus);
+    /* 2차 심층은 1차 회차 기록과 별개라 ‘1회차로 기록됩니다’ 배지를 두지 않습니다. */
+    if (!STAGE2) {
+      var roundStatus = el('p', 'sv-round-status');
+      roundStatus.id = 'sv-round-status';
+      card.appendChild(roundStatus);
+    }
 
     if (STAGE2) {
       /* 2차 심화는 결과지를 협회로 접수하므로 연락처를 함께 받습니다.
@@ -1456,6 +1462,9 @@
   /* ── 2차 심화 화면 준비 ──────────────────── */
   function setupStage2() {
     try { document.title = '2차 심층 서면상담 · 나눔 상담 | 참인재미래교육협회'; } catch (e) { /* 무시 */ }
+    /* 2차 화면에서는 ‘이미 1차를 마쳤다면’ 안내를 감춥니다 — 이미 그 자리이기 때문입니다. */
+    var skip = document.getElementById('sv-skip-deep');
+    if (skip) skip.style.display = 'none';
     var eb = $('.sv-eyebrow');
     if (eb) eb.textContent = 'CHAMINJAE · 나눔 상담 2차 심층';
     var title = $('.sv-title');
@@ -2591,18 +2600,43 @@
       (b.urgent && b.urgent.length > 0) ||
       b.areas.some(function (o) { return o.r && o.r.band === 'joint'; });
 
-    var letterCard = '<div class="lc-choice">' +
+    /* 일반 2차 서면상담 카드 — 1~4주 뒤 예약 (2026-12-03)
+       이름·연락처는 이 설문에서 이미 받은 값으로 미리 채워 두고, 마음에 맞는 주만 고르면 되게 합니다. */
+    var bookName = esc(f.guardian || f.name || '');
+    var bookContact = esc(f.email || f.phone || '');
+    var letterCard = '<div class="lc-choice lc-choice--book">' +
       '<p class="lc-choice-tag">시간을 두고</p>' +
       '<strong class="lc-choice-title">2차 서면상담</strong>' +
       '<span class="lc-choice-desc">며칠 지난 뒤 같은 설문으로 다시 만나, 그사이 달라진 점을 두 번째 편지로 짚어 드립니다.</span>' +
-      '<a class="lc-btn' + (deepInvite ? ' lc-btn--ghost' : '') + '" href="' + surveyHref() + '">2차 서면상담 이어가기</a>' +
+      '<div class="lc-week" data-lc-week-box>' +
+        '<p class="lc-week-q">다음 2차 서면상담은 언제 하시겠어요?</p>' +
+        '<div class="lc-week-opts" role="group" aria-label="2차 서면상담 시기">' +
+          [1, 2, 3, 4].map(function (w) {
+            return '<button class="lc-week-btn" type="button" data-lc-week="' + w + '" aria-pressed="false">' + w + '주 뒤</button>';
+          }).join('') +
+        '</div>' +
+        '<p class="lc-week-when" data-lc-when hidden></p>' +
+        '<div class="lc-week-form" data-lc-form hidden>' +
+          '<label class="lc-week-field">성함' +
+            '<input class="lc-week-input" type="text" data-lc-name autocomplete="name" value="' + bookName + '" placeholder="예: 홍길동">' +
+          '</label>' +
+          '<label class="lc-week-field">이메일 또는 연락처' +
+            '<input class="lc-week-input" type="text" data-lc-contact autocomplete="email" value="' + bookContact + '" placeholder="example@mail.com 또는 010-0000-0000">' +
+          '</label>' +
+          '<label class="lc-week-consent"><input type="checkbox" data-lc-consent>' +
+            '<span>예약 접수에 필요한 개인정보(성함·연락처) 이용에 동의합니다.</span></label>' +
+          '<button class="lc-btn" type="button" data-lc-submit disabled>예약 남기기</button>' +
+        '</div>' +
+        '<div class="lc-week-done" data-lc-done hidden>' +
+          '<p class="lc-week-done-title">2차 서면상담 일정이 예약되었습니다</p>' +
+          '<p data-lc-done-text></p>' +
+          '<a class="lc-week-ics" data-lc-ics download="chaminjae-2nd-letter.ics">📅 휴대폰 달력에 넣기 (.ics)</a>' +
+        '</div>' +
+        '<p class="lc-week-status" data-lc-status hidden role="status" aria-live="polite"></p>' +
+      '</div>' +
+      '<a class="lc-btn lc-btn--ghost" href="' + surveyHref() + '">지금 바로 2차 서면상담 이어가기</a>' +
     '</div>';
-    var deepCard = '<div class="lc-choice lc-choice--deep">' +
-      '<p class="lc-choice-tag">지금 더 깊이</p>' +
-      '<strong class="lc-choice-title">2차 심층 서면상담</strong>' +
-      '<span class="lc-choice-desc">가정·정서·관계·자기효능감 네 가지를 한 번 더 천천히 여쭙고, 그에 맞춘 두 번째 편지를 드립니다.</span>' +
-      '<a class="lc-btn" href="' + surveyHref(2) + '">2차 심층 서면상담 이어가기 <span aria-hidden="true">→</span></a>' +
-    '</div>';
+    var deepCard = null; /* 숫자가 안정 수준일 때는 2차 심층 카드를 보이지 않습니다 (2026-12-03) */
 
     html += '<section class="letter-closing lc-next">' +
       '<p>이 편지가 작은 길잡이가 되었기를 바랍니다. 1차와 2차는 편지글로 마음을 충분히 나누는 <strong>서면상담</strong> 단계입니다. 서두르지 않으셔도 됩니다. 편지로 몇 번 더 이야기 나누며 마음을 정리하신 뒤에, 직접 만나는 자리를 잡으셔도 늦지 않습니다.</p>';
@@ -2615,8 +2649,9 @@
       '</div>' +
       '<div class="lc-choices lc-choices--one">' + letterCard + '</div>';
     } else {
-      html += '<p class="lc-choice-lead">다음 걸음은 두 가지입니다. 지금 마음에 맞는 길 하나를 골라 주세요. 언제든 다른 길로 바꾸실 수 있습니다.</p>' +
-        '<div class="lc-choices">' + letterCard + deepCard + '</div>';
+      /* 숫자가 보통·안정 수준일 때는 2차 심층 카드를 숨기고, 시간을 두고 이어가는 일반 2차 서면상담만 보입니다. */
+      html += '<p class="lc-choice-lead">지금은 마음이 안정적인 편이라, 시간을 두고 2차 서면상담으로 이어가시면 좋겠습니다. 다음 편지까지의 간격을 미리 잡아 두실 수 있어요.</p>' +
+        '<div class="lc-choices lc-choices--one">' + letterCard + '</div>';
     }
 
     if (r) {
@@ -2680,6 +2715,186 @@
       $('#sv-form').hidden = false;
       $('#sv-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
+
+    initLetterBooking(b);
+  }
+
+  /* ── 일반 2차 서면상담 · 1~4주 뒤 예약 (2026-12-03) ─────────
+     결과지 하단 카드에서 ‘1주 뒤 ~ 4주 뒤’를 고르면 그 주 같은 요일의 날짜를 계산해
+     보여 주고, 성함·이메일 또는 연락처를 확인한 뒤 [예약 남기기]로 협회 메일
+     (FormSubmit)에 접수합니다. 휴대폰 달력에 넣을 .ics 파일도 함께 만들어 드립니다. */
+  var BOOK_WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+  function bookingDate(weeks) {
+    var now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate() + (7 * weeks));
+  }
+  function bookingDateLabel(d) {
+    var y = String(d.getFullYear()).slice(2);
+    var now = new Date();
+    var head = (d.getFullYear() === now.getFullYear()) ? '' : y + '년 ';
+    return head + (d.getMonth() + 1) + '월 ' + d.getDate() + '일(' + BOOK_WEEKDAYS[d.getDay()] + ')';
+  }
+  function bookingDateIso(d) {
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function bookingContactOk(v) {
+    var s = String(v || '').trim();
+    if (!s) return false;
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s)) return true;
+    return /^0\d{8,10}$/.test(s.replace(/[^0-9]/g, ''));
+  }
+  /* 휴대폰 달력에 넣을 .ics — 둘째 편지를 다시 여는 날을 종일 일정으로 담습니다. */
+  function bookingIcsHref(d, name) {
+    function escIcs(s) {
+      return String(s == null ? '' : s)
+        .replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+    }
+    var start = bookingDateIso(d).replace(/-/g, '');
+    var nx = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+    var end = bookingDateIso(nx).replace(/-/g, '');
+    var now = new Date();
+    var stamp = now.getUTCFullYear() + pad2(now.getUTCMonth() + 1) + pad2(now.getUTCDate()) + 'T' +
+      pad2(now.getUTCHours()) + pad2(now.getUTCMinutes()) + pad2(now.getUTCSeconds()) + 'Z';
+    var lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//CHAMINJAE//Narum counseling//KO',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'BEGIN:VEVENT',
+      'UID:' + stamp + '-' + Date.now().toString(36) + '@chaminjae.or.kr',
+      'DTSTAMP:' + stamp,
+      'DTSTART;VALUE=DATE:' + start,
+      'DTEND;VALUE=DATE:' + end,
+      'SUMMARY:' + escIcs('2차 서면상담 · 참인재미래교육협회' + (name ? ' (' + name + ')' : '')),
+      'DESCRIPTION:' + escIcs('1차 편지형 결과지에 이어 2차 서면상담을 이어가는 날입니다. 그날 survey.html 을 열어 답해 주시면 두 번째 편지를 드립니다.'),
+      'LOCATION:' + escIcs('온라인 · 참인재미래교육협회 나눔 상담 설문'),
+      'TRANSP:TRANSPARENT',
+      'END:VEVENT',
+      'END:VCALENDAR',
+      ''
+    ];
+    try {
+      var blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+      return URL.createObjectURL(blob);
+    } catch (e) { return '#'; }
+  }
+
+  function initLetterBooking(b) {
+    var box = document.querySelector('[data-lc-week-box]');
+    if (!box) return;
+    var opts = Array.prototype.slice.call(box.querySelectorAll('[data-lc-week]'));
+    var whenEl = box.querySelector('[data-lc-when]');
+    var formEl = box.querySelector('[data-lc-form]');
+    var nameEl = box.querySelector('[data-lc-name]');
+    var contactEl = box.querySelector('[data-lc-contact]');
+    var consentEl = box.querySelector('[data-lc-consent]');
+    var submitEl = box.querySelector('[data-lc-submit]');
+    var doneEl = box.querySelector('[data-lc-done]');
+    var doneText = box.querySelector('[data-lc-done-text]');
+    var icsEl = box.querySelector('[data-lc-ics]');
+    var statusEl = box.querySelector('[data-lc-status]');
+    var chosen = 0, busy = false;
+
+    function say(msg, kind) {
+      if (!statusEl) return;
+      statusEl.hidden = false;
+      statusEl.className = 'lc-week-status' + (kind ? ' is-' + kind : '');
+      statusEl.textContent = msg;
+    }
+    function sync() {
+      if (!submitEl) return;
+      var ready = !!chosen && !!String(nameEl.value || '').trim() &&
+        bookingContactOk(contactEl.value) && !!(consentEl && consentEl.checked);
+      submitEl.disabled = !ready || busy;
+      submitEl.setAttribute('aria-disabled', ready && !busy ? 'false' : 'true');
+    }
+
+    opts.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        chosen = Number(btn.getAttribute('data-lc-week')) || 0;
+        if (!chosen) return;
+        opts.forEach(function (x) { x.setAttribute('aria-pressed', String(x === btn)); });
+        var d = bookingDate(chosen);
+        var label = bookingDateLabel(d);
+        if (whenEl) {
+          whenEl.hidden = false;
+          whenEl.innerHTML = '2차 서면상담 예정일은 <strong>' + esc(label) + '</strong>입니다. 그날 이 설문을 다시 열어 주시면 됩니다.';
+        }
+        if (formEl) formEl.hidden = false;
+        if (doneEl) doneEl.hidden = true;
+        if (icsEl) icsEl.href = bookingIcsHref(d, String(nameEl && nameEl.value || '').trim());
+        if (statusEl) { statusEl.hidden = true; statusEl.textContent = ''; }
+        sync();
+      });
+    });
+    [nameEl, contactEl].forEach(function (el) { if (el) el.addEventListener('input', sync); });
+    if (consentEl) consentEl.addEventListener('change', sync);
+
+    if (!submitEl) return;
+    submitEl.addEventListener('click', function () {
+      if (busy || !chosen) return;
+      var name = String(nameEl.value || '').trim();
+      var contact = String(contactEl.value || '').trim();
+      if (!name) { say('성함을 적어 주세요.', 'error'); try { nameEl.focus(); } catch (e) { /* 무시 */ } return; }
+      if (!bookingContactOk(contact)) { say('이메일 또는 연락처를 다시 확인해 주세요.', 'error'); try { contactEl.focus(); } catch (e) { /* 무시 */ } return; }
+      if (!consentEl || !consentEl.checked) { say('개인정보 이용에 동의해 주세요.', 'error'); return; }
+
+      var d = bookingDate(chosen);
+      var label = bookingDateLabel(d);
+      var ref = newRef();
+
+      busy = true;
+      submitEl.textContent = '예약을 보내고 있습니다…';
+      sync();
+
+      function finish(example) {
+        busy = false;
+        if (formEl) formEl.hidden = true;
+        if (doneEl) doneEl.hidden = false;
+        if (doneText) {
+          doneText.innerHTML = '<strong>' + esc(label) + '</strong>로 예약을 남겼습니다. 그날 이 설문을 열어 2차 서면상담을 이어가시면 됩니다.' +
+            (example ? ' (예시 화면이라 실제로는 전송되지 않았습니다)' : '');
+        }
+        if (icsEl) icsEl.href = bookingIcsHref(d, name);
+        say(example
+          ? '예시 화면입니다. 실제 운영에서는 협회 메일(' + OFFICE_MAIL + ')로 예약이 접수됩니다.'
+          : '예약이 협회 메일(' + OFFICE_MAIL + ')로 접수되었습니다. 접수번호 ' + ref, 'sent');
+      }
+
+      /* 예시 지역본부 화면에서는 아무것도 전송하지 않습니다. */
+      if (BRANCH && BRANCH.demo !== false) { finish(true); return; }
+
+      var payload = {
+        _subject: TEST_TAG + '[2차 서면상담 일정 예약] ' + label + ' · ' + name +
+          (BRANCH && BRANCH.demo === false ? ' · ' + BRANCH.name : ''),
+        _template: 'table',
+        _captcha: 'false',
+        '접수종류': '나눔 상담 2차 서면상담 일정 예약',
+        '예약일': label + ' (' + bookingDateIso(d) + ')',
+        '예정간격': chosen + '주 뒤',
+        '성함': name,
+        '이메일또는연락처': contact,
+        '구분': b.L.name,
+        '인증코드': gateCodeNow() || '(미기록)',
+        '접수번호': ref,
+        '접수시각': stampNow(),
+        '접수경로': location.href
+      };
+      if (BRANCH_CC) { payload._cc = BRANCH_CC; payload['참조수신'] = (BRANCH ? BRANCH.name + ' ' : '') + BRANCH_CC; }
+
+      postToBackend(payload).then(function () {
+        finish(false);
+      }, function () {
+        busy = false;
+        submitEl.textContent = '예약 남기기';
+        sync();
+        say('지금은 예약을 보내지 못했습니다. 잠시 후 다시 시도하시거나 협회(' + PHONE + ')로 알려 주세요. 예정일은 위 .ics 버튼으로 휴대폰 달력에 먼저 담아 두실 수 있습니다.', 'error');
+      });
+    });
+
+    sync();
   }
 
   /* ═══════════════════════════════════════════════════════
@@ -3086,6 +3301,12 @@
       if (lv && DATA.levels[lv]) state.level = lv;
     }
     if (STAGE2) setupStage2();
+    else {
+      /* 이미 1차를 마친 분이 1차 문항을 다시 거치지 않도록, 2차 심층으로 바로 가는 링크에
+         인증 코드·지역본부를 그대로 실어 둡니다. */
+      var skipLink = document.getElementById('sv-skip-deep-link');
+      if (skipLink) skipLink.href = surveyHref(2);
+    }
     paintMode(state.reservation);
     paintBranch();
     selectTab(state.level);
