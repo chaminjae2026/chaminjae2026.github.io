@@ -982,7 +982,7 @@ p{margin:0 0 .7em}
 }
 .lc-btn--ghost:hover{background:rgba(72,100,86,.08);color:var(--forest-deep)}
 .lc-phone{font-family:var(--sans) !important;font-size:13px !important;color:#8A7A6C !important;margin:13px 0 0 !important}
-.lc-phone a{color:var(--forest);font-weight:600}
+.lc-phone a{color:var(--forest);font-weight:600;white-space:nowrap}
 .letter-sign{
   margin:28px 0 0;font-family:var(--serif);font-size:15.5px;line-height:1.85;
   color:#5E5A56;text-align:right;
