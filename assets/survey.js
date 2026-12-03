@@ -1998,6 +1998,284 @@
     '</section>';
   }
 
+  /* ── 회차별 변화 그래프 (2026-12-03) ─────────────────────
+     저장된 회차 기록(localStorage)을 모두 읽어 지수마다
+     1회차 → 2회차 → … 로 어떻게 달라졌는지 순수 SVG로 그립니다.
+     인쇄·PDF에서도 그래프가 깨지지 않도록 이미지 대신 SVG 요소와 글자로만 그립니다. */
+  var TREND_MAX = 6;
+  var TREND_GOOD = '#2F6B4F';
+  var TREND_WARN = '#C0603A';
+  var TREND_FLAT = '#9A8574';
+  var TREND_LINE = '#7E9688';
+
+  function trendRounds(b) {
+    if (!b || !b.L) return [];
+    var st = roundStore();
+    var p = state.roundKey ? st.profiles[state.roundKey] : null;
+    var list = (p && p.rounds) ? p.rounds.slice(0) : [];
+    /* 대상(초·중·고·성인)이 섞이면 지수의 뜻이 달라지므로 같은 구분끼리만 잇습니다. */
+    list = list.filter(function (r) { return r && r.level === b.L.key; });
+    if (list.length > TREND_MAX) list = list.slice(-TREND_MAX);
+    return list;
+  }
+
+  function shortDate(d) { return String(d || '').replace(/-/g, '.'); }
+
+  /* 0~100 지수를 그래프 높이(24~64)로 옮깁니다. */
+  function trendY(v) {
+    var n = Math.max(0, Math.min(100, Number(v)));
+    return 64 - n * 0.4;
+  }
+  function trendX(i, n) {
+    return n <= 1 ? 150 : 16 + i * (268 / (n - 1));
+  }
+
+  function trendCardHtml(row, rounds) {
+    var n = rounds.length;
+    var pts = [], last = null;
+    rounds.forEach(function (r, i) {
+      var v = r[row.key];
+      if (v === null || v === undefined || isNaN(v)) { pts.push(null); return; }
+      v = Number(v);
+      pts.push({ i: i, v: v, step: (last === null ? null : v - last) });
+      last = v;
+    });
+    var have = pts.filter(Boolean);
+    if (!have.length) return '';
+    var now = have[have.length - 1].v;
+    var prev = have.length > 1 ? have[have.length - 2].v : null;
+    var lastIdx = have[have.length - 1].i;
+    var d = prev === null ? null : now - prev;
+    var better = d === null ? null : (row.good === 'low' ? d < 0 : d > 0);
+    var badgeCls = (d === null || d === 0) ? 'is-flat' : (better ? 'is-good' : 'is-warn');
+    var badge = d === null ? '첫 기록'
+      : d === 0 ? '변화 없음'
+        : ((d > 0 ? '▲' : '▼') + ' ' + Math.abs(d) + ' · ' + (better ? '좋아짐' : '살펴봄'));
+
+    var segs = [], cur = [];
+    pts.forEach(function (p) {
+      if (!p) { if (cur.length) segs.push(cur); cur = []; return; }
+      cur.push(p);
+    });
+    if (cur.length) segs.push(cur);
+
+    var aria = row.name + ' 회차별 추이: ' + rounds.map(function (r, i) {
+      var v = r[row.key];
+      return (i + 1) + '회차 ' + ((v === null || v === undefined) ? '응답 없음' : v + '점');
+    }).join(', ');
+
+    var svg = '<svg class="it-svg" viewBox="0 0 300 88" role="img" aria-label="' + esc(aria) + '">' +
+      '<line x1="14" y1="64" x2="286" y2="64" stroke="rgba(70,54,42,.16)" stroke-width="1"/>' +
+      '<line x1="14" y1="24" x2="286" y2="24" stroke="rgba(70,54,42,.07)" stroke-width="1"/>' +
+      '<line x1="14" y1="44" x2="286" y2="44" stroke="rgba(59,82,73,.26)" stroke-width="1" stroke-dasharray="3 4"/>';
+
+    segs.forEach(function (seg) {
+      if (seg.length < 2) return;
+      var line = seg.map(function (p) { return trendX(p.i, n).toFixed(1) + ',' + trendY(p.v).toFixed(1); });
+      svg += '<path d="M' + line.join(' L') + ' L' + trendX(seg[seg.length - 1].i, n).toFixed(1) +
+        ',64 L' + trendX(seg[0].i, n).toFixed(1) + ',64 Z" fill="rgba(126,150,136,.13)" stroke="none"/>';
+      svg += '<polyline fill="none" stroke="' + TREND_LINE + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="' +
+        line.join(' ') + '"/>';
+    });
+
+    pts.forEach(function (p) {
+      if (!p) return;
+      var x = trendX(p.i, n), y = trendY(p.v);
+      var col = (p.step === null || p.step === 0) ? TREND_FLAT
+        : ((row.good === 'low' ? p.step < 0 : p.step > 0) ? TREND_GOOD : TREND_WARN);
+      var isLast = p.i === lastIdx;
+      svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (isLast ? 4.4 : 3.1) +
+        '" fill="' + col + '" stroke="#FFFCF7" stroke-width="1.4"/>';
+      var anchor = p.i === 0 ? 'start' : (p.i === n - 1 ? 'end' : 'middle');
+      var tx = p.i === 0 ? Math.max(10, x - 1) : (p.i === n - 1 ? Math.min(292, x + 1) : x);
+      svg += '<text x="' + tx.toFixed(1) + '" y="' + (y - 7).toFixed(1) + '" text-anchor="' + anchor +
+        '" font-size="9.5" font-weight="' + (isLast ? '700' : '600') + '" fill="#3A3A34">' + p.v + '</text>';
+      svg += '<text x="' + x.toFixed(1) + '" y="79" text-anchor="' + anchor +
+        '" font-size="8.2" fill="#8A7A6C">' + (p.i + 1) + '회차</text>';
+    });
+
+    return '<div class="it-card">' +
+      '<div class="it-head">' +
+        '<span class="it-name">' + esc(row.name) + '<small>' + esc(row.sub) + '</small></span>' +
+        '<span class="it-now">' + now + '</span>' +
+        '<span class="it-badge ' + badgeCls + '">' + badge + '</span>' +
+      '</div>' + svg + '</div>';
+  }
+
+  function trendChartHtml(b, rounds) {
+    var cards = '';
+    idxRows(b.L).forEach(function (row) {
+      var c = trendCardHtml(row, rounds);
+      if (c) cards += c;
+    });
+    if (!cards) return '';
+    var first = rounds[0] || {}, last = rounds[rounds.length - 1] || {};
+    var when = [shortDate(first.date), shortDate(last.date)].filter(Boolean).join(' → ');
+    return '<section class="idx-trend">' +
+      '<div class="idx-trend-head">' +
+        '<p class="idx-trend-title">회차별 변화, 한눈에 보기</p>' +
+        '<p class="idx-trend-note">' + esc(when) + ' · ' + rounds.length + '회 기록</p>' +
+      '</div>' +
+      '<div class="it-grid">' + cards + '</div>' +
+      '<div class="it-legend">' +
+        '<span><i class="lg-dot is-good"></i>좋아진 회차</span>' +
+        '<span><i class="lg-dot is-warn"></i>더 살펴볼 회차</span>' +
+        '<span><i class="lg-dot is-flat"></i>변화 없음</span>' +
+        '<span>불안지수는 내려갈 때, 나머지는 올라갈 때 초록색입니다</span>' +
+      '</div>' +
+    '</section>';
+  }
+
+  /* ── 성장 흐름 카드 — 회차가 쌓인 만큼 ‘지금 흐름 → 대화 → 작은 실천’ ── */
+  var GROW_TALK = {
+    kid: {
+      anxiety: ['요즘 마음이 제일 무거워지는 게 언제인지 살짝 알려 줄래?',
+        '걱정되는 일이 있을 때 몸이 먼저 아픈 적은 없었어?'],
+      stability: ['요즘 집에서 마음이 제일 편한 순간은 언제야?',
+        '엄마·아빠랑 이야기할 때 어떤 때가 제일 좋아?'],
+      focus: ['공부하다가 머리에 잘 안 들어오는 날은 어떤 날이야?',
+        '집중이 잘 되는 자리나 시간이 따로 있어?'],
+      confidence: ['잘 안 됐을 때 “그래도 다시 해 볼래” 하는 마음이 든 때가 있었어?',
+        '요즘 스스로 “이건 내가 잘했어” 싶은 게 뭐가 있어?']
+    },
+    adult: {
+      anxiety: ['요즘 나를 가장 지치게 하는 건 무엇인지, 오늘 한 줄로 적어 볼까요?',
+        '마음이 무거울 때 나는 누구에게, 어떻게 이야기하고 있나요?'],
+      stability: ['요즘 나를 편안하게 해 주는 사람이나 장소는 어디인가요?',
+        '하루 중 온전히 쉬었다고 느끼는 순간은 언제였나요?'],
+      focus: ['내 에너지가 가장 올라오는 시간은 언제인지 살펴보셨나요?',
+        '해야 할 일이 많을 때 무엇부터 손에 잡히는 편인가요?'],
+      confidence: ['최근에 “내가 해냈다”고 느낀 일은 무엇이었나요?',
+        '스스로를 칭찬해 본 게 언제였는지 기억나시나요?']
+    }
+  };
+  var GROW_AREA_TALK = {
+    kid: {
+      '2': ['숙제하다가 막힐 때 어떤 기분이 드는지 들려줄래?', '요즘 가장 재미있게 하는 공부는 뭐야?'],
+      '3': ['오늘 속상한 일이 있었으면, 어떻게 풀었는지 들려줄래?', '기분이 크게 상했을 때 어떻게 하면 좀 나아지는지 알아?'],
+      '4': ['요즘 네가 제일 잘하고 싶은 건 뭐야?', '“한번 해 볼래” 하는 마음이 드는 건 어떤 때야?']
+    },
+    adult: {
+      '1': ['요즘 잠은 어떤지, 아침에 일어날 때 몸이 어떤지 이야기해 볼까요?', '오늘 나를 위해 10분을 낸다면 무엇을 하고 싶나요?'],
+      '2': ['요즘 가족과의 대화에서 서운했던 순간이 있었나요?', '집 안에서 내 이야기를 들어 주는 사람이 있다고 느끼나요?'],
+      '3': ['요즘 “이 나이에 무슨” 하고 접어 둔 일이 있나요?', '내가 잘하는 것과 좋아하는 것을 한 가지씩 적어 볼까요?']
+    }
+  };
+
+  function growthCardHtml(b, rounds) {
+    var adult = b.L && b.L.key === 'adult';
+    var rows = idxRows(b.L);
+    var cur = b.indexes || {};
+    var first = rounds[0] || {};
+    var spanN = rounds.length;
+    var moved = [];
+    rows.forEach(function (r) {
+      var a = first[r.key], z = cur[r.key];
+      if (a === null || a === undefined || z === null || z === undefined) return;
+      var d = z - a;
+      if (!d) return;
+      moved.push({ row: r, from: a, to: z, d: d, good: (r.good === 'low' ? d < 0 : d > 0) });
+    });
+    function mv(m) {
+      return '<strong>' + esc(m.row.name) + ' ' + m.from + '점 → ' + m.to + '점</strong>';
+    }
+    function top(list) {
+      return list.slice(0).sort(function (a, c) { return Math.abs(c.d) - Math.abs(a.d); }).slice(0, 2).map(mv).join(', ');
+    }
+    var ups = moved.filter(function (m) { return m.good; });
+    var downs = moved.filter(function (m) { return !m.good; });
+    var lead = (spanN > 2
+      ? '1회차부터 지금까지 ' + spanN + '번의 기록을 나란히 놓고 보면, '
+      : '1회차와 이번 회차를 나란히 놓고 보면, ');
+    var upText = ups.length ? top(ups) + '처럼 좋아진 흐름이 있습니다.' : '';
+    var downText = downs.length ? top(downs) + '은 아직 마음이 더 필요한 대목입니다.' : '';
+    var summary;
+    if (ups.length && !downs.length) {
+      summary = lead + upText + ' 지금의 작은 실천이 ' + (adult ? '나에게' : '아이에게') +
+        ' 닿고 있다는 뜻입니다. 무리하게 더하지 말고 이 리듬을 지켜 주세요.';
+    } else if (ups.length && downs.length) {
+      summary = lead + upText + ' ' + downText + ' 좋아진 곳을 먼저 인정해 주시고, 남은 곳은 서두르지 않고 함께 보겠습니다.';
+    } else if (downs.length) {
+      summary = lead + downText + ' 지난 기록보다 힘든 시기를 지나고 있을 수 있습니다. 점수는 ' +
+        (adult ? '나를' : '아이를') + ' 평가한 것이 아니라 그만큼 솔직하게 적어 주셨다는 뜻이기도 합니다. 오늘은 아래 대화 하나부터 가볍게 꺼내 보세요.';
+    } else {
+      summary = lead + '지수가 크게 흔들리지 않고 같은 자리를 지키고 있습니다. 변화가 더디게 느껴져도, 이 자체가 안전한 바탕이 됩니다.';
+    }
+
+    var watch = b.areas.filter(function (o) { return o.r.n > 0 && o.r.band && o.r.band !== 'calm'; });
+    watch.sort(function (a, c) { return (a.r.band === 'joint' ? 0 : 1) - (c.r.band === 'joint' ? 0 : 1); });
+    var points = watch.slice(0, 2).map(function (o) {
+      var f = (o.r.flagged && o.r.flagged.length) ? String(o.r.flagged[0].q || '').replace(/[.]$/, '') : '';
+      var short = BANDS[o.r.band].short;
+      var tail = f ? ((/[.!?]$/.test(short) ? ' ' : '. ') + '“' + f + '”') : '';
+      return '<li><strong>' + esc(o.area.title) + '</strong> — <span>' + esc(short) + esc(tail) + '</span></li>';
+    });
+    if (!points.length) {
+      points = ['<li><strong>지금의 좋은 흐름</strong> — <span>세 영역 모두 편안한 자리에 있습니다. 이 리듬을 지켜 주세요.</span></li>'];
+    }
+
+    var weakest = null;
+    rows.forEach(function (r) {
+      var v = cur[r.key];
+      if (v === null || v === undefined) return;
+      var well = r.good === 'low' ? 100 - v : v;
+      if (!weakest || well < weakest.well) weakest = { row: r, well: well };
+    });
+    var bank = adult ? GROW_TALK.adult : GROW_TALK.kid;
+    var areaBank = adult ? GROW_AREA_TALK.adult : GROW_AREA_TALK.kid;
+    var areaKey = watch.length ? String(watch[0].area.key) : '';
+    var q1 = (weakest && bank[weakest.row.key]) ? bank[weakest.row.key][0] : '';
+    var why1 = weakest ? (weakest.row.name + '가 지금 가장 먼저 돌봄이 필요한 자리라서') : '';
+    var q2 = (areaKey && areaBank[areaKey]) ? areaBank[areaKey][0] : '';
+    var why2 = watch.length ? (watch[0].area.title + '에서 함께 들여다볼 대목이 보여서') : '지금의 좋은 흐름을 이어 가려고';
+    if (!q2) {
+      q2 = (weakest && bank[weakest.row.key]) ? bank[weakest.row.key][1] : '';
+      why2 = '이번 기록에서 함께 살펴볼 지수라서';
+    }
+    var qHtml = '';
+    if (q1) qHtml += '<li><p class="gc-quote">“' + esc(q1) + '”</p><span class="gc-why">' + esc(why1) + '</span></li>';
+    if (q2) qHtml += '<li><p class="gc-quote">“' + esc(q2) + '”</p><span class="gc-why">' + esc(why2) + '</span></li>';
+
+    var sols = [];
+    var order = watch.concat(b.areas.filter(function (o) { return o.r.n > 0 && watch.indexOf(o) === -1; }));
+    order.forEach(function (o) {
+      if (sols.length >= 2) return;
+      var band = o.r.n ? (o.r.band || 'watch') : 'watch';
+      var deep = deepTipsOf(b.L.key, o.area.key)[band] || [];
+      var home = ((b.L.solutions[String(o.area.key)] || {})[band] || {}).home || [];
+      var tip = deep[0] || home[0];
+      if (!tip) return;
+      if (sols.some(function (s) { return s.text === tip; })) return;
+      sols.push({ area: o.area.title, text: tip });
+    });
+    if (!sols.length) {
+      sols.push({ area: '오늘의 작은 실천', text: '잠들기 전, 오늘 ' + (adult ? '나' : '아이') + '가 잘한 일 한 가지를 함께 떠올려 보세요.' });
+    }
+    var solHtml = sols.map(function (s) {
+      return '<li><span class="gc-area">' + esc(s.area) + '</span><p>' + esc(s.text) + '</p></li>';
+    }).join('');
+
+    return '<section class="grow-card">' +
+      '<p class="gc-eyebrow">🌱 성장 흐름으로 미리 가늠해 보는 지금</p>' +
+      '<h2 class="gc-title">' + (adult ? '나와 나누는 대화 &amp; 작은 솔루션' : '부모님 대화 &amp; 작은 솔루션') + '</h2>' +
+      '<div class="gc-block">' +
+        '<h3>지금 흐름 미리 가늠</h3>' +
+        '<p class="gc-summary">' + summary + '</p>' +
+        '<p class="gc-sub">앞으로 살필 포인트</p>' +
+        '<ul class="gc-points">' + points.join('') + '</ul>' +
+      '</div>' +
+      '<div class="gc-block gc-talk">' +
+        '<h3>' + (adult ? '스스로에게 건네는 질문' : '부모님과 나눌 대화 질문') + '</h3>' +
+        '<ol class="gc-qlist">' + qHtml + '</ol>' +
+      '</div>' +
+      '<div class="gc-block gc-sol">' +
+        '<h3>오늘부터 해볼 작은 솔루션</h3>' +
+        '<ul class="gc-slist">' + solHtml + '</ul>' +
+      '</div>' +
+      '<p class="gc-note">지금의 표시는 ' + (adult ? '나를' : '아이를') + ' 평가한 점수가 아니라, 어디를 함께 살펴보면 좋을지 알려 주는 작은 이정표입니다.</p>' +
+    '</section>';
+  }
+
   function listHtml(items) {
     return items.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
   }
@@ -2158,6 +2436,15 @@
 
     /* 2회차: 좋아진 지수에 대한 구체적인 칭찬과 남은 지점의 심화 조언 */
     if (round >= LIMIT) html += round2Html(b);
+
+    /* 회차가 쌓였을 때: 비교 인사말 아래에 지수 추이 그래프와 성장 흐름 카드 */
+    if (round >= LIMIT) {
+      var tRounds = trendRounds(b);
+      if (tRounds.length >= 2) {
+        html += trendChartHtml(b, tRounds);
+        html += growthCardHtml(b, tRounds);
+      }
+    }
 
     /* 세 이야기 한눈에 */
     html += '<section class="letter-overview">' +
@@ -2570,7 +2857,9 @@
     var sheet = $('#report-sheet');
     if (!A || !sheet) return;
     var titleEl = sheet.querySelector('.letter-title');
-    var title = titleEl ? String(titleEl.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    var title = titleEl
+      ? String(titleEl.innerHTML || '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
+      : '';
     var who = (b.f && (b.f.guardian || b.f.name)) || '';
     A.save({
       ref: b.ref,
@@ -2580,7 +2869,12 @@
       stage: stage,
       name: who,
       html: sheet.outerHTML,
-      text: sheet.innerText
+      text: sheet.innerText,
+      /* 「나의 편지 보기」의 회차별 추이 요약에 쓰는 값 */
+      indexes: STAGE2 ? null : (b.indexes || null),
+      level: (b.L && b.L.key) || '',
+      person: state.roundKey || keyOfName(b.f && (b.f.name || b.f.guardian)),
+      personName: (b.f && (b.f.name || b.f.guardian)) || ''
     });
   }
 
