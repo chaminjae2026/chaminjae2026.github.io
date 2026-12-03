@@ -1,0 +1,57 @@
+/* ============================================================
+   성인 유형 선택 칩 — survey-adult-types.css (2026-12-03)
+   `성인·부모` 탭에서 기혼·부모 / 미혼 성인 / 청년을 고르는 자리.
+   survey.css 의 토큰(--ivory·--sage·--forest·--terra …)을 그대로 씁니다.
+   ============================================================ */
+.sv-card--adult-types{
+  background:linear-gradient(180deg,var(--ivory) 0%,#F6F4EE 100%);
+  border-color:rgba(72,100,86,.22);
+}
+.sv-card--adult-types .sv-h2{word-break:keep-all}
+.sv-type-chips{
+  display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px;
+}
+.sv-type-chip{
+  flex:1 1 0;min-width:0;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:12px 10px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:#fff;
+  color:var(--muted);
+  font-family:var(--sans);
+  font-size:14.5px;font-weight:600;letter-spacing:-.01em;
+  cursor:pointer;
+  transition:border-color .16s ease,background .16s ease,color .16s ease,box-shadow .16s ease;
+  word-break:keep-all;
+}
+.sv-type-chip:hover{border-color:var(--sage);color:var(--forest)}
+.sv-type-chip:active{transform:scale(.985)}
+.sv-type-chip:focus-visible{outline:2px solid var(--terra);outline-offset:2px}
+.sv-type-chip[aria-checked="true"]{
+  background:var(--forest);
+  border-color:var(--forest);
+  color:#FBF7EF;
+  box-shadow:0 6px 16px -10px rgba(44,61,53,.6);
+}
+.sv-type-chip[aria-checked="true"]::before{
+  content:"✓";font-size:12.5px;font-weight:700;opacity:.9;
+}
+.sv-type-desc{
+  margin:2px 0 0;
+  font-size:13.5px;line-height:1.7;color:var(--muted);
+  word-break:keep-all;
+}
+.sv-type-note{
+  margin:10px 0 0;padding:10px 12px;
+  border-radius:12px;background:var(--sage-tint);
+  border:1px solid rgba(72,100,86,.18);
+  font-size:13px;line-height:1.65;color:#33473C;
+  word-break:keep-all;
+}
+@media (max-width:430px){
+  .sv-type-chips{gap:6px}
+  .sv-type-chip{font-size:15px;padding:13px 6px;letter-spacing:-.02em}
+  .sv-type-desc{font-size:15px}
+  .sv-type-note{font-size:14px}
+}

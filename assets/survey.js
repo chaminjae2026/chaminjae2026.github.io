@@ -189,7 +189,141 @@
     focus: ['adult-a1-8', 'adult-a1-2', 'adult-a1-4', 'adult-a1-6', 'adult-a1-7', 'adult-a1-9', 'adult-a1-10', 'adult-a1-12']
   };
 
-  var state = { level: 'elem', data: {}, reservation: null, bundle: null, payload: null, mailStatus: null, method: '', round: 1, used: 0, cap: LIMIT, profile: null, prevRound: null, roundKey: '', extraPayload: null }; 
+  /* ═══════════════════════════════════════════════════════
+     성인 유형 — 기혼·부모 / 미혼 성인 / 청년 (2026-12-03)
+     -------------------------------------------------------
+     `성인·부모` 탭 안에서 유형을 고르면 문항·조언·편지 문구가 바뀝니다.
+     · 기혼·부모 : 지금까지의 성인·부모 자료를 그대로 씁니다(base).
+     · 미혼 성인 / 청년 : assets/survey-adult-types-*.js 의 자료로 갈아 끼웁니다.
+     · 고른 유형은 이 브라우저(localStorage)에 남겨, 1차에서 고른 유형이
+       2차 심층(?stage=2)에서도 그대로 이어집니다. 주소의 ?type= 으로도 지정됩니다.
+     ======================================================= */
+  var ADULT_TYPES = (window.CJ_ADULT_TYPES && window.CJ_ADULT_TYPES.types) || null;
+  var ADULT_TYPE_KEY = 'cjAdultTypeV1';
+  var ADULT_BASE = null;
+
+  function adultTypesOn() {
+    return !!(ADULT_TYPES && ADULT_TYPES.married && ADULT_TYPES.single && ADULT_TYPES.youth);
+  }
+  function adultTypeOf(k) { return (ADULT_TYPES && ADULT_TYPES[k]) || null; }
+  function currentAdultType() {
+    return adultTypeOf(state.adultType) || adultTypeOf('married') || null;
+  }
+  function adultTypeList() {
+    var order = (window.CJ_ADULT_TYPES && window.CJ_ADULT_TYPES.order) || ['married', 'single', 'youth'];
+    return order.map(adultTypeOf).filter(Boolean);
+  }
+  function adultMailLabel() {
+    var t = currentAdultType();
+    return (t && t.mail) || '성인(기혼·부모)';
+  }
+  function adultTypeChip() {
+    var t = currentAdultType();
+    return (t && t.chip) || '기혼 · 부모';
+  }
+  function adultLine1() {
+    var t = currentAdultType();
+    return (t && t.line1) || '성인·부모님을 위한 설문입니다. 자녀 이야기도, 나의 이야기도 지금 마음에 있는 그대로 답해 주시면 됩니다.';
+  }
+
+  /* 기혼·부모(기존 자료)로 되돌릴 수 있도록 처음 상태를 담아 둡니다. */
+  function adultBaseSnapshot() {
+    var L = DATA.levels.adult;
+    if (!L) return null;
+    return {
+      areas: L.areas, solutions: L.solutions, lead: L.lead,
+      name: L.name, badge: L.badge, deep: L.deep || null, indexes: INDEX_SETS.adult
+    };
+  }
+
+  function applyAdultType(key, opts) {
+    if (!adultTypesOn()) return;
+    var L = DATA.levels.adult;
+    if (!L || !ADULT_BASE) return;
+    var t = adultTypeOf(key) || adultTypeOf('married');
+    var stage = STAGE2 ? 'stage2' : 'stage1';
+    state.adultType = t.key;
+    try { localStorage.setItem(ADULT_TYPE_KEY, t.key); } catch (e) { /* 저장할 수 없으면 이번 화면에서만 */ }
+
+    if (t.key === 'married' || !t[stage]) {
+      L.areas = ADULT_BASE.areas;
+      L.solutions = ADULT_BASE.solutions;
+      L.lead = ADULT_BASE.lead;
+      L.name = ADULT_BASE.name;
+      L.badge = ADULT_BASE.badge;
+      if (STAGE2) L.deep = ADULT_BASE.deep;
+      INDEX_SETS.adult = ADULT_BASE.indexes;
+    } else {
+      var D = t[stage];
+      L.areas = D.areas;
+      L.solutions = D.solutions;
+      L.lead = D.lead || t.line1 || ADULT_BASE.lead;
+      L.name = t.name || '성인·부모';
+      L.badge = t.badge || ADULT_BASE.badge;
+      if (STAGE2) L.deep = D;
+      INDEX_SETS.adult = (t.indexes && t.indexes[STAGE2 ? '2' : '1']) || ADULT_BASE.indexes;
+    }
+    L._map = null;   /* 문항 id → 문항 캐시를 비웁니다 */
+
+    if (opts && opts.reset) {
+      var slot = state.data.adult;
+      if (slot) { slot.answers = {}; slot.extras = {}; }
+    }
+  }
+
+  function initAdultTypes() {
+    if (!adultTypesOn()) return;
+    ADULT_BASE = adultBaseSnapshot();
+    var k = '';
+    try { k = new URLSearchParams(location.search).get('type') || ''; } catch (e) { k = ''; }
+    if (!adultTypeOf(k)) {
+      try { k = localStorage.getItem(ADULT_TYPE_KEY) || ''; } catch (e2) { k = ''; }
+    }
+    applyAdultType(adultTypeOf(k) ? k : 'married');
+  }
+
+  /* 유형 선택 카드 — `성인·부모` 탭에서 문항 바로 위에 놓입니다. */
+  function adultTypeSection() {
+    var card = el('section', 'sv-card sv-card--adult-types');
+    card.id = 'sv-adult-types';
+    var head = el('div', 'sv-card-head');
+    head.appendChild(el('span', 'sv-card-no', '성인 유형'));
+    head.appendChild(el('h2', 'sv-h2', '어느 자리의 이야기를 나눌까요?'));
+    card.appendChild(head);
+    card.appendChild(el('p', 'sv-sec-intro', '지금의 나와 가까운 쪽을 골라 주세요. 문항과 결과지의 조언이 그 자리에 맞게 바뀝니다.'));
+    var box = el('div', 'sv-type-chips');
+    box.setAttribute('role', 'radiogroup');
+    box.setAttribute('aria-label', '성인 유형 선택');
+    adultTypeList().forEach(function (t) {
+      var b = el('button', 'sv-type-chip', t.chip);
+      b.type = 'button';
+      b.setAttribute('role', 'radio');
+      b.setAttribute('data-adult-type', t.key);
+      b.setAttribute('aria-checked', t.key === state.adultType ? 'true' : 'false');
+      b.addEventListener('click', function () { pickAdultType(t.key); });
+      box.appendChild(b);
+    });
+    card.appendChild(box);
+    var cur = currentAdultType();
+    card.appendChild(el('p', 'sv-type-desc', (cur && cur.desc) || ''));
+    if (cur && cur.line1) card.appendChild(el('p', 'sv-type-note', cur.line1));
+    return card;
+  }
+
+  function pickAdultType(key) {
+    if (!adultTypesOn() || key === state.adultType) return;
+    applyAdultType(key, { reset: true });
+    renderForm();
+    var res = $('#sv-result');
+    if (res) { res.hidden = true; res.innerHTML = ''; }
+    $('#sv-form').hidden = false;
+    var card = document.getElementById('sv-adult-types');
+    if (card && card.scrollIntoView) {
+      try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { card.scrollIntoView(); }
+    }
+  }
+
+  var state = { level: 'elem', data: {}, reservation: null, bundle: null, payload: null, mailStatus: null, method: '', round: 1, used: 0, cap: LIMIT, profile: null, prevRound: null, roundKey: '', extraPayload: null, adultType: 'married' }; 
   DATA.order.forEach(function (k) { state.data[k] = { answers: {}, extras: {}, fields: {} }; });
 
   /* ── 2차 심화 모드 (2026-11-30) ────────────────────────
@@ -615,6 +749,7 @@
     $('#sv-level-lead').textContent = L.lead;
     paintLevelHero(L);
 
+    if (L.key === 'adult') host.appendChild(adultTypeSection());
     host.appendChild(basicSection(L));
     L.areas.forEach(function (area) { host.appendChild(areaSection(area)); });
     host.addEventListener('input', clearWarned);
@@ -690,7 +825,7 @@
       });
       card.appendChild(list);
       if (r.category === '부모·가족·성인') {
-        card.appendChild(el('p', 'sv-sec-intro', '성인·부모님을 위한 설문입니다. 자녀 이야기도, 나의 이야기도 지금 마음에 있는 그대로 답해 주시면 됩니다.'));
+        card.appendChild(el('p', 'sv-sec-intro', adultLine1()));
       }
 
       if (!STAGE2) {
@@ -767,7 +902,9 @@
     wrap.appendChild(lab);
     var sel = el('select', 'sv-select');
     sel.id = 'f-interest';
-    [['', '선택 안 함'], ['부모·양육', '부모·양육'], ['부부·가족', '부부·가족'], ['나의 진로·마음 돌봄', '나의 진로·마음 돌봄']].forEach(function (o) {
+    var cur = currentAdultType();
+    var list = [['', '선택 안 함']].concat((cur && cur.interests) || [['부모·양육', '부모·양육'], ['부부·가족', '부부·가족'], ['나의 진로·마음 돌봄', '나의 진로·마음 돌봄']]);
+    list.forEach(function (o) {
       var opt = el('option', null, o[1]);
       opt.value = o[0];
       sel.appendChild(opt);
@@ -1188,6 +1325,7 @@
     if (code) q.push('code=' + encodeURIComponent(code));
     if (BRANCH && BRANCH.demo === false && BRANCH.key) q.push('branch=' + encodeURIComponent(BRANCH.key));
     if (TEST_TAG) q.push('test=1');
+    if (state.level === 'adult' && state.adultType && state.adultType !== 'married') q.push('type=' + encodeURIComponent(state.adultType));
     return 'survey.html' + (q.length ? '?' + q.join('&') : '');
   }
 
@@ -1343,7 +1481,7 @@
         if (r.category === '부모·가족·성인' && !$('.sv-booking-note')) {
           var note = document.createElement('p');
           note.className = 'sv-booking-note';
-          note.textContent = '성인·부모님을 위한 설문입니다. 자녀 이야기도, 나의 이야기도 지금 마음에 있는 그대로 답해 주시면 됩니다.';
+          note.textContent = adultLine1();
           box.appendChild(note);
         }
       }
@@ -1472,7 +1610,7 @@
     var notice = $('#sv-notice');
     if (notice) {
       notice.innerHTML = state.level === 'adult'
-        ? '<p><strong>2차 심층 서면상담은 정식 심리검사가 아닙니다.</strong> 가정 안에서의 역할·배우자·자녀와의 소통·나의 시간 같은 예민한 이야기를 다룹니다. 진단·판정을 내리지 않으며, 답하기 어려운 문항은 비워 두셔도 됩니다.</p>'
+        ? '<p><strong>2차 심층 서면상담은 정식 심리검사가 아닙니다.</strong> ' + esc((currentAdultType() && currentAdultType().stage2Notice) || '가정 안에서의 역할·배우자·자녀와의 소통·나의 시간 같은 예민한 이야기를 다룹니다.') + ' 진단·판정을 내리지 않으며, 답하기 어려운 문항은 비워 두셔도 됩니다.</p>'
         : '<p><strong>2차 심층 서면상담은 정식 심리검사가 아닙니다.</strong> 가정의 분위기·정서·관계·자기효능감 같은 예민한 이야기를 다룹니다. 진단·판정을 내리지 않으며, 답하기 어려운 문항은 비워 두셔도 됩니다.</p>';
     }
     var sub = $('#sv-form .sv-consent-card h2');
@@ -1687,6 +1825,8 @@
     };
     if (b.L.key === 'adult') {
       fields['성함'] = [f.name || f.guardian, f.interest].filter(Boolean).join(' · ') || '-';
+      fields['구분'] = adultMailLabel();
+      fields['성인유형'] = adultTypeChip();
       delete fields['학생'];
     }
 
@@ -1702,7 +1842,7 @@
           lines.push('· 잘 되고 있는 것: ' + o.r.strengths.slice(0, 5).map(function (it) { return it.q; }).join(' / '));
         }
         if (sol) {
-          lines.push('· 가정에서: ' + sol.home.join(' '));
+          lines.push('· ' + (b.L.key === 'adult' && state.adultType !== 'married' ? '일상에서: ' : '가정에서: ') + sol.home.join(' '));
           lines.push('· 상담에서: ' + sol.counsel.join(' '));
         }
       } else {
@@ -1726,7 +1866,7 @@
     fields['좋은글수신연락처'] = f.phone || (r && r.phone) || '-';
     if (STAGE2) {
       fields['접수종류'] = '나눔 상담 2차 심층 서면상담 결과지';
-      fields['설문단계'] = '2차 심층 서면상담 (가정·정서·관계·자기효능감)';
+      fields['설문단계'] = '2차 심층 서면상담 (' + (b.L.key === 'adult' ? adultMailLabel() : '가정·정서·관계·자기효능감') + ')';
       fields['영역요약'] = b.areas.map(function (o) {
         return o.area.no + ' ' + o.area.title + ': ' + (o.r.n ? o.r.score + '점 · ' + bandNameOf(o.r.band) : '응답 없음');
       }).join('\n');
@@ -1803,7 +1943,11 @@
     '3': '삶의 방향과 다시 일어서는 힘 — 자존감, 목표, 작은 성취에 대한 이야기입니다.'
   };
   function areaLead(L, key) {
-    if (L && L.key === 'adult') return ADULT_AREA_LEADS[String(key)] || '이 영역에서 떠올리신 나의 모습을 이야기로 정리해 보았습니다.';
+    if (L && L.key === 'adult') {
+      var t = currentAdultType();
+      if (t && t.leads && t.leads[String(key)]) return t.leads[String(key)];
+      return ADULT_AREA_LEADS[String(key)] || '이 영역에서 떠올리신 나의 모습을 이야기로 정리해 보았습니다.';
+    }
     return AREA_LEADS[String(key)] || '이 영역에서 보아 오신 모습을 이야기로 정리해 보았습니다.';
   }
   var STORY_ORDINALS = ['첫 번째 이야기', '두 번째 이야기', '세 번째 이야기', '네 번째 이야기'];
@@ -1920,7 +2064,11 @@
   };
 
   function deepTipsOf(levelKey, areaKey) {
-    if (levelKey === 'adult') return ADULT_DEEP_TIPS[String(areaKey)] || {};
+    if (levelKey === 'adult') {
+      var t = currentAdultType();
+      if (t && t.tips && t.tips[String(areaKey)]) return t.tips[String(areaKey)];
+      return ADULT_DEEP_TIPS[String(areaKey)] || {};
+    }
     return DEEP_TIPS[String(areaKey)] || {};
   }
 
@@ -2304,13 +2452,30 @@
 
   /* ── 편지 본문 심화 문구 (assets/survey-letter.js) ─────── */
   var INK = (typeof window !== 'undefined' && window.CJ_LETTER) || {};
-  function inkIntro(levelKey) { return ((INK.intro || {})[levelKey]) || []; }
+  function inkIntro(levelKey) {
+    if (levelKey === 'adult') {
+      var t = currentAdultType();
+      if (t && t.ink && t.ink.intro) return t.ink.intro;
+    }
+    return ((INK.intro || {})[levelKey]) || [];
+  }
   function inkDepth(levelKey, areaKey, band) {
+    if (levelKey === 'adult') {
+      var at = currentAdultType();
+      var own = at && at.ink && at.ink.depth && at.ink.depth[String(areaKey)];
+      if (own) return own[band] || null;
+    }
     var lv = (INK.depth || {})[levelKey] || {};
     var ar = lv[String(areaKey)] || {};
     return ar[band] || null;
   }
-  function inkRound2(levelKey) { return ((INK.round2 || {})[levelKey]) || {}; }
+  function inkRound2(levelKey) {
+    if (levelKey === 'adult') {
+      var t = currentAdultType();
+      if (t && t.ink && t.ink.round2) return t.ink.round2;
+    }
+    return ((INK.round2 || {})[levelKey]) || {};
+  }
   function paraHtml(list) {
     return (list || []).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
   }
@@ -2876,7 +3041,7 @@
         '예정간격': chosen + '주 뒤',
         '성함': name,
         '이메일또는연락처': contact,
-        '구분': b.L.name,
+        '구분': b.L.key === 'adult' ? adultMailLabel() : b.L.name,
         '인증코드': gateCodeNow() || '(미기록)',
         '접수번호': ref,
         '접수시각': stampNow(),
@@ -3300,6 +3465,7 @@
       var lv = levelFromParam(params.get('level') || params.get('cat'));
       if (lv && DATA.levels[lv]) state.level = lv;
     }
+    initAdultTypes();
     if (STAGE2) setupStage2();
     else {
       /* 이미 1차를 마친 분이 1차 문항을 다시 거치지 않도록, 2차 심층으로 바로 가는 링크에
