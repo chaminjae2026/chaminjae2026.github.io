@@ -301,6 +301,29 @@
       '코드가 열리지 않으면 이 문자에 답을 주세요. 바로 도와 드리겠습니다.';
   }
 
+  /* ── 고객용 이용 안내 (2026-12-03) ──────────────────────
+     발급한 코드와 상관없이 언제든 보낼 수 있는 안내입니다. 협회의
+     비영리·평생동행 취지 + 이용 순서 + 결과를 쌓을수록 좋아지는 비교
+     업데이트 팁 + 클릭 순서 그림 주소가 들어 있습니다. */
+  var GUIDE_IMAGE = 'https://chaminjae.or.kr/assets/guide-click-order.png';
+  var GUIDE_LINES = [
+    '[참인재미래교육협회 · 나눔 상담 이용 안내]',
+    '',
+    "비영리단체 참인재미래교육협회는 AI 시대를 살아가는 아이와 부모님이 혼자 고민하지 않도록, 진단이나 평가가 아닌 따뜻한 위로와 격려로 '평생동행'을 실천하는 공익 단체입니다.",
+    '',
+    '📌 이용 순서 (1분이면 끝나요!)',
+    '① 받으신 링크로 들어가 인증 코드를 입력해요.',
+    "② 학년(초등·중등·고등·성인·부모)을 고르고 편하게 답한 뒤 '결과지 편지 바로 보기'를 눌러요.",
+    "③ 화면에 바로 답장 편지가 열리고, 위쪽 '📬 나의 편지 보기'에서 언제든 다시 읽을 수 있어요.",
+    '',
+    '💡 1번으로 끝내지 마세요!',
+    '결과지 입력이 쌓일수록 앞선 결과값과 비교해 좋아진 점 칭찬과 개선 방향이 계속 업데이트됩니다. 성장의 기록으로 꼭 잘 활용해 보세요!',
+    '',
+    '🖼️ 한눈에 보는 클릭 순서 그림:',
+    GUIDE_IMAGE
+  ];
+  function guideText() { return GUIDE_LINES.join('\n'); }
+
   /* ── 복사 ────────────────────────────────────────────── */
   function copyText(text, okEl) {
     function done() {
@@ -335,20 +358,28 @@
      · ✉️ 문자로 보내기 — sms:?body= 로 문구가 채워진 기본 문자 앱을 엽니다.
        문자 앱이 없는 PC 에서도 보낼 말을 잃지 않도록 먼저 복사해 두고 안내합니다.
      두 버튼 모두 아직 코드를 발급하지 않았을 때(예시 코드)는 잠깁니다. */
-  var noteTimer = null;
   var smsLink = null;
+  var noteTimers = {};
 
-  function sendNote(text) {
-    if (!els.sendNote) return;
-    if (noteTimer) { global.clearTimeout(noteTimer); noteTimer = null; }
-    els.sendNote.textContent = text || '';
-    els.sendNote.hidden = !text;
+  /* 화면 아래 잠깐 뜨는 안내 줄 — 코드 안내와 고객용 안내가 각자 자리를 씁니다. */
+  function noteOn(el, slot, text) {
+    if (!el) return;
+    if (noteTimers[slot]) { global.clearTimeout(noteTimers[slot]); noteTimers[slot] = null; }
+    el.textContent = text || '';
+    el.hidden = !text;
     if (text) {
-      noteTimer = global.setTimeout(function () {
-        if (els.sendNote) { els.sendNote.hidden = true; els.sendNote.textContent = ''; }
-        noteTimer = null;
+      noteTimers[slot] = global.setTimeout(function () {
+        noteTimers[slot] = null;
+        if (el) { el.hidden = true; el.textContent = ''; }
       }, 7000);
     }
+  }
+  function sendNote(text) { noteOn(els.sendNote, 'msg', text); }
+  function guideNote(text) { noteOn(els.guideNote, 'guide', text); }
+
+  function clearSendNote() {
+    if (noteTimers.msg) { global.clearTimeout(noteTimers.msg); noteTimers.msg = null; }
+    if (els.sendNote) { els.sendNote.hidden = true; els.sendNote.textContent = ''; }
   }
 
   function openSms(msg) {
@@ -365,39 +396,56 @@
     return href;
   }
 
-  function shareMessage() {
-    var msg = els.msg ? String(els.msg.textContent || '') : '';
-    if (!msg || (els.share && els.share.disabled)) return;
+  function shareText(msg, note) {
+    if (!msg) return;
     /* 붙여넣을 수 있게 먼저 복사해 둡니다(공유 시트는 이 클릭 안에서 바로 엽니다). */
     copyText(msg, null);
     var nav = global.navigator || {};
     if (typeof nav.share !== 'function') {
-      sendNote('문구가 복사되었어요. 카카오톡 창에 붙여넣어 보내 주세요!');
+      note('문구가 복사되었어요. 카카오톡 창에 붙여넣어 보내 주세요!');
       return;
     }
     try {
       var p = nav.share({ title: '참인재미래교육협회 나눔 상담 안내', text: msg });
       if (p && typeof p.then === 'function') {
-        p.then(function () { sendNote('공유 창을 열었어요. 보내실 앱을 골라 주세요.'); },
+        p.then(function () { note('공유 창을 열었어요. 보내실 앱을 골라 주세요.'); },
           function (err) {
             if (err && err.name === 'AbortError') return;   /* 그냥 닫으신 경우 */
-            sendNote('문구가 복사되었어요. 카카오톡 창에 붙여넣어 보내 주세요!');
+            note('문구가 복사되었어요. 카카오톡 창에 붙여넣어 보내 주세요!');
           });
       } else {
-        sendNote('공유 창을 열었어요. 보내실 앱을 골라 주세요.');
+        note('공유 창을 열었어요. 보내실 앱을 골라 주세요.');
       }
     } catch (e) {
-      sendNote('문구가 복사되었어요. 카카오톡 창에 붙여넣어 보내 주세요!');
+      note('문구가 복사되었어요. 카카오톡 창에 붙여넣어 보내 주세요!');
     }
+  }
+
+  function smsText(msg, note) {
+    if (!msg) return;
+    copyText(msg, null);
+    openSms(msg);
+    note('안내 문구를 복사했어요. 문자 앱이 열리지 않으면 붙여넣어 보내 주세요.');
+  }
+
+  function shareMessage() {
+    var msg = els.msg ? String(els.msg.textContent || '') : '';
+    if (!msg || (els.share && els.share.disabled)) return;
+    shareText(msg, sendNote);
   }
 
   function sendSms() {
     var msg = els.msg ? String(els.msg.textContent || '') : '';
     if (!msg || (els.sms && els.sms.disabled)) return;
-    copyText(msg, null);
-    openSms(msg);
-    sendNote('안내 문구를 복사했어요. 문자 앱이 열리지 않으면 붙여넣어 보내 주세요.');
+    smsText(msg, sendNote);
   }
+
+  /* 고객용 이용 안내 — 코드가 없어도 언제든 보낼 수 있습니다. */
+  function copyGuide() {
+    copyText(guideText(), els.guideOk);
+  }
+  function shareGuide() { shareText(guideText(), guideNote); }
+  function sendGuideSms() { smsText(guideText(), guideNote); }
 
   /* ── 모달 만들기 ─────────────────────────────────────── */
   var STYLE = [
@@ -438,6 +486,16 @@
     '#acm-root .acm-send-note{margin:9px 0 0;font-size:12.5px;line-height:1.65;font-weight:700;color:#2F6B4F;word-break:keep-all}',
     '#acm-root .acm-send-note[hidden]{display:none}',
     '@media (max-width:480px){#acm-root .acm-send{gap:7px}#acm-root .acm-send .acm-btn{flex:1 1 auto;padding:10px 12px;font-size:13.5px}#acm-root .acm-send .acm-btn--copy{flex:1 1 100%}#acm-root .acm-send .acm-copied{flex:1 1 100%;margin:0}}',
+    /* 고객용 이용 안내 — 코드 안내와 작은 구분선으로 나눕니다 (2026-12-03) */
+    '#acm-root .acm-guide{margin:22px 0 0;padding:16px 0 0;border-top:1px dashed rgba(70,54,42,.22)}',
+    '#acm-root .acm-guide-h{margin:0;font-size:14px;font-weight:800;letter-spacing:.01em;color:var(--forest-deep,#2C3D35)}',
+    '#acm-root .acm-guide-lead{margin:4px 0 0;font-size:12.5px;line-height:1.7;color:var(--muted,#5E5A56);word-break:keep-all}',
+    '#acm-root .acm-guide .acm-send{margin-top:11px}',
+    '#acm-root .acm-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}',
+    '#acm-root .acm-guide-more{margin:11px 0 0}',
+    '#acm-root .acm-guide-more summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--forest,#3B5249)}',
+    '#acm-root .acm-guide-more summary:hover{color:var(--forest-deep,#2C3D35)}',
+    '#acm-root .acm-guide-more .acm-msg{margin-top:8px;max-height:210px;overflow:auto}',
     '#acm-root .acm-err{margin:12px 0 0;padding:9px 12px;border-radius:10px;background:#FBF0E8;border:1px solid rgba(150,82,47,.25);color:#96522F;font-size:13px;line-height:1.6}',
     '#acm-root .acm-note{margin:14px 0 0;font-size:12px;line-height:1.7;color:var(--muted,#5E5A56)}',
     '#acm-root .acm-bar{display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:8px 8px 8px 12px;border-radius:12px;background:rgba(72,100,86,.08);border:1px solid rgba(72,100,86,.16)}',
@@ -569,6 +627,20 @@
     '    </div>',
     '    <p class="acm-send-note" id="acm-send-note" role="status" aria-live="polite" hidden></p>',
 
+    '    <div class="acm-guide">',
+    '      <p class="acm-guide-h">📖 고객용 이용 안내 함께 보내기</p>',
+    '      <p class="acm-guide-lead">협회 취지와 이용 순서, 클릭 순서 그림을 담은 안내입니다. 발급한 코드와 상관없이 언제든 보낼 수 있어요.</p>',
+    '      <div class="acm-send">',
+    '        <button type="button" class="acm-btn acm-btn--sm acm-btn--copy" id="acm-guide-copy">안내 문구 복사</button>',
+    '        <button type="button" class="acm-btn acm-btn--sm acm-btn--kakao" id="acm-guide-share">💬 카톡·공유</button>',
+    '        <button type="button" class="acm-btn acm-btn--sm acm-btn--ghost" id="acm-guide-sms">✉️ 문자로 보내기</button>',
+    '        <a class="acm-btn acm-btn--sm acm-btn--ghost acm-link" href="' + GUIDE_IMAGE + '" target="_blank" rel="noopener">🖼️ 클릭 순서 그림 보기</a>',
+    '        <span class="acm-copied" id="acm-guide-ok" role="status" aria-live="polite">복사했습니다</span>',
+    '      </div>',
+    '      <p class="acm-send-note" id="acm-guide-note" role="status" aria-live="polite" hidden></p>',
+    '      <details class="acm-guide-more"><summary>보낼 문구 미리 보기</summary><div class="acm-msg" id="acm-guide-preview"></div></details>',
+    '    </div>',
+
     '    <h3 class="acm-h">최근 발급한 코드 (이 기기)</h3>',
     '    <ul class="acm-hist" id="acm-hist"></ul>',
     '    <p class="acm-empty" id="acm-hist-empty">아직 이 기기에서 발급한 코드가 없습니다.</p>',
@@ -635,6 +707,9 @@
     els.share = el('acm-msg-share');
     els.sms = el('acm-msg-sms');
     els.sendNote = el('acm-send-note');
+    els.guideNote = el('acm-guide-note');
+    els.guideOk = el('acm-guide-ok');
+    el('acm-guide-preview').textContent = guideText();
 
     var savedTarget = storeGet('localStorage', TARGET_KEY);
     if (savedTarget === 'elem' || savedTarget === 'teen' || savedTarget === 'adult') target = savedTarget;
@@ -686,6 +761,9 @@
     });
     els.share.addEventListener('click', shareMessage);
     els.sms.addEventListener('click', sendSms);
+    el('acm-guide-copy').addEventListener('click', copyGuide);
+    el('acm-guide-share').addEventListener('click', shareGuide);
+    el('acm-guide-sms').addEventListener('click', sendGuideSms);
 
     /* 보낼 대상 3종 */
     els.targets.addEventListener('click', function (e) {
@@ -775,7 +853,7 @@
     if (els.copyMsg) els.copyMsg.disabled = !last;
     if (els.share) els.share.disabled = !last;
     if (els.sms) els.sms.disabled = !last;
-    if (els.sendNote) { els.sendNote.hidden = true; els.sendNote.textContent = ''; }
+    if (els.sendNote) clearSendNote();
     if (els.targetHint) {
       els.targetHint.innerHTML = esc(t.desc) +
         (last ? '' : '<br><b>아직 코드를 발급하지 않아</b> 예시 코드(' + esc(code) + ')로 보입니다. 위에서 <b>새 랜덤 코드 발급</b>을 누르면 방금 만든 코드가 그 자리에 들어갑니다.');
