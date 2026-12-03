@@ -14,7 +14,6 @@
     joint: { name: '집중 동행 권장',    cls: 'joint', short: '함께 집중해서 도와주면 좋은 지점입니다' }
   };
 
-  var CONSULT_URL = 'index.html#sos';
   var PHONE = '02-493-8899';
 
   /* ── 회차 기록 (2026-11-29) ────────────────────────────
@@ -538,13 +537,14 @@
       return card;
     }
 
-    /* 셀프 확인 모드 — 부담 없이 이름과 학년만. */
+    /* 인증 코드로 들어오신 분은 이 설문이 협회로 접수됩니다. */
+    var sendsNow = branchSends() || !!gateCodeNow();
     card.appendChild(el('p', 'sv-sec-intro', L.key === 'adult'
-      ? (branchSends()
-        ? '성함과 관심 주제만 적으시면 됩니다. 제출하시면 결과지가 협회와 지역본부에 함께 접수됩니다.'
+      ? (sendsNow
+        ? '성함과 관심 주제만 적으시면 됩니다. 제출하시면 결과지가 협회 메일로 접수되어 상담 준비에 쓰입니다.'
         : '성함과 관심 주제만 적으시면 됩니다. 응답은 이 브라우저에서만 계산되고 협회로 전송되지 않습니다.')
-      : (branchSends()
-        ? '이름과 학년만 적으시면 됩니다. 제출하시면 결과지가 협회와 지역본부에 함께 접수됩니다.'
+      : (sendsNow
+        ? '이름과 학년만 적으시면 됩니다. 제출하시면 결과지가 협회 메일로 접수되어 상담 준비에 쓰입니다.'
         : '이름과 학년만 적으시면 됩니다. 응답은 이 브라우저에서만 계산되고 협회로 전송되지 않습니다.')));
     var name = input('f-name', L.key === 'adult' ? '예: 김○○ (또는 별명)' : '예: 김○○');
     card.appendChild(fieldWrap(L.key === 'adult' ? '성함(또는 별명)' : '학생 이름', true, name,
@@ -998,6 +998,14 @@
   /* 지역본부 페이지에서 바로 작성한 설문도 본부장님께 접수되는지 */
   function branchSends() { return !!BRANCH_CC; }
 
+  /* 대면상담·결과지 안내로 돌아갈 때 지역본부를 함께 들고 갑니다.
+     (index.html 의 #sos 위젯이 ?branch= 를 읽어 본부장님 메일을 참조로 겁니다) */
+  function consultUrl(hash) {
+    var h = hash || 'sos';
+    var key = (BRANCH && BRANCH.demo === false && BRANCH.key) ? BRANCH.key : '';
+    return 'index.html' + (key ? '?branch=' + encodeURIComponent(key) : '') + '#' + h;
+  }
+
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function stampNow() {
     var d = new Date();
@@ -1173,6 +1181,9 @@
       } else if (STAGE2) {
         mode.className = 'sv-mode is-booking';
         mode.innerHTML = '<strong>2차 심화 설문</strong> — 1차 편지보다 조금 더 예민한 이야기를 다룹니다. 제출하시면 2차 심화 편지형 결과지가 만들어지고 ' + mailRoute(false) + '로 접수됩니다.';
+      } else if (codeSends) {
+        mode.className = 'sv-mode is-booking';
+        mode.innerHTML = '<strong>상담 신청자 전용 설문</strong> — 본부장님이 발급한 인증 코드로 들어오셨습니다. 제출하시면 편지형 결과지가 바로 보이고, 결과지는 ' + mailRoute(false) + '로 접수되어 상담 준비에 쓰입니다.';
       } else {
         mode.className = 'sv-mode is-self';
         mode.innerHTML = '<strong>셀프 확인 모드</strong> — 이 응답은 협회로 전송되지 않으며, 내 화면에서만 결과지 편지를 확인하실 수 있습니다. 마음이 열릴 때 이 결과지를 가지고 대면상담으로 이어가실 수 있습니다.';
@@ -1182,7 +1193,10 @@
     /* 셀프 확인 모드에서는 협회로 보내는 정보가 없으므로 동의란을 감춥니다.
        다만 본부장님 메일이 연결된 지역본부 페이지에서는 제출한 결과지가 접수되므로 동의를 받습니다. */
     var consentCard = $('.sv-consent-card');
-    var needConsent = r || branchSends() || (STAGE2 && !(BRANCH && BRANCH.demo));
+    /* 2026-12-03 — 인증 코드는 본부장님이 학부모님 한 분께 발급하는 개인 코드입니다.
+       코드로 들어오셨다면 상담 신청자로 보고, 결과지를 협회 메일로 남깁니다. */
+    var codeSends = !!gateCodeNow();
+    var needConsent = r || branchSends() || codeSends || (STAGE2 && !(BRANCH && BRANCH.demo));
     if (consentCard) consentCard.hidden = !needConsent;
     var consentBody = $('#sv-consent-body');
     if (consentBody && r) {
@@ -1190,6 +1204,11 @@
         '이용 목적: 나눔 상담 진행과 상담 기록 관리, 후속 안내.<br>' +
         '보유 기간: 상담 종료 후 1년(보호자 요청 시 즉시 파기).<br>' +
         '동의를 거부하실 수 있으나, 이 경우 상담 접수가 어렵습니다.';
+    } else if (consentBody && codeSends) {
+      consentBody.innerHTML = '수집 항목: 신청자 성함·연락처, 이 설문의 응답 내용.<br>' +
+        '이용 목적: 나눔 상담 준비와 상담 기록 관리, 후속 안내.<br>' +
+        '보유 기간: 상담 종료 후 1년(보호자 요청 시 즉시 파기).<br>' +
+        '동의를 거부하실 수 있으나, 이 경우 결과지 접수가 어렵습니다.';
     } else if (consentBody && branchSends()) {
       consentBody.innerHTML = '수집 항목: 학생 이름(가명 가능)·학년, 이 설문의 응답 내용.<br>' +
         '이용 목적: 나눔 상담 준비와 상담 기록 관리, 후속 안내.<br>' +
@@ -1199,7 +1218,7 @@
 
     var privacy = $('#sv-privacy');
     if (privacy) {
-      privacy.innerHTML = (r || (STAGE2 && !(BRANCH && BRANCH.demo)))
+      privacy.innerHTML = (r || codeSends || (STAGE2 && !(BRANCH && BRANCH.demo)))
         ? '응답은 <strong>이 브라우저 안에서 계산됩니다.</strong> 제출하시면 결과지가 ' + mailRoute(true) + '로 한 번 전송되어 상담 준비에 쓰입니다. 별도 서버에 저장되지 않습니다.'
         : '응답은 <strong>이 브라우저 안에서만 계산되고 어디에도 전송되지 않습니다.</strong> 결과지는 이 화면에서 확인·인쇄하실 수 있고, 상담을 신청하실 때 직접 협회로 전달하시면 됩니다.';
     }
@@ -1394,7 +1413,7 @@
     if (STAGE2) renderDeepReport(b);
     else renderReport(b);
     res.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    if ((state.reservation && !(BRANCH && BRANCH.demo)) || branchSends() ||
+    if ((state.reservation && !(BRANCH && BRANCH.demo)) || branchSends() || gateCodeNow() ||
         (STAGE2 && !(BRANCH && BRANCH.demo))) sendReport(b);
     else if (BRANCH) setMailStatus('self', (BRANCH.demo === false
       ? '결과지는 이 화면에서만 확인하실 수 있습니다. 결과지를 가지고 협회(' + OFFICE_MAIL + ')로 보내 주시면 ' +
@@ -1512,6 +1531,10 @@
     if (r && r.memo) fields['신청메모'] = r.memo;
     if (r && r.email) fields['수신이메일'] = r.email;
     else if (f.email) fields['수신이메일'] = f.email;
+    /* 2026-12-03 — 매주 한 번 좋은 글 받아보기 (편지 신청 시 기본 신청) */
+    fields['주간좋은글수신'] = weeklyLetterOn() ? '신청 (매주 1회)' : '신청 안 함';
+    fields['좋은글수신이메일'] = (r && r.email) || f.email || '-';
+    fields['좋은글수신연락처'] = f.phone || (r && r.phone) || '-';
     if (STAGE2) {
       fields['접수종류'] = '나눔 상담 2차 심화 설문 결과지';
       fields['설문단계'] = '2차 심화 (가정·정서·관계·자기효능감)';
@@ -1521,6 +1544,8 @@
     }
     fields['접수시각'] = b.at;
     fields['접수경로'] = location.href;
+    /* 사전 설문 인증 코드 — 어느 본부에서 누구에게 발급했는지 메일에서 바로 보이게 */
+    fields['인증코드'] = gateCodeNow() || '(미기록)';
 
     /* 협회 공식 메일(활성화 완료)을 기본 수신으로 두고,
        지역본부 본부장님 메일은 FormSubmit _cc(참조)로 함께 보냅니다. */
@@ -2065,7 +2090,7 @@
       html += '<section class="letter-closing letter-closing--final">' +
         '<p>이번이 마지막 온라인 회차입니다. 두 번의 기록을 나란히 놓고 보니, 숫자보다 중요한 것은 이 시간을 함께 견뎌 오셨다는 사실입니다.</p>' +
         '<p>온라인으로는 여기까지입니다. 이제는 직접 만나 아이의 하루를 함께 들여다보는 시간이 필요합니다. 이 결과지를 가지고 오시면, 두 번의 기록을 바탕으로 다음 한 달의 계획을 함께 세워 드립니다.</p>' +
-        '<a class="lc-btn" href="index.html#sos">대면상담 예약하기 <span aria-hidden="true">→</span></a>' +
+        '<a class="lc-btn" href="' + consultUrl('sos') + '">대면상담 예약하기 <span aria-hidden="true">→</span></a>' +
         '<p class="lc-note">전화로 편하게 이야기 나누고 싶으시면 <a href="tel:' + PHONE.replace(/-/g, '') + '">' + PHONE + '</a>로 연락 주세요.</p>' +
       '</section>';
     } else {
@@ -2078,9 +2103,9 @@
              (method === METHOD_MAIL_ONLY ? '은 사무국에서 확인한 뒤 편하게 다시 맞춰 드리겠습니다.' : '에 뵙겠습니다.'))
           : '') +
         ' 결과지는 ' + mailRoute(false) + '로도 전해 드리니, 담당 선생님이 상담 전에 미리 읽어 두겠습니다.</p>' +
-        '<a class="lc-btn lc-btn--ghost" href="index.html#sos">대면상담 안내 · 일정 다시 보기</a>';
+        '<a class="lc-btn lc-btn--ghost" href="' + consultUrl('sos') + '">대면상담 안내 · 일정 다시 보기</a>';
     } else {
-      html += '<a class="lc-btn" href="index.html#sos">이 결과지 가지고 대면상담 예약하기 <span aria-hidden="true">→</span></a>' +
+      html += '<a class="lc-btn" href="' + consultUrl('sos') + '">이 결과지 가지고 대면상담 예약하기 <span aria-hidden="true">→</span></a>' +
         '<p class="lc-phone">전화로 편하게 이야기 나누고 싶으시면 <a href="tel:' + PHONE.replace(/-/g, '') + '">' + PHONE + '</a>로 연락 주세요.</p>';
     }
     html += '</section>';
@@ -2109,14 +2134,18 @@
 
     html += '<div class="rp-toolbar">' +
       '<button type="button" class="rp-btn rp-btn--primary" id="rp-print">인쇄 · PDF로 저장</button>' +
+      '<button type="button" class="rp-btn" id="sv-archive">📬 나의 편지 보기</button>' +
       '<button type="button" class="rp-btn" id="sv-copy">결과 요약 복사</button>' +
       '<button type="button" class="rp-btn" id="sv-edit">설문 수정하기</button>' +
-      '<a class="rp-btn rp-btn--ghost" href="index.html#sos">나눔 상담 안내로</a>' +
+      '<a class="rp-btn rp-btn--ghost" href="' + consultUrl('sos') + '">나눔 상담 안내로</a>' +
     '</div>' +
     '<p class="sv-copy-msg" id="sv-copy-msg" hidden>결과 요약을 복사했습니다.</p>';
 
     res.innerHTML = html;
+    saveLetter(b, STAGE2 ? '2차' : '1차');
 
+    var archiveBtn = $('#sv-archive');
+    if (archiveBtn && window.CJLetterArchive) archiveBtn.addEventListener('click', function () { window.CJLetterArchive.open(); });
     var printBtn = $('#rp-print');
     if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
     var copy = $('#sv-copy');
@@ -2300,10 +2329,10 @@
       paraHtml(D ? D.closing : []) +
       '<p><strong>2차 다음 걸음은 두 가지입니다.</strong> 지금 마음에 맞는 길 하나만 골라 주세요. 언제든 다른 길로 바꾸실 수 있습니다.</p>' +
       '<div class="lc-actions">' +
-        '<a class="lc-btn" href="index.html#sos-meeting">대면 상담 신청하기 <span aria-hidden="true">→</span></a>' +
-        '<a class="lc-btn lc-btn--ghost" href="index.html#sos-encourage">잠시 멈추기 · 응원 안부 편지 받기</a>' +
+        '<a class="lc-btn" href="' + consultUrl('sos-meeting') + '">대면 상담 신청하기 <span aria-hidden="true">→</span></a>' +
+        '<a class="lc-btn lc-btn--ghost" href="' + consultUrl('sos-encourage') + '">잠시 멈추기 · 응원 안부 편지 받기</a>' +
       '</div>' +
-      '<p class="lc-note">1차 편지는 <a href="survey.html?code=CMJ2026">사전 설문</a>에서 다시 받아 보실 수 있습니다. 전화로 편하게 이야기 나누고 싶으시면 <a href="tel:' + PHONE.replace(/-/g, '') + '">' + PHONE + '</a>로 연락 주세요.</p>' +
+      '<p class="lc-note">1차 편지는 <a href="survey.html">사전 설문</a>에서 다시 받아 보실 수 있습니다. 전화로 편하게 이야기 나누고 싶으시면 <a href="tel:' + PHONE.replace(/-/g, '') + '">' + PHONE + '</a>로 연락 주세요.</p>' +
     '</section>';
 
     html += '<p class="letter-sign">따뜻한 마음을 담아,<br><strong>참인재미래교육협회</strong> 드림</p>';
@@ -2326,14 +2355,18 @@
 
     html += '<div class="rp-toolbar">' +
       '<button type="button" class="rp-btn rp-btn--primary" id="rp-print">인쇄 · PDF로 저장</button>' +
+      '<button type="button" class="rp-btn" id="sv-archive">📬 나의 편지 보기</button>' +
       '<button type="button" class="rp-btn" id="sv-copy">결과 요약 복사</button>' +
       '<button type="button" class="rp-btn" id="sv-edit">설문 수정하기</button>' +
-      '<a class="rp-btn rp-btn--ghost" href="index.html#sos">나눔 상담 안내로</a>' +
+      '<a class="rp-btn rp-btn--ghost" href="' + consultUrl('sos') + '">나눔 상담 안내로</a>' +
     '</div>' +
     '<p class="sv-copy-msg" id="sv-copy-msg" hidden>결과 요약을 복사했습니다.</p>';
 
     res.innerHTML = html;
+    saveLetter(b, STAGE2 ? '2차' : '1차');
 
+    var archiveBtn = $('#sv-archive');
+    if (archiveBtn && window.CJLetterArchive) archiveBtn.addEventListener('click', function () { window.CJLetterArchive.open(); });
     var printBtn = $('#rp-print');
     if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
     var copy = $('#sv-copy');
@@ -2343,6 +2376,32 @@
       res.hidden = true;
       $('#sv-form').hidden = false;
       $('#sv-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  /* 매주 좋은 글 받아보기 — 편지 신청 시 기본으로 켜 두고, 끄실 수 있습니다. */
+  function weeklyLetterOn() {
+    var cb = document.getElementById('sv-weekly');
+    return !cb || cb.checked;
+  }
+
+  /* 이 기기에 편지를 한 통 남깁니다 (assets/letter-archive.js). */
+  function saveLetter(b, stage) {
+    var A = window.CJLetterArchive;
+    var sheet = $('#report-sheet');
+    if (!A || !sheet) return;
+    var titleEl = sheet.querySelector('.letter-title');
+    var title = titleEl ? String(titleEl.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    var who = (b.f && (b.f.guardian || b.f.name)) || '';
+    A.save({
+      ref: b.ref,
+      title: title || (stage + ' 편지형 결과지'),
+      date: b.date,
+      round: STAGE2 ? null : (b.round || 1),
+      stage: stage,
+      name: who,
+      html: sheet.outerHTML,
+      text: sheet.innerText
     });
   }
 
@@ -2398,18 +2457,27 @@
   /* ═══════════════════════════════════════════════════════
      상담 신청자 전용 잠금(게이트) — 2026-11-30
      -------------------------------------------------------
-     · 본부 공용 코드 CMJ2026, 지부 코드 CMJ-XXXX (대소문자 무시)
+     · 지역 코드 NW-XXXX-CC 꼴 (code-issue.html 발급기에서 만든 무작위 코드)
      · 주소의 ?code=… 또는 이 브라우저 세션의 인증 기록이 있을 때만
        설문을 엽니다. 그 밖에는 안내·인증 화면만 보입니다.
      · 잠긴 상태에서는 init() 을 부르지 않아 문항을 그리지도 않습니다.
      ======================================================= */
   var GATE_KEY = 'chaminjaeSurveyGateCodeV1';
-  var GATE_PATTERN = /^(?:CMJ2026|CMJ-[A-Z0-9]{2,24})$/;
 
+  /* 2026-12-03 — 고정 공용 코드(CMJ2026)를 없앴습니다.
+     이제 code-issue.html 발급기가 만든 무작위 코드(NW-7K3Q-9C 꼴)만 통과합니다.
+     형식과 체크섬 검사는 assets/gate-code.js 가 맡고, 그 파일을 읽지 못하면
+     아무 코드도 통과시키지 않습니다(잠기는 쪽으로 실패). */
   function gateNormalize(raw) {
-    var code = String(raw === undefined || raw === null ? '' : raw)
-      .replace(/[\s\u00A0]+/g, '').toUpperCase();
-    return GATE_PATTERN.test(code) ? code : '';
+    var g = window.CJGateCode;
+    if (!g) return '';
+    return g.normalize(raw);
+  }
+
+  /* 인증 화면에서 실제로 통과한 코드 — 접수 메일에 함께 남깁니다. */
+  var GATE_CURRENT = '';
+  function gateCodeNow() {
+    return GATE_CURRENT || gateFromSession();
   }
   function gateFromUrl() {
     try {
@@ -2450,6 +2518,7 @@
         return;
       }
       gateRemember(code);
+      GATE_CURRENT = code;
       gateStartSurvey();
     });
 
@@ -2495,11 +2564,22 @@
     }
   }
 
+  /* 정적 HTML 에 적힌 대면상담 링크에도 지역본부를 붙입니다.
+     (잠금 화면에서도 지역본부를 잃지 않도록 init 보다 먼저 실행합니다) */
+  function applyConsultLinks() {
+    $$('a[href^="index.html#sos"]').forEach(function (a) {
+      var hash = String(a.getAttribute('href') || '').split('#')[1] || 'sos';
+      a.setAttribute('href', consultUrl(hash));
+    });
+  }
+
   /* ── 시작: 잠금 확인 → 통과하면 설문, 아니면 인증 화면 ── */
   function start() {
+    applyConsultLinks();
     var code = gateFromUrl() || gateFromSession();
     if (code) {
       gateRemember(code);
+      GATE_CURRENT = code;
       gateUnlock();
       init();
       return;

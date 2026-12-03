@@ -106,7 +106,7 @@
     guro:        { label: '구로구',   region: 'seoul' },
     geumcheon:   { label: '금천구',   region: 'seoul' },
     nowon:       { label: '노원구',   region: 'seoul',
-                   name: '노원지역본부',
+                   name: '노원지역본부', headPhoto: 'assets/head-cut-nowon-kim.png',
                    org: '참인재미래교육협회 노원지역본부', head: '김건희',
                    email: 'na700101@naver.com',
                    place: '서울 노원구 (온라인 · 사전 예약제 운영)',
@@ -134,6 +134,7 @@
     yongin:      { label: '용인',      region: 'gyeonggi' },
     goyang:      { label: '고양·일산', region: 'gyeonggi' },
     bucheon:     { label: '부천',      region: 'gyeonggi', place: '경기도 부천시',
+                   headPhoto: 'assets/head-cut-bucheon-lim.png',
                    org: '정직수학보습학원', head: '임유정',
                    email: 'studyroom777@naver.com',
                    blog: 'https://blog.naver.com/studyroom777',
@@ -323,6 +324,23 @@
         '나눔 상담·첫 상담 설문 ' + (live ? '창구' : '미리보기') + '를 담았습니다.');
     }
 
+    /* 남색 리본 오른쪽의 본부장님 사진 (투명 배경) — 사진이 등록된 실운영 지역본부만 */
+    var headBox = find('#bp-bar-head');
+    var bar = find('.demo-bar');
+    if (headBox) {
+      var photo = live ? (b.headPhoto || '') : '';
+      if (photo) {
+        var src = photo.indexOf('assets/') === 0 ? '../' + photo : photo;
+        headBox.innerHTML = '<img src="' + src + '" alt="' + (b.head ? b.head + ' ' + roleName : name) + '" loading="lazy" decoding="async">';
+        headBox.hidden = false;
+        if (bar) bar.classList.add('has-head');
+      } else {
+        headBox.innerHTML = '';
+        headBox.hidden = true;
+        if (bar) bar.classList.remove('has-head');
+      }
+    }
+
     /* 예시 띠 / 머리글 */
     /* 기관명이 협회 이름 그대로인 지역본부(협회 직영 거점)는 문장을 겹치지 않게 씁니다. */
     var assocOwned = /^참인재미래교육협회/.test(org);
@@ -489,12 +507,12 @@
     text(find('#bp-local-5'), b.label + ' 학생마다 별칭 코드를 하나씩 두고, 그 기록을 지역본부에서 이어서 봅니다.');
 
     /* 온라인 결과지 · 주간 기록 미리보기 — 대문·머리글·핵심 바로가기의 버튼도 같은 주소로 */
-    /* 사전 설문은 상담 신청자 전용 코드가 있어야 열립니다.
-       정식 지역본부는 지부 코드(CMJ-<ID>)를, 예시 페이지는 본부 공용 코드를 넘깁니다. */
-    var surveyCode = live ? ('CMJ-' + String(id).replace(/[^a-z0-9]/gi, '').toUpperCase()) : 'CMJ2026';
+    /* 사전 설문은 상담 신청자 전용 코드가 있어야 열립니다 (2026-12-03 개편).
+       주소에 코드를 싣지 않으므로, 링크를 눌러도 늘 인증 화면이 먼저 뜹니다.
+       학부모님은 본부장님·원장님이 발급한 무작위 코드를 그 자리에서 적습니다. */
     var surveyHref = live
-      ? '../survey.html?code=' + encodeURIComponent(surveyCode) + '&branch=' + encodeURIComponent(id)
-      : '../survey.html?code=CMJ2026&branch=demo&region=' + encodeURIComponent(id);
+      ? '../survey.html?branch=' + encodeURIComponent(id)
+      : '../survey.html?branch=demo&region=' + encodeURIComponent(id);
     var survey = find('#bp-survey-link');
     if (survey) survey.href = surveyHref;
     var weekly = find('#bp-weekly-link');
@@ -527,7 +545,10 @@
 
     /* 같은 지역 묶음의 다른 지역으로 가는 길 */
     var back = find('#bp-back');
-    if (back) back.href = '../index.html#region-' + b.region;
+    if (back) {
+      back.href = '../index.html#region-' + b.region;
+      back.textContent = live ? '다른 지역본부 보기' : '다른 지역 예시 보기';
+    }
   }
 
 

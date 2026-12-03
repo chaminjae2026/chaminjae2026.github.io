@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/survey.css?v=20261201a">
+<link rel="stylesheet" href="assets/survey.css?v=20261203a">
 <style>
   /* ── 상담 신청자 전용 잠금 화면 (2026-11-30) ────────────────
      유효한 인증 코드가 없으면 설문 문항을 그리지도 보여 주지도 않습니다.
@@ -138,6 +138,7 @@
       </span>
     </a>
     <a class="sv-header-link" href="index.html#sos">나눔 상담 안내</a>
+    <button class="sv-header-link sv-archive-btn" type="button" data-letter-archive>📬 나의 편지 보기</button>
   </div>
 
   <div class="sv-tabs" role="tablist" aria-label="설문 대상 선택">
@@ -170,7 +171,7 @@
       <form class="sv-gate-form" id="sv-gate-form" novalidate>
         <label class="sv-gate-label" for="sv-gate-code">인증 코드 입력</label>
         <div class="sv-gate-row">
-          <input class="sv-gate-input" id="sv-gate-code" name="code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="예: CMJ2026" aria-describedby="sv-gate-error">
+          <input class="sv-gate-input" id="sv-gate-code" name="code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="예: NW-7K3Q-9C" aria-describedby="sv-gate-error">
           <button class="sv-gate-submit" id="sv-gate-submit" type="submit">입장하기</button>
         </div>
         <p class="sv-gate-error" id="sv-gate-error" role="alert" hidden></p>
@@ -224,6 +225,10 @@
         <input type="checkbox" id="sv-consent" name="consent">
         <span>위 개인정보 수집·이용 안내를 읽고 동의합니다. <em class="sv-req">*</em></span>
       </label>
+      <label class="sv-check sv-check--weekly">
+        <input type="checkbox" id="sv-weekly" name="weekly" checked>
+        <span>매주 한 번, 협회의 따뜻한 좋은 글을 받아보겠습니다. <em class="sv-weekly-opt">(선택 · 받지 않으시려면 해제)</em></span>
+      </label>
     </section>
 
     <div class="sv-submit-wrap">
@@ -252,9 +257,11 @@
   </div>
 </footer>
 
-<script src="assets/branch.js?v=20261204a"></script>
-<script src="assets/survey-letter.js?v=20261130b"></script>
-<script src="assets/survey-deep.js?v=20261130b"></script>
-<script src="assets/survey.js?v=20261130h"></script>
+<script src="assets/branch.js?v=20261203a"></script>
+<script src="assets/gate-code.js?v=20261203a"></script>
+<script src="assets/letter-archive.js?v=20261203a"></script>
+<script src="assets/survey-letter.js?v=20261203a"></script>
+<script src="assets/survey-deep.js?v=20261203a"></script>
+<script src="assets/survey.js?v=20261203a"></script>
 </body>
 </html>

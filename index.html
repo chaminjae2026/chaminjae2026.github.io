@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700;800;900&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=20261207b">
+<link rel="stylesheet" href="assets/style.css?v=20261203a">
 <link rel="stylesheet" href="assets/regions.css?v=20261204a">
 <noscript><style>.reveal{opacity:1 !important;transform:none !important}</style></noscript>
 <noscript><style>.acc-body{height:auto !important;opacity:1 !important;visibility:visible !important}.acc-panels > .acc-card{display:block !important}.acc-panels > .acc-card > .acc-bar{display:none !important}.acc-cue{display:none !important}</style></noscript>
@@ -326,7 +326,8 @@
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                     </button>
                   </div>
-                  <p class="sos-letter-note">버튼을 누르시면 사전 설문으로 이어집니다. 설문을 마치시면 편지형 결과지가 바로 나오고, 결과지는 협회 메일로 함께 접수됩니다.</p>
+                  <p class="sos-letter-note">버튼을 누르시면 사전 설문 인증 화면으로 이어집니다. 협회에서 받으신 인증 코드를 넣으시면 설문이 열리고, 마치시면 편지형 결과지가 바로 나오며 결과지는 협회 메일로 함께 접수됩니다.</p>
+                  <p class="sos-letter-note sos-letter-archive"><button class="btn btn--sm btn--line" type="button" data-letter-archive>📬 나의 편지 보기</button> <span>받으신 편지는 이 기기에 한 통씩 쌓여, 언제든 다시 읽으실 수 있습니다.</span></p>
                 </section>
 
                 <!-- ── 2차 · 다음 걸음 (세 갈래) ───────────────── -->
@@ -343,7 +344,7 @@
                       </button>
                       <div class="sos-path-body" id="sos-body-deep" data-sos-body="deep" hidden>
                         <p>1차보다 세밀하고 조금 예민할 수 있는 가정·정서·관계·자기효능감 질문에 답하시면, 그에 맞는 <b>2차 심화 편지형 결과지</b>를 드립니다.</p>
-                        <a class="btn btn--sm sos-cta" data-sos-deep href="survey.html?stage=2&amp;code=CMJ2026">2차 심화 설문 시작하기
+                        <a class="btn btn--sm sos-cta" data-sos-deep href="survey.html?stage=2">2차 심화 설문 시작하기
                           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                         </a>
                       </div>
@@ -4386,7 +4387,8 @@
 <script src="assets/app.js" defer></script>
 <script src="assets/accordion.js?v=20261201b" defer></script>
 <script src="assets/news-board.js?v=20261201a" defer></script>
-<script src="assets/sos.js?v=20261202a" defer></script>
+<script src="assets/letter-archive.js?v=20261203a" defer></script>
+<script src="assets/sos.js?v=20261203a" defer></script>
 <script src="assets/regions.js?v=20261202a" defer></script>
 <script src="assets/branch-finder.js?v=20261203a" defer></script>
 </body>

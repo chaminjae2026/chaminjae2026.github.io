@@ -60,6 +60,33 @@
 .demo-bar-link:hover{color:#FFFDF9}
 .demo-bar-link:hover svg{transform:translateX(3px)}
 
+/* ── 본부장님 사진 (투명 배경) — 2026-12-03 ──────────────
+   남색 리본 오른쪽에 상반신을 앉히고, 아래쪽은 리본 끝에서 자연스럽게 잘립니다.
+   사진이 없는 예시 지역은 .has-head 가 붙지 않아 예전 모습 그대로입니다. */
+.demo-bar.has-head .demo-bar-inner{
+  padding-right:132px;
+  min-height:92px;
+  align-content:center;
+  row-gap:2px;
+}
+.demo-bar-head{
+  position:absolute;
+  right:max(20px,calc((100% - 1160px)/2));
+  bottom:0;
+  height:90px;
+  display:flex;
+  align-items:flex-end;
+  pointer-events:none;
+  z-index:2;
+}
+.demo-bar-head[hidden]{display:none}
+.demo-bar-head img{
+  display:block;
+  height:100%;
+  width:auto;
+  filter:drop-shadow(0 4px 10px rgba(0,0,0,.38));
+}
+
 /* ── 지역본부 머리글 ──────────────────────────────────── */
 .branch-header{
   position:sticky;
@@ -1023,6 +1050,9 @@ html.is-live #bp-nav-survey{display:none !important}
   /* 머리 띠 · 머리글 */
   .demo-bar-tag{font-size:13px}
   .demo-bar-text,.demo-bar-link{font-size:14px}
+  .demo-bar.has-head .demo-bar-inner{padding-right:78px;min-height:78px;padding-top:8px;padding-bottom:8px}
+  .demo-bar-head{right:8px;height:78px}
+  .demo-bar-head img{filter:drop-shadow(0 3px 8px rgba(0,0,0,.4))}
   .branch-header .brand-en{font-size:12px;letter-spacing:.08em}
   .branch-nav a{font-size:14.5px}
   .branch-nav .branch-nav-cta{font-size:14.5px}

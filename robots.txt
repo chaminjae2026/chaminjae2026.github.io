@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
 
+# 내부용 코드 발급기 — 검색에 올리지 않습니다.
+Disallow: /code-issue.html
+
 Sitemap: https://chaminjae.or.kr/sitemap.xml

@@ -16,8 +16,8 @@
      ③ 대면 상담 신청  CLS 학원 일정 연동 날짜·시간 선택
         (BOOKED_SLOTS · FIXED_BLOCKED · CLOSED_DATES · 3시간 전 규칙 그대로)
 
-   · 지역본부 페이지에서 쓰이면 ?branch=<id> 를 읽어 지부 코드(CMJ-<ID>)와
-     본부장 메일(_cc)을 함께 넘깁니다.
+   · 지역본부 페이지에서 쓰이면 ?branch=<id> 를 읽어 본부장 메일(_cc)을 함께 넘깁니다.
+     (2026-12-03 — 사전 설문 코드는 주소에 싣지 않습니다. code-issue.html 발급 코드 사용)
    · 접수는 모두 FormSubmit(chaminjae.office@gmail.com)으로 갑니다.
    ============================================================ */
 (function () {
@@ -51,11 +51,8 @@
     try { return (new URLSearchParams(location.search).get('branch') || '').trim().toLowerCase(); }
     catch (e) { return ''; }
   })();
-  var BRANCH_CODE = (function () {
-    if (!BRANCH_KEY) return 'CMJ2026';
-    if (BRANCH && BRANCH.demo) return 'CMJ2026';
-    return 'CMJ-' + BRANCH_KEY.replace(/[^a-z0-9]/g, '').toUpperCase().slice(0, 24);
-  })();
+  /* 2026-12-03 — 고정 코드(CMJ2026 · CMJ-<지역>)는 폐지했습니다.
+     설문 입장은 code-issue.html 이 발급한 무작위 코드로만 가능합니다. */
   var BRANCH_CC = (BRANCH && !BRANCH.demo && BRANCH.email &&
     !/@example\.(com|net|org)$/i.test(BRANCH.email)) ? BRANCH.email : '';
 
@@ -190,11 +187,13 @@
     return labels.join(', ') + ' ' + runs[0].reason + '으로 이 기간에는 상담을 받지 않습니다.';
   }
 
-  /* ── 사전 설문 주소 ──────────────────────────────────── */
+  /* ── 사전 설문 주소 ────────────────────────────────────
+     2026-12-03 — 코드(code)는 주소에 싣지 않습니다.
+     설문은 늘 인증 화면부터 열리고, 본부장님·원장님이 발급한
+     무작위 코드(code-issue.html)를 직접 적어야 들어갑니다. */
   function surveyUrl(params) {
     var q = new URLSearchParams();
     Object.keys(params || {}).forEach(function (k) { if (params[k]) q.set(k, params[k]); });
-    q.set('code', BRANCH_CODE);
     if (BRANCH_KEY) q.set('branch', BRANCH_KEY);
     if (IS_TEST) q.set('test', '1');
     return 'survey.html?' + q.toString();
@@ -207,17 +206,12 @@
   }
 
   /* ── 접수 전송 (FormSubmit) ──────────────────────────── */
-  function postToBackend(payload) {
+  function postOnce(form) {
     var ctrl = null, timer = null;
     if (typeof AbortController === 'function') {
       ctrl = new AbortController();
       timer = window.setTimeout(function () { ctrl.abort(); }, 20000);
     }
-    var form = new URLSearchParams();
-    Object.keys(payload).forEach(function (key) {
-      var v = payload[key];
-      form.append(key, v === undefined || v === null ? '' : String(v));
-    });
     return fetch(MAIL_ENDPOINT, {
       method: 'POST', body: form, redirect: 'follow',
       signal: ctrl ? ctrl.signal : undefined
@@ -235,6 +229,20 @@
     }, function (err) {
       if (timer) window.clearTimeout(timer);
       throw err;
+    });
+  }
+
+  /* 휴대폰 네트워크가 잠깐 끊겨도 접수가 사라지지 않도록 한 번 더 보냅니다. */
+  function postToBackend(payload) {
+    var form = new URLSearchParams();
+    Object.keys(payload).forEach(function (key) {
+      var v = payload[key];
+      form.append(key, v === undefined || v === null ? '' : String(v));
+    });
+    return postOnce(form)['catch'](function (err) {
+      return new Promise(function (resolve) {
+        window.setTimeout(function () { resolve(); }, 1200);
+      }).then(function () { return postOnce(form); })['catch'](function () { throw err; });
     });
   }
 
@@ -426,7 +434,45 @@
         if (info.email) params.e = info.email;
         if (info.memo) params.m = info.memo;
       }
-      location.href = surveyUrl(params);
+      var next = surveyUrl(params);
+
+      /* 예시 지역본부는 실제 전송 없이 그대로 넘어갑니다. */
+      if (BRANCH && BRANCH.demo) { location.href = next; return; }
+
+      /* 1차 서면 만남 신청도 협회 메일에 한 줄 남깁니다.
+         (설문은 인증 코드를 넣어야 열리므로, 신청 자체가 어디에도 남지 않으면 안 됩니다) */
+      state.busy = true;
+      if (letterBtn) { letterBtn.disabled = true; letterBtn.textContent = '신청을 보내고 있습니다…'; }
+      if (fError) fError.hidden = true;
+      var payload = {
+        _subject: TEST_TAG + '[1차 서면 만남 신청] ' + (info.name || '신청자') + ' (' + info.category + ')' +
+          (BRANCH && !BRANCH.demo ? ' · ' + BRANCH.name : ''),
+        _template: 'table',
+        _captcha: 'false',
+        '접수종류': '나눔 상담 1차 서면 만남 신청 (사전 설문 안내)',
+        '접수번호': info.ref,
+        '성함': info.name,
+        '연락처': info.phone,
+        '이메일': info.email || '(없음)',
+        '구분': info.category,
+        '상담메모': info.memo || '(없음)',
+        '인증코드안내': '본부장님이 발급한 사전 설문 인증 코드를 문자로 보내 드립니다.',
+        '접수시각': info.submittedAt,
+        '접수경로': location.href
+      };
+      if (BRANCH_CC) { payload._cc = BRANCH_CC; payload['참조수신'] = BRANCH.name + ' ' + BRANCH_CC; }
+      postToBackend(payload).then(function () {
+        location.href = next;
+      }, function () {
+        state.busy = false;
+        if (letterBtn) { letterBtn.disabled = false; letterBtn.textContent = '1차 편지형 결과지 받기 (사전 설문)'; }
+        if (fError) {
+          fError.hidden = false;
+          fError.className = 'sos-status is-error';
+          fError.innerHTML = '지금은 신청을 보내지 못했습니다. 잠시 후 다시 시도하시거나, 협회로 전화(<a href="tel:024938899">02-493-8899</a>)해 주세요. ' +
+            '<a href="' + next + '">설문으로 계속하기</a>';
+        }
+      });
     }
     if (letterBtn) letterBtn.addEventListener('click', goFirstLetter);
 
@@ -745,7 +791,7 @@
         if (mSubmit) { mSubmit.disabled = false; mSubmit.textContent = '대면 상담 신청하기'; }
         showDone({
           kind: 'meeting',
-          title: '대면 상담 신청이 접수되었습니다',
+          title: '대면 상담이 정상적으로 신청 완료되었습니다',
           lines: [
             ['일시', info.dateLabel + ' ' + info.time],
             ['성함', info.name],
@@ -799,6 +845,7 @@
         '<p class="sos-done-note">' + esc(o.note || '') + '</p>' +
         '<div class="sos-done-actions">' +
           actions +
+          '<button class="btn btn--sm btn--line" type="button" data-letter-archive>📬 나의 편지 보기</button>' +
           '<a class="btn btn--sm btn--line" href="tel:024938899">02-493-8899</a>' +
         '</div>';
       var back = doneEl.querySelector('[data-sos-done-meeting]');
@@ -811,6 +858,13 @@
         ev.preventDefault();
         setMode('second', 'encourage');
       });
+      doneEl.setAttribute('role', 'status');
+      doneEl.setAttribute('aria-live', 'polite');
+      var doneTitle = doneEl.querySelector('h3');
+      if (doneTitle) {
+        doneTitle.setAttribute('tabindex', '-1');
+        try { doneTitle.focus({ preventScroll: true }); } catch (e) { /* 무시 */ }
+      }
       try { doneEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { /* 무시 */ }
     }
 
