@@ -131,7 +131,14 @@
     + '.cj-la-detail .letter-story{padding:18px 0 0;border-radius:0;border-top:1px dashed rgba(198,125,83,.32)}'
     + '@media (max-width:560px){.cj-la{padding:0}.cj-la-box{border-radius:0;min-height:100%}'
     + '.cj-la-head{padding:14px 15px}.cj-la-body{padding:14px 14px 22px}}'
-    + '@media print{body>*{display:none!important}.cj-la{display:none!important}}';
+    + '@media print{'
+    + 'body.cj-printing>*:not(.cj-la){display:none!important}'
+    + 'body.cj-printing{background:#fff!important}'
+    + '.cj-la{position:static;background:none;padding:0;display:block}'
+    + '.cj-la-box{width:auto;max-width:none;border:0;box-shadow:none;border-radius:0}'
+    + '.cj-la-head,.cj-la-tools,.cj-la-note,.cj-la-list,.cj-la-empty{display:none!important}'
+    + '.cj-la-body{padding:0}'
+    + '}';
 
   function injectStyle() {
     if (document.getElementById(STYLE_ID)) return;
@@ -218,7 +225,19 @@
     var box = overlay.querySelector('.cj-la-box');
     if (box) box.scrollTop = 0;
     body.querySelector('[data-la-back]').addEventListener('click', showList);
-    body.querySelector('[data-la-print]').addEventListener('click', function () { global.print(); });
+    body.querySelector('[data-la-print]').addEventListener('click', function () { printDetail(); });
+  }
+
+  /* 보관함에서 인쇄할 때는 편지지만 남기고 화면을 인쇄합니다. */
+  function printDetail() {
+    document.body.classList.add('cj-printing');
+    var clean = function () { document.body.classList.remove('cj-printing'); };
+    global.addEventListener('afterprint', clean, { once: true });
+    try {
+      global.print();
+    } finally {
+      global.setTimeout(clean, 1500);
+    }
   }
 
   function open() {

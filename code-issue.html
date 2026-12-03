@@ -395,7 +395,7 @@
       '<span class="h-region">' + regionName + '</span>' +
       '<span class="h-time">' + stamp() + '</span>';
     box.insertBefore(li, box.firstChild);
-    while (box.children.length > 8) box.removeChild(box.lastChild);
+    while (box.children.length > 20) box.removeChild(box.lastChild);
     $('#history-empty').hidden = true;
   }
 
