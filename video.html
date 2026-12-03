@@ -112,7 +112,9 @@
     max-height:74vh;
     max-height:min(74svh,720px);
     aspect-ratio:1080 / 1920;
-    object-fit:contain;
+    /* 영상 자체는 9:16 그대로라 잘리지 않습니다. 가로형 포스터가 위아래로
+       비어 보이지 않도록 cover 로 채웁니다. */
+    object-fit:cover;
     background:#242321;
   }
 
@@ -157,7 +159,7 @@
     .vh-actions{flex-direction:column}
     .vh-btn{width:100%}
     .vh-player{width:100%}
-    .vh-player video{width:100%;max-height:70vh;max-height:min(70svh,660px);object-fit:contain}
+    .vh-player video{width:100%;max-height:70vh;max-height:min(70svh,660px);object-fit:cover}
   }
   @media (prefers-reduced-motion:reduce){
     *{transition:none !important}
