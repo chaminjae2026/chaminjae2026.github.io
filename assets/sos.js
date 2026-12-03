@@ -9,11 +9,11 @@
      날짜·시간을 고르느라 막히지 않습니다.
 
    2차 · 다음 걸음 (세 갈래 중 하나)
-     ① 2차 심화 설문  survey.html?stage=2&code=…  → 2차 심화 편지형 결과지
+     ① 2차 심층 서면상담  survey.html?stage=2&code=…  → 2차 심층 서면상담 편지형 결과지
      ② 잠시 멈추기 · 응원 안부 편지  주기(1주/2주/1달/6개월)와 수신처를 골라 신청
         → FormSubmit 으로 [응원편지 신청 · 주기] 접수 (지부는 _cc)
-        · 이 화면 안에 '대면 상담 신청하기' 버튼을 늘 함께 둡니다.
-     ③ 대면 상담 신청  CLS 학원 일정 연동 날짜·시간 선택
+        · 이 화면 안에 '대면상담 약속 잡기' 버튼을 늘 함께 둔다.
+     ③ 대면상담 약속 잡기  CLS 학원 일정 연동 날짜·시간 선택
         (BOOKED_SLOTS · FIXED_BLOCKED · CLOSED_DATES · 3시간 전 규칙 그대로)
 
    · 지역본부 페이지에서 쓰이면 ?branch=<id> 를 읽어 본부장 메일(_cc)을 함께 넘깁니다.
@@ -278,7 +278,7 @@
     var letterBtn = $('[data-sos-letter]');
     var firstCat = '';
 
-    /* 2차 · 심화 */
+    /* 2차 · 2차 심층 서면상담 */
     var deepLink = $('[data-sos-deep]');
 
     /* 2차 · 응원 편지 */
@@ -476,7 +476,7 @@
     }
     if (letterBtn) letterBtn.addEventListener('click', goFirstLetter);
 
-    /* ── 2차 · ① 심화 설문 ────────────────────────────── */
+    /* ── 2차 · ① 2차 심층 서면상담 ──────────────────────── */
     if (deepLink) deepLink.href = surveyUrl({ stage: '2', from: 'deep' });
 
     /* ── 2차 · ② 응원 안부 편지 ───────────────────────── */
@@ -788,10 +788,10 @@
       if (BRANCH_CC) { payload._cc = BRANCH_CC; payload['참조수신'] = BRANCH.name + ' ' + BRANCH_CC; }
       postToBackend(payload).then(function () {
         state.busy = false;
-        if (mSubmit) { mSubmit.disabled = false; mSubmit.textContent = '대면 상담 신청하기'; }
+        if (mSubmit) { mSubmit.disabled = false; mSubmit.textContent = '대면상담 약속 신청하기'; }
         showDone({
           kind: 'meeting',
-          title: '대면 상담이 정상적으로 신청 완료되었습니다',
+          title: '대면상담 약속이 정상적으로 신청되었습니다',
           lines: [
             ['일시', info.dateLabel + ' ' + info.time],
             ['성함', info.name],
@@ -804,7 +804,7 @@
         });
       }, function () {
         state.busy = false;
-        if (mSubmit) { mSubmit.disabled = false; mSubmit.textContent = '대면 상담 신청하기'; }
+        if (mSubmit) { mSubmit.disabled = false; mSubmit.textContent = '대면상담 약속 신청하기'; }
         if (mStatus) {
           mStatus.hidden = false;
           mStatus.className = 'sos-status is-error';
@@ -835,7 +835,7 @@
         actions = '<a class="btn btn--sm btn--line" href="' + letterHref + '">1차 편지형 결과지 받기</a>' +
           '<a class="btn btn--sm btn--line" href="#sos-encourage" data-sos-done-go="encourage">응원 안부 편지 받기</a>';
       } else {
-        actions = '<button class="btn btn--sm btn--line" type="button" data-sos-done-meeting>대면 상담 신청하기</button>' +
+        actions = '<button class="btn btn--sm btn--line" type="button" data-sos-done-meeting>대면상담 약속 잡기</button>' +
           '<a class="btn btn--sm btn--line" href="' + letterHref + '">1차 편지형 결과지 받기</a>';
       }
       doneEl.innerHTML =

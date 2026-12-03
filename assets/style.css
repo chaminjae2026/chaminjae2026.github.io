@@ -6802,6 +6802,15 @@ table tr:nth-child(even){background:#FAFBFC}
 .sos-pane{padding-top:14px}
 .sos-pane[hidden]{display:none}
 .sos-paths{display:grid;gap:8px;margin-top:14px}
+/* 2단계 위계 — 1·2차 서면상담 → 그다음 대면 (2026-12-03) */
+.sos-step-label{
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 7px;
+  margin:16px 0 0;
+  font-size:.74rem;font-weight:700;letter-spacing:.02em;color:#8A6A50;
+}
+.sos-step-label span{font-weight:400;font-size:.68rem;color:var(--muted)}
+.sos-step-label--meet{margin-top:16px;padding-top:13px;border-top:1px dashed rgba(59,82,73,.18)}
+.sos-step-label + .sos-paths{margin-top:7px}
 .sos-path{
   border:1px solid rgba(59,82,73,.14);
   border-radius:14px;

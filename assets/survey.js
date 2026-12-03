@@ -1172,6 +1172,19 @@
     return 'index.html' + (key ? '?branch=' + encodeURIComponent(key) : '') + '#' + h;
   }
 
+  /* 결과지에서 다음 단계 설문으로 넘길 주소 (2026-12-03)
+     ─ 1·2차 서면상담 → 2차 심층 서면상담 흐름에서 쓰입니다.
+     인증 코드(?code=)와 지역본부(?branch=)를 잃지 않고 그대로 들고 갑니다. */
+  function surveyHref(stage) {
+    var q = [];
+    if (Number(stage) === 2) q.push('stage=2');
+    var code = gateCodeNow();
+    if (code) q.push('code=' + encodeURIComponent(code));
+    if (BRANCH && BRANCH.demo === false && BRANCH.key) q.push('branch=' + encodeURIComponent(BRANCH.key));
+    if (TEST_TAG) q.push('test=1');
+    return 'survey.html' + (q.length ? '?' + q.join('&') : '');
+  }
+
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function stampNow() {
     var d = new Date();
@@ -1337,19 +1350,19 @@
     if (mode) {
       if (STAGE2) {
         mode.className = 'sv-mode is-booking';
-        mode.innerHTML = '<strong>2차 심화 설문</strong> — 1차보다 조금 더 예민한 이야기를 다룹니다. 제출하시면 2차 심화 편지가 만들어져 ' + mailRoute(false) + '로 접수됩니다.';
+        mode.innerHTML = '<strong>2차 심층 서면상담</strong> — 1차보다 조금 더 예민한 이야기를 다룹니다. 제출하시면 2차 심층 편지가 만들어져 ' + mailRoute(false) + '로 접수됩니다.';
       } else if (r && r.mode === 'letter') {
         mode.className = 'sv-mode is-booking';
         mode.innerHTML = '<strong>1차 · 서면 만남</strong> — 날짜를 고르지 않아도 됩니다. 제출하시면 편지형 결과지를 바로 보여 드리고 ' + mailRoute(false) + '로도 접수합니다. 읽으신 뒤 2차 다음 걸음을 고르시면 됩니다.';
       } else if (r && r.mode === 'deep') {
         mode.className = 'sv-mode is-booking';
-        mode.innerHTML = '<strong>2차 · 심화 설문</strong> — 1차 편지에 이어 더 깊은 이야기를 나눕니다. 제출하시면 2차 심화 편지가 만들어져 ' + mailRoute(false) + '로 접수됩니다.';
+        mode.innerHTML = '<strong>2차 · 심층 서면상담</strong> — 1차 편지에 이어 더 깊은 이야기를 나눕니다. 제출하시면 2차 심층 편지가 만들어져 ' + mailRoute(false) + '로 접수됩니다.';
       } else if (r) {
         mode.className = 'sv-mode is-booking';
         mode.innerHTML = '<strong>예약 연동 모드</strong> — 제출하시면 결과지가 예약 일시·연락처와 함께 ' + mailRoute(false) + '로 전송됩니다. ‘설문만 참여’를 고르시면 예약 일시는 사무국에서 다시 맞춰 드립니다.';
       } else if (STAGE2) {
         mode.className = 'sv-mode is-booking';
-        mode.innerHTML = '<strong>2차 심화 설문</strong> — 1차보다 조금 더 예민한 이야기를 다룹니다. 제출하시면 2차 심화 편지가 만들어져 ' + mailRoute(false) + '로 접수됩니다.';
+        mode.innerHTML = '<strong>2차 심층 서면상담</strong> — 1차보다 조금 더 예민한 이야기를 다룹니다. 제출하시면 2차 심층 편지가 만들어져 ' + mailRoute(false) + '로 접수됩니다.';
       } else if (codeSends) {
         mode.className = 'sv-mode is-booking';
         mode.innerHTML = '<strong>상담 신청자 전용 설문</strong> — 제출하면 편지형 결과지가 바로 보이고 ' + mailRoute(false) + '로 접수됩니다.';
@@ -1391,12 +1404,12 @@
 
     var submit = $('#sv-submit');
     if (submit) submit.textContent = STAGE2
-      ? '2차 심화 편지 보기'
+      ? '2차 심층 서면상담 편지 보기'
       : (r ? '제출하고 결과지 편지 보기' : '결과지 편지 바로 보기');
     var note2 = $('#sv-submit-note');
     if (note2) {
       note2.textContent = STAGE2
-        ? '제출하시면 2차 심화 편지형 결과지가 만들어지고, 신청 정보와 함께 ' + mailRoute(false) + '로 접수됩니다.'
+        ? '제출하시면 2차 심층 서면상담 편지형 결과지가 만들어지고, 신청 정보와 함께 ' + mailRoute(false) + '로 접수됩니다.'
         : (r
           ? '제출하시면 편지 형식의 결과지가 만들어지고, 신청 일시·개인정보와 함께 ' + mailRoute(false) + '로 전송됩니다.'
           : '제출하시면 세 영역의 결과를 편지로 정리해 바로 보여 드립니다. 이 응답은 협회로 전송되지 않습니다.');
@@ -1442,19 +1455,19 @@
 
   /* ── 2차 심화 화면 준비 ──────────────────── */
   function setupStage2() {
-    try { document.title = '2차 심화 설문 · 나눔 상담 | 참인재미래교육협회'; } catch (e) { /* 무시 */ }
+    try { document.title = '2차 심층 서면상담 · 나눔 상담 | 참인재미래교육협회'; } catch (e) { /* 무시 */ }
     var eb = $('.sv-eyebrow');
-    if (eb) eb.textContent = 'CHAMINJAE · 나눔 상담 2차 심화';
+    if (eb) eb.textContent = 'CHAMINJAE · 나눔 상담 2차 심층';
     var title = $('.sv-title');
     if (title) title.innerHTML = '조금 더 가까이,<br>마음의 바탕을 살펴봅니다';
     var notice = $('#sv-notice');
     if (notice) {
       notice.innerHTML = state.level === 'adult'
-        ? '<p><strong>2차 심화 설문은 정식 심리검사가 아닙니다.</strong> 가정 안에서의 역할·배우자·자녀와의 소통·나의 시간 같은 예민한 이야기를 다룹니다. 진단·판정을 내리지 않으며, 답하기 어려운 문항은 비워 두셔도 됩니다.</p>'
-        : '<p><strong>2차 심화 설문은 정식 심리검사가 아닙니다.</strong> 가정의 분위기·정서·관계·자기효능감 같은 예민한 이야기를 다룹니다. 진단·판정을 내리지 않으며, 답하기 어려운 문항은 비워 두셔도 됩니다.</p>';
+        ? '<p><strong>2차 심층 서면상담은 정식 심리검사가 아닙니다.</strong> 가정 안에서의 역할·배우자·자녀와의 소통·나의 시간 같은 예민한 이야기를 다룹니다. 진단·판정을 내리지 않으며, 답하기 어려운 문항은 비워 두셔도 됩니다.</p>'
+        : '<p><strong>2차 심층 서면상담은 정식 심리검사가 아닙니다.</strong> 가정의 분위기·정서·관계·자기효능감 같은 예민한 이야기를 다룹니다. 진단·판정을 내리지 않으며, 답하기 어려운 문항은 비워 두셔도 됩니다.</p>';
     }
     var sub = $('#sv-form .sv-consent-card h2');
-    if (sub) sub.textContent = '개인정보 수집·이용 동의 (2차 심화)';
+    if (sub) sub.textContent = '개인정보 수집·이용 동의 (2차 심층 서면상담)';
   }
 
   /* 지역본부 띠 — ?branch=gwanak · ?branch=demo&region=gangnam 로 들어왔을 때만 보입니다. */
@@ -1642,7 +1655,7 @@
     var whenLine = r ? (r.dateLabel || '') + ' ' + (r.time || '') : (f.when || '일시 미정');
     var fields = {
       _subject: STAGE2
-        ? TEST_TAG + '[2차 심화 설문] ' + whenLine + ' · ' + who + ' (' + b.L.name + ')'
+        ? TEST_TAG + '[2차 심층 서면상담] ' + whenLine + ' · ' + who + ' (' + b.L.name + ')'
         : TEST_TAG + '[나눔상담 · ' + methodTagOf(method) + '] ' + whenLine + ' · ' + who + ' (' + b.L.name + ')',
       _template: 'table',
       _captcha: 'false',
@@ -1703,8 +1716,8 @@
     fields['좋은글수신이메일'] = (r && r.email) || f.email || '-';
     fields['좋은글수신연락처'] = f.phone || (r && r.phone) || '-';
     if (STAGE2) {
-      fields['접수종류'] = '나눔 상담 2차 심화 설문 결과지';
-      fields['설문단계'] = '2차 심화 (가정·정서·관계·자기효능감)';
+      fields['접수종류'] = '나눔 상담 2차 심층 서면상담 결과지';
+      fields['설문단계'] = '2차 심층 서면상담 (가정·정서·관계·자기효능감)';
       fields['영역요약'] = b.areas.map(function (o) {
         return o.area.no + ' ' + o.area.title + ': ' + (o.r.n ? o.r.score + '점 · ' + bandNameOf(o.r.band) : '응답 없음');
       }).join('\n');
@@ -2555,32 +2568,68 @@
 
     /* 다음 회차 안내 (1회차) */
     if (round < LIMIT) {
-      html += '<section class="letter-next"><p><strong>다음 회차 안내</strong> — 이 편지는 첫 번째 기록입니다. 시간이 지나 다시 이 설문에 오시면, 이번 기록과 견주어 달라진 점을 두 번째 편지로 짚어 드립니다. 온라인 편지글은 기본 2회까지 제공되며, 3회차부터는 2회 신청 제한이 적용됩니다. 2회를 다 받으신 뒤에도 더 이어 가고 싶으시면 [편지글 2회 추가 신청하기]로 2회를 더 받으실 수 있습니다.</p></section>';
+      html += '<section class="letter-next"><p><strong>2차 서면상담 안내</strong> — 이 편지는 1차 서면상담(첫 번째 편지)입니다. 시간이 지나 다시 이 설문에 오시면, 이번 기록과 견주어 달라진 점을 두 번째 편지로 짚어 드립니다. 편지글은 기본 2회까지이고, 2회를 다 받으신 뒤에도 더 이어 가고 싶으시면 [편지글 2회 추가 신청하기]로 2회를 더 받으실 수 있습니다.</p></section>';
     }
 
-    /* 맺음말 */
+    /* 맺음말 — 1·2차는 편지글로 나누는 서면상담 단계 (2026-12-03 개편)
+       ① 1차 결과지: 대면상담은 뒤로 물리고 2차 서면상담 · 2차 심층 서면상담을 앞세웁니다.
+       ② 마음이 더 무거운 대목(불안 55점 이상 · 집중 동행 권장 · 먼저 볼 항목)이 있으면
+          결과지 하단에 2차 심층 서면상담을 따뜻하게 권합니다. */
     if (round >= cap) {
       html += '<section class="letter-closing letter-closing--final">' +
         '<p>이번이 마지막 온라인 회차입니다. 지난 기록을 나란히 놓고 보니, 숫자보다 중요한 것은 이 시간을 함께 견뎌 오셨다는 사실입니다.</p>' +
-        '<p>온라인으로는 여기까지입니다. 이제는 직접 만나 아이의 하루를 함께 들여다보는 시간이 필요합니다. 이 결과지를 가지고 오시면, 지난 기록을 바탕으로 다음 한 달의 계획을 함께 세워 드립니다.</p>' +
-        '<a class="lc-btn" href="' + consultUrl('sos') + '">대면상담 예약하기 <span aria-hidden="true">→</span></a>' +
+        '<p>1차·2차 서면상담으로 편지글을 충분히 나누셨습니다. 이제는 직접 만나 아이의 하루를 함께 들여다보는 시간이 필요합니다. 이 결과지를 가지고 오시면, 지난 기록을 바탕으로 다음 한 달의 계획을 함께 세워 드립니다.</p>' +
+        '<div class="lc-actions">' +
+          '<a class="lc-btn" href="' + consultUrl('sos-meeting') + '">대면상담 약속 잡기 <span aria-hidden="true">→</span></a>' +
+          '<a class="lc-btn lc-btn--ghost" href="' + surveyHref(2) + '">2차 심층 서면상담 더 받기</a>' +
+        '</div>' +
         '<p class="lc-note">전화로 편하게 이야기 나누고 싶으시면 <a href="tel:' + PHONE.replace(/-/g, '') + '">' + PHONE + '</a>로 연락 주세요.</p>' +
       '</section>';
     } else {
-    html += '<section class="letter-closing">' +
-      '<p>이 편지가 작은 길잡이가 되었기를 바랍니다. 혼자 버겁게 느껴지거나 직접 이야기를 나누고 싶어지실 때, 이 결과지를 가지고 언제든 대면상담으로 찾아와 주세요.</p>';
+    /* 2차 심층 서면상담을 권할 조건 — 불안 55점 이상 · 집중 동행 권장 · 먼저 볼 항목 1건 이상 */
+    var deepInvite = !!(b.indexes && b.indexes.anxiety !== null && b.indexes.anxiety !== undefined && b.indexes.anxiety >= 55) ||
+      (b.urgent && b.urgent.length > 0) ||
+      b.areas.some(function (o) { return o.r && o.r.band === 'joint'; });
+
+    var letterCard = '<div class="lc-choice">' +
+      '<p class="lc-choice-tag">시간을 두고</p>' +
+      '<strong class="lc-choice-title">2차 서면상담</strong>' +
+      '<span class="lc-choice-desc">며칠 지난 뒤 같은 설문으로 다시 만나, 그사이 달라진 점을 두 번째 편지로 짚어 드립니다.</span>' +
+      '<a class="lc-btn' + (deepInvite ? ' lc-btn--ghost' : '') + '" href="' + surveyHref() + '">2차 서면상담 이어가기</a>' +
+    '</div>';
+    var deepCard = '<div class="lc-choice lc-choice--deep">' +
+      '<p class="lc-choice-tag">지금 더 깊이</p>' +
+      '<strong class="lc-choice-title">2차 심층 서면상담</strong>' +
+      '<span class="lc-choice-desc">가정·정서·관계·자기효능감 네 가지를 한 번 더 천천히 여쭙고, 그에 맞춘 두 번째 편지를 드립니다.</span>' +
+      '<a class="lc-btn" href="' + surveyHref(2) + '">2차 심층 서면상담 이어가기 <span aria-hidden="true">→</span></a>' +
+    '</div>';
+
+    html += '<section class="letter-closing lc-next">' +
+      '<p>이 편지가 작은 길잡이가 되었기를 바랍니다. 1차와 2차는 편지글로 마음을 충분히 나누는 <strong>서면상담</strong> 단계입니다. 서두르지 않으셔도 됩니다. 편지로 몇 번 더 이야기 나누며 마음을 정리하신 뒤에, 직접 만나는 자리를 잡으셔도 늦지 않습니다.</p>';
+
+    if (deepInvite) {
+      html += '<div class="lc-deep">' +
+        '<p class="lc-deep-lead">마음이 조금 더 무겁게 느껴지는 대목이 보여요.<br>2차 심층 서면상담으로 이어가 보시겠어요?</p>' +
+        '<p class="lc-deep-sub">가정·정서·관계·자기효능감 네 가지를 한 번 더 천천히 여쭙고, 그에 맞춘 두 번째 편지를 드립니다. 지금 꼭 하셔야 하는 것은 아닙니다. 마음이 내키실 때 이어가셔도 좋습니다.</p>' +
+        '<a class="lc-btn lc-btn--deep" href="' + surveyHref(2) + '">2차 심층 서면상담 이어가기 <span aria-hidden="true">→</span></a>' +
+      '</div>' +
+      '<div class="lc-choices lc-choices--one">' + letterCard + '</div>';
+    } else {
+      html += '<p class="lc-choice-lead">다음 걸음은 두 가지입니다. 지금 마음에 맞는 길 하나를 골라 주세요. 언제든 다른 길로 바꾸실 수 있습니다.</p>' +
+        '<div class="lc-choices">' + letterCard + deepCard + '</div>';
+    }
+
     if (r) {
       html += '<p class="lc-note">' +
         (whenText
           ? ('예약하신 <strong>' + esc(whenText) + '</strong>' +
              (method === METHOD_MAIL_ONLY ? '은 사무국에서 확인한 뒤 편하게 다시 맞춰 드리겠습니다.' : '에 뵙겠습니다.'))
           : '') +
-        ' 결과지는 ' + mailRoute(false) + '로도 전해 드리니, 담당 선생님이 상담 전에 미리 읽어 두겠습니다.</p>' +
-        '<a class="lc-btn lc-btn--ghost" href="' + consultUrl('sos') + '">대면상담 안내 · 일정 다시 보기</a>';
-    } else {
-      html += '<a class="lc-btn" href="' + consultUrl('sos') + '">이 결과지 가지고 대면상담 예약하기 <span aria-hidden="true">→</span></a>' +
-        '<p class="lc-phone">전화로 편하게 이야기 나누고 싶으시면 <a href="tel:' + PHONE.replace(/-/g, '') + '">' + PHONE + '</a>로 연락 주세요.</p>';
+        ' 결과지는 ' + mailRoute(false) + '로도 전해 드리니, 담당 선생님이 상담 전에 미리 읽어 두겠습니다.</p>';
     }
+    html += '<p class="lc-defer">지금 바로 얼굴을 보고 이야기하고 싶으시면 <a href="' + consultUrl('sos-meeting') + '">대면상담 약속 잡기</a>' +
+      (r ? ' · <a href="' + consultUrl('sos-meeting') + '">예약 일정 다시 보기</a>' : '') + '로 넘어가셔도 됩니다.</p>' +
+      '<p class="lc-phone">전화로 편하게 이야기 나누고 싶으시면 <a href="tel:' + PHONE.replace(/-/g, '') + '">' + PHONE + '</a>로 연락 주세요.</p>';
     html += '</section>';
     }
 
@@ -2691,7 +2740,7 @@
         '</svg>' +
         '<span><strong>참인재미래교육협회</strong><small>CHAMINJAE FUTURE EDUCATION ASSOCIATION</small></span>' +
       '</div>' +
-      '<div class="rp-doc"><strong>나눔 상담 · 2차 심화 편지</strong><span>접수번호 ' + esc(b.ref) + '</span></div>' +
+      '<div class="rp-doc"><strong>나눔 상담 · 2차 심층 서면상담 편지</strong><span>접수번호 ' + esc(b.ref) + '</span></div>' +
     '</header>';
 
     html += '<p class="rp-mail" id="report-mail-top" hidden></p>';
@@ -2705,7 +2754,7 @@
       if (f.name) html += '<div><dt>학생</dt><dd>' + esc([f.name, f.grade, f.school].filter(Boolean).join(' · ')) + '</dd></div>';
     }
     if (whenText) html += '<div><dt>상담 희망 일시</dt><dd>' + esc(whenText) + '</dd></div>';
-    html += '<div><dt>구분</dt><dd>' + esc(L.name) + ' · 2차 심화</dd></div>';
+    html += '<div><dt>구분</dt><dd>' + esc(L.name) + ' · 2차 심층 서면상담</dd></div>';
     html += '<div><dt>작성일</dt><dd>' + esc(b.date) + '</dd></div>';
     html += '</dl>';
 
@@ -2713,7 +2762,7 @@
     html += '<p class="letter-date">' + esc(b.date) + '</p>';
     html += '<p class="letter-to">' + toLine + '</p>';
     html += '<h1 class="letter-title">' + (D ? esc(D.title) : '두 번째 편지') + '</h1>';
-    html += '<p class="letter-kicker">' + esc(L.name) + ' · 나눔 상담 2차 심화 설문</p>';
+    html += '<p class="letter-kicker">' + esc(L.name) + ' · 나눔 상담 2차 심층 서면상담</p>';
 
     html += '<div class="letter-prose">' +
       '<p>안녕하세요. 참인재미래교육협회입니다.</p>' +
@@ -2799,15 +2848,16 @@
       html += '</section>';
     }
 
-    /* 맺음말 + 다음 걸음 */
-    html += '<section class="letter-closing letter-closing--final">' +
+    /* 맺음말 + 다음 걸음 — 2차 심층 서면상담 뒤에는 ‘대면상담 약속 잡기’가 중심입니다 (2026-12-03) */
+    html += '<section class="letter-closing letter-closing--final lc-meet-final">' +
       paraHtml(D ? D.closing : []) +
-      '<p><strong>2차 다음 걸음은 두 가지입니다.</strong> 지금 마음에 맞는 길 하나만 골라 주세요. 언제든 다른 길로 바꾸실 수 있습니다.</p>' +
-      '<div class="lc-actions">' +
-        '<a class="lc-btn" href="' + consultUrl('sos-meeting') + '">대면 상담 신청하기 <span aria-hidden="true">→</span></a>' +
-        '<a class="lc-btn lc-btn--ghost" href="' + consultUrl('sos-encourage') + '">잠시 멈추기 · 응원 안부 편지 받기</a>' +
+      '<p class="lc-stage-line">1차·2차 서면상담으로 편지글을 충분히 나누셨습니다. 이제는 직접 만나 ' +
+        (adult ? '나의 지금을 함께 들여다볼 시간입니다.' : '아이의 하루를 함께 들여다볼 시간입니다.') +
+        '</p>' +
+      '<div class="lc-meet">' +
+        '<a class="lc-btn lc-btn--wide" href="' + consultUrl('sos-meeting') + '">대면상담 약속 잡기 <span aria-hidden="true">→</span></a>' +
       '</div>' +
-      '<p class="lc-note">1차 편지는 <a href="survey.html">사전 설문</a>에서 다시 받아 보실 수 있습니다. 전화로 편하게 이야기 나누고 싶으시면 <a href="tel:' + PHONE.replace(/-/g, '') + '">' + PHONE + '</a>로 연락 주세요.</p>' +
+      '<p class="lc-defer">아직은 편지로 더 머물고 싶으시면 <a href="' + consultUrl('sos-encourage') + '">잠시 멈추기 · 응원 안부 편지</a>를 이어 받으실 수 있습니다. 1차 편지는 <a href="' + surveyHref() + '">사전 설문</a>에서 다시 보실 수 있고, 전화로 이야기 나누고 싶으시면 <a href="tel:' + PHONE.replace(/-/g, '') + '">' + PHONE + '</a>로 연락 주세요.</p>' +
     '</section>';
 
     html += '<p class="letter-sign">따뜻한 마음을 담아,<br><strong>참인재미래교육협회</strong> 드림</p>';
@@ -2892,7 +2942,7 @@
   function copySummary(b) {
     var f = b.f;
     var lines = [];
-    lines.push(STAGE2 ? '[참인재 나눔 상담] 2차 심화 설문 결과 요약' : '[참인재 나눔 상담] 사전 기초 설문 결과 요약');
+    lines.push(STAGE2 ? '[참인재 나눔 상담] 2차 심층 서면상담 결과 요약' : '[참인재 나눔 상담] 사전 기초 설문 결과 요약');
     lines.push('- 접수번호: ' + b.ref);
     if (state.reservation) lines.push('- 예약 희망 일시: ' + (state.reservation.dateLabel || '') + ' ' + (state.reservation.time || ''));
     lines.push((b.L && b.L.key === 'adult' ? '- 성함: ' : '- 학생: ') + (f.name || f.guardian || '') + (f.grade ? ' (' + f.grade + ')' : ''));

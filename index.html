@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700;800;900&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=20261203a">
+<link rel="stylesheet" href="assets/style.css?v=20261203b">
 <link rel="stylesheet" href="assets/regions.css?v=20261204a">
 <link rel="stylesheet" href="assets/invite-video.css?v=20261203d">
 <noscript><style>.reveal{opacity:1 !important;transform:none !important}</style></noscript>
@@ -268,7 +268,7 @@
                 <ol class="sos-flow-note">
                   <li><b>1</b><span>성함·연락처만 남기면 <strong>1차 편지형 결과지</strong></span></li>
                   <li><b>2</b><span>편지를 읽고 <strong>2차 다음 걸음</strong>을 고르고</span></li>
-                  <li><b>3</b><span><strong>심화 설문 · 응원 편지 · 대면 상담</strong> 중 하나로</span></li>
+                  <li><b>3</b><span><strong>2차 심층 서면상담 · 응원 편지 · 대면상담</strong> 중 하나로</span></li>
                 </ol>
                 <p class="sos-meta">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h3l1.5 4.5-2 1.5a12 12 0 0 0 5 5l1.5-2L20 14.5v3A2.5 2.5 0 0 1 17.5 20 14.5 14.5 0 0 1 4 6.5 2.5 2.5 0 0 1 6.5 4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
@@ -284,7 +284,7 @@
                   </button>
                   <button class="sos-mode" type="button" role="tab" id="sos-tab-second" aria-selected="false" aria-controls="sos-pane-second" data-sos-mode="second" tabindex="-1">
                     <span class="sos-mode-num">2차</span>
-                    <span class="sos-mode-txt"><strong>다음 걸음</strong><small>심화 · 응원 편지 · 대면</small></span>
+                    <span class="sos-mode-txt"><strong>2차 서면상담</strong><small>심층 편지 · 응원 · 대면</small></span>
                   </button>
                 </div>
 
@@ -334,18 +334,19 @@
                 <!-- ── 2차 · 다음 걸음 (세 갈래) ───────────────── -->
                 <section class="sos-pane" id="sos-pane-second" data-sos-pane="second" role="tabpanel" aria-labelledby="sos-tab-second" hidden>
                   <p class="sos-widget-title">지금 마음에 맞는 길 하나를 골라 주세요</p>
-                  <p class="sos-widget-note">1차 편지를 읽으신 뒤에 고르셔도 되고, 아직 받지 않으셨어도 괜찮습니다. 세 길은 언제든 바꾸실 수 있습니다.</p>
+                  <p class="sos-widget-note">1·2차 서면상담으로 먼저 편지글을 충분히 받아보신 뒤, 필요할 때 아래 대면상담 약속 잡기로 이어가실 수 있습니다. 세 길은 언제든 바꾸실 수 있습니다.</p>
 
+                  <p class="sos-step-label">1·2차 서면상담 <span>편지글로 충분히 나누기</span></p>
                   <div class="sos-paths">
                     <article class="sos-path" data-sos-card="deep">
                       <button class="sos-path-head" type="button" data-sos-path="deep" aria-expanded="false" aria-controls="sos-body-deep">
                         <span class="sos-path-num">①</span>
-                        <span class="sos-path-txt"><strong>2차 심화 설문 받기</strong><small>조금 더 깊은 질문 · 2차 심화 편지</small></span>
+                        <span class="sos-path-txt"><strong>2차 심층 서면상담 받기</strong><small>조금 더 깊은 질문</small></span>
                         <span class="sos-path-arrow" aria-hidden="true">＋</span>
                       </button>
                       <div class="sos-path-body" id="sos-body-deep" data-sos-body="deep" hidden>
-                        <p>1차보다 세밀하고 조금 예민할 수 있는 가정·정서·관계·자기효능감 질문에 답하시면, 그에 맞는 <b>2차 심화 편지형 결과지</b>를 드립니다.</p>
-                        <a class="btn btn--sm sos-cta" data-sos-deep href="survey.html?stage=2">2차 심화 설문 시작하기
+                        <p>1차 편지에 이어, 조금 더 세밀하고 예민할 수 있는 가정·정서·관계·자기효능감 질문에 답하시면 그에 맞는 <b>2차 심층 서면상담 편지형 결과지</b>를 드립니다. 이 편지까지 나눈 뒤에 대면상담으로 이어가시면 좋습니다.</p>
+                        <a class="btn btn--sm sos-cta" data-sos-deep href="survey.html?stage=2">2차 심층 서면상담 이어가기
                           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                         </a>
                       </div>
@@ -354,7 +355,7 @@
                     <article class="sos-path" data-sos-card="encourage">
                       <button class="sos-path-head" type="button" data-sos-path="encourage" aria-expanded="false" aria-controls="sos-body-encourage">
                         <span class="sos-path-num">②</span>
-                        <span class="sos-path-txt"><strong>잠시 멈추기 · 응원 안부 편지</strong><small>가벼운 날씨 인사 · 좋은 글 · 위로</small></span>
+                        <span class="sos-path-txt"><strong>잠시 멈추기 · 응원 안부 편지</strong><small>날씨 인사 · 좋은 글 · 위로</small></span>
                         <span class="sos-path-arrow" aria-hidden="true">＋</span>
                       </button>
                       <div class="sos-path-body" id="sos-body-encourage" data-sos-body="encourage" hidden>
@@ -382,20 +383,23 @@
                         <p class="sos-status" data-sos-enc-status hidden role="status" aria-live="polite"></p>
                         <div class="sos-widget-actions">
                           <button class="btn btn--sm sos-cta" type="button" data-sos-encourage disabled>응원 안부 편지 신청하기</button>
-                          <button class="btn btn--sm btn--line" type="button" data-sos-go="meeting">대면 상담 신청하기</button>
+                          <button class="btn btn--sm btn--line" type="button" data-sos-go="meeting">대면상담 약속 잡기</button>
                         </div>
-                        <p class="sos-letter-note">지금 당장 대면이 부담스러우셔도 괜찮습니다. 이 화면에서 언제든 <b>대면 상담 신청하기</b>로 바꾸실 수 있습니다.</p>
+                        <p class="sos-letter-note">지금 당장 대면이 부담스러우셔도 괜찮습니다. 1·2차 서면상담으로 충분히 편지를 나누신 뒤에 <b>대면상담 약속 잡기</b>로 이어가셔도 늦지 않습니다.</p>
                       </div>
                     </article>
+                  </div>
 
+                  <p class="sos-step-label sos-step-label--meet">그다음, 직접 만나기 <span>1·2차 편지를 나눈 뒤</span></p>
+                  <div class="sos-paths">
                     <article class="sos-path" data-sos-card="meeting">
                       <button class="sos-path-head" type="button" data-sos-path="meeting" aria-expanded="false" aria-controls="sos-body-meeting">
                         <span class="sos-path-num">③</span>
-                        <span class="sos-path-txt"><strong>대면 상담 신청하기</strong><small>CLS 학원 일정과 연동된 날짜·시간</small></span>
+                        <span class="sos-path-txt"><strong>대면상담 약속 잡기</strong><small>편지를 나눈 뒤 · 날짜 선택</small></span>
                         <span class="sos-path-arrow" aria-hidden="true">＋</span>
                       </button>
                       <div class="sos-path-body" id="sos-body-meeting" data-sos-body="meeting" hidden>
-                        <p class="sos-widget-note">CLS에듀케이션학원 상담 일정과 연동해 비어 있는 협회 상담 시간만 표시됩니다. 오늘은 최소 3시간 뒤부터 예약하실 수 있습니다.</p>
+                        <p class="sos-widget-note">1·2차 서면상담 편지를 충분히 나누신 뒤에 잡으셔도 되고, 지금 미리 잡아 두셔도 됩니다. CLS에듀케이션학원 상담 일정과 연동해 비어 있는 협회 상담 시간만 표시됩니다. 오늘은 최소 3시간 뒤부터 예약하실 수 있습니다.</p>
                         <div class="sos-tabs" role="group" aria-label="요일 선택">
                           <button class="sos-tab is-active" type="button" data-day-type="weekday" aria-pressed="true">평일<span>월~금</span></button>
                           <button class="sos-tab" type="button" data-day-type="saturday" aria-pressed="false">토요일</button>
@@ -436,7 +440,7 @@
                         <p class="sos-status" data-sos-error hidden role="alert"></p>
                         <p class="sos-status" data-sos-meeting-status hidden role="status" aria-live="polite"></p>
                         <div class="sos-widget-actions">
-                          <button class="btn btn--sm sos-cta" type="button" data-sos-meeting disabled>대면 상담 신청하기</button>
+                          <button class="btn btn--sm sos-cta" type="button" data-sos-meeting disabled>대면상담 약속 신청하기</button>
                           <button class="btn btn--sm btn--line" type="button" data-sos-go="encourage">응원 편지로 바꾸기</button>
                         </div>
                       </div>
@@ -4420,7 +4424,7 @@
 <script src="assets/invite-video.js?v=20261203d" defer></script>
 <script src="assets/news-board.js?v=20261201a" defer></script>
 <script src="assets/letter-archive.js?v=20261203f" defer></script>
-<script src="assets/sos.js?v=20261203a" defer></script>
+<script src="assets/sos.js?v=20261203b" defer></script>
 <script src="assets/regions.js?v=20261202a" defer></script>
 <script src="assets/branch-finder.js?v=20261203a" defer></script>
 <script src="assets/gate-code.js?v=20261203a" defer></script>

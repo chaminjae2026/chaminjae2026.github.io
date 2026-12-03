@@ -1275,9 +1275,70 @@ p{margin:0 0 .7em}
 }
 
 /* 2차 심화 편지 — 다음 걸음 버튼 묶음 (2026-11-30) */
-.lc-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px}
+.lc-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px;justify-content:center}
 .lc-actions .lc-btn{margin:0}
 @media (max-width:560px){.lc-actions{flex-direction:column}.lc-actions .lc-btn{width:100%}}
+
+/* ============================================================
+   1차 결과지 다음 걸음 — 1·2차 서면상담 → (2차 심층) → 대면 (2026-12-03)
+   1·2차는 편지글로 나누는 서면상담 단계입니다. 2차 서면상담과
+   2차 심층 서면상담을 앞세우고, 대면상담은 작은 안내로 뒤에 둡니다.
+   ============================================================ */
+.lc-next{text-align:center}
+.lc-deep{
+  margin:16px 0 4px;padding:20px 18px 18px;border-radius:16px;text-align:center;
+  background:linear-gradient(165deg,#FFF9F2,#FBEEE2);
+  border:1px solid rgba(198,125,83,.42);
+  box-shadow:0 18px 34px -30px rgba(150,92,54,.8);
+}
+.letter-closing .lc-deep-lead{
+  font-family:var(--serif);font-size:16.5px;font-weight:600;line-height:1.72;
+  color:#6E3F24;margin:0 0 8px;word-break:keep-all;
+}
+.letter-closing .lc-deep-sub{
+  font-family:var(--sans);font-size:13px;line-height:1.75;
+  color:#7B6152;margin:0 0 14px;word-break:keep-all;
+}
+.lc-btn--deep{background:linear-gradient(140deg,#C97C51,#A85F36);box-shadow:0 18px 30px -24px rgba(150,92,54,.95)}
+.lc-choice-lead{
+  font-family:var(--sans) !important;font-size:13px !important;line-height:1.75;
+  color:#6B6157 !important;margin:18px 0 0 !important;text-align:center;
+}
+.lc-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px;text-align:left}
+.lc-choices--one{grid-template-columns:1fr;margin-top:12px}
+.lc-choice{
+  display:flex;flex-direction:column;gap:5px;
+  padding:16px 15px 15px;border-radius:14px;
+  background:#FFFDFA;border:1px solid rgba(72,100,86,.22);
+}
+.lc-choice--deep{background:#FFFCF7;border-color:rgba(198,125,83,.36)}
+.lc-choice-tag{
+  margin:0 !important;font-family:var(--sans) !important;font-size:10.5px !important;
+  font-weight:700;letter-spacing:.09em;color:#96754F !important;line-height:1.5 !important;
+}
+.lc-choice-title{font-family:var(--serif);font-size:16.5px;font-weight:600;color:var(--forest-deep);line-height:1.45}
+.letter-closing .lc-choice-desc{
+  flex:1 1 auto;font-family:var(--sans) !important;font-size:12.5px !important;
+  line-height:1.72 !important;color:#6B6157 !important;margin:0 0 4px !important;word-break:keep-all;
+}
+.lc-choice .lc-btn{width:100%;justify-content:center;margin-top:3px;padding:12px 14px;font-size:14.5px;text-align:center}
+.letter-closing .lc-defer{
+  font-family:var(--sans) !important;font-size:12.5px !important;line-height:1.78;
+  color:#8A7A6C !important;margin:14px 0 0 !important;word-break:keep-all;
+}
+.lc-defer a{color:var(--forest);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+
+/* 2차 심층 서면상담 결과지 — 대면상담 약속 잡기를 가운데에 (2026-12-03) */
+.lc-meet{display:flex;justify-content:center;margin:16px 0 6px}
+.lc-btn--wide{width:100%;max-width:360px;padding:17px 24px;font-size:16.5px}
+.letter-closing .lc-stage-line{
+  font-family:var(--serif);font-size:15.5px !important;line-height:1.8;
+  color:#3C4A40 !important;margin:14px 0 0 !important;word-break:keep-all;
+}
+@media (max-width:560px){
+  .lc-choices{grid-template-columns:1fr}
+  .lc-btn--wide{max-width:none}
+}
 
 /* ============================================================
    모바일 글씨 크기 상향 — 2026-11-30 (회장 요청)
