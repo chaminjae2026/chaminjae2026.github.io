@@ -130,6 +130,7 @@
     + '.cj-la-detail .talk-say{font-size:15.5px;line-height:1.8}'
     + '.cj-la-detail .letter-sign{font-size:15px;line-height:1.85;text-align:right;margin:24px 0 0}'
     + '.cj-la-detail .letter-ps{font-size:12.5px;line-height:1.8;color:#7B726A;margin:18px 0 0}'
+    + '.cj-la-detail .letter-src{margin:16px 0 0;padding:10px 12px;border-radius:10px;background:rgba(72,100,86,.055);border:1px solid rgba(72,100,86,.15);font-size:10.5px;line-height:1.7;color:#5A6B61}'
     /* ── 「회차별 변화 요약」 (2026-12-03) ── */
     + '.cj-la-trend{margin:0 0 14px;padding:14px 14px 12px;border-radius:14px;background:#fff;border:1px solid rgba(72,100,86,.2)}'
     + '.cj-la-trend-eyebrow{margin:0 0 3px;font-size:10.5px;font-weight:700;color:#2F6B4F}'

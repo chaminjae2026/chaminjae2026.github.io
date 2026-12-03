@@ -994,6 +994,12 @@ p{margin:0 0 .7em}
   font-family:var(--sans);font-size:12.5px;line-height:1.8;color:#7B726A;word-break:keep-all;
 }
 .letter-ps strong{color:#5E5A56}
+/* 편지의 바탕이 된 연구·상담 경험 안내 (2026-12-03) */
+.letter-src{
+  margin:20px 0 0;padding:11px 14px;border-radius:10px;
+  background:rgba(72,100,86,.055);border:1px solid rgba(72,100,86,.15);
+  font-family:var(--sans);font-size:11px;line-height:1.75;color:#5A6B61;word-break:keep-all;
+}
 
 @media (max-width:640px){
   .report-sheet{padding:22px 16px 20px}
@@ -1011,14 +1017,14 @@ p{margin:0 0 .7em}
   .letter-meta div{font-size:9.5px}
   .letter-prose p,.story-body{font-size:11.5pt;line-height:1.85}
   .letter-title{font-size:17pt}
-  .letter-story,.letter-urgent,.letter-closing,.letter-echo,.story-tips,.letter-ps{
+  .letter-story,.letter-urgent,.letter-closing,.letter-echo,.story-tips,.letter-ps,.letter-src{
     break-inside:avoid;page-break-inside:avoid;
   }
   .letter-story{break-inside:auto;page-break-inside:auto}
   .letter-closing,.story-tips,.letter-urgent,.story-talk,.story-mind,.letter-round2{break-inside:avoid;page-break-inside:avoid}
   .story-mind p,.story-talk{font-size:10.5pt;line-height:1.8}
   .lr2-list li,.lr2-deep li{break-inside:avoid;page-break-inside:avoid}
-  .letter-sign,.letter-ps{margin-top:14px}
+  .letter-sign,.letter-ps,.letter-src{margin-top:14px}
   .lc-btn{border:1px solid #96522F;color:#96522F;background:transparent;box-shadow:none}
 }
 
