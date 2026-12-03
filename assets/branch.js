@@ -134,7 +134,7 @@
     yongin:      { label: '용인',      region: 'gyeonggi' },
     goyang:      { label: '고양·일산', region: 'gyeonggi' },
     bucheon:     { label: '부천',      region: 'gyeonggi', place: '경기도 부천시',
-                   headPhoto: 'assets/head-cut-bucheon-lim.png',
+                   headPhoto: 'assets/head-cut-bucheon-lim.png?v=20261204b',
                    org: '정직수학보습학원', head: '임유정',
                    email: 'studyroom777@naver.com',
                    blog: 'https://blog.naver.com/studyroom777',
