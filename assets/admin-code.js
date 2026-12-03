@@ -456,7 +456,7 @@
     return href;
   }
 
-  function shareText(msg, note) {
+  function shareText(msg, note, title) {
     if (!msg) return;
     /* 붙여넣을 수 있게 먼저 복사해 둡니다(공유 시트는 이 클릭 안에서 바로 엽니다). */
     copyText(msg, null);
@@ -466,7 +466,7 @@
       return;
     }
     try {
-      var p = nav.share({ title: '참인재미래교육협회 나눔 상담 안내', text: msg });
+      var p = nav.share({ title: title || '참인재미래교육협회 나눔 상담 안내', text: msg });
       if (p && typeof p.then === 'function') {
         p.then(function () { note('공유 창을 열었어요. 보내실 앱을 골라 주세요.'); },
           function (err) {
@@ -491,7 +491,7 @@
   function shareMessage() {
     var msg = els.msg ? String(els.msg.textContent || '') : '';
     if (!msg || (els.share && els.share.disabled)) return;
-    shareText(msg, sendNote);
+    shareText(msg, sendNote, stage === '2' ? '참인재미래교육협회 2차 심층 서면상담 안내' : '');
   }
 
   function sendSms() {

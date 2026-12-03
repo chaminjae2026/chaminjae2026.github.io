@@ -682,7 +682,7 @@
     return href;
   }
 
-  function shareText(msg, note) {
+  function shareText(msg, note, title) {
     if (!msg) return;
     copyText(msg, null);
     if (typeof navigator.share !== 'function') {
@@ -690,7 +690,7 @@
       return;
     }
     try {
-      var p = navigator.share({ title: '참인재미래교육협회 나눔 상담 안내', text: msg });
+      var p = navigator.share({ title: title || '참인재미래교육협회 나눔 상담 안내', text: msg });
       if (p && typeof p.then === 'function') {
         p.then(function () { note('공유 창을 열었어요. 보내실 앱을 골라 주세요.'); },
           function (err) {
@@ -715,7 +715,7 @@
   function shareMessage() {
     var msg = $('#preview-msg') ? String($('#preview-msg').textContent || '') : '';
     if (!msg || !last) return;
-    shareText(msg, sendNote);
+    shareText(msg, sendNote, stage === '2' ? '참인재미래교육협회 2차 심층 서면상담 안내' : '');
   }
 
   function sendSms() {
