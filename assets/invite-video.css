@@ -99,10 +99,14 @@
   .iv-links{grid-column:1;grid-row:2;justify-content:flex-start;margin-top:0;align-self:start}
 }
 
-/* ── 좁은 화면: 영상이 먼저 눈에 들어오게 ── */
+/* ── 좁은 화면: 영상이 먼저 눈에 들어오게 (영상 → 글 → 링크) ── */
 @media (max-width:759px){
-  .iv-card{gap:14px;padding:18px 16px 16px}
-  .iv-player{height:clamp(320px,58svh,470px)}
+  .iv-card{gap:14px;padding:16px 16px 14px}
+  .iv-frame{order:-1}
+  .iv-copy{order:1}
+  .iv-links{order:2}
+  .iv-player{height:clamp(330px,60svh,500px)}
+  .iv-copy .iv-title{margin-top:2px}
   .iv-links{justify-content:center;row-gap:10px}
 }
 
