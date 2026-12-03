@@ -42,6 +42,7 @@
   var current = 'CMJ';                 /* 지금 고른 지역 앞자리 */
   var last = null;                     /* 방금 발급한 코드 */
   var target = 'elem';                 /* 지금 고른 보낼 대상 (elem · teen · adult) */
+  var stage = '1';                     /* 지금 고른 설문 단계 (1 · 2) — 기본은 1차 */
   var built = false;
   var els = {};
   var memory = {};
@@ -253,8 +254,24 @@
     return TARGETS[0];
   }
 
+  /* ── 설문 단계 2종 (2026-12-03) ────────────────────────
+     같은 코드로 들어가되, 2차 심층 서면상담은 주소에 stage=2 를 붙여
+     설문이 곧바로 심층 문항으로 열리게 합니다. 기본은 1차(주소 그대로)이고,
+     단계는 기기에 기억하지 않습니다 — 발급기 화면은 늘 1차에서 시작합니다. */
+  var STAGES = [
+    { key: '1', chip: '1차 기본 서면상담', name: '1차 기본 서면상담' },
+    { key: '2', chip: '2차 심층 서면상담 바로 열기', name: '2차 심층 서면상담' }
+  ];
+
+  function stageOf(key) {
+    return String(key) === '2' ? STAGES[1] : STAGES[0];
+  }
+
   function surveyUrl(level) {
-    return SURVEY_URL + (level ? '?level=' + level : '');
+    var q = [];
+    if (stage === '2') q.push('stage=2');
+    if (level) q.push('level=' + level);
+    return SURVEY_URL + (q.length ? '?' + q.join('&') : '');
   }
 
   function orgLine(regionName) {
@@ -268,6 +285,44 @@
     var org = orgLine(regionName);
     var t = targetOf(targetKey);
     var url = surveyUrl(t.level);
+
+    /* 2차 심층 서면상담 바로 열기 — 같은 코드로 stage=2 주소를 보냅니다.
+       초등은 아이를 지켜보는 보호자님이, 중고등·성인은 본인이 답하는 설문이라
+       받는 분에 맞춰 말투를 나눕니다. */
+    if (stage === '2') {
+      if (t.key === 'elem') {
+        return '안녕하세요, ' + org + '입니다. 😊\n' +
+          '초등 자녀를 둔 보호자님께, 1차 설문에 이어 2차 심층 서면상담 안내를 드립니다.\n\n' +
+          '· 인증 코드: ' + code + '\n' +
+          '· 2차 심층 서면상담 주소: ' + url + '\n\n' +
+          '🎬 협회 소개 영상 먼저 보기: ' + VIDEO_URL + '\n\n' +
+          '집 안의 분위기와 아이의 마음·관계·자기효능감을 여쭙는 질문입니다. 점수를 매기거나 진단하지 않고, 정답도 없습니다. 답하기 어려운 문항은 비워 두셔도 괜찮아요.\n' +
+          '마치시면 2차 심층 편지형 결과지가 바로 나오고, 협회로 함께 접수됩니다.\n\n' +
+          '코드가 열리지 않으면 이 문자에 답을 주세요. 바로 도와 드리겠습니다.';
+      }
+
+      if (t.key === 'teen') {
+        return '안녕하세요, ' + org + '입니다.\n' +
+          '1차 설문에 이어, 조금 더 깊은 이야기를 나누는 2차 심층 서면상담 인증 코드를 보내 드립니다.\n\n' +
+          '· 인증 코드: ' + code + '\n' +
+          '· 2차 심층 서면상담 주소: ' + url + '\n\n' +
+          '🎬 협회 소개 영상 먼저 보기: ' + VIDEO_URL + '\n\n' +
+          '가정의 분위기·정서·친구 관계·자기효능감처럼 조금 예민할 수 있는 이야기를 다룹니다. 성적을 매기거나 진단하는 검사가 아니고, 정답도 없습니다. 답하기 어려운 문항은 비워 두셔도 괜찮아요.\n' +
+          '들어가시면 위쪽에서 중등부나 고등부 가운데 자기 학년을 눌러 주세요.\n' +
+          '마치시면 2차 심층 편지형 결과지가 바로 나오고, 협회로 함께 접수됩니다.\n\n' +
+          '코드가 열리지 않으면 이 문자에 답을 주세요. 바로 도와 드리겠습니다.';
+      }
+
+      return '안녕하세요, ' + org + '입니다.\n' +
+        '아이와 부모가 함께 걷는 나눔 상담, 1차 설문에 이어 2차 심층 서면상담으로 모시겠습니다.\n\n' +
+        '· 인증 코드: ' + code + '\n' +
+        '· 2차 심층 서면상담 주소: ' + url + '\n\n' +
+        '🎬 협회 소개 영상 먼저 보기: ' + VIDEO_URL + '\n\n' +
+        '가정 안에서의 역할·배우자·자녀와의 소통·나의 시간처럼 조금 예민한 이야기를 다룹니다. 진단하거나 평가하지 않고, 답하기 어려운 문항은 비워 두셔도 괜찮습니다.\n' +
+        '주소를 여시면 \'성인·부모\' 탭이 열립니다.\n' +
+        '마치시면 2차 심층 편지형 결과지가 바로 나오고, 협회로 함께 접수되어 대면상담 준비에 쓰입니다.\n\n' +
+        '코드가 열리지 않으면 이 문자에 답을 주세요. 바로 도와 드리겠습니다.';
+    }
 
     if (t.key === 'elem') {
       return '안녕! ' + org + '예요. 😊\n' +
@@ -532,6 +587,13 @@
     '#acm-root .acm-target:hover{border-color:rgba(72,100,86,.42);background:#FBFCFA}',
     '#acm-root .acm-target.is-on{border-color:var(--sage,#486456);background:#F3F7F2;box-shadow:0 0 0 1px rgba(72,100,86,.18) inset}',
     '@media (max-width:480px){#acm-root .acm-targets{grid-template-columns:repeat(3,1fr);gap:6px}#acm-root .acm-target{font-size:12px;padding:11px 3px}}',
+    /* 설문 단계 2종 — 대상 칩 바로 아래 (2026-12-03) */
+    '#acm-root .acm-stage-label{margin:16px 0 0;font-size:13px;font-weight:700;color:var(--forest-deep,#2C3D35)}',
+    '#acm-root .acm-stages{display:grid;gap:8px;grid-template-columns:1fr 1fr;margin-top:8px}',
+    '#acm-root .acm-stage{appearance:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;line-height:1.4;padding:11px 8px;border-radius:12px;text-align:center;background:#fff;border:1.5px solid rgba(70,54,42,.14);color:var(--forest-deep,#2C3D35);transition:border-color .15s ease,background .15s ease}',
+    '#acm-root .acm-stage:hover{border-color:rgba(198,125,83,.5);background:#FFFBF6}',
+    '#acm-root .acm-stage.is-on{border-color:var(--terra,#C67D53);background:#FDF3EA;box-shadow:0 0 0 1px rgba(198,125,83,.22) inset}',
+    '@media (max-width:480px){#acm-root .acm-stage{font-size:12px;padding:10px 4px}}',
     '#acm-root .acm-hist{margin:0;padding:0;list-style:none;display:grid;gap:6px}',
     '#acm-root .acm-hist li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:8px 11px;border-radius:10px;background:#fff;border:1px solid rgba(70,54,42,.12);font-size:12.5px;color:var(--muted,#5E5A56)}',
     '#acm-root .acm-hist .acm-h-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;letter-spacing:.06em;color:var(--forest-deep,#2C3D35)}',
@@ -622,6 +684,9 @@
     '    <h3 class="acm-h">2. 보낼 대상을 고르고 안내 문자를 보냅니다</h3>',
     '    <div class="acm-targets" id="acm-targets" role="radiogroup" aria-label="보낼 대상 선택"></div>',
     '    <p class="acm-hint" id="acm-target-hint"></p>',
+    '    <p class="acm-stage-label">설문 단계</p>',
+    '    <div class="acm-stages" id="acm-stages" role="radiogroup" aria-label="설문 단계 선택"></div>',
+    '    <p class="acm-hint" id="acm-stage-hint"></p>',
     '    <p class="acm-msg-label">안내 문구 미리보기 · <span id="acm-target-name">초등학생용</span></p>',
     '    <div class="acm-msg" id="acm-msg" aria-live="polite"></div>',
     '    <div class="acm-send">',
@@ -657,7 +722,7 @@
     '    </div>',
     '    <p class="acm-check-out" id="acm-check-out" role="status" aria-live="polite"></p>',
 
-    '    <p class="acm-footnote">설문 주소는 <b>chaminjae.or.kr/survey.html</b> 입니다. 1차 사전 설문과 2차 심층 서면상담 모두 같은 코드로 들어갑니다. 발급한 코드는 문자·카카오톡으로 받으실 분께 직접 보내 주세요.</p>',
+    '    <p class="acm-footnote">설문 주소는 <b>chaminjae.or.kr/survey.html</b> 입니다. 1차 기본 서면상담과 2차 심층 서면상담 모두 같은 코드로 들어가며, 설문 단계에서 <b>2차</b>를 고르면 주소에 <b>stage=2</b> 가 붙어 그 자리에서 2차 심층 서면상담이 열립니다. 발급한 코드는 문자·카카오톡으로 받으실 분께 직접 보내 주세요.</p>',
     '  </div>',
     '</div>'
   ].join('\n');
@@ -708,6 +773,8 @@
     els.targets = el('acm-targets');
     els.targetName = el('acm-target-name');
     els.targetHint = el('acm-target-hint');
+    els.stages = el('acm-stages');
+    els.stageHint = el('acm-stage-hint');
     els.copyMsg = el('acm-copy-msg');
     els.share = el('acm-msg-share');
     els.sms = el('acm-msg-sms');
@@ -775,6 +842,15 @@
       var t = e.target;
       while (t && t !== els.targets) {
         if (t.getAttribute && t.getAttribute('data-target')) { setTarget(t.getAttribute('data-target')); return; }
+        t = t.parentNode;
+      }
+    });
+
+    /* 설문 단계 2종 */
+    els.stages.addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t !== els.stages) {
+        if (t.getAttribute && t.getAttribute('data-stage')) { setStage(t.getAttribute('data-stage')); return; }
         t = t.parentNode;
       }
     });
@@ -848,13 +924,40 @@
     els.targets.innerHTML = html;
   }
 
+  /* ── 설문 단계 칩 (2026-12-03) ────────────────────── */
+  function setStage(key) {
+    var s = stageOf(key);
+    if (s.key === stage) return;
+    stage = s.key;
+    paintStages();
+    paintMessage();
+  }
+
+  function paintStages() {
+    if (!els.stages) return;
+    var html = '';
+    for (var i = 0; i < STAGES.length; i++) {
+      var s = STAGES[i];
+      var on = s.key === stage;
+      html += '<button type="button" class="acm-stage' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '" data-stage="' + esc(s.key) + '">' + esc(s.chip) + '</button>';
+    }
+    els.stages.innerHTML = html;
+  }
+
+  function paintStageHint() {
+    if (!els.stageHint) return;
+    els.stageHint.innerHTML = stage === '2'
+      ? '1차를 마치신 분께 보내는 링크입니다. 주소 끝에 <b>stage=2</b> 가 붙어, 여시면 곧바로 <b>2차 심층 서면상담</b>이 시작됩니다.'
+      : '처음 받으시는 분께 보내는 링크입니다. 주소는 지금까지 쓰던 <b>1차 기본 서면상담</b> 그대로입니다.';
+  }
+
   function paintMessage() {
     if (!els.msg) return;
     var t = targetOf(target);
     /* 코드를 아직 발급하지 않았으면 예시 코드로 보여 주고 복사는 잠급니다. */
     var code = last || (current + '-XXXX-XX');
     els.msg.textContent = messageFor(code, prefixName(current), t.key);
-    if (els.targetName) els.targetName.textContent = t.name;
+    if (els.targetName) els.targetName.textContent = t.name + (stage === '2' ? ' · 2차 심층' : '');
     if (els.copyMsg) els.copyMsg.disabled = !last;
     if (els.share) els.share.disabled = !last;
     if (els.sms) els.sms.disabled = !last;
@@ -863,6 +966,7 @@
       els.targetHint.innerHTML = esc(t.desc) +
         (last ? '' : '<br><b>아직 코드를 발급하지 않아</b> 예시 코드(' + esc(code) + ')로 보입니다. 위에서 <b>새 랜덤 코드 발급</b>을 누르면 방금 만든 코드가 그 자리에 들어갑니다.');
     }
+    paintStageHint();
   }
 
   function bindRegions() {
@@ -969,6 +1073,7 @@
     paintRegions();
     bindRegions();
     paintTargets();
+    paintStages();
     paintMessage();
     paintLog();
     if (els.dialog) els.dialog.scrollTop = 0;

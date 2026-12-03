@@ -121,6 +121,17 @@
   .target.is-on{border-color:var(--sage);background:#F3F7F2;box-shadow:0 0 0 1px rgba(72,100,86,.18) inset}
   .target-hint{margin:10px 0 0;font-size:13px;line-height:1.7;color:var(--muted);word-break:keep-all}
   .target-hint b{color:var(--terra-ink)}
+  /* 설문 단계 2종 — 대상 칩 바로 아래 (2026-12-03) */
+  .stage-label{margin:18px 0 0;font-size:14.5px;color:var(--forest-deep)}
+  .stages{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin-top:8px}
+  .stage-chip{
+    appearance:none;cursor:pointer;font-family:inherit;font-size:14px;font-weight:700;
+    padding:13px 10px;border-radius:14px;text-align:center;line-height:1.4;
+    background:#fff;border:1.5px solid var(--line);color:var(--forest-deep);
+    box-shadow:none;transition:border-color .15s ease,background .15s ease;
+  }
+  .stage-chip:hover{border-color:rgba(198,125,83,.5);background:#FFFBF6}
+  .stage-chip.is-on{border-color:var(--terra);background:#FDF3EA;box-shadow:0 0 0 1px rgba(198,125,83,.22) inset}
   .msg-label{margin:18px 0 0;font-size:13.5px;font-weight:700;color:var(--forest-deep)}
   .msg-label span{font-weight:800;color:var(--terra-ink)}
   .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
@@ -197,6 +208,7 @@
     .code{font-size:29px}
     .targets{grid-template-columns:repeat(3,1fr);gap:6px}
     .target{font-size:12.5px;padding:12px 3px}
+    .stage-chip{font-size:12.5px;padding:12px 4px}
   }
 </style>
 </head>
@@ -263,6 +275,10 @@
       <p class="sub">받는 분에 따라 말투와 안내가 달라집니다. 하나를 고르면 아래 안내 문구가 바로 바뀝니다.</p>
       <div class="targets" id="targets" role="radiogroup" aria-label="보낼 대상 선택"></div>
       <p class="target-hint" id="target-hint"></p>
+      <h3 class="sec-h stage-label" id="stage-title">설문 단계</h3>
+      <p class="sub">1차 기본 서면상담은 지금까지 쓰던 그대로, 2차 심층 서면상담은 안내 주소에 <b>stage=2</b> 가 붙어 바로 열립니다.</p>
+      <div class="stages" id="stages" role="radiogroup" aria-label="설문 단계 선택"></div>
+      <p class="target-hint" id="stage-hint"></p>
       <p class="msg-label">안내 문구 미리보기 · <span id="target-name">초등학생용</span></p>
       <div class="msg" id="preview-msg" aria-live="polite"></div>
       <div class="row">
@@ -308,6 +324,7 @@
       <ol>
         <li><b>1차 서면상담(사전 설문)</b>과 <b>2차 심층 서면상담</b> 모두 같은 코드로 들어갑니다.</li>
         <li>보내실 분에 맞춰 <b>🎒 초등학생용</b>·<b>📚 중고등학생용</b>·<b>🌿 성인·부모용</b> 가운데 하나를 골라 <b>[설문지(인증코드 포함) 복사]</b>로 복사하거나, <b>[💬 카톡·공유]</b>·<b>[✉️ 문자로 보내기]</b>로 그 자리에서 바로 보내 주세요.</li>
+        <li>그 아래 <b>설문 단계</b>에서 <b>1차 기본 서면상담</b>·<b>2차 심층 서면상담 바로 열기</b> 가운데 하나를 고릅니다. 2차를 고르면 안내 주소에 <b>stage=2</b> 가 붙고, 안내 문자도 2차 심층 서면상담에 맞게 바뀝니다.</li>
         <li>코드와 함께 <b>📖 [선택] 고객용 이용 안내 함께 보내기</b>의 <b>[안내 문구 복사]</b>·<b>[💬 카톡·공유]</b>를 누르면 협회 취지와 이용 순서, 클릭 순서 그림 주소까지 한 번에 보내집니다.</li>
         <li>설문 주소는 <b>chaminjae.or.kr/survey.html</b> 입니다. 열면 인증 화면이 먼저 나옵니다.</li>
         <li>코드를 한 번 넣으면 그 브라우저에서는 창을 닫을 때까지 다시 묻지 않습니다.</li>
@@ -335,6 +352,7 @@
   var current = 'CMJ';
   var last = null;
   var target = 'elem';            /* 지금 고른 보낼 대상 (elem · teen · adult) */
+  var stage = '1';                /* 지금 고른 설문 단계 (1 · 2) — 기본은 1차 */
   var TARGET_KEY = 'cjIssueTargetV1'; /* 홈페이지 내장 발급기와 같은 키 */
 
   /* ── 운영자 잠금 (2026-12-03) ───────────────────────
@@ -479,8 +497,23 @@
     return TARGETS[0];
   }
 
+  /* ── 설문 단계 2종 (2026-12-03) ────────────────────────
+     같은 코드로 들어가되, 2차 심층 서면상담은 주소에 stage=2 를 붙여
+     설문이 곧바로 심층 문항으로 열리게 합니다. 기본은 1차(주소 그대로)입니다. */
+  var STAGES = [
+    { key: '1', chip: '1차 기본 서면상담', name: '1차 기본 서면상담' },
+    { key: '2', chip: '2차 심층 서면상담 바로 열기', name: '2차 심층 서면상담' }
+  ];
+
+  function stageOf(key) {
+    return String(key) === '2' ? STAGES[1] : STAGES[0];
+  }
+
   function surveyUrl(level) {
-    return SURVEY_URL + (level ? '?level=' + level : '');
+    var q = [];
+    if (stage === '2') q.push('stage=2');
+    if (level) q.push('level=' + level);
+    return SURVEY_URL + (q.length ? '?' + q.join('&') : '');
   }
 
   function orgLine(regionName) {
@@ -500,6 +533,44 @@
     var org = orgLine(regionName);
     var t = targetOf(targetKey);
     var url = surveyUrl(t.level);
+
+    /* 2차 심층 서면상담 바로 열기 — 같은 코드로 stage=2 주소를 보냅니다.
+       초등은 아이를 지켜보는 보호자님이, 중고등·성인은 본인이 답하는 설문이라
+       받는 분에 맞춰 말투를 나눕니다. */
+    if (stage === '2') {
+      if (t.key === 'elem') {
+        return '안녕하세요, ' + org + '입니다. 😊\n' +
+          '초등 자녀를 둔 보호자님께, 1차 설문에 이어 2차 심층 서면상담 안내를 드립니다.\n\n' +
+          '· 인증 코드: ' + code + '\n' +
+          '· 2차 심층 서면상담 주소: ' + url + '\n\n' +
+          '🎬 협회 소개 영상 먼저 보기: ' + VIDEO_URL + '\n\n' +
+          '집 안의 분위기와 아이의 마음·관계·자기효능감을 여쭙는 질문입니다. 점수를 매기거나 진단하지 않고, 정답도 없습니다. 답하기 어려운 문항은 비워 두셔도 괜찮아요.\n' +
+          '마치시면 2차 심층 편지형 결과지가 바로 나오고, 협회로 함께 접수됩니다.\n\n' +
+          '코드가 열리지 않으면 이 문자에 답을 주세요. 바로 도와 드리겠습니다.';
+      }
+
+      if (t.key === 'teen') {
+        return '안녕하세요, ' + org + '입니다.\n' +
+          '1차 설문에 이어, 조금 더 깊은 이야기를 나누는 2차 심층 서면상담 인증 코드를 보내 드립니다.\n\n' +
+          '· 인증 코드: ' + code + '\n' +
+          '· 2차 심층 서면상담 주소: ' + url + '\n\n' +
+          '🎬 협회 소개 영상 먼저 보기: ' + VIDEO_URL + '\n\n' +
+          '가정의 분위기·정서·친구 관계·자기효능감처럼 조금 예민할 수 있는 이야기를 다룹니다. 성적을 매기거나 진단하는 검사가 아니고, 정답도 없습니다. 답하기 어려운 문항은 비워 두셔도 괜찮아요.\n' +
+          '들어가시면 위쪽에서 중등부나 고등부 가운데 자기 학년을 눌러 주세요.\n' +
+          '마치시면 2차 심층 편지형 결과지가 바로 나오고, 협회로 함께 접수됩니다.\n\n' +
+          '코드가 열리지 않으면 이 문자에 답을 주세요. 바로 도와 드리겠습니다.';
+      }
+
+      return '안녕하세요, ' + org + '입니다.\n' +
+        '아이와 부모가 함께 걷는 나눔 상담, 1차 설문에 이어 2차 심층 서면상담으로 모시겠습니다.\n\n' +
+        '· 인증 코드: ' + code + '\n' +
+        '· 2차 심층 서면상담 주소: ' + url + '\n\n' +
+        '🎬 협회 소개 영상 먼저 보기: ' + VIDEO_URL + '\n\n' +
+        '가정 안에서의 역할·배우자·자녀와의 소통·나의 시간처럼 조금 예민한 이야기를 다룹니다. 진단하거나 평가하지 않고, 답하기 어려운 문항은 비워 두셔도 괜찮습니다.\n' +
+        '주소를 여시면 \'성인·부모\' 탭이 열립니다.\n' +
+        '마치시면 2차 심층 편지형 결과지가 바로 나오고, 협회로 함께 접수되어 대면상담 준비에 쓰입니다.\n\n' +
+        '코드가 열리지 않으면 이 문자에 답을 주세요. 바로 도와 드리겠습니다.';
+    }
 
     if (t.key === 'elem') {
       return '안녕! ' + org + '예요. 😊\n' +
@@ -700,6 +771,32 @@
     }).join('');
   }
 
+  /* ── 설문 단계 칩 (2026-12-03) ────────────────────── */
+  function setStage(key) {
+    var s = stageOf(key);
+    if (s.key === stage) return;
+    stage = s.key;
+    paintStages();
+    paintMessage();
+  }
+
+  function paintStages() {
+    var box = $('#stages');
+    if (!box) return;
+    box.innerHTML = STAGES.map(function (s) {
+      var on = s.key === stage;
+      return '<button type="button" class="stage-chip' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '" data-stage="' + s.key + '">' + s.chip + '</button>';
+    }).join('');
+  }
+
+  function paintStageHint() {
+    var hint = $('#stage-hint');
+    if (!hint) return;
+    hint.innerHTML = stage === '2'
+      ? '1차를 마치신 분께 보내는 링크입니다. 주소 끝에 <b>stage=2</b> 가 붙어, 여시면 곧바로 <b>2차 심층 서면상담</b>이 시작됩니다.'
+      : '처음 받으시는 분께 보내는 링크입니다. 주소는 지금까지 쓰던 <b>1차 기본 서면상담</b> 그대로입니다.';
+  }
+
   function paintMessage() {
     var box = $('#preview-msg');
     if (!box) return;
@@ -707,7 +804,7 @@
     /* 코드를 아직 발급하지 않았으면 예시 코드로 보여 주고 복사는 잠급니다. */
     var code = last || (current + '-XXXX-XX');
     box.textContent = messageFor(code, G.prefixes[current].name, t.key);
-    $('#target-name').textContent = t.name;
+    $('#target-name').textContent = t.name + (stage === '2' ? ' · 2차 심층' : '');
     var copyBtn = $('#copy-target-msg');
     if (copyBtn) copyBtn.disabled = !last;
     var shareBtn = $('#share-target-msg');
@@ -720,6 +817,7 @@
       hint.innerHTML = t.desc +
         (last ? '' : '<br><b>아직 코드를 발급하지 않아</b> 예시 코드(' + code + ')로 보입니다. 위에서 <b>새 랜덤 코드 발급</b>을 누르면 방금 만든 코드가 그 자리에 들어갑니다.');
     }
+    paintStageHint();
   }
 
   $('#issue-btn').addEventListener('click', issue);
@@ -740,6 +838,14 @@
     var box = $('#targets');
     while (t && t !== box) {
       if (t.getAttribute && t.getAttribute('data-target')) { setTarget(t.getAttribute('data-target')); return; }
+      t = t.parentNode;
+    }
+  });
+  $('#stages').addEventListener('click', function (e) {
+    var t = e.target;
+    var box = $('#stages');
+    while (t && t !== box) {
+      if (t.getAttribute && t.getAttribute('data-stage')) { setStage(t.getAttribute('data-stage')); return; }
       t = t.parentNode;
     }
   });
@@ -778,6 +884,7 @@
     if (savedTarget === 'elem' || savedTarget === 'teen' || savedTarget === 'adult') target = savedTarget;
   } catch (e) { /* 무시 */ }
   paintTargets();
+  paintStages();
   paintMessage();
 })();
 </script>

@@ -968,6 +968,8 @@ p{margin:0 0 .7em}
   font-family:var(--sans);font-size:13.5px;line-height:1.75;color:#7B6A5E;margin:0 0 14px;
 }
 .letter-closing .lc-note strong{color:#6E4A33}
+.letter-closing .lc-note a{color:var(--forest);font-weight:600}
+.letter-closing a[href^="tel:"]{white-space:nowrap}
 .lc-btn{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
   padding:15px 26px;border-radius:999px;
