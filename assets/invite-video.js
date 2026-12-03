@@ -60,7 +60,10 @@
         pauseBgm();
       });
       player.addEventListener('playing', hideCover);
-      player.addEventListener('ended', showCover);
+      player.addEventListener('ended', function () {
+        showCover();
+        try { player.currentTime = 0; } catch (e) {}
+      });
       player.addEventListener('pause', function () {
         if (player.ended) showCover();
         resumeBgm();
