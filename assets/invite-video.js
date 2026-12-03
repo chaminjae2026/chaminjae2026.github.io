@@ -23,6 +23,23 @@
 
       var acc = card.closest ? card.closest('[data-acc]') : null;
 
+      /* 사이트 배경음악이 함께 흐르면 영상 소리가 묻힙니다 — 영상 동안만 잠시 멈춥니다. */
+      var bgm = document.getElementById('site-bgm');
+      var bgmPausedByUs = false;
+      function pauseBgm() {
+        if (!bgm || bgmPausedByUs) return;
+        if (bgm.paused) return;
+        bgmPausedByUs = true;
+        try { bgm.pause(); } catch (e) {}
+      }
+      function resumeBgm() {
+        if (!bgm || !bgmPausedByUs) return;
+        bgmPausedByUs = false;
+        var p;
+        try { p = bgm.play(); } catch (e) { return; }
+        if (p && p.catch) p.catch(function () {});
+      }
+
       function showCover() { media.classList.remove('is-playing'); }
       function hideCover() { media.classList.add('is-playing'); }
 
@@ -38,11 +55,15 @@
         showCover();
       }
 
-      player.addEventListener('play', hideCover);
+      player.addEventListener('play', function () {
+        hideCover();
+        pauseBgm();
+      });
       player.addEventListener('playing', hideCover);
       player.addEventListener('ended', showCover);
       player.addEventListener('pause', function () {
         if (player.ended) showCover();
+        resumeBgm();
       });
 
       if (playBtn) {
