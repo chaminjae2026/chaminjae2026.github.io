@@ -7,6 +7,12 @@
    붙여도 바로 열립니다. (페이지에 [data-acm-slot] 자리가 없으면 바닥글에
    버튼을 놓습니다.)
 
+   · 정식 협약된 곳(본점·노원·부천)만 비밀번호 잠금 → 발급기가 열립니다.
+     협약 전 지역(관악, 그 밖의 지역본부)은 버튼을 눌러도 발급기 대신
+     ‘🤝 협약 완료 후 사용 가능한 기능입니다 — 지금은 체험(테스트)만’ 안내가
+     먼저 나오고, 맨 아래 아주 작은 ‘협회 본부 운영자 인증’을 눌렀을 때만
+     기존 잠금 화면(이 기기에서 이미 인증했다면 발급기)으로 넘어갑니다.
+
    · 운영자 비밀번호는 code-issue.html 과 같은 FNV-1a 해시(0x6c14ea93)로
      확인합니다. 비밀번호 자체는 이 파일에 들어 있지 않습니다.
    · 한 번 인증하면 localStorage 에 기억해, 본부장님·회장님 휴대폰에서는
@@ -157,6 +163,9 @@
     return /지역본부|본부/.test(t) ? t : '이 지점';
   }
 
+  /* 정식 협약된 지점 — 본점·노원·부천(원미·소사·오정)뿐입니다.
+     그 밖의 지역본부·관악은 버튼을 눌러도 발급기 대신 ‘협약 완료 후 사용 가능’ 안내를
+     먼저 보여 주고, 하단의 아주 작은 ‘협회 본부 운영자 인증’으로만 잠금 화면에 닿습니다. */
   function pageContext() {
     var path = '', search = '';
     try { path = String(location.pathname || ''); search = String(location.search || ''); } catch (e) { /* 무시 */ }
@@ -167,21 +176,23 @@
     if (isGwanak) {
       return {
         prefix: 'CMJ',
+        contracted: false,
         pageLabel: '관악지역본부(쏘윌아이)',
         note: '관악지역본부는 아직 전용 앞자리가 없어, 협회 본점(CMJ) 앞자리로 발급됩니다.'
       };
     }
     if (isBranch) {
       var p = BRANCH_PREFIX[id];
-      if (p) return { prefix: p, pageLabel: prefixName(p), note: '' };
+      if (p) return { prefix: p, contracted: true, pageLabel: prefixName(p), note: '' };
       var label = branchLabel();
       return {
         prefix: 'CMJ',
+        contracted: false,
         pageLabel: label + ' 페이지',
         note: label + ' — 아직 전용 앞자리가 없어, 협회 본점(CMJ) 앞자리로 발급됩니다.'
       };
     }
-    return { prefix: 'CMJ', pageLabel: '협회 본점', note: '' };
+    return { prefix: 'CMJ', contracted: true, pageLabel: '협회 본점', note: '' };
   }
 
   /* ── 발급 기록 ───────────────────────────────────────── */
@@ -319,6 +330,15 @@
     '#acm-root .acm-footnote{margin:18px 0 0;padding-top:14px;border-top:1px solid rgba(70,54,42,.1);font-size:12px;line-height:1.7;color:var(--muted,#5E5A56);word-break:keep-all}',
     '#acm-root .acm-footnote b{color:var(--forest,#3B5249)}',
 
+    /* 정식 협약 전 지점 — 발급기 대신 보여 주는 안내 */
+    '#acm-root .acm-notice[hidden]{display:none}',
+    '#acm-root .acm-badge{display:flex;align-items:center;justify-content:center;width:60px;height:60px;margin:4px auto 14px;border-radius:50%;background:rgba(72,100,86,.08);border:1px solid rgba(72,100,86,.18);font-size:27px;line-height:1}',
+    '#acm-root .acm-notice-title{margin:0 0 10px;font-family:var(--serif,"Noto Serif KR","Nanum Myeongjo",Georgia,serif);font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1.45;color:var(--forest-deep,#2C3D35);text-align:center;word-break:keep-all}',
+    '#acm-root .acm-notice-lead{margin:0 0 20px;font-size:14.5px;line-height:1.8;color:var(--muted,#5E5A56);text-align:center;word-break:keep-all}',
+    '#acm-root .acm-notice-lead b{color:var(--forest-deep,#2C3D35);white-space:nowrap}',
+    '#acm-root .acm-auth-link{display:block;margin:16px auto 0;padding:4px 6px;border:0;background:none;font-family:inherit;font-size:11.5px;line-height:1.5;color:var(--muted,#5E5A56);text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.8}',
+    '#acm-root .acm-auth-link:hover,#acm-root .acm-auth-link:focus-visible{color:var(--forest,#3B5249);opacity:1}',
+
     /* 나눔 상담 카드 아래 작은 운영자 진입 버튼 — 방문자 시선을 끌지 않게 낮게 둡니다 */
     '.acm-foot{display:inline-flex;align-items:center;gap:0.4em;padding:5px 11px;border-radius:999px;border:1px solid rgba(243,236,225,.18);background:rgba(243,236,225,.05);color:rgba(243,236,225,.55);font-family:inherit;font-size:.7rem;font-weight:600;letter-spacing:.01em;line-height:1.5;cursor:pointer;transition:color .16s ease,border-color .16s ease,background .16s ease}',
     '.acm-foot:hover,.acm-foot:focus-visible{color:rgba(243,236,225,.95);border-color:rgba(243,236,225,.4);background:rgba(243,236,225,.1)}',
@@ -342,6 +362,14 @@
     '      <h2 class="acm-title" id="acm-title">사전 설문 코드 발급</h2>',
     '    </div>',
     '    <button type="button" class="acm-x" data-acm-close aria-label="닫기">✕</button>',
+    '  </div>',
+
+    '  <div class="acm-notice" id="acm-notice" hidden>',
+    '    <div class="acm-badge" aria-hidden="true">🤝</div>',
+    '    <h3 class="acm-notice-title">협약 완료 후 사용 가능한 기능입니다</h3>',
+    '    <p class="acm-notice-lead">정식 나눔 상담 코드 발급기는 <b>지역본부·협력기관 협약 체결 후</b> 운영자 비밀번호를 안내받아 사용하실 수 있습니다.<br>지금은 먼저 화면을 둘러보시며 <b>체험(테스트)</b>만 해 보세요!</p>',
+    '    <button type="button" class="acm-btn acm-btn--lg" data-acm-close>닫기</button>',
+    '    <button type="button" class="acm-auth-link" id="acm-auth-link">협회 본부 운영자 인증</button>',
     '  </div>',
 
     '  <form class="acm-lock" id="acm-lock" autocomplete="off">',
@@ -423,6 +451,7 @@
 
     els.root = root;
     els.dialog = root.querySelector('.acm-dialog');
+    els.notice = el('acm-notice');
     els.lock = el('acm-lock');
     els.pass = el('acm-pass');
     els.err = el('acm-err');
@@ -447,6 +476,11 @@
         if (t.getAttribute && t.getAttribute('data-acm-close') !== null) { close(); return; }
         t = t.parentNode;
       }
+    });
+
+    /* 안내 화면 → 협회 본부 운영자만 잠금 화면으로 (아주 작은 링크) */
+    el('acm-auth-link').addEventListener('click', function () {
+      if (isUnlocked()) showTool(); else showLock();
     });
 
     /* 비밀번호 */
@@ -614,7 +648,18 @@
     }
   }
 
+  function showNotice() {
+    hideNoticePanels();
+    els.notice.hidden = false;
+    if (els.dialog) els.dialog.scrollTop = 0;
+  }
+  function hideNoticePanels() {
+    els.tool.hidden = true;
+    els.lock.hidden = true;
+  }
+
   function showTool() {
+    els.notice.hidden = true;
     els.lock.hidden = true;
     els.tool.hidden = false;
     paintRegions();
@@ -624,6 +669,7 @@
   }
 
   function showLock() {
+    els.notice.hidden = true;
     els.tool.hidden = true;
     els.lock.hidden = false;
     els.err.hidden = true;
@@ -641,7 +687,9 @@
     els.root.hidden = false;
     doc.body.classList.add('acm-open');
 
-    if (isUnlocked()) showTool(); else showLock();
+    /* 협약 전 지점은 비밀번호·발급기 대신 협약 후 사용 가능 안내를 먼저 보여 줍니다. */
+    if (ctx.contracted === false) showNotice();
+    else if (isUnlocked()) showTool(); else showLock();
 
     /* gate-code.js 가 늦게 도착하면 지역 이름만 새로 그립니다.
        (이미 열린 화면을 잠그거나 닫지 않습니다) */
