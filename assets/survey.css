@@ -104,15 +104,15 @@ p{margin:0 0 .7em}
   font-family:var(--serif);font-weight:500;font-size:clamp(25px,5.2vw,36px);
   line-height:1.42;letter-spacing:-.02em;color:var(--forest-deep);margin:0 0 14px;
 }
-.sv-lead{font-size:15px;color:var(--muted);margin:0 0 18px}
+.sv-lead{font-size:15px;color:var(--muted);margin:0 0 18px;word-break:keep-all}
 .sv-notice{
   background:var(--sage-tint);border-radius:16px;padding:15px 17px;
   border:1px solid rgba(72,100,86,.16);
 }
-.sv-notice p{font-size:13.5px;line-height:1.72;color:#33463C;margin:0}
+.sv-notice p{font-size:13.5px;line-height:1.72;color:#33463C;margin:0;word-break:keep-all}
 .sv-notice strong{color:var(--forest-deep)}
 .sv-notice em{font-style:normal;color:var(--terra-ink);font-weight:600}
-.sv-privacy{font-size:12.5px;color:var(--muted);margin:12px 0 0;line-height:1.66}
+.sv-privacy{font-size:12.5px;color:var(--muted);margin:12px 0 0;line-height:1.66;word-break:keep-all}
 .sv-privacy strong{color:var(--forest)}
 
 /* ── sections ───────────────────────────────────────── */
@@ -428,6 +428,7 @@ p{margin:0 0 .7em}
   border-radius:12px;
   font-size:13px;
   line-height:1.65;
+  word-break:keep-all;
 }
 .sv-mode.is-self{background:var(--sage-tint);border:1px solid rgba(72,100,86,.22);color:#2F4B3E}
 .sv-mode.is-booking{background:rgba(198,125,83,.12);border:1px solid rgba(198,125,83,.35);color:#7E3D1F}
