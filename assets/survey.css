@@ -1054,7 +1054,24 @@ p{margin:0 0 .7em}
 }
 .sv-limit-who{font-size:12.5px;color:#8A6A55;margin:0 0 8px !important}
 .sv-limit p{font-size:13.5px;line-height:1.82;color:var(--muted);margin:0 0 8px;word-break:keep-all}
-.sv-limit .lc-btn{margin-top:16px}
+.sv-limit .lc-btn{margin-top:0}
+.sv-limit-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px 0 0}
+.sv-limit-actions .lc-btn{flex:1 1 240px}
+.sv-limit-actions .lc-btn--ghost{flex:0 1 auto;min-width:0}
+/* 추가 신청 직후 설문 위에 뜨는 안내 */
+.sv-extra-banner{
+  max-width:760px;margin:0 auto 18px;padding:14px 18px;
+  background:#F3F7F2;border:1px solid rgba(72,100,86,.28);border-radius:14px;
+  font-size:13.5px;line-height:1.78;color:var(--forest-deep);word-break:keep-all;
+}
+.sv-extra-banner strong{font-weight:600}
+.sv-extra-banner.is-error{background:#FBF0E8;border-color:rgba(150,82,47,.3);color:#96522F}
+.sv-extra-retry{
+  display:inline-block;margin-left:4px;padding:4px 10px;
+  border:1px solid currentColor;border-radius:999px;background:transparent;
+  color:inherit;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;
+}
+.sv-extra-retry:hover{background:rgba(150,82,47,.08)}
 
 /* ── 보통(50점) 기준선 그래프 ───────────────────────── */
 .idx-chart{
@@ -1261,4 +1278,8 @@ p{margin:0 0 .7em}
   .sv-limit-eyebrow{font-size:13px}
   .sv-limit-who{font-size:14px}
   .sv-limit p{font-size:15px;line-height:1.8}
+  .sv-limit-actions{flex-direction:column}
+  .sv-limit-actions .lc-btn{flex:1 1 auto;width:100%}
+  .sv-extra-banner{font-size:15px;line-height:1.8}
+  .sv-extra-retry{font-size:14px}
 }

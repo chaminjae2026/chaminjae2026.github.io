@@ -16,11 +16,13 @@
 
   var PHONE = '02-493-8899';
 
-  /* ── 회차 기록 (2026-11-29) ────────────────────────────
-     한 이름(연락처)당 온라인 결과지는 최대 2회. 1회차는 현재 상태와 기본 실천,
-     2회차는 1회차 대비 변화와 심화 실천, 3회차 시도는 대면상담으로 안내합니다.
+  /* ── 회차 기록 (2026-11-29 · 2026-12-03 개편) ─────────
+     한 이름(연락처)당 온라인 편지글은 기본 2회. 1회차는 현재 상태와 기본 실천,
+     2회차는 1회차 대비 변화와 심화 실천을 담습니다. 3회차부터는 ‘2회 신청 제한’이
+     적용되어, 신청자가 [편지글 2회 추가 신청하기]를 누르면 2회를 더 받습니다(한도 +2).
      기록은 이 브라우저의 localStorage에만 남고 협회 서버로 보내지 않습니다. */
-  var LIMIT = 2;
+  var LIMIT = 2;        /* 기본 제공 회차 */
+  var EXTRA_STEP = 2;   /* 추가 신청 1회당 더해 주는 회차 */
   var ROUND_KEY = 'chaminjaeSurveyRoundsV1';
 
   /* 네 지수(불안·안정·학습집중·자신감)를 이루는 문항 — DATA의 문항 id로 묶습니다.
@@ -187,7 +189,7 @@
     focus: ['adult-a1-8', 'adult-a1-2', 'adult-a1-4', 'adult-a1-6', 'adult-a1-7', 'adult-a1-9', 'adult-a1-10', 'adult-a1-12']
   };
 
-  var state = { level: 'elem', data: {}, reservation: null, bundle: null, payload: null, mailStatus: null, method: '', round: 1, used: 0, profile: null, prevRound: null, roundKey: '' };
+  var state = { level: 'elem', data: {}, reservation: null, bundle: null, payload: null, mailStatus: null, method: '', round: 1, used: 0, cap: LIMIT, profile: null, prevRound: null, roundKey: '', extraPayload: null }; 
   DATA.order.forEach(function (k) { state.data[k] = { answers: {}, extras: {}, fields: {} }; });
 
   /* ── 2차 심화 모드 (2026-11-30) ────────────────────────
@@ -317,6 +319,15 @@
     return false;
   }
 
+  /* ── 추가 신청으로 늘어난 회차 (2026-12-03) ─────────────
+     프로필의 extra 에 신청자가 직접 늘린 회차가 쌓입니다. 최종 한도 = 기본 2 + extra. */
+  function extraOfProfile(p) {
+    var n = p ? parseInt(p.extra, 10) : 0;
+    return (isFinite(n) && n > 0) ? n : 0;
+  }
+  function profileExtra() { return extraOfProfile(state.profile); }
+  function maxRounds() { return LIMIT + profileExtra(); }
+
   function lookupProfile(id) {
     var st = roundStore();
     var keys = Object.keys(st.profiles);
@@ -346,6 +357,7 @@
     state.prevRound = rounds.length ? rounds[rounds.length - 1] : null;
     state.used = rounds.length;
     state.round = rounds.length + 1;
+    state.cap = maxRounds();
     return state.round;
   }
 
@@ -363,7 +375,10 @@
       anxiety: b.indexes.anxiety, stability: b.indexes.stability, focus: b.indexes.focus,
       confidence: b.indexes.confidence
     });
-    if (p.rounds.length > LIMIT) p.rounds = p.rounds.slice(-LIMIT);
+    /* 기본 2회 + 추가 신청 회차까지는 지난 기록을 그대로 남겨 두고,
+       한도를 넘는 옛 기록만 정리합니다(2회차 비교가 늘 직전 회차와 이어지도록). */
+    var cap = LIMIT + extraOfProfile(p);
+    if (p.rounds.length > cap) p.rounds = p.rounds.slice(-cap);
     st.profiles[state.roundKey] = p;
     saveRoundStore(st);
   }
@@ -371,18 +386,41 @@
   function paintRoundStatus() {
     var n = $('#sv-round-status');
     if (!n) return;
+    var extra = profileExtra();
+    var cap = LIMIT + extra;
     if (isUnlimitedTester(identityOf())) {
       n.className = 'sv-round-status';
       n.textContent = '테스트·운영자 모드 — 회차 제한 없이 계속 확인하실 수 있습니다 (' + (state.used + 1) + '회차)';
       return;
     }
-    if (state.used >= LIMIT) {
+    if (state.used >= cap) {
       n.className = 'sv-round-status is-full';
-      n.textContent = '이 이름으로는 온라인 결과지 2회를 모두 받으셨습니다';
+      n.textContent = extra > 0
+        ? '추가 신청 ' + (state.used + 1) + '회차 / 총 ' + cap + '회 — 이번 한도까지 모두 사용하셨습니다'
+        : '이 이름으로는 온라인 편지글 기본 2회를 모두 받으셨습니다';
+      return;
+    }
+    if (extra > 0) {
+      n.className = 'sv-round-status';
+      n.textContent = '추가 신청 ' + (state.used + 1) + '회차 / 총 ' + cap + '회 — 기본 2회 + 추가 ' + extra + '회';
     } else {
       n.className = 'sv-round-status';
-      n.textContent = (state.used + 1) + '회차로 기록됩니다 · 온라인 결과지는 최대 ' + LIMIT + '회';
+      n.textContent = (state.used + 1) + '회차로 기록됩니다 · 온라인 편지글은 기본 2회까지 (3회차부터는 2회 신청 제한)';
     }
+  }
+
+  /* 한도 안내 문구 — 기본 2회 / 추가 신청 뒤에는 총 회차를 함께 알려 줍니다. */
+  function limitBodyHtml(adult) {
+    var extra = profileExtra();
+    var cap = LIMIT + extra;
+    var whose = adult ? '나의 지금' : '아이의 지금';
+    var base = '온라인 편지글은 기본 2회까지 제공되며, 3회차부터는 2회 신청 제한이 적용됩니다. ';
+    if (extra > 0) {
+      return base + '지금까지 추가 신청으로 ' + extra + '회를 더 받으셔서 총 ' + cap + '회까지 보실 수 있었고, 이번에 모두 사용하셨습니다. '
+        + whose + '을 한 번 더 이어서 살펴보고 싶으시면 아래 <strong>[편지글 2회 추가 신청하기]</strong>를 눌러 주세요. 2회를 더 보내 드리고, 협회에서도 신청하신 상황을 함께 살펴봅니다.';
+    }
+    return base + '2회의 기록은 그대로 남아 있으니, ' + whose + '을 조금 더 이어서 살펴보고 싶으시면 아래 <strong>[편지글 2회 추가 신청하기]</strong>를 눌러 주세요. '
+      + '추가 신청하시면 2회를 더 보내 드리고, 협회에서 그 사이의 상황을 함께 보며 관심과 완급을 조절해 드립니다. 2회를 다 받으신 뒤에는 직접 만나 함께 들여다보는 대면상담으로 이어 가실 수 있습니다.';
   }
 
   function showLimit() {
@@ -392,14 +430,135 @@
     if (res) { res.hidden = true; res.innerHTML = ''; }
     var box = $('#sv-limit');
     if (!box) return;
-    var who = $('#sv-limit-who');
+    var extra = profileExtra();
+    var cap = LIMIT + extra;
     var id = identityOf();
+    var title = $('#sv-limit-title');
+    if (title) {
+      title.textContent = extra > 0
+        ? '온라인 편지글 ' + cap + '회를 모두 받으셨습니다.'
+        : '온라인 편지글 기본 2회를 모두 받으셨습니다.';
+    }
+    var who = $('#sv-limit-who');
     if (who) {
       who.textContent = (id.name ? '‘' + id.name + '’ 이름으로 ' : '이 이름으로 ') +
-        '두 번의 결과지를 이미 받으셨습니다.';
+        '온라인 편지글 ' + cap + '회를 이미 받으셨습니다' +
+        (extra > 0 ? ' (기본 2회 + 추가 ' + extra + '회)' : '') + '.';
+    }
+    var body = $('#sv-limit-body');
+    if (body) body.innerHTML = limitBodyHtml(level().key === 'adult');
+
+    /* 추가 신청 버튼은 매번 새 신청을 받을 수 있도록 눌린 상태를 되돌립니다. */
+    var btn = $('#sv-extra-btn');
+    if (btn) {
+      btn.disabled = false;
+      btn.removeAttribute('aria-busy');
+      btn.innerHTML = '편지글 ' + EXTRA_STEP + '회 추가 신청하기 <span aria-hidden="true">+' + EXTRA_STEP + '회</span>';
     }
     box.hidden = false;
     try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { box.scrollIntoView(); }
+  }
+
+  /* ── 편지글 2회 추가 신청 (2026-12-03) ─────────────────
+     기본 2회를 다 쓴 신청자가 스스로 2회를 더 받아 이어 갈 수 있게 합니다.
+     ① 협회 메일로 추가 신청 사실을 보내고(지역본부에서 왔으면 본부장 메일 참조)
+     ② 이 브라우저의 회차 한도를 +2 늘린 뒤 바로 설문 화면으로 돌려보냅니다.
+     알림 전송이 실패해도 추가 2회는 열어 두고, 다시 보내기 버튼을 보여 줍니다. */
+  function grantExtraRounds() {
+    syncRound();
+    var id = identityOf();
+    var st = roundStore();
+    var key = state.roundKey || keyOfName(id.name);
+    if (!key) return null;
+    var p = st.profiles[key];
+    if (!p) p = { name: id.name, phone: id.phone, rounds: [] };
+    if (id.name) p.name = id.name;
+    if (id.phone) p.phone = id.phone;
+    if (!p.rounds) p.rounds = [];
+    p.extra = extraOfProfile(p) + EXTRA_STEP;
+    if (!p.extraLog) p.extraLog = [];
+    p.extraLog.push({
+      at: stampNow(), used: p.rounds.length, add: EXTRA_STEP,
+      cap: LIMIT + p.extra, level: level().key
+    });
+    st.profiles[key] = p;
+    saveRoundStore(st);
+    syncRound();
+    paintRoundStatus();
+    return { key: key, used: state.used, extra: extraOfProfile(p), cap: LIMIT + extraOfProfile(p) };
+  }
+
+  function extraPayloadFor(g) {
+    var id = identityOf();
+    var L = level();
+    var f = store().fields;
+    var rounds = profileRounds();
+    var seen = rounds.map(function (r, i) { return (i + 1) + '회차 ' + (r.date || '') + (r.level ? ' · ' + (DATA.levels[r.level] ? DATA.levels[r.level].name : r.level) : ''); });
+    var fields = {
+      _subject: '[편지글 2회 추가 신청] ' + (id.name || f.guardian || '이름 미입력') + ' (' + L.name + ')',
+      _template: 'table',
+      _captcha: 'false',
+      '신청종류': '온라인 편지글 2회 추가 신청',
+      '신청자': (f.guardian || id.name || '-') + (f.relation ? ' (' + f.relation + ')' : ''),
+      '연락처': (f.phone || id.phone || '-'),
+      '구분': L.name,
+      '지역본부': BRANCH
+        ? BRANCH.name + (BRANCH.org ? ' (' + BRANCH.org + ')' : '') + (BRANCH.head ? ' · ' + BRANCH.head + ' 본부장' : '')
+        : '협회 본점 (지역본부 없음)',
+      '기존 회차': g.used + '회 사용 / 기존 한도 ' + (g.cap - EXTRA_STEP) + '회',
+      '지난 회차 기록': seen.length ? seen.join(' / ') : '(기록 없음)',
+      '추가 신청': EXTRA_STEP + '회 (총 ' + g.cap + '회로 확장)',
+      '신청 시각': stampNow(),
+      '접수경로': location.href
+    };
+    if (BRANCH_CC) {
+      fields['참조수신'] = (BRANCH ? BRANCH.name + ' ' : '') + BRANCH_CC;
+      fields._cc = BRANCH_CC;
+    }
+    return fields;
+  }
+
+  function sendExtraMail(payload, g) {
+    var banner = $('#sv-extra-banner');
+    if (banner) {
+      banner.hidden = false;
+      banner.className = 'sv-extra-banner';
+      banner.innerHTML = '<strong>편지글 ' + EXTRA_STEP + '회 추가 신청이 접수되었습니다.</strong><br>이제 총 ' + g.cap +
+        '회까지 받아 보실 수 있습니다. ' + (g.used + 1) + '회차부터 이어서 답해 주세요. 협회로 추가 신청 알림을 보내고 있습니다…';
+    }
+    postToBackend(payload).then(function () {
+      if (!banner) return;
+      banner.className = 'sv-extra-banner';
+      banner.innerHTML = '<strong>편지글 ' + EXTRA_STEP + '회 추가 신청이 접수되었습니다.</strong><br>이제 총 ' + g.cap +
+        '회까지 받아 보실 수 있습니다. ' + (g.used + 1) + '회차부터 이어서 답해 주세요. 협회에서도 신청하신 상황을 함께 살펴보겠습니다.';
+    }, function () {
+      if (!banner) return;
+      banner.className = 'sv-extra-banner is-error';
+      banner.innerHTML = '<strong>추가 ' + EXTRA_STEP + '회는 바로 열어 두었습니다.</strong> 다만 추가 신청 알림을 협회로 보내지 못했습니다. ' +
+        '<button type="button" class="sv-extra-retry" data-extra-retry>알림 다시 보내기</button> 또는 협회(' + PHONE + ')로 알려 주세요.';
+    });
+  }
+
+  function requestExtraRounds() {
+    var btn = $('#sv-extra-btn');
+    if (btn && btn.disabled) return;
+    if (btn) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); }
+    var g = grantExtraRounds();
+    if (!g) { if (btn) btn.disabled = false; return; }
+    var payload = extraPayloadFor(g);
+    state.extraPayload = payload;
+
+    /* 바로 설문 화면으로 돌아가 3회차를 이어서 쓸 수 있게 합니다. */
+    var box = $('#sv-limit');
+    if (box) box.hidden = true;
+    var form = $('#sv-form');
+    if (form) form.hidden = false;
+    var res = $('#sv-result');
+    if (res) { res.hidden = true; res.innerHTML = ''; }
+    paintRoundStatus();
+    updateProgress();
+    sendExtraMail(payload, g);
+    try { (form || box).scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { (form || box).scrollIntoView(); }
   }
 
   /* ── 탭 ─────────────────────────────────────────────── */
@@ -445,11 +604,7 @@
         : '이 설문의 결과는 교육·가정 내 안내를 위한 참고 자료이며, 의학적 진단이 아닙니다. 급박한 위기 상황에서는 109(자살예방상담) · 1388(청소년상담) · 112로 연락해 주세요.';
     }
     var limitBody = $('#sv-limit-body');
-    if (limitBody) {
-      limitBody.textContent = adult
-        ? '온라인 결과지는 회차별 변화를 정확히 짚어 드리기 위해 한 이름당 두 번까지만 보내 드립니다. 두 번의 기록은 그대로 남아 있으니, 이제는 직접 만나 나의 지금을 함께 들여다보는 시간이 필요합니다.'
-        : '온라인 결과지는 회차별 변화를 정확히 짚어 드리기 위해 한 이름당 두 번까지만 보내 드립니다. 두 번의 기록은 그대로 남아 있으니, 이제는 직접 만나 아이의 지금을 함께 들여다보는 시간이 필요합니다.';
-    }
+    if (limitBody) limitBody.innerHTML = limitBodyHtml(adult);
   }
 
   /* ── 폼 렌더 ─────────────────────────────────────────── */
@@ -541,7 +696,7 @@
       if (!STAGE2) {
         var bNotice = el('p', 'sv-name-notice');
         bNotice.innerHTML = '<strong>회차별 변화와 정확한 안내를 위해 가급적 실명으로 입력해 주세요.</strong>' +
-          '<span>예약하실 때 적으신 신청자 성함을 기준으로 회차를 기록하며, 온라인 결과지는 한 이름당 최대 2회까지 보내 드립니다.</span>';
+          '<span>예약하실 때 적으신 신청자 성함을 기준으로 회차를 기록하며, 온라인 편지글은 기본 2회까지 제공됩니다. 3회차부터는 2회 신청 제한이 적용되어, 2회를 다 받으신 뒤에는 [편지글 2회 추가 신청하기]로 2회를 더 받으실 수 있습니다.</span>';
         card.appendChild(bNotice);
         var bRound = el('p', 'sv-round-status');
         bRound.id = 'sv-round-status';
@@ -567,7 +722,7 @@
       '실명을 밝히기 어려우시면 별명이나 ○○으로 적으셔도 됩니다.'));
     var nameNotice = el('p', 'sv-name-notice');
     nameNotice.innerHTML = '<strong>회차별 변화와 정확한 안내를 위해 가급적 실명으로 입력해 주세요.</strong>' +
-      '<span>입력하신 이름을 기준으로 회차를 기록하며, 온라인 결과지는 한 이름당 최대 2회까지 보내 드립니다.</span>';
+      '<span>입력하신 이름을 기준으로 회차를 기록하며, 온라인 편지글은 기본 2회까지 제공됩니다. 3회차부터는 2회 신청 제한이 적용되어, 2회를 다 받으신 뒤에는 [편지글 2회 추가 신청하기]로 2회를 더 받으실 수 있습니다.</span>';
     card.appendChild(nameNotice);
     var roundStatus = el('p', 'sv-round-status');
     roundStatus.id = 'sv-round-status';
@@ -1356,7 +1511,7 @@
     }
     if (!STAGE2) {
       syncRound();
-      if (!isUnlimitedTester(identityOf()) && state.round > LIMIT) { showLimit(); return; }
+      if (!isUnlimitedTester(identityOf()) && state.round > state.cap) { showLimit(); return; }
     }
     var f = store().fields;
     var booked = !!state.reservation;
@@ -1464,7 +1619,7 @@
     return {
       L: L, f: f, areas: areas, urgent: collectUrgent(), extras: collectExtras(),
       indexes: computeIndexes(state.level, store().answers),
-      round: state.round, used: state.used, prev: state.prevRound,
+      round: state.round, used: state.used, cap: state.cap, extra: profileExtra(), prev: state.prevRound,
       ref: (state.reservation && state.reservation.ref) || newRef(),
       at: stampNow(), date: stampDate()
     };
@@ -1504,8 +1659,9 @@
       '구분': b.L.name,
       '희망상담방식': method || '미선택',
       '학생': [f.name, f.grade, f.school].filter(Boolean).join(' · ') || '-',
-      '회차': (b.round || 1) + '회차 / ' + LIMIT + '회' +
-        (b.prev && b.prev.date ? ' (1회차 ' + b.prev.date + ')' : ''),
+      '회차': (b.round || 1) + '회차 / 총 ' + (b.cap || LIMIT) + '회' +
+        ((b.extra || 0) > 0 ? ' (기본 2회 + 추가 ' + b.extra + '회)' : '') +
+        (b.prev && b.prev.date ? ' (전회 ' + b.prev.date + ')' : ''),
       '지수': '불안 ' + fmtIndex(b.indexes && b.indexes.anxiety) +
         ' / 안정 ' + fmtIndex(b.indexes && b.indexes.stability) +
         ' / 학습집중 ' + fmtIndex(b.indexes && b.indexes.focus) +
@@ -1607,6 +1763,14 @@
     var t = e.target && e.target.closest ? e.target.closest('[data-mail-retry]') : null;
     if (!t || !state.bundle) return;
     sendReport(state.bundle);
+  });
+
+  /* 추가 신청 알림을 보내지 못했을 때의 다시 보내기 */
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('[data-extra-retry]') : null;
+    if (!t || !state.extraPayload) return;
+    t.disabled = true;
+    sendExtraMail(state.extraPayload, { used: state.used, cap: state.cap });
   });
 
   /* ── 결과지 (따뜻한 편지 형식, 2026-11-29 개편) ─────── */
@@ -1911,6 +2075,8 @@
     var r = state.reservation;
     var method = f.method || '';
     var round = b.round || 1;
+    var cap = b.cap || LIMIT;
+    var extra = b.extra || 0;
     var adult = L.key === 'adult';
     var toLine = f.guardian
       ? esc(f.guardian) + ' 님께'
@@ -1955,15 +2121,16 @@
     if (whenText) html += '<div><dt>예약 일시</dt><dd>' + esc(whenText) + '</dd></div>';
     html += '<div><dt>구분</dt><dd>' + esc(L.name) + '</dd></div>';
     if (method) html += '<div><dt>희망 상담 방식</dt><dd>' + esc(method) + '</dd></div>';
-    html += '<div><dt>회차</dt><dd>' + round + '회차 / ' + LIMIT + '회' +
-      (b.prev && b.prev.date ? ' · 1회차 ' + esc(b.prev.date) : '') + '</dd></div>';
+    html += '<div><dt>회차</dt><dd>' + round + '회차 / 총 ' + cap + '회' +
+      (extra > 0 ? ' · 기본 2회 + 추가 ' + extra + '회' : '') +
+      (b.prev && b.prev.date ? ' · 전회 ' + esc(b.prev.date) : '') + '</dd></div>';
     html += '<div><dt>작성일</dt><dd>' + esc(b.date) + '</dd></div>';
     html += '</dl>';
 
-    if (round >= LIMIT) {
-      html += '<p class="letter-round">마지막 온라인 회차 · ' + LIMIT + '회 중 ' + round + '회</p>';
+    if (round >= cap) {
+      html += '<p class="letter-round">마지막 온라인 회차 · ' + cap + '회 중 ' + round + '회</p>';
     } else {
-      html += '<p class="letter-round">' + round + '회차 · 온라인 결과지 ' + LIMIT + '회 중 ' + round + '회</p>';
+      html += '<p class="letter-round">' + round + '회차 · 온라인 편지글 총 ' + cap + '회 중 ' + round + '회</p>';
     }
 
     /* ── 편지 ─────────────────────────────────────────── */
@@ -1974,7 +2141,7 @@
       ? (round >= LIMIT ? '한 걸음 더 가까이,<br>나를 돌보는 두 번째 편지' : '나의 지금을 함께 돌아보는<br>첫 번째 편지')
       : (round >= LIMIT ? '한 걸음 더 가까워진 마음,<br>두 번째 편지' : '아이의 지금을 함께 이해하는<br>첫 번째 편지')) + '</h1>';
     html += '<p class="letter-kicker">' + esc(L.name) + ' · 나눔 상담 사전 기초 설문 · ' + round + '회차' +
-      (round >= LIMIT ? ' (마지막 온라인 회차)' : '') + '</p>';
+      (round >= cap ? ' (마지막 온라인 회차)' : '') + '</p>';
 
     html += '<div class="letter-prose">' +
       '<p>안녕하세요. 참인재미래교육협회입니다.</p>' +
@@ -2075,7 +2242,7 @@
           listHtml((dpt && dpt.week && dpt.week.length) ? dpt.week : sol.home) + '</ol></div>';
         if (round >= LIMIT) {
           var deep = deepTipsOf(b.L.key, area.key)[rr.band || 'watch'];
-          if (deep) html += '<div class="story-deep"><h3>2회차 심화 실천 · 한 걸음 더</h3><ol>' +
+          if (deep) html += '<div class="story-deep"><h3>심화 실천 · 한 걸음 더</h3><ol>' +
             listHtml(deep) + '</ol></div>';
         }
         html += '<div class="story-counsel"><h3>상담에서 함께 나눌 이야기</h3><ul>' +
@@ -2098,11 +2265,11 @@
 
     /* 다음 회차 안내 (1회차) */
     if (round < LIMIT) {
-      html += '<section class="letter-next"><p><strong>다음 회차 안내</strong> — 이 편지는 첫 번째 기록입니다. 시간이 지나 다시 이 설문에 오시면, 이번 기록과 견주어 달라진 점을 두 번째 편지로 짚어 드립니다. 온라인 결과지는 한 이름당 최대 ' + LIMIT + '회까지 보내 드립니다.</p></section>';
+      html += '<section class="letter-next"><p><strong>다음 회차 안내</strong> — 이 편지는 첫 번째 기록입니다. 시간이 지나 다시 이 설문에 오시면, 이번 기록과 견주어 달라진 점을 두 번째 편지로 짚어 드립니다. 온라인 편지글은 기본 2회까지 제공되며, 3회차부터는 2회 신청 제한이 적용됩니다. 2회를 다 받으신 뒤에도 더 이어 가고 싶으시면 [편지글 2회 추가 신청하기]로 2회를 더 받으실 수 있습니다.</p></section>';
     }
 
     /* 맺음말 */
-    if (round >= LIMIT) {
+    if (round >= cap) {
       html += '<section class="letter-closing letter-closing--final">' +
         '<p>이번이 마지막 온라인 회차입니다. 두 번의 기록을 나란히 놓고 보니, 숫자보다 중요한 것은 이 시간을 함께 견뎌 오셨다는 사실입니다.</p>' +
         '<p>온라인으로는 여기까지입니다. 이제는 직접 만나 아이의 하루를 함께 들여다보는 시간이 필요합니다. 이 결과지를 가지고 오시면, 두 번의 기록을 바탕으로 다음 한 달의 계획을 함께 세워 드립니다.</p>' +
@@ -2431,7 +2598,7 @@
     lines.push((b.L && b.L.key === 'adult' ? '- 성함: ' : '- 학생: ') + (f.name || f.guardian || '') + (f.grade ? ' (' + f.grade + ')' : ''));
     if (f.method) lines.push('- 희망 상담 방식: ' + f.method);
     lines.push('- 작성일: ' + b.date);
-    if (!STAGE2) lines.push('- 회차: ' + (b.round || 1) + '회차 / ' + LIMIT + '회');
+    if (!STAGE2) lines.push('- 회차: ' + (b.round || 1) + '회차 / 총 ' + (b.cap || LIMIT) + '회' + ((b.extra || 0) > 0 ? ' (기본 2회 + 추가 ' + b.extra + '회)' : ''));
     if (!STAGE2 && b.indexes) {
       lines.push('- 지수(50=보통): 불안 ' + fmtIndex(b.indexes.anxiety) +
         ' / 안정 ' + fmtIndex(b.indexes.stability) +
@@ -2556,6 +2723,8 @@
       b.addEventListener('click', function () { selectTab(b.getAttribute('data-level')); });
     });
     $('#sv-form').addEventListener('submit', onSubmit);
+    var extraBtn = $('#sv-extra-btn');
+    if (extraBtn) extraBtn.addEventListener('click', requestExtraRounds);
 
     /* 예약 연동 모드인지 먼저 확인합니다 (#sos 위젯에서 넘어온 경우). */
     state.reservation = readReservation();
@@ -2576,7 +2745,7 @@
     if (!STAGE2) {
       syncRound();
       paintRoundStatus();
-      if (state.reservation && !isUnlimitedTester(identityOf()) && state.round > LIMIT) showLimit();
+      if (state.reservation && !isUnlimitedTester(identityOf()) && state.round > state.cap) showLimit();
     }
   }
 
