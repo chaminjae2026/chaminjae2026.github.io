@@ -1001,15 +1001,25 @@
     return { name: (f.name || f.guardian || '').trim(), phone: (f.phone || '').trim(), email: (f.email || '').trim() };
   }
 
-  /* 회차 제한 없이 계속 확인하시는 분 — 최금란 님(운영자)·김은영 총괄이사님·테스트 이름.
-     2026-12-04 김은영 총괄이사님(4tutors@kakao.com · 010-9844-2524) 추가. */
+  /* 회차 제한 없이 계속 확인하시는 분 — 회장·총괄이사·전국 본부장·강사진·테스트 이름.
+     2026-12-03 최금란 님(운영자)·김은영 총괄이사님·'테스트'가 들어간 이름.
+     2026-12-04 본부장·강사진 전원으로 넓힘 — 김건희(노원)·임유정(부천)·최금옥(부산) 본부장님,
+       김연준(보드게임)·김연재(사회체육) 강사님. 김연준 강사님은 이름을 'ㅇㅇ'처럼 적어도
+       연락처(010-3146-8432)로 알아봅니다. */
+  var TESTER_NAMES = ['최금란', '김은영', '김건희', '임유정', '최금옥', '김연준', '김연재'];
+  var TESTER_PHONES = ['01022555841', '01098442524', '01031468432'];
+  var TESTER_EMAILS = ['4tutors@kakao.com', 'na700101@naver.com', 'studyroom777@naver.com'];
+
   function isUnlimitedTester(id) {
     var nk = keyOfName(id && id.name);
     var pk = keyOfPhone(id && id.phone);
     var ek = String((id && id.email) || '').trim().toLowerCase();
-    if (nk === '최금란' || nk === '김은영' || nk.indexOf('테스트') !== -1) return true;
-    if (pk === '01022555841' || pk === '01098442524') return true;
-    if (ek && ek === '4tutors@kakao.com') return true;
+    if (nk && nk.indexOf('테스트') !== -1) return true;
+    if (nk && TESTER_NAMES.indexOf(nk) !== -1) return true;
+    if (pk && TESTER_PHONES.indexOf(pk) !== -1) return true;
+    if (ek && TESTER_EMAILS.indexOf(ek) !== -1) return true;
+    /* 이름을 'ㅇㅇ' 같은 가림말로 적어도 연락처로 알아봅니다 (김연준 강사님 테스트). */
+    if (nk === 'ㅇㅇ' && pk === '01031468432') return true;
     try {
       if (localStorage.getItem('cjAdminUnlockedV1') === '1') return true;
       if (sessionStorage.getItem('cjIssueUnlockedV1') === '1') return true;
