@@ -639,30 +639,25 @@
   /* ── 조합 ───────────────────────────────────────────────── */
   function comboSignature(c) { return [c.char, c.tone, c.weather, c.energy].join('|'); }
 
-  function allCombos() {
-    var out = [];
-    Object.keys(CHARS).forEach(function (ch) {
-      Object.keys(TONES).forEach(function (tn) {
-        Object.keys(WEATHERS).forEach(function (w) {
-          Object.keys(ENERGIES).forEach(function (en) {
-            out.push({ char: ch, tone: tn, weather: w, energy: en });
-          });
-        });
+  /* 한 번 더 받을 때는 마음 날씨·충전제(내가 고른 답)는 그대로 두고,
+     캐릭터와 말투만 새로 골라 같은 마음을 다른 목소리로 받아 보게 합니다. */
+  function nextVoiceCombo(current) {
+    var chars = Object.keys(CHARS);
+    var tones = Object.keys(TONES);
+    var both = [], either = [];
+    chars.forEach(function (ch) {
+      tones.forEach(function (tn) {
+        if (current && ch === current.char && tn === current.tone) return;
+        var cand = { char: ch, tone: tn, weather: current.weather, energy: current.energy };
+        var seen = recentCombos.indexOf(comboSignature(cand)) !== -1;
+        either.push(cand);
+        if (!seen && current && ch !== current.char && tn !== current.tone) both.push(cand);
       });
     });
-    return out;
-  }
-
-  function nextCombo(avoidSig) {
-    var pool = allCombos().filter(function (c) {
-      var s = comboSignature(c);
-      return s !== avoidSig && recentCombos.indexOf(s) === -1;
-    });
-    if (!pool.length) {
-      pool = allCombos().filter(function (c) { return comboSignature(c) !== avoidSig; });
-    }
-    if (!pool.length) pool = allCombos();
-    return pool[Math.floor(Math.random() * pool.length)];
+    var fresh = either.filter(function (c) { return recentCombos.indexOf(comboSignature(c)) === -1; });
+    var bag = both.length ? both : (fresh.length ? fresh : either);
+    if (!bag.length) return current;
+    return bag[Math.floor(Math.random() * bag.length)];
   }
 
   /* ── 진행 상태 ──────────────────────────────────────────── */
@@ -848,12 +843,12 @@
     });
   });
 
-  /* 다른 조합으로 한 번 더 */
+  /* 다른 캐릭터·말투로 한 번 더 */
   var againBtn = $('[data-again]', stage);
   if (againBtn) {
     againBtn.addEventListener('click', function () {
-      var current = state.combo ? comboSignature(state.combo) : '';
-      renderLetter(nextCombo(current));
+      if (!state.combo) return;
+      renderLetter(nextVoiceCombo(state.combo));
     });
   }
 
