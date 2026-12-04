@@ -1,17 +1,17 @@
 /* ============================================================
-   참인재미래교육협회 — 🎓 운영자 자료실 · 자격 과정 (2026-12-04)
+   참인재미래교육협회 — 🎓 운영자 자료실 · 지도자 과정 (2026-12-04, '수료증' 용어)
 
    · academy.html 한 화면에서 ①교재·강의 ②윤리·비밀유지 서약
-     ③자격 검정 시험(24문항 자동 채점) ④합격 웹 상장 + 협회 메일 접수.
+     ③과정 이수 평가(24문항 자동 채점) ④수료증 + 협회 메일 접수.
    · 과정은 아래 COURSES 배열 하나로 늘립니다. 새 과정을 추가할 때는
      COURSES 에 항목 하나(교재·강의 주소, 서약서, 문항 24개)만 더하면
-     목록·탭·채점·상장·메일이 그대로 따라옵니다.
+     목록·탭·채점·수료증·메일이 그대로 따라옵니다.
    · 운영자 인증은 코드 발급기(assets/admin-code.js)·code-issue.html 과
      같은 비밀번호 해시(0x6c14ea93)와 같은 저장 키(cjAdminUnlockedV1)를
      씁니다. 이미 인증한 기기에서는 비밀번호를 다시 묻지 않습니다.
      비밀번호 자체는 이 파일에 들어 있지 않습니다.
    · 시험 문항은 협회 기본서 「편지글로 나누는 평생동행 프로젝트」
-     제5장 자격 검정 워크북(구글 문서) 원문 그대로입니다.
+     제5장 자가 점검 워크북(구글 문서) 원문 그대로입니다.
    ============================================================ */
 (function () {
   'use strict';
@@ -25,7 +25,7 @@
   var SS_AUTH   = 'cjIssueUnlockedV1';   /* code-issue.html 세션 키 (호환) */
 
   var LS_PROFILE = 'cjAcademyProfileV1'; /* 성함·이메일·연락처·소속 기억 */
-  var LS_CERTS   = 'cjAcademyCertsV1';   /* 이 기기에서 발급한 상장 */
+  var LS_CERTS   = 'cjAcademyCertsV1';   /* 이 기기에서 발급한 수료증 */
   var SS_WORK    = 'cjAcademyWorkV1';    /* 시험 답안·서약 — 탭을 새로 고쳐도 남게 */
 
   var MAIL_ENDPOINT = 'https://formsubmit.co/ajax/chaminjae.office@gmail.com';
@@ -34,15 +34,15 @@
 
   /* ── 과정 목록 ─────────────────────────────────────────
      새 과정은 이 배열에 하나 더하면 됩니다.
-     exam.pass : 합격 기준 정답 수 (전체 24문항 기준 20문항 = 80점 이상) */
+     exam.pass : 수료(통과) 기준 정답 수 — 전체 24문항 중 20문항 (80점 이상) */
   var COURSES = [
     {
       id: 'companion-2',
       no: '1호 과정',
-      title: '참인재 평생동행 인성지도사 (2급)',
-      sub: '「편지글로 나누는 평생동행 프로젝트」 지역 본부장 양성 과정',
+      title: '참인재 평생동행 지도자 과정 (1기)',
+      sub: '편지글로 나누는 평생동행 프로젝트 지역 본부장 양성',
       summary: '이웃의 문 앞에 가장 먼저 서는 따뜻한 다리. 현장 안부 대화법과 건강한 거리감, 윤리·안전 수칙을 익히고 지역 본부장으로서 첫걸음을 내딛는 과정입니다.',
-      chips: ['2급', '전자책 + 영상강의', '24문항 · 자동 채점', '합격 시 웹 상장'],
+      chips: ['전자책 + 영상강의', '24문항 이수 평가', '통과 시 수료증'],
       handbook: 'assets/academy/leader-handbook.pdf',
       handbookName: '지역 본부장 양성 기본서',
       lecture: 'assets/academy/leader-lecture.mp4',
@@ -52,7 +52,7 @@
         { no: '2장', text: '마음을 여는 현장 대화법 — [안부 - 초대 - 여백] 3단계와 상황별 대사집' },
         { no: '3장', text: '심리적 편안함을 주는 태도와 건강한 거리감의 감각' },
         { no: '4장', text: '본부 소통 매뉴얼과 윤리 · 위기 대응 한계' },
-        { no: '5장', text: '자격 검정용 종합 자가 점검 워크북 (24문항)' }
+        { no: '5장', text: '종합 자가 점검 워크북 (24문항) — 과정 이수 평가 대비' }
       ],
       pledge: {
         title: '참인재미래교육협회 지역 본부장 윤리 및 비밀유지 서약서',
@@ -348,7 +348,7 @@
     els.gate.hidden = false;
     els.hub.hidden = true;
     els.course.hidden = true;
-    doc.title = '🎓 운영자 자료실 · 자격 과정 | 참인재미래교육협회';
+    doc.title = '🎓 운영자 자료실 · 지도자 과정 | 참인재미래교육협회';
     try { win.scrollTo(0, 0); } catch (e) { /* 무시 */ }
   }
 
@@ -380,7 +380,7 @@
     els.course.hidden = true;
     els.hub.innerHTML = hubHTML();
     bindHub();
-    doc.title = '🎓 운영자 자료실 · 자격 과정 | 참인재미래교육협회';
+    doc.title = '🎓 운영자 자료실 · 지도자 과정 | 참인재미래교육협회';
     try { win.scrollTo(0, 0); } catch (e) { /* 무시 */ }
   }
 
@@ -398,9 +398,10 @@
   function hubHTML() {
     var html = '';
     html += '<div class="acd-hub-head">';
-    html += '<p class="acd-eyebrow">🎓 운영자 자료실 · 자격 과정</p>';
-    html += '<h1>본부장님을 위한 자격 과정 센터</h1>';
-    html += '<p>교재와 영상 강의를 보시고, 윤리 서약에 동의하신 뒤 온라인 시험에 응시하시면 <b>합격 즉시 웹 상장</b>이 발급되고 협회로 자동 접수됩니다. 시험은 24문항이며 <b>20문항 이상</b>이면 합격입니다.</p>';
+    html += '<p class="acd-eyebrow">🎓 운영자 자료실 · 지도자 과정</p>';
+    html += '<h1>본부장님을 위한 지도자 과정 센터</h1>';
+    html += '<p>교재와 영상 강의를 보시고, 윤리 서약에 동의하신 뒤 온라인 평가에 응시하시면 <b>통과 즉시 수료증</b>이 발급되고 협회로 자동 접수됩니다. 평가는 24문항이며 <b>20문항 이상</b> 통과하시면 수료하실 수 있습니다.</p>';
+    html += '<p class="acd-sub">민간자격 등록 전이므로 지금은 <b>수료증</b>이 먼저 발급됩니다. 수료 후 <b>3개월 활동 실적</b>을 쌓으시면 정식 자격증을 신청하실 수 있습니다.</p>';
     html += '</div>';
 
     html += '<div class="acd-courses">';
@@ -408,40 +409,40 @@
       var c = COURSES[i];
       var certs = certsFor(c.id);
       html += '<article class="acd-course-card">';
-      html += '<span class="acd-course-no">' + esc(c.no) + (certs.length ? ' · 합격' : '') + '</span>';
+      html += '<span class="acd-course-no">' + esc(c.no) + (certs.length ? ' · 수료' : '') + '</span>';
       html += '<h2>' + esc(c.title) + '</h2>';
       html += '<p class="acd-course-sub">' + esc(c.sub) + '</p>';
       html += '<div class="acd-course-meta">';
       for (var k = 0; k < c.chips.length; k++) html += '<span class="acd-chip">' + esc(c.chips[k]) + '</span>';
       html += '</div>';
       html += '<div class="acd-course-actions">';
-      html += '<button type="button" class="acd-btn acd-btn--sm" data-open="' + esc(c.id) + '">' + (certs.length ? '상장 다시 보기' : '과정 시작하기') + ' →</button>';
+      html += '<button type="button" class="acd-btn acd-btn--sm" data-open="' + esc(c.id) + '">' + (certs.length ? '수료증 다시 보기' : '과정 시작하기') + ' →</button>';
       if (certs.length) html += '<button type="button" class="acd-btn acd-btn--sm acd-btn--ghost" data-restart="' + esc(c.id) + '">처음부터 다시</button>';
       html += '</div></article>';
     }
     html += '<article class="acd-course-card acd-course-card--soon">';
     html += '<span class="acd-course-no">다음 과정</span>';
     html += '<h2>2호 · 3호 과정 준비 중</h2>';
-    html += '<p class="acd-course-sub">새 자격 과정이 열리면 이 자리에 그대로 추가됩니다. 교재·서약서·문항만 갖추면 같은 방식으로 시험과 상장이 이어집니다.</p>';
+    html += '<p class="acd-course-sub">새 과정이 열리면 이 자리에 그대로 추가됩니다. 교재·서약서·문항만 갖추면 같은 방식으로 평가와 수료증이 이어집니다.</p>';
     html += '<div class="acd-course-meta"><span class="acd-chip">준비 중</span></div>';
     html += '</article>';
     html += '</div>';
 
-    /* 이 기기에서 발급한 상장 */
+    /* 이 기기에서 발급한 수료증 */
     var mine = readJSON('localStorage', LS_CERTS, []);
     if (Object.prototype.toString.call(mine) === '[object Array]' && mine.length) {
-      html += '<div class="acd-certs-box"><h2>이 기기에서 발급한 자격증</h2><ul class="acd-certs-list">';
+      html += '<div class="acd-certs-box"><h2>이 기기에서 발급한 수료증</h2><ul class="acd-certs-list">';
       for (var m = 0; m < mine.length && m < 8; m++) {
         var ct = mine[m];
         if (!ct || !ct.no) continue;
         html += '<li><b>' + esc(ct.name) + '</b><span>' + esc(ct.course) + '</span>' +
           '<span class="acd-cert-no">' + esc(ct.no) + '</span>' +
-          '<button type="button" class="acd-btn acd-btn--sm acd-btn--ghost" data-cert="' + esc(ct.no) + '">상장 보기</button></li>';
+          '<button type="button" class="acd-btn acd-btn--sm acd-btn--ghost" data-cert="' + esc(ct.no) + '">수료증 보기</button></li>';
       }
       html += '</ul></div>';
     }
 
-    html += '<p class="acd-sub" style="margin-top:18px">공용 기기에서는 다 쓰신 뒤 <b>잠그기</b>를 눌러 주세요. 자격증 발급 기록은 이 기기에만 남습니다.</p>';
+    html += '<p class="acd-sub" style="margin-top:18px">공용 기기에서는 다 쓰신 뒤 <b>잠그기</b>를 눌러 주세요. 수료증 발급 기록은 이 기기에만 남습니다.</p>';
     return html;
   }
 
@@ -515,13 +516,13 @@
     els.gate.hidden = true;
     els.hub.hidden = true;
     els.course.hidden = false;
-    doc.title = c.title + ' | 🎓 운영자 자료실 · 자격 과정';
+    doc.title = c.title + ' | 🎓 운영자 자료실 · 지도자 과정';
     renderStep();
     try { win.scrollTo(0, 0); } catch (e) { /* 무시 */ }
   }
 
   function stepName(n) {
-    return ['', '교재 & 강의', '윤리 서약', '자격 검정 시험', '합격 상장'][n] || '';
+    return ['', '교재 & 강의', '윤리 서약', '이수 평가', '수료증'][n] || '';
   }
 
   function renderStep() {
@@ -605,24 +606,24 @@
     html += '</label>';
     html += '<p class="acd-agree-note" id="acd-agree-note">' + (S.pledge
       ? '동의하셨습니다 · ' + esc(S.pledgeAt || stampNow()) + '. 이제 시험에 응시하실 수 있습니다.'
-      : '동의하시면 자격 검정 시험(24문항)이 열립니다.') + '</p>';
+      : '동의하시면 과정 이수 평가(24문항)가 열립니다.') + '</p>';
     html += '<div class="acd-course-actions" style="margin-top:16px">';
-    html += '<button type="button" class="acd-btn" data-step="3">자격 검정 시험 보기 →</button>';
+    html += '<button type="button" class="acd-btn" data-step="3">과정 이수 평가 보기 →</button>';
     html += '</div>';
     html += '</section>';
 
     /* 판 3 — 시험 */
     html += '<section class="acd-panel" data-panel="3"' + (S.step === 3 ? '' : ' hidden') + '>';
     if (!S.pledge) {
-      html += '<h2 class="acd-h2">③ 자격 검정 시험</h2>';
-      html += '<div class="acd-soon" style="margin-top:12px"><span>✍️</span><span><b>먼저 서약에 동의해 주세요</b>윤리 및 비밀유지 서약서를 읽고 동의하시면 24문항 시험이 열립니다.</span></div>';
+      html += '<h2 class="acd-h2">③ 과정 이수 평가</h2>';
+      html += '<div class="acd-soon" style="margin-top:12px"><span>✍️</span><span><b>먼저 서약에 동의해 주세요</b>윤리 및 비밀유지 서약서를 읽고 동의하시면 24문항 이수 평가가 열립니다.</span></div>';
       html += '<div class="acd-course-actions" style="margin-top:14px"><button type="button" class="acd-btn" data-step="2">서약서 보기 →</button></div>';
     } else {
       html += examHTML(c);
     }
     html += '</section>';
 
-    /* 판 4 — 상장 */
+    /* 판 4 — 수료증 */
     html += '<section class="acd-panel" data-panel="4"' + (S.step === 4 ? '' : ' hidden') + '>';
     html += certPanelHTML(c);
     html += '</section>';
@@ -640,22 +641,22 @@
     var p1 = c.exam.part1, p2 = c.exam.part2;
     var total = totalQuestions(c);
     var answered = countAnswered(c);
-    /* 이 기기에 남은 합격 기록만 있는 경우에는 문항을 채점 표시하지 않습니다 */
+    /* 이 기기에 남은 수료 기록만 있는 경우에는 문항을 채점 표시하지 않습니다 */
     var locked = S.submitted && !(S.result && S.result.restored);
     var html = '';
 
-    html += '<h2 class="acd-h2">③ 자격 검정 시험 · 24문항</h2>';
-    html += '<p class="acd-sub">파트 1은 보기에서 고르시고, 파트 2는 가장 알맞은 답 하나를 골라 주세요. 제출하시면 바로 채점되고, 문항별 해설이 함께 열립니다. <b>' + c.exam.pass + '문항 이상</b>이면 합격입니다.</p>';
+    html += '<h2 class="acd-h2">③ 과정 이수 평가 · 24문항</h2>';
+    html += '<p class="acd-sub">파트 1은 보기에서 고르시고, 파트 2는 가장 알맞은 답 하나를 골라 주세요. 제출하시면 바로 채점되고, 문항별 해설이 함께 열립니다. <b>' + c.exam.pass + '문항 이상</b> 통과하시면 수료증이 발급됩니다.</p>';
 
     /* 응시자 정보 */
     html += '<h3 class="acd-h3">응시자 정보</h3>';
     html += '<div class="acd-form">';
     html += field('name', '성함', 'text', '예: 김본부', true);
     html += field('region', '소속 지역본부', 'text', '예: 노원지역본부', true);
-    html += field('email', '이메일', 'email', '자격증을 받으실 메일', true);
+    html += field('email', '이메일', 'email', '수료증을 받으실 메일', true);
     html += field('phone', '연락처', 'tel', '010-0000-0000', true);
     html += '</div>';
-    html += '<p class="acd-agree-note">합격하시면 이 정보로 상장이 만들어지고 협회로 자동 접수됩니다. 협회에서 공식 PDF 자격증을 이 메일로 보내 드립니다.</p>';
+    html += '<p class="acd-agree-note">평가를 통과하시면 이 정보로 수료증이 만들어지고 협회로 자동 접수됩니다. 협회에서 공식 PDF 수료증을 이 메일로 보내 드립니다.</p>';
 
     /* 채점 결과 */
     if (S.submitted && S.result) html += resultHTML(c);
@@ -760,13 +761,13 @@
     html += '<div class="acd-result-top">';
     html += '<div class="acd-score"><b>' + r.score + '</b><span>점</span></div>';
     html += '<div class="acd-result-txt">';
-    html += '<span class="acd-verdict ' + (r.pass ? 'acd-verdict--pass' : 'acd-verdict--fail') + '">' + (r.pass ? '🎉 합격' : '아쉽게 불합격') + '</span>';
-    html += '<h2>' + (r.pass ? '축하합니다! 자격 검정에 합격하셨습니다.' : '조금만 더 하면 됩니다. 해설을 보고 다시 도전해 주세요.') + '</h2>';
-    html += '<p>' + esc(r.total) + '문항 중 <b>' + r.correct + '문항</b> 정답 · 합격 기준 ' + c.exam.pass + '문항 이상 · ' + esc(r.at) + '</p>';
+    html += '<span class="acd-verdict ' + (r.pass ? 'acd-verdict--pass' : 'acd-verdict--fail') + '">' + (r.pass ? '🎉 통과 · 수료' : '아직 통과하지 못했습니다') + '</span>';
+    html += '<h2>' + (r.pass ? '축하합니다! 과정 이수 평가를 통과하셨습니다.' : '조금만 더 하면 됩니다. 해설을 보고 다시 도전해 주세요.') + '</h2>';
+    html += '<p>' + esc(r.total) + '문항 중 <b>' + r.correct + '문항</b> 정답 · 통과 기준 ' + c.exam.pass + '문항 이상 · ' + esc(r.at) + '</p>';
     html += '</div></div>';
     html += '<div class="acd-result-actions">';
     if (r.pass) {
-      html += '<button type="button" class="acd-btn acd-btn--sm" data-step="4">🎓 합격 상장 보기 →</button>';
+      html += '<button type="button" class="acd-btn acd-btn--sm" data-step="4">🎓 수료증 보기 →</button>';
       if (S.cert) html += '<button type="button" class="acd-btn acd-btn--sm acd-btn--ghost" data-mail-retry>협회 접수 다시 보내기</button>';
     } else {
       html += '<button type="button" class="acd-btn acd-btn--sm" data-retry>다시 응시하기</button>';
@@ -798,7 +799,7 @@
     var p = S.profile;
     if (!p.name) return { field: 'name', msg: '성함을 적어 주세요.' };
     if (!p.region) return { field: 'region', msg: '소속 지역본부를 적어 주세요.' };
-    if (!p.email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(p.email)) return { field: 'email', msg: '자격증을 받으실 이메일을 정확히 적어 주세요.' };
+    if (!p.email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(p.email)) return { field: 'email', msg: '수료증을 받으실 이메일을 정확히 적어 주세요.' };
     if (!p.phone || String(p.phone).replace(/[^0-9]/g, '').length < 9) return { field: 'phone', msg: '연락처를 정확히 적어 주세요.' };
     var c = S.course, i;
     for (i = 0; i < c.exam.part1.questions.length; i++) if (S.answers['p1-' + i] == null) return { missing: i + 1, msg: '파트 1의 ' + (i + 1) + '번 문항이 비어 있습니다.' };
@@ -849,7 +850,7 @@
     if (res) { try { res.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e3) { /* 무시 */ } }
   }
 
-  /* ── 상장 ─────────────────────────────────────────────── */
+  /* ── 수료증 ───────────────────────────────────────────── */
   function makeCertNo(c) {
     var d = new Date();
     var abc = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -862,7 +863,7 @@
     for (var t = 0; t < 50; t++) {
       var tail = '';
       for (var k = 0; k < 4; k++) tail += abc.charAt(Math.floor(Math.random() * abc.length));
-      no = 'CMJ-IC2-' + d.getFullYear() + '-' + tail;
+      no = 'CMJ-LC1-' + d.getFullYear() + '-' + tail;
       if (!used[no]) break;
     }
     return no;
@@ -902,13 +903,13 @@
 
   function certPanelHTML(c) {
     if (!S.cert) {
-      return '<h2 class="acd-h2">④ 합격 상장</h2>' +
-        '<div class="acd-cert-empty"><p>시험에 합격하시면 이곳에 <b>성함·과정명·자격번호·취득일·협회 직인</b>이 담긴 상장이 바로 나타납니다.<br>인쇄하거나 이미지로 저장해 두실 수 있습니다.</p>' +
-        '<div class="acd-course-actions" style="justify-content:center;margin-top:14px"><button type="button" class="acd-btn" data-step="3">자격 검정 시험 보기 →</button></div></div>';
+      return '<h2 class="acd-h2">④ 수료증</h2>' +
+        '<div class="acd-cert-empty"><p>과정 이수 평가를 통과하시면 이곳에 <b>성함·과정명·수료번호·수료일·협회 직인</b>이 담긴 수료증이 바로 나타납니다.<br>인쇄하거나 이미지로 저장해 두실 수 있습니다.</p>' +
+        '<div class="acd-course-actions" style="justify-content:center;margin-top:14px"><button type="button" class="acd-btn" data-step="3">과정 이수 평가 보기 →</button></div></div>';
     }
     var cert = S.cert;
-    var html = '<h2 class="acd-h2">④ 합격 상장</h2>';
-    html += '<p class="acd-sub">합격을 진심으로 축하합니다. 상장은 인쇄하거나 이미지로 저장하실 수 있고, 협회에는 자동으로 접수되었습니다.</p>';
+    var html = '<h2 class="acd-h2">④ 수료증</h2>';
+    html += '<p class="acd-sub">수료를 진심으로 축하합니다. 수료증은 인쇄하거나 이미지로 저장하실 수 있고, 협회에는 자동으로 접수되었습니다.</p>';
     html += '<div class="acd-cert-actions">';
     html += '<button type="button" class="acd-btn acd-btn--sm" id="acd-print">🖨️ 인쇄 · PDF 저장</button>';
     html += '<button type="button" class="acd-btn acd-btn--sm acd-btn--ghost" id="acd-png">🖼️ 이미지로 저장</button>';
@@ -916,7 +917,8 @@
     html += '</div>';
     html += '<div class="acd-cert-status" id="acd-mail-status"' + (S.mail === 'idle' ? ' hidden' : '') + '>' + mailStatusHTML() + '</div>';
     html += '<div id="acd-cert-wrap"></div>';
-    html += '<p class="acd-cert-note">자격번호 <b>' + esc(cert.no) + '</b> · 이 상장은 이 기기에 보관되며, 협회에서 공식 PDF 자격증을 ' + esc(cert.email || '응시자 메일') + ' 로 보내 드립니다.</p>';
+    html += '<p class="acd-cert-note">수료번호 <b>' + esc(cert.no) + '</b> · 이 수료증은 이 기기에 보관되며, 협회에서 공식 PDF 수료증을 ' + esc(cert.email || '응시자 메일') + ' 로 보내 드립니다.</p>';
+    html += '<p class="acd-cert-disclaim">※ 본 수료증은 협회 공식 교육 이수 증서입니다. 민간자격 등록 전이므로 우선 수료증으로 먼저 지급하며, 수료 후 3개월 활동 실적을 쌓으신 뒤 정식 자격증을 신청하실 수 있습니다.</p>';
     return html;
   }
 
@@ -925,29 +927,30 @@
     if (!wrap || !S.cert) return;
     var cert = S.cert;
     var name = cert.name || '응시자';
-    var html = '<article class="acd-cert" id="acd-cert" aria-label="자격증">';
+    var html = '<article class="acd-cert" id="acd-cert" aria-label="수료증">';
     html += '<div class="acd-cert-in">';
     html += '<p class="acd-cert-org">' + esc(ORG) + '</p>';
     html += '<p class="acd-cert-en">CHAMINJAE FUTURE EDUCATION ASSOCIATION</p>';
-    html += '<p class="acd-cert-no">제 ' + esc(String(cert.no).replace(/^CMJ-IC2-/, '')) + ' 호</p>';
-    html += '<h2 class="acd-cert-title">자 격 증</h2>';
+    html += '<p class="acd-cert-no">제 ' + esc(String(cert.no).replace(/^CMJ-LC1-/, '')) + ' 호</p>';
+    html += '<h2 class="acd-cert-title">수 료 증</h2>';
+    html += '<p class="acd-cert-en2">CERTIFICATE OF COMPLETION</p>';
     html += '<div class="acd-cert-rule"></div>';
     html += '<p class="acd-cert-name">' + esc(name) + '</p>';
     html += '<p class="acd-cert-region">' + esc(cert.region || '') + '</p>';
-    html += '<p class="acd-cert-body">위 사람은 참인재미래교육협회가 시행하는 <em>「' + esc(cert.course) + '」</em> 과정을 이수하고 자격 검정에 합격하였으므로 이 증서를 수여합니다.</p>';
+    html += '<p class="acd-cert-body">위 사람은 참인재미래교육협회가 시행하는 <em>「' + esc(cert.course) + '」</em> 과정을 성실히 이수하고 소정의 평가를 통과하였으므로 이 수료증을 수여합니다.</p>';
     html += '<div class="acd-cert-bottom">';
     html += '<p class="acd-cert-date">' + esc(cert.issuedKy || todayKy()) + '</p>';
     html += '<p class="acd-cert-issuer">' + esc(ORG) + ' 회장 <b>최금란</b>' +
       '<span class="acd-seal" aria-hidden="true">참인재<br>미래교육<br>협회인</span></p>';
     html += '</div>';
-    html += '<p class="acd-cert-code">자격번호 ' + esc(cert.no) + ' · ' + esc(ORG) + '</p>';
+    html += '<p class="acd-cert-code">수료번호 ' + esc(cert.no) + ' · ' + esc(ORG) + '</p>';
     html += '</div></article>';
     wrap.innerHTML = html;
   }
 
   function mailStatusHTML() {
     if (S.mail === 'sending') return '협회로 접수 중입니다… 잠시만 기다려 주세요.';
-    if (S.mail === 'sent') return '✅ <b>협회 접수 완료</b> — 합격 정보가 ' + ORG + ' 메일(<b>chaminjae.office@gmail.com</b>)로 전송되었습니다. 공식 PDF 자격증은 확인 후 보내 드립니다.';
+    if (S.mail === 'sent') return '✅ <b>협회 접수 완료</b> — 수료 정보가 ' + ORG + ' 메일(<b>chaminjae.office@gmail.com</b>)로 전송되었습니다. 공식 PDF 수료증은 확인 후 보내 드립니다.';
     if (S.mail === 'failed') return '⚠️ 자동 접수가 되지 않았습니다. ' + esc(S.mailMsg || '') + ' 아래 <b>협회 접수 다시 보내기</b>를 눌러 주시거나, 이 화면을 캡처해 협회로 보내 주세요.';
     return '';
   }
@@ -969,18 +972,18 @@
     refreshMailStatus();
 
     var body = new URLSearchParams();
-    body.append('_subject', '[자격시험 합격 · 자격증 발급] ' + cert.name + ' · ' + cert.course);
+    body.append('_subject', '[수료 평가 통과 · 수료증 발급] ' + cert.name + ' · ' + cert.course);
     body.append('_template', 'table');
     body.append('성함', cert.name);
     body.append('이메일', cert.email);
     body.append('연락처', cert.phone);
     body.append('소속 지역본부', cert.region);
     body.append('과정명', cert.course);
-    body.append('점수', cert.total + '문항 중 ' + cert.correct + '문항 정답 (' + cert.score + '점)');
-    body.append('자격번호', cert.no);
-    body.append('취득일', cert.issuedKy);
+    body.append('평가 결과', '통과 · ' + cert.total + '문항 중 ' + cert.correct + '문항 정답 (' + cert.score + '점)');
+    body.append('수료번호', cert.no);
+    body.append('수료일', cert.issuedKy);
     body.append('서약 동의', '동의 (' + cert.pledgeAt + ')');
-    body.append('합격 일시', cert.issuedStamp);
+    body.append('수료 일시', cert.issuedStamp);
     body.append('발급 화면', SITE + '/academy.html');
 
     var ctrl = null, timer = null;
@@ -1081,7 +1084,7 @@
     matEl = null;
   }
 
-  /* ── 상장 이미지 저장 (canvas) ────────────────────────── */
+  /* ── 수료증 이미지 저장 (canvas) ──────────────────────── */
   function saveCertImage(cert) {
     var W = 1600, H = 1131;
     var cv = doc.createElement('canvas');
@@ -1119,12 +1122,17 @@
     x.textAlign = 'right';
     x.fillStyle = '#6E675B';
     x.font = '18px ' + sans;
-    x.fillText('제 ' + String(cert.no).replace(/^CMJ-IC2-/, '') + ' 호', W - 96, 214);
+    x.fillText('제 ' + String(cert.no).replace(/^CMJ-LC1-/, '') + ' 호', W - 96, 214);
 
     x.textAlign = 'center';
     x.fillStyle = '#2C3D35';
     x.font = '600 76px ' + serif;
-    x.fillText('자 격 증', W / 2, 318);
+    x.fillText('수 료 증', W / 2, 318);
+    x.fillStyle = '#9A927F';
+    x.font = '13px ' + sans;
+    x.fillText('CERTIFICATE OF COMPLETION', W / 2, 348);
+    x.fillStyle = '#2C3D35';
+    x.font = '600 76px ' + serif;
 
     x.strokeStyle = 'rgba(150,82,47,.55)';
     x.lineWidth = 1.5;
@@ -1145,12 +1153,12 @@
     var bodyFont = 23;
     x.font = bodyFont + 'px ' + sans;
     var line1 = '위 사람은 참인재미래교육협회가 시행하는';
-    var courseText = '「' + (cert.course || '') + '」 과정을 이수하고 자격 검정에 합격하였으므로';
+    var courseText = '「' + (cert.course || '') + '」 과정을 성실히 이수하고 소정의 평가를 통과하였으므로';
     while (x.measureText(courseText).width > W - 320 && bodyFont > 17) {
       bodyFont -= 1;
       x.font = bodyFont + 'px ' + sans;
     }
-    var line3 = '이 증서를 수여합니다.';
+    var line3 = '이 수료증을 수여합니다.';
     x.fillText(line1, W / 2, 612);
     x.fillText(courseText, W / 2, 612 + bodyFont + 18);
     x.fillText(line3, W / 2, 612 + (bodyFont + 18) * 2);
@@ -1189,9 +1197,13 @@
     x.textAlign = 'center';
     x.fillStyle = '#8C8578';
     x.font = '14px ui-monospace, Menlo, monospace';
-    x.fillText('자격번호 ' + cert.no + ' · ' + ORG, W / 2, H - 82);
+    x.fillText('※ 본 수료증은 협회 공식 교육 이수 증서입니다. 민간자격 등록 전이므로 우선 수료증으로 먼저 지급하며,', W / 2, H - 100);
+    x.fillText('수료 후 3개월 활동 실적을 쌓으신 뒤 정식 자격증을 신청하실 수 있습니다.', W / 2, H - 80);
+    x.fillStyle = '#8C8578';
+    x.font = '13px ui-monospace, Menlo, monospace';
+    x.fillText('수료번호 ' + cert.no + ' · ' + ORG, W / 2, H - 54);
 
-    var fname = '자격증_' + String(cert.name || '응시자').replace(/[\\/:*?"<>|\s]/g, '') + '_' + cert.no + '.png';
+    var fname = '수료증_' + String(cert.name || '응시자').replace(/[\\/:*?"<>|\s]/g, '') + '_' + cert.no + '.png';
     function done(url) {
       var a = doc.createElement('a');
       a.href = url;
@@ -1308,7 +1320,7 @@
       if (note) {
         note.textContent = S.pledge
           ? '동의하셨습니다 · ' + S.pledgeAt + '. 이제 시험에 응시하실 수 있습니다.'
-          : '동의하시면 자격 검정 시험(24문항)이 열립니다.';
+          : '동의하시면 과정 이수 평가(24문항)가 열립니다.';
       }
       saveWork();
     }

@@ -1,8 +1,8 @@
 /* ============================================================
-   참인재미래교육협회 — 🎓 운영자 자료실 · 자격 과정 (2026-12-04)
+   참인재미래교육협회 — 🎓 운영자 자료실 · 지도자 과정 (2026-12-04)
    · 본점·지역본부·관악 첫 화면에서 코드 발급기(admin-code) 바로 아래에 놓이는
-     ‘운영자 자료실 · 자격 과정’ 진입 카드(.acd-slot / .acd-entry).
-   · academy.html 의 잠금·과정 목록·교재/강의·서약·시험·상장 화면 전체.
+     ‘운영자 자료실 · 지도자 과정’ 진입 카드(.acd-slot / .acd-entry).
+   · academy.html 의 잠금·과정 목록·교재/강의·서약·평가·수료증 화면 전체.
    색은 협회 홈페이지 팔레트(--cream·--sage·--forest·--terra)를 그대로 씁니다.
    ============================================================ */
 
@@ -502,7 +502,7 @@
 .acd-result-txt p{font-size:.78rem;line-height:1.7;color:var(--muted,#5E5A56);margin:4px 0 0;word-break:keep-all}
 .acd-result-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 
-/* 상장 */
+/* 수료증 */
 .acd-cert-actions{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
 .acd-cert-status{
   margin:0 0 16px;padding:12px 14px;border-radius:12px;
@@ -592,6 +592,10 @@
   transform:rotate(-7deg);opacity:.92;
   box-shadow:inset 0 0 0 1px rgba(180,70,47,.4);
 }
+.acd-cert-disclaim{
+  margin:8px 0 0;font-size:.7rem;line-height:1.7;color:#7E4325;
+  text-align:center;word-break:keep-all;
+}
 .acd-cert-note{
   margin:14px 0 0;font-size:.74rem;line-height:1.7;color:var(--muted,#5E5A56);
   text-align:center;word-break:keep-all;
@@ -607,7 +611,7 @@
 .acd-foot-line{font-family:var(--serif,"Noto Serif KR",serif);font-size:.82rem;color:var(--forest,#3B5249);margin:0 0 6px}
 .acd-foot p{font-size:.7rem;line-height:1.8;color:#8A8579;margin:0;word-break:keep-all}
 
-/* 인쇄 — 상장만 A4 가로 한 장 */
+/* 인쇄 — 수료증만 A4 가로 한 장 */
 @media print{
   @page{size:A4 landscape;margin:10mm}
   .acd-body{background:#fff}
