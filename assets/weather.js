@@ -69,15 +69,15 @@
     ],
     teen: [
       { value: 'drink', emoji: '🥤', label: '좋아하는', sub: '음료·간식' },
-      { value: 'music', emoji: '🎧', label: '나만의 음악', sub: '혼자 시간' },
+      { value: 'music', emoji: '🎧', label: '나만의 음악', sub: '혼자 시간', dot: true },
       { value: 'praise', emoji: '👏', label: '“잘 버텼어”', sub: '한마디' },
-      { value: 'walk', emoji: '🌿', label: '바람 쐬기', sub: '가벼운 산책' }
+      { value: 'walk', emoji: '🌿', label: '바람 쐬기', sub: '가벼운 산책', dot: true }
     ],
     adult: [
-      { value: 'coffee', emoji: '☕', label: '따뜻한 커피', sub: '차 한 잔' },
+      { value: 'coffee', emoji: '☕', label: '따뜻한 커피', sub: '차 한 잔', dot: true },
       { value: 'nap', emoji: '🛌', label: '아무 생각 없는', sub: '꿀잠' },
       { value: 'praise', emoji: '👏', label: '수고했다는', sub: '다정한 한마디' },
-      { value: 'walk', emoji: '🌿', label: '잠시 걷는 산책', sub: '맑은 공기' }
+      { value: 'walk', emoji: '🌿', label: '잠시 걷는 산책', sub: '맑은 공기', dot: true }
     ]
   };
 
@@ -96,7 +96,7 @@
     return list[0];
   }
 
-  function energyLabel(o) { return o.label + (o.sub ? ' ' + o.sub : ''); }
+  function energyLabel(o) { return o.label + (o.sub ? (o.dot ? ' · ' : ' ') + o.sub : ''); }
 
   /* ── 대상별 한 줄 공감 ──────────────────────────────────── */
   var TARGET_LINES = {
