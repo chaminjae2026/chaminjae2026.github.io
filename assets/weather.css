@@ -22,7 +22,7 @@
   --w-shadow:0 1px 2px rgba(44,42,41,.04), 0 26px 48px -38px rgba(44,42,41,.45);
 }
 
-*,*::before,*::after{box-sizing:border-box}
+.w-body,.w-body *,.w-body *::before,.w-body *::after{box-sizing:border-box}
 
 .w-body{
   margin:0;
