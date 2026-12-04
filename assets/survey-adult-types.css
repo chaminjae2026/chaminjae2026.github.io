@@ -55,3 +55,21 @@
   .sv-type-desc{font-size:15px}
   .sv-type-note{font-size:14px}
 }
+
+/* ── 기혼·부모 세부 분기 — 배우자·자녀 (2026-12-04) ──
+   유형 칩 아래에서 두 가지만 먼저 여쭙는 자리입니다. */
+.sv-card--family{
+  border-color:rgba(198,125,83,.28);
+  background:linear-gradient(180deg,#FFFDF8 0%,var(--ivory) 100%);
+}
+.sv-fam-row{margin:14px 0 0}
+.sv-fam-row:first-of-type{margin-top:16px}
+.sv-fam-q{
+  margin:0;
+  font-size:14.5px;font-weight:600;line-height:1.5;color:#33473C;
+  letter-spacing:-.01em;word-break:keep-all;
+}
+.sv-fam-row .sv-type-chips{margin:8px 0 0}
+@media (max-width:430px){
+  .sv-fam-q{font-size:15.5px}
+}
