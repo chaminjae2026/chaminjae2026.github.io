@@ -4,4 +4,7 @@ Allow: /
 # 내부용 코드 발급기 — 검색에 올리지 않습니다.
 Disallow: /code-issue.html
 
+# 운영자 자료실·자격 과정(본부장님 전용) — 검색에 올리지 않습니다.
+Disallow: /academy.html
+
 Sitemap: https://chaminjae.or.kr/sitemap.xml
