@@ -26,6 +26,12 @@
     } catch (e) {
       document.documentElement.className += ' cjl-ops-off';
     }
+    /* 안내 화면 스크립트를 못 불러온 경우(아주 드문 경우) 3초 뒤에는 원래 화면을 보여 줍니다. */
+    setTimeout(function () {
+      if (!document.getElementById('cjl-ops-lock')) {
+        document.documentElement.className = document.documentElement.className.replace(/\s*cjl-ops-off/g, '');
+      }
+    }, 3000);
   })();
 </script>
 <style>
