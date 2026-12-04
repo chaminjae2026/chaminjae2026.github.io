@@ -1188,3 +1188,58 @@ html.is-live #bp-nav-survey{display:none !important}
 
 /* 상담 카드 버튼 — 낱말이 중간에서 끊기지 않게 (2026-12-03 · 1차 건너뛰기 링크) */
 .consult-actions .btn{word-break:keep-all}
+
+/* ── 🌤️ 오늘의 내 마음 날씨 클릭 바 (2026-12-05 · 회장 승인) ──────────
+   본점(index.html)의 같은 바와 같은 모양입니다. 지역본부·관악 페이지는
+   weather.css 를 따로 불러오지 않으므로 필요한 규칙만 여기에 둡니다. */
+.weather-jump{
+  position:relative; z-index:2;
+  background:var(--sand,#F3ECE1);
+  padding:clamp(14px,2vw,20px) 0 2px;
+}
+.weather-jump-bar{
+  display:flex; align-items:center; gap:12px;
+  padding:12px 15px; border-radius:16px;
+  border:1px solid rgba(198,125,83,.34);
+  background:linear-gradient(100deg,#FFFCF5 0%,#FBF2E1 58%,#F6E7CF 100%);
+  box-shadow:0 1px 2px rgba(44,42,41,.03), 0 16px 30px -26px rgba(44,42,41,.5);
+  color:var(--ink,#2C2A29); text-decoration:none;
+  transition:border-color .25s ease, box-shadow .25s ease, transform .25s ease;
+}
+.weather-jump-bar:hover,.weather-jump-bar:focus-visible{
+  border-color:rgba(59,82,73,.5); transform:translateY(-1px);
+  box-shadow:0 1px 2px rgba(44,42,41,.04), 0 22px 34px -26px rgba(44,42,41,.55);
+}
+.weather-jump-bar:focus-visible{outline:2px solid var(--forest,#3B5249); outline-offset:2px}
+.weather-jump-icon{
+  flex:none; display:inline-flex; align-items:center; justify-content:center;
+  width:38px; height:38px; border-radius:12px; font-size:20px; line-height:1;
+  background:rgba(198,125,83,.15);
+}
+.weather-jump-text{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:2px}
+.weather-jump-title{
+  font-size:16px; font-weight:800; line-height:1.35; letter-spacing:-.03em;
+  color:var(--forest-deep,#2C3D35);
+}
+.weather-jump-sub{
+  font-size:13px; font-weight:500; line-height:1.4; letter-spacing:-.01em;
+  color:#6F6353; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.weather-jump-sub--short{display:none}
+.weather-jump-go{
+  flex:none; display:inline-flex; align-items:center; gap:5px;
+  height:34px; padding:0 13px; border-radius:999px;
+  background:var(--forest,#3B5249); color:#FBF8F2;
+  font-size:13.5px; font-weight:700; letter-spacing:-.01em; white-space:nowrap;
+}
+.weather-jump-go svg{width:14px; height:14px; transition:transform .3s ease}
+.weather-jump-bar:hover .weather-jump-go svg{transform:translateX(3px)}
+.weather-jump-title-long{white-space:nowrap}
+@media (max-width:600px){
+  .weather-jump-title-long{display:none}
+  .weather-jump-sub{display:none}
+  .weather-jump-sub--short{display:block}
+  .weather-jump-icon{width:34px; height:34px; font-size:18px; border-radius:10px}
+  .weather-jump-title{font-size:15.5px}
+  .weather-jump-go{height:32px; padding:0 11px; font-size:13px}
+}

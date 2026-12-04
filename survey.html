@@ -13,6 +13,21 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <link rel="stylesheet" href="assets/survey-adult-types.css?v=20261204a">
 <link rel="stylesheet" href="assets/survey.css?v=20261204a">
+<link rel="stylesheet" href="assets/sos-lock.css?v=20261205a">
+<script>
+  /* 운영자 전용 잠금 (2026-12-05) — 이 기기에서 운영자 인증(cjAdminUnlockedV1)이
+     없으면, 설문 인증 화면이 잠깐 스쳐 보이지 않도록 미리 감춥니다.
+     실제 안내 화면과 비밀번호 입력은 assets/sos-lock.js 가 그립니다. */
+  (function () {
+    try {
+      var ok = localStorage.getItem('cjAdminUnlockedV1') === '1' ||
+        sessionStorage.getItem('cjIssueUnlockedV1') === '1';
+      document.documentElement.className += ok ? ' cjl-ops-on' : ' cjl-ops-off';
+    } catch (e) {
+      document.documentElement.className += ' cjl-ops-off';
+    }
+  })();
+</script>
 <style>
   /* ── 상담 신청자 전용 잠금 화면 (2026-11-30) ────────────────
      유효한 인증 코드가 없으면 설문 문항을 그리지도 보여 주지도 않습니다.
@@ -287,6 +302,7 @@
 <script src="assets/survey-adult-types-single.js?v=20261203a"></script>
 <script src="assets/survey-adult-types-youth.js?v=20261203a"></script>
 <script src="assets/survey-teen-out.js?v=20261204a"></script>
+<script src="assets/sos-lock.js?v=20261205a"></script>
 <script src="assets/survey.js?v=20261204d"></script>
 </body>
 </html>

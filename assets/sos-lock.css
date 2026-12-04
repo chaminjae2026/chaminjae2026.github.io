@@ -1,0 +1,306 @@
+/* ============================================================
+   참인재미래교육협회 — 나눔 상담 · 사전 설문 운영자 전용 잠금 (2026-12-05)
+
+   최금란 님 지시: 기존 ‘깊은 설문’(나눔 상담 신청 위젯 + survey.html)은
+   본부장·관리자만 들어가서 시험해 보고, 일반 공개 배포는 막아 둡니다.
+   그동안 방문자에게는 ‘오늘의 내 마음 날씨’(weather.html)를 먼저 보여 줍니다.
+
+   · index.html  — 나눔 상담 카드는 그대로 두고, 카드를 펼치면 안내 + 운영자 인증
+   · survey.html — 설문 화면 전체 대신 안내 + 운영자 인증 (한 화면)
+   · branch/ · gwanak/ — ‘온라인 결과지’ 카드 안에 작은 안내 + 운영자 인증
+
+   색은 협회 홈페이지 팔레트(크림·숲색·테라코타)를 그대로 씁니다.
+   ============================================================ */
+
+/* ── 설문 페이지: 잠긴 동안에는 안내 화면만 ──────────────────
+   head 의 아주 작은 인라인 스크립트가 html.cjl-ops-off 를 먼저 붙여,
+   설문 인증 화면이 잠깐 스쳐 보이는 깜빡임을 막습니다. */
+html.cjl-ops-off body > *:not(#cjl-ops-lock) { display: none !important; }
+html.cjl-ops-off body { background: #F8F2E7; }
+
+/* ── 나눔 상담 카드: 잠긴 동안 신청 위젯 대신 안내 ──────────── */
+.cjl-sos-locked .acc-inner { display: none !important; }
+
+/* ── 공통 ─────────────────────────────────────────────────── */
+.cjl-panel {
+  box-sizing: border-box;
+  font-family: var(--sans, "Pretendard Variable", Pretendard, "Noto Sans KR",
+    -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif);
+  color: var(--ink, #2C2A29);
+  -webkit-text-size-adjust: 100%;
+}
+.cjl-panel[hidden] { display: none !important; }
+.cjl-panel *, .cjl-inline *, .cjl-panel *::before, .cjl-inline *::before { box-sizing: border-box; }
+
+.cjl-panel--card {
+  padding: clamp(18px, 3.4vw, 34px) clamp(14px, 2.6vw, 26px) clamp(22px, 3.4vw, 34px);
+}
+.cjl-panel--page {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(22px, 5vw, 58px) 16px calc(clamp(28px, 5vw, 58px) + env(safe-area-inset-bottom, 0px));
+  background:
+    radial-gradient(120% 70% at 50% 0%, #FFF9EE 0%, #FAF5EA 46%, #F8F2E7 100%);
+}
+
+.cjl-card {
+  width: min(560px, 100%);
+  margin: 0 auto;
+  padding: clamp(26px, 4.8vw, 42px) clamp(20px, 4.2vw, 36px) clamp(22px, 4vw, 32px);
+  background: #FCFAF5;
+  border: 1px solid rgba(70, 54, 42, 0.13);
+  border-radius: 24px;
+  box-shadow:
+    0 1px 2px rgba(44, 42, 41, 0.03),
+    0 30px 60px -44px rgba(44, 42, 41, 0.55);
+  text-align: center;
+  word-break: keep-all;
+}
+.cjl-panel--card .cjl-card {
+  box-shadow: none;
+  background: linear-gradient(168deg, #FFFDF8 0%, #FBF6EA 100%);
+}
+
+.cjl-eyebrow {
+  margin: 0 0 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--terra-ink, #96522F);
+  text-transform: uppercase;
+}
+.cjl-title {
+  margin: 0 0 14px;
+  font-family: var(--serif, "Noto Serif KR", "Nanum Myeongjo", Georgia, serif);
+  font-size: clamp(21px, 4.6vw, 28px);
+  font-weight: 600;
+  line-height: 1.48;
+  letter-spacing: -0.01em;
+  color: var(--forest-deep, #2C3D35);
+}
+.cjl-lead {
+  margin: 0 auto 20px;
+  max-width: 26em;
+  font-size: 15px;
+  line-height: 1.78;
+  color: var(--muted, #5E5A56);
+}
+.cjl-lead b { color: var(--forest-deep, #2C3D35); }
+
+/* 마음 날씨로 가는 길 — 잠긴 동안 방문자가 먼저 만나는 곳 */
+.cjl-weather {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0 0 22px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(198, 125, 83, 0.34);
+  background: linear-gradient(160deg, #FFF8EC, #FDF1E2);
+  text-decoration: none;
+  text-align: left;
+  color: var(--forest-deep, #2C3D35);
+  transition: border-color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+}
+.cjl-weather:hover,
+.cjl-weather:focus-visible {
+  border-color: rgba(198, 125, 83, 0.62);
+  box-shadow: 0 8px 20px -16px rgba(150, 82, 47, 0.7);
+}
+.cjl-weather:active { transform: translateY(1px); }
+.cjl-weather-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #FFFDF7;
+  border: 1px solid rgba(198, 125, 83, 0.28);
+  font-size: 20px;
+  line-height: 1;
+}
+.cjl-weather-text { flex: 1 1 auto; min-width: 0; display: block; }
+.cjl-weather-text b {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.45;
+  color: var(--forest-deep, #2C3D35);
+}
+.cjl-weather-text small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.55;
+  color: #7A6A57;
+}
+.cjl-weather-go {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--terra-ink, #96522F);
+  white-space: nowrap;
+}
+.cjl-weather-go svg { width: 13px; height: 13px; flex: none; }
+
+/* 운영자(본부장·관리자) 전용 테스트 */
+.cjl-ops {
+  margin: 0;
+  padding: 20px 0 0;
+  border-top: 1px dashed rgba(70, 54, 42, 0.22);
+  text-align: left;
+}
+.cjl-ops-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--forest-deep, #2C3D35);
+}
+.cjl-ops-label svg { width: 14px; height: 14px; flex: none; }
+.cjl-form { display: flex; gap: 8px; }
+.cjl-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid rgba(70, 54, 42, 0.2);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink, #2C2A29);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+.cjl-input:focus {
+  outline: none;
+  border-color: var(--sage, #486456);
+  box-shadow: 0 0 0 3px rgba(72, 100, 86, 0.13);
+}
+.cjl-input::placeholder { color: #9A938C; letter-spacing: 0.02em; }
+.cjl-btn {
+  flex: none;
+  height: 48px;
+  padding: 0 22px;
+  border: 1px solid var(--forest, #3B5249);
+  border-radius: 12px;
+  background: var(--forest, #3B5249);
+  color: #FBF7EF;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+  white-space: nowrap;
+}
+.cjl-btn:hover { background: var(--forest-deep, #2C3D35); border-color: var(--forest-deep, #2C3D35); }
+.cjl-btn:focus-visible { outline: 2px solid var(--terra, #C67D53); outline-offset: 2px; }
+.cjl-err {
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #FBF0E8;
+  border: 1px solid rgba(150, 82, 47, 0.24);
+  color: var(--terra-ink, #96522F);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.cjl-err[hidden] { display: none; }
+.cjl-note {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: #7B756F;
+}
+.cjl-note a { color: var(--forest, #3B5249); font-weight: 700; text-decoration: none; border-bottom: 1px solid rgba(72, 100, 86, 0.35); }
+.cjl-home {
+  display: inline-block;
+  margin: 18px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--forest, #3B5249);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(72, 100, 86, 0.32);
+  padding-bottom: 1px;
+}
+.cjl-home:hover { color: var(--terra-ink, #96522F); border-color: rgba(150, 82, 47, 0.4); }
+.cjl-brandline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 18px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #8A7C69;
+}
+.cjl-brandline svg { width: 22px; height: 22px; flex: none; }
+
+/* ── branch/ · gwanak/ — 카드 안의 작은 안내 ────────────────── */
+.cjl-inline {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(198, 125, 83, 0.3);
+  background: linear-gradient(160deg, #FFFBF3, #FDF2E4);
+  font-family: var(--sans, "Pretendard Variable", Pretendard, "Noto Sans KR", sans-serif);
+  color: var(--ink, #2C2A29);
+  text-align: left;
+  word-break: keep-all;
+}
+.cjl-inline[hidden] { display: none; }
+.cjl-inline-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.72;
+  color: #5F5447;
+}
+.cjl-inline-text b { color: var(--forest-deep, #2C3D35); }
+.cjl-inline-text a { color: var(--terra-ink, #96522F); font-weight: 800; text-decoration: none; border-bottom: 1px solid rgba(150, 82, 47, 0.35); }
+.cjl-inline-ops { margin: 10px 0 0; }
+.cjl-inline-ops > summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.5;
+  color: var(--forest, #3B5249);
+}
+.cjl-inline-ops > summary:hover { color: var(--forest-deep, #2C3D35); }
+.cjl-inline-ops[open] > summary { margin-bottom: 9px; }
+.cjl-inline-ops .cjl-form { flex-wrap: wrap; }
+.cjl-inline-ops .cjl-btn { padding: 0 18px; }
+.cjl-inline-ops .cjl-note { font-size: 12px; }
+
+/* ── 좁은 화면 ─────────────────────────────────────────────── */
+@media (max-width: 430px) {
+  .cjl-form { flex-direction: column; }
+  .cjl-btn { width: 100%; }
+  .cjl-weather { gap: 10px; padding: 12px 13px; }
+  .cjl-weather-icon { width: 36px; height: 36px; font-size: 18px; }
+  .cjl-weather-text b { font-size: 14.5px; }
+  .cjl-weather-text small { font-size: 12px; }
+  /* 좁은 화면에서는 ‘바로 가기’ 글자 대신 화살표만 — 날씨 카드 전체가 링크입니다 */
+  .cjl-weather-go { font-size: 0; gap: 0; }
+  .cjl-weather-go svg { width: 16px; height: 16px; }
+  .cjl-lead { font-size: 15.5px; }
+  .cjl-ops-label { font-size: 13.5px; }
+}
+@media print {
+  .cjl-panel, .cjl-inline, #cjl-ops-lock { display: none !important; }
+}
