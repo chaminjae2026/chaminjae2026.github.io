@@ -1364,6 +1364,10 @@
         }
       });
     }
+
+    /* 2차 심층 바로 가기 링크도 지금 고른 탭·자리를 그대로 달고 가게 합니다. */
+    var skipLink2 = document.getElementById('sv-skip-deep-link');
+    if (skipLink2) skipLink2.href = surveyHref(2);
   }
 
   function fieldWrap(labelText, required, control, help) {
@@ -1963,8 +1967,7 @@
       q.push('level=mid');
       if (TEEN.school === 'out') q.push('school=out');
     }
-    return 'survey.html' + (q.length ? '?' + q.join('&') : '');
-  }
+    return 'survey.html' + (q.length ? '?' + q.join('&') : '');  }
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function stampNow() {
@@ -2066,10 +2069,7 @@
       if (!TEEN.grade) TEEN.grade = '고등 1학년';
       return 'mid';
     }
-    if (s === 'mid' || s === '중등부' || s === '중등') {
-      if (!TEEN.school) TEEN.school = 'in';
-      return 'mid';
-    }
+    if (s === 'mid' || s === '중등부' || s === '중등') return 'mid';
     if (s === 'teen' || s === '중고등' || s === '중고등 · 청소년' || s === '청소년') return 'mid';
     if (DATA.levels[s]) return s;
     if (s === 'elem' || s === '초등부') return 'elem';
