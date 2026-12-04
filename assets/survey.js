@@ -1958,6 +1958,11 @@
     if (BRANCH && BRANCH.demo === false && BRANCH.key) q.push('branch=' + encodeURIComponent(BRANCH.key));
     if (TEST_TAG) q.push('test=1');
     if (state.level === 'adult' && state.adultType && state.adultType !== 'married') q.push('type=' + encodeURIComponent(state.adultType));
+    /* 중고등 · 청소년은 2차로 넘어가도 같은 탭·같은 자리(재학/학교 밖)로 엽니다. */
+    if (state.level === 'mid') {
+      q.push('level=mid');
+      if (TEEN.school === 'out') q.push('school=out');
+    }
     return 'survey.html' + (q.length ? '?' + q.join('&') : '');
   }
 
