@@ -43,6 +43,7 @@
   var last = null;                     /* 방금 발급한 코드 */
   var target = 'elem';                 /* 지금 고른 보낼 대상 (elem · teen · adult) */
   var stage = '1';                     /* 지금 고른 설문 단계 (1 · 2) — 기본은 1차 */
+  var includeVideo = false;            /* 안내 문자에 협회 소개 영상 주소를 넣을지 (기본은 넣지 않음) */
   var built = false;
   var els = {};
   var memory = {};
@@ -234,19 +235,12 @@
      재학/학교 밖을 고르게 안내합니다. */
   var SURVEY_URL = 'https://chaminjae.or.kr/survey.html';
   var VIDEO_URL = 'https://chaminjae.or.kr/video.html';
+  /* 2026-12-04 — 대상마다 붙던 긴 설명(desc)은 화면에서 걷어 냈습니다.
+     칩 이름만으로 받는 분이 드러나고, 안내 문구 자체가 그 설명을 합니다. */
   var TARGETS = [
-    {
-      key: 'elem', chip: '🎒 초등학생용', name: '초등학생용', level: 'elem',
-      desc: '아이에게 바로 보내는 다정한 말투입니다. 1·2·3·4단계 초간단 안내가 들어 있습니다.'
-    },
-    {
-      key: 'teen', chip: '📚 중고등 · 청소년용', name: '중고등 · 청소년용', level: 'mid',
-      desc: '학생에게 보내는 부담 없는 말투입니다. 설문의 중고등 · 청소년 탭이 바로 열리고, 그 안에서 학년이나 학교 밖을 고르게 안내합니다.'
-    },
-    {
-      key: 'adult', chip: '🌿 성인·부모용', name: '성인·부모용', level: 'adult',
-      desc: '학부모님께 보내는 정중하고 따뜻한 존댓말입니다. 설문의 성인·부모 탭으로 바로 들어갑니다.'
-    }
+    { key: 'elem',  chip: '🎒 초등학생용',        name: '초등학생용',        level: 'elem'  },
+    { key: 'teen',  chip: '📚 중고등 · 청소년용', name: '중고등 · 청소년용', level: 'mid'   },
+    { key: 'adult', chip: '🌿 성인·부모용',       name: '성인·부모용',       level: 'adult' }
   ];
 
   function targetOf(key) {
@@ -281,82 +275,71 @@
       : '참인재미래교육협회 ' + n;
   }
 
+  /* 2026-12-04 — 안내 문자를 짧게 다듬었습니다.
+     설문 링크 1개 + 인증 코드 + 따뜻한 두세 줄이 전부입니다.
+     협회 소개 영상 주소는 화면의 ‘🎬 영상 주소도 함께 넣기’를 골랐을 때만 붙습니다. */
   function messageFor(code, regionName, targetKey) {
     var org = orgLine(regionName);
     var t = targetOf(targetKey);
     var url = surveyUrl(t.level);
+    var video = includeVideo ? '\n· 🎬 소개 영상: ' + VIDEO_URL : '';
 
-    /* 2차 심층 서면상담 바로 열기 — 같은 코드로 stage=2 주소를 보냅니다.
-       초등은 아이를 지켜보는 보호자님이, 중고등·성인은 본인이 답하는 설문이라
-       받는 분에 맞춰 말투를 나눕니다. */
+    /* 2차 심층 서면상담 바로 열기 — 같은 코드로 stage=2 주소를 보냅니다. */
     if (stage === '2') {
       if (t.key === 'elem') {
         return '안녕하세요, ' + org + '입니다. 😊\n' +
-          '초등 자녀를 둔 보호자님께, 1차 설문에 이어 2차 심층 서면상담 안내를 드립니다.\n\n' +
-          '· 인증 코드: ' + code + '\n' +
-          '· 2차 심층 서면상담 주소: ' + url + '\n\n' +
-          '🎬 협회 소개 영상 먼저 보기: ' + VIDEO_URL + '\n\n' +
-          '집 안의 분위기와 아이의 마음·관계·자기효능감을 여쭙는 질문입니다. 점수를 매기거나 진단하지 않고, 정답도 없습니다. 답하기 어려운 문항은 비워 두셔도 괜찮아요.\n' +
-          '마치시면 2차 심층 편지형 결과지가 바로 나오고, 협회로 함께 접수됩니다.\n\n' +
+          '1차 설문에 이어, 2차 심층 서면상담 안내를 드립니다.\n' +
+          '\n· 인증 코드: ' + code +
+          '\n· 2차 심층 주소: ' + url + video +
+          '\n\n집 안의 분위기와 아이의 마음을 여쭙는 질문입니다. 진단도, 정답도 없습니다.\n' +
+          '마치시면 2차 심층 편지형 결과지가 바로 나옵니다.\n' +
           '코드가 열리지 않으면 이 문자에 답을 주세요. 바로 도와 드리겠습니다.';
       }
 
       if (t.key === 'teen') {
         return '안녕하세요, ' + org + '입니다.\n' +
-          '1차 설문에 이어, 조금 더 깊은 이야기를 나누는 2차 심층 서면상담 인증 코드를 보내 드립니다.\n\n' +
-          '· 인증 코드: ' + code + '\n' +
-          '· 2차 심층 서면상담 주소: ' + url + '\n\n' +
-          '🎬 협회 소개 영상 먼저 보기: ' + VIDEO_URL + '\n\n' +
-          '가정의 분위기·정서·친구 관계·자기효능감처럼 조금 예민할 수 있는 이야기를 다룹니다. 성적을 매기거나 진단하는 검사가 아니고, 정답도 없습니다. 답하기 어려운 문항은 비워 두셔도 괜찮아요.\n' +
-          '들어가시면 위쪽 중고등 · 청소년 탭에서 학년을 고르시거나, 학교 밖 청소년이면 그 자리를 눌러 주세요.\n' +
-          '마치시면 2차 심층 편지형 결과지가 바로 나오고, 협회로 함께 접수됩니다.\n\n' +
+          '1차 설문에 이어, 조금 더 깊은 이야기를 나누는 2차 심층 서면상담 안내입니다.\n' +
+          '\n· 인증 코드: ' + code +
+          '\n· 2차 심층 주소: ' + url + video +
+          '\n\n위쪽 ‘중고등 · 청소년’ 탭에서 학년을, 학교 밖이면 그 자리를 골라 주세요.\n' +
+          '성적을 매기거나 진단하지 않습니다. 마치시면 2차 심층 편지형 결과지가 바로 나옵니다.\n' +
           '코드가 열리지 않으면 이 문자에 답을 주세요. 바로 도와 드리겠습니다.';
       }
 
       return '안녕하세요, ' + org + '입니다.\n' +
-        '아이와 부모가 함께 걷는 나눔 상담, 1차 설문에 이어 2차 심층 서면상담으로 모시겠습니다.\n\n' +
-        '· 인증 코드: ' + code + '\n' +
-        '· 2차 심층 서면상담 주소: ' + url + '\n\n' +
-        '🎬 협회 소개 영상 먼저 보기: ' + VIDEO_URL + '\n\n' +
-        '가정 안에서의 역할·배우자·자녀와의 소통·나의 시간처럼 조금 예민한 이야기를 다룹니다. 진단하거나 평가하지 않고, 답하기 어려운 문항은 비워 두셔도 괜찮습니다.\n' +
-        '주소를 여시면 \'성인·부모\' 탭이 열립니다.\n' +
-        '마치시면 2차 심층 편지형 결과지가 바로 나오고, 협회로 함께 접수되어 대면상담 준비에 쓰입니다.\n\n' +
+        '1차 설문에 이어 2차 심층 서면상담으로 모시겠습니다.\n' +
+        '\n· 인증 코드: ' + code +
+        '\n· 2차 심층 주소: ' + url + video +
+        '\n\n주소를 여시면 ‘성인·부모’ 탭이 열립니다. 진단하거나 평가하지 않습니다.\n' +
+        '마치시면 2차 심층 편지형 결과지가 바로 나오고, 협회로 함께 접수됩니다.\n' +
         '코드가 열리지 않으면 이 문자에 답을 주세요. 바로 도와 드리겠습니다.';
     }
 
     if (t.key === 'elem') {
       return '안녕! ' + org + '예요. 😊\n' +
-        '너에게만 보내는 비밀 코드를 쏙 넣으면, 나만의 답장 편지가 와요!\n\n' +
-        '· 비밀 코드: ' + code + '\n' +
-        '· 들어갈 곳: ' + url + '\n\n' +
-        '🎬 협회 소개 영상 먼저 보기: ' + VIDEO_URL + '\n\n' +
-        '① 위 주소를 열어요.\n' +
-        '② 비밀 코드를 그대로 넣어요.\n' +
-        '③ 내 이야기 중에서 나에게 맞는 곳에 표시해요. 정답은 없어요.\n' +
-        '④ 다 마치면 나에게 온 편지를 읽어요.\n\n' +
-        '엄마·아빠나 선생님과 함께 해도 좋아요.\n' +
+        '너에게 보내는 비밀 코드를 넣으면, 나만의 답장 편지가 와요!\n' +
+        '\n· 비밀 코드: ' + code +
+        '\n· 들어갈 곳: ' + url + video +
+        '\n\n엄마·아빠나 선생님과 함께 해도 좋아요.\n' +
         '코드가 열리지 않으면 이 문자에 답을 주면 바로 도와줄게요.';
     }
 
     if (t.key === 'teen') {
       return '안녕하세요, ' + org + '입니다.\n' +
-        '나눔 상담 사전 설문에 쓰실 인증 코드를 보내 드립니다.\n\n' +
-        '· 인증 코드: ' + code + '\n' +
-        '· 설문 주소: ' + url + '\n\n' +
-        '🎬 협회 소개 영상 먼저 보기: ' + VIDEO_URL + '\n\n' +
-        '성적을 매기는 검사가 아니라, 요즘 공부·진로·마음에서 어디가 무거운지 함께 보려고 만든 질문입니다. 정답도, 잘하고 못하고도 없으니 편하게 적어 주세요.\n' +
-        '들어가시면 위쪽에 초등부·중고등 · 청소년·성인·부모 탭이 있습니다. 중고등 · 청소년을 누르고, 학교에 다니고 있으면 학년을, 학교 밖이면 학교 밖 청소년을 골라 주세요.\n' +
-        '설문을 마치면 편지형 결과지가 바로 나오고, 결과지는 협회로 함께 접수됩니다. 2차 심층 서면상담도 같은 코드로 들어가실 수 있습니다.\n\n' +
+        '나눔 상담 사전 설문 인증 코드를 보내 드립니다.\n' +
+        '\n· 인증 코드: ' + code +
+        '\n· 설문 주소: ' + url + video +
+        '\n\n위쪽 ‘중고등 · 청소년’ 탭에서 학년을, 학교 밖이면 그 자리를 골라 주세요.\n' +
+        '성적을 매기는 검사가 아니니 편하게 적어 주세요. 마치면 편지형 결과지가 바로 나옵니다.\n' +
         '코드가 열리지 않으면 이 문자에 답을 주세요. 바로 도와 드리겠습니다.';
     }
 
     return '안녕하세요, ' + org + '입니다.\n' +
-      '아이와 부모가 함께 걷는 나눔 상담에 마음을 내어 주셔서 고맙습니다. 사전 설문에 쓰실 인증 코드를 보내 드립니다.\n\n' +
-      '· 인증 코드: ' + code + '\n' +
-      '· 설문 주소: ' + url + '\n\n' +
-      '🎬 협회 소개 영상 먼저 보기: ' + VIDEO_URL + '\n\n' +
-      '주소를 여시면 \'성인·부모\' 탭이 열립니다. 자녀 이야기와 함께, 한 사람의 성인으로서 나의 지금도 편하게 적어 주세요. 어느 쪽도 진단하거나 평가하지 않습니다.\n' +
-      '설문을 마치시면 편지형 결과지가 바로 나오고, 결과지는 협회로 함께 접수되어 상담 준비에 쓰입니다. 2차 심층 서면상담도 같은 코드로 들어가실 수 있습니다.\n\n' +
+      '아이와 부모가 함께 걷는 나눔 상담, 마음을 내어 주셔서 고맙습니다.\n' +
+      '\n· 인증 코드: ' + code +
+      '\n· 설문 주소: ' + url + video +
+      '\n\n주소를 여시면 ‘성인·부모’ 탭이 열립니다. 진단하거나 평가하지 않으니 편하게 적어 주세요.\n' +
+      '마치시면 편지형 결과지가 바로 나오고, 협회로 함께 접수됩니다.\n' +
       '코드가 열리지 않으면 이 문자에 답을 주세요. 바로 도와 드리겠습니다.';
   }
 
@@ -541,15 +524,29 @@
     /* 보내기 버튼 — 복사 · 카톡·공유 · 문자 (2026-12-03) */
     '#acm-root .acm-send{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0}',
     '#acm-root .acm-send .acm-btn{padding:10px 16px}',
+    /* 영상 주소 넣기 · 접어 두는 안내 문구 미리보기 (2026-12-04) */
+    '#acm-root .acm-opt{display:flex;align-items:center;gap:7px;margin:10px 0 0;font-size:12.5px;line-height:1.45;font-weight:600;color:var(--muted,#5E5A56);cursor:pointer;word-break:keep-all}',
+    '#acm-root .acm-opt input{flex:none;width:16px;height:16px;margin:0;accent-color:#486456}',
+    '#acm-root .acm-prev{margin:10px 0 0}',
+    '#acm-root .acm-prev summary{cursor:pointer;font-size:12.5px;font-weight:700;line-height:1.5;color:var(--forest,#3B5249);word-break:keep-all}',
+    '#acm-root .acm-prev summary:hover{color:var(--forest-deep,#2C3D35)}',
+    '#acm-root .acm-prev[open] summary{margin-bottom:7px}',
+    '#acm-root .acm-prev .acm-msg{margin:0;max-height:240px;overflow:auto}',
     '#acm-root .acm-btn--kakao{background:#FEE500;color:#3A1D1D;border-color:rgba(60,40,0,.14)}',
     '#acm-root .acm-btn--kakao:hover{background:#F7DB00;color:#2E1616}',
     '#acm-root .acm-send-note{margin:9px 0 0;font-size:12.5px;line-height:1.65;font-weight:700;color:#2F6B4F;word-break:keep-all}',
     '#acm-root .acm-send-note[hidden]{display:none}',
     '@media (max-width:480px){#acm-root .acm-send{gap:7px}#acm-root .acm-send .acm-btn{flex:1 1 auto;padding:10px 12px;font-size:13.5px}#acm-root .acm-send .acm-btn--copy{flex:1 1 100%}#acm-root .acm-send .acm-copied{flex:1 1 100%;margin:0}}',
     /* 고객용 이용 안내 — 코드 안내와 작은 구분선으로 나눕니다 (2026-12-03) */
-    '#acm-root .acm-guide{margin:22px 0 0;padding:16px 0 0;border-top:1px dashed rgba(70,54,42,.22)}',
-    '#acm-root .acm-guide-h{margin:0;font-size:14px;font-weight:800;letter-spacing:.01em;color:var(--forest-deep,#2C3D35)}',
-    '#acm-root .acm-guide-lead{margin:4px 0 0;font-size:12.5px;line-height:1.7;color:var(--muted,#5E5A56);word-break:keep-all}',
+    '#acm-root .acm-guide{margin:16px 0 0;padding:13px 0 0;border-top:1px dashed rgba(70,54,42,.22)}',
+    '#acm-root .acm-guide>summary{cursor:pointer;font-size:14px;font-weight:800;line-height:1.5;color:var(--forest-deep,#2C3D35);word-break:keep-all}',
+    '#acm-root .acm-guide>summary:hover{color:var(--forest,#3B5249)}',
+    '#acm-root .acm-guide[open]>summary{margin-bottom:11px}',
+    /* 접어 두는 아래쪽 도구들 — 최근 발급 코드 · 코드 확인 (2026-12-04) */
+    '#acm-root .acm-fold{margin:14px 0 0;padding-top:12px;border-top:1px dashed rgba(70,54,42,.16)}',
+    '#acm-root .acm-fold>summary{cursor:pointer;font-size:13.5px;font-weight:800;letter-spacing:.01em;color:var(--forest-deep,#2C3D35);line-height:1.5;margin:0;word-break:keep-all}',
+    '#acm-root .acm-fold>summary:hover{color:var(--forest,#3B5249)}',
+    '#acm-root .acm-fold[open]>summary{margin-bottom:8px}',
     '#acm-root .acm-guide .acm-send{margin-top:11px}',
     '#acm-root .acm-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}',
     '#acm-root .acm-guide-more{margin:11px 0 0}',
@@ -588,7 +585,7 @@
     '#acm-root .acm-target.is-on{border-color:var(--sage,#486456);background:#F3F7F2;box-shadow:0 0 0 1px rgba(72,100,86,.18) inset}',
     '@media (max-width:480px){#acm-root .acm-targets{grid-template-columns:repeat(3,1fr);gap:6px}#acm-root .acm-target{font-size:12px;padding:11px 3px}}',
     /* 설문 단계 2종 — 대상 칩 바로 아래 (2026-12-03) */
-    '#acm-root .acm-stage-label{margin:16px 0 0;font-size:13px;font-weight:700;color:var(--forest-deep,#2C3D35)}',
+    '#acm-root .acm-stage-label{margin:14px 0 0;font-size:13px;font-weight:700;color:var(--forest-deep,#2C3D35)}',
     '#acm-root .acm-stages{display:grid;gap:8px;grid-template-columns:1fr 1fr;margin-top:8px}',
     '#acm-root .acm-stage{appearance:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;line-height:1.4;padding:11px 8px;border-radius:12px;text-align:center;background:#fff;border:1.5px solid rgba(70,54,42,.14);color:var(--forest-deep,#2C3D35);transition:border-color .15s ease,background .15s ease}',
     '#acm-root .acm-stage:hover{border-color:rgba(198,125,83,.5);background:#FFFBF6}',
@@ -686,20 +683,19 @@
     '    <p class="acm-hint" id="acm-target-hint"></p>',
     '    <p class="acm-stage-label">설문 단계</p>',
     '    <div class="acm-stages" id="acm-stages" role="radiogroup" aria-label="설문 단계 선택"></div>',
-    '    <p class="acm-hint" id="acm-stage-hint"></p>',
-    '    <p class="acm-msg-label">안내 문구 미리보기 · <span id="acm-target-name">초등학생용</span></p>',
-    '    <div class="acm-msg" id="acm-msg" aria-live="polite"></div>',
-    '    <div class="acm-send">',
+    '    <p class="acm-hint" id="acm-target-hint" hidden></p>',
+    '    <label class="acm-opt"><input type="checkbox" id="acm-video-opt"> 🎬 영상 주소도 함께 넣기</label>',
+    '    <div class="acm-send acm-send--main">',
     '      <button type="button" class="acm-btn acm-btn--sm acm-btn--copy" id="acm-copy-msg">설문지(인증코드 포함) 복사</button>',
     '      <button type="button" class="acm-btn acm-btn--sm acm-btn--kakao" id="acm-msg-share">💬 카톡·공유</button>',
     '      <button type="button" class="acm-btn acm-btn--sm acm-btn--ghost" id="acm-msg-sms">✉️ 문자로 보내기</button>',
     '      <span class="acm-copied" id="acm-msg-ok" role="status" aria-live="polite">복사했습니다</span>',
     '    </div>',
     '    <p class="acm-send-note" id="acm-send-note" role="status" aria-live="polite" hidden></p>',
+    '    <details class="acm-prev"><summary>안내 문구 미리보기 · <span id="acm-target-name">초등학생용</span></summary><div class="acm-msg" id="acm-msg"></div></details>',
 
-    '    <div class="acm-guide">',
-    '      <p class="acm-guide-h">📖 [선택] 고객용 이용 안내 함께 보내기</p>',
-    '      <p class="acm-guide-lead">필요하실 때만 선택해서 보내세요. (협회 취지·이용 순서·그림 포함)</p>',
+    '    <details class="acm-guide">',
+    '      <summary>📖 [선택] 고객용 이용 안내 함께 보내기</summary>',
     '      <div class="acm-send">',
     '        <button type="button" class="acm-btn acm-btn--sm acm-btn--copy" id="acm-guide-copy">안내 문구 복사</button>',
     '        <button type="button" class="acm-btn acm-btn--sm acm-btn--kakao" id="acm-guide-share">💬 카톡·공유</button>',
@@ -709,20 +705,22 @@
     '      </div>',
     '      <p class="acm-send-note" id="acm-guide-note" role="status" aria-live="polite" hidden></p>',
     '      <details class="acm-guide-more"><summary>보낼 문구 미리 보기</summary><div class="acm-msg" id="acm-guide-preview"></div></details>',
-    '    </div>',
+    '    </details>',
 
-    '    <h3 class="acm-h">최근 발급한 코드 (이 기기)</h3>',
-    '    <ul class="acm-hist" id="acm-hist"></ul>',
-    '    <p class="acm-empty" id="acm-hist-empty">아직 이 기기에서 발급한 코드가 없습니다.</p>',
+    '    <details class="acm-fold"><summary class="acm-h">최근 발급한 코드 (이 기기)</summary>',
+    '      <ul class="acm-hist" id="acm-hist"></ul>',
+    '      <p class="acm-empty" id="acm-hist-empty">아직 이 기기에서 발급한 코드가 없습니다.</p>',
+    '    </details>',
 
-    '    <h3 class="acm-h">3. 받은 코드가 맞는지 확인합니다</h3>',
-    '    <div class="acm-row">',
-    '      <input class="acm-input acm-input--code" id="acm-check" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="예: NW-7K3Q-9C" aria-label="확인할 인증 코드">',
-    '      <button type="button" class="acm-btn acm-btn--ghost" id="acm-check-btn">확인</button>',
-    '    </div>',
-    '    <p class="acm-check-out" id="acm-check-out" role="status" aria-live="polite"></p>',
+    '    <details class="acm-fold"><summary class="acm-h">3. 받은 코드가 맞는지 확인하기</summary>',
+    '      <div class="acm-row">',
+    '        <input class="acm-input acm-input--code" id="acm-check" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="예: NW-7K3Q-9C" aria-label="확인할 인증 코드">',
+    '        <button type="button" class="acm-btn acm-btn--ghost" id="acm-check-btn">확인</button>',
+    '      </div>',
+    '      <p class="acm-check-out" id="acm-check-out" role="status" aria-live="polite"></p>',
+    '    </details>',
 
-    '    <p class="acm-footnote">설문 주소는 <b>chaminjae.or.kr/survey.html</b> 입니다. 1차 기본 서면상담과 2차 심층 서면상담 모두 같은 코드로 들어가며, 설문 단계에서 <b>2차</b>를 고르면 주소에 <b>stage=2</b> 가 붙어 그 자리에서 2차 심층 서면상담이 열립니다. 발급한 코드는 문자·카카오톡으로 받으실 분께 직접 보내 주세요.</p>',
+    '    <p class="acm-footnote">1차·2차 모두 <b>같은 코드</b>로 들어갑니다. 설문 주소는 <b>chaminjae.or.kr/survey.html</b> 이고, 보내는 일은 위 버튼에서 직접 해 주세요.</p>',
     '  </div>',
     '</div>'
   ].join('\n');
@@ -774,7 +772,7 @@
     els.targetName = el('acm-target-name');
     els.targetHint = el('acm-target-hint');
     els.stages = el('acm-stages');
-    els.stageHint = el('acm-stage-hint');
+    els.videoOpt = el('acm-video-opt');
     els.copyMsg = el('acm-copy-msg');
     els.share = el('acm-msg-share');
     els.sms = el('acm-msg-sms');
@@ -846,6 +844,14 @@
       }
     });
 
+    /* 영상 주소 넣기 — 골랐을 때만 안내 문자에 한 줄이 붙습니다. */
+    if (els.videoOpt) {
+      els.videoOpt.addEventListener('change', function () {
+        includeVideo = !!els.videoOpt.checked;
+        paintMessage();
+      });
+    }
+
     /* 설문 단계 2종 */
     els.stages.addEventListener('click', function (e) {
       var t = e.target;
@@ -894,11 +900,18 @@
     paintMessage();
   }
 
+  /* 고른 지역 확인 줄은 전용 앞자리가 없는 지점에서만 띄웁니다.
+     2026-12-04 — 고른 칩이 이미 드러나므로, 본점·노원·부천에서는 한 줄도 쓰지 않습니다. */
   function paintHint() {
+    if (!els.hint) return;
     var ctx = pageContext();
-    var msg = '고른 지역: <b>' + esc(prefixName(current)) + '</b> · 앞자리 ' + esc(current);
-    if (ctx.note && current === ctx.prefix) msg += '<br>' + esc(ctx.note);
-    els.hint.innerHTML = msg;
+    if (ctx.note && current === ctx.prefix) {
+      els.hint.hidden = false;
+      els.hint.innerHTML = esc(ctx.note);
+    } else {
+      els.hint.hidden = true;
+      els.hint.innerHTML = '';
+    }
   }
 
   var regionsBound = false;
@@ -944,29 +957,27 @@
     els.stages.innerHTML = html;
   }
 
-  function paintStageHint() {
-    if (!els.stageHint) return;
-    els.stageHint.innerHTML = stage === '2'
-      ? '1차를 마치신 분께 보내는 링크입니다. 주소 끝에 <b>stage=2</b> 가 붙어, 여시면 곧바로 <b>2차 심층 서면상담</b>이 시작됩니다.'
-      : '처음 받으시는 분께 보내는 링크입니다. 주소는 지금까지 쓰던 <b>1차 기본 서면상담</b> 그대로입니다.';
-  }
-
   function paintMessage() {
     if (!els.msg) return;
     var t = targetOf(target);
     /* 코드를 아직 발급하지 않았으면 예시 코드로 보여 주고 복사는 잠급니다. */
     var code = last || (current + '-XXXX-XX');
     els.msg.textContent = messageFor(code, prefixName(current), t.key);
-    if (els.targetName) els.targetName.textContent = t.name + (stage === '2' ? ' · 2차 심층' : '');
+    if (els.targetName) els.targetName.textContent = t.name + (stage === '2' ? ' · 2차' : '');
     if (els.copyMsg) els.copyMsg.disabled = !last;
     if (els.share) els.share.disabled = !last;
     if (els.sms) els.sms.disabled = !last;
     if (els.sendNote) clearSendNote();
+    /* 설명은 한 줄만 — 코드를 아직 발급하지 않았을 때 그 사실만 알려 줍니다. */
     if (els.targetHint) {
-      els.targetHint.innerHTML = esc(t.desc) +
-        (last ? '' : '<br><b>아직 코드를 발급하지 않아</b> 예시 코드(' + esc(code) + ')로 보입니다. 위에서 <b>새 랜덤 코드 발급</b>을 누르면 방금 만든 코드가 그 자리에 들어갑니다.');
+      if (last) {
+        els.targetHint.hidden = true;
+        els.targetHint.innerHTML = '';
+      } else {
+        els.targetHint.hidden = false;
+        els.targetHint.innerHTML = '아직 코드를 발급하지 않아 <b>예시 코드</b>로 보입니다. 위에서 <b>새 랜덤 코드 발급</b>을 누르면 그 코드가 들어갑니다.';
+      }
     }
-    paintStageHint();
   }
 
   function bindRegions() {
@@ -1019,7 +1030,7 @@
     els.issued.hidden = false;
     els.issuedRegion.textContent = name;
     els.code.textContent = code;
-    els.issuedNote.textContent = '이 코드는 ' + name + ' 앞자리(' + current + ')로 만들어졌습니다. 같은 코드가 다시 나오지 않으니, 받으실 분 한 분께 하나씩 보내 주세요.';
+    els.issuedNote.textContent = '같은 코드는 다시 나오지 않습니다. 한 분께 하나씩 보내 주세요.';
     pushLog(code, current, name);
     paintMessage();
     revealIssued();
