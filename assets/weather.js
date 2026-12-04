@@ -59,12 +59,44 @@
     rain: { emoji: '🌧️', label: '보슬비 주룩주룩' },
     wind: { emoji: '🌪️', label: '바람 쌩쌩' }
   };
-  var ENERGIES = {
-    rest: { emoji: '☕', label: '달콤한 휴식 · 차 한 잔' },
-    nap: { emoji: '🛌', label: '아무 생각 없는 꿀잠' },
-    praise: { emoji: '👏', label: '따뜻한 칭찬 한마디' },
-    walk: { emoji: '🌿', label: '잠시 걷는 산책과 맑은 공기' }
+  /* 대상(어린이·청소년·성인)마다 다른 충전제 4종 — 3단계에서 그 대상의 것만 보입니다. */
+  var ENERGY_OPTIONS = {
+    child: [
+      { value: 'snack', emoji: '🍓', label: '달콤한 간식' },
+      { value: 'play', emoji: '🧸', label: '신나는', sub: '놀이 시간' },
+      { value: 'praise', emoji: '👏', label: '“최고야!”', sub: '폭풍 칭찬' },
+      { value: 'nap', emoji: '🛌', label: '포근한', sub: '낮잠·휴식' }
+    ],
+    teen: [
+      { value: 'drink', emoji: '🥤', label: '좋아하는', sub: '음료·간식' },
+      { value: 'music', emoji: '🎧', label: '나만의 음악', sub: '혼자 시간' },
+      { value: 'praise', emoji: '👏', label: '“잘 버텼어”', sub: '한마디' },
+      { value: 'walk', emoji: '🌿', label: '바람 쐬기', sub: '가벼운 산책' }
+    ],
+    adult: [
+      { value: 'coffee', emoji: '☕', label: '따뜻한 커피', sub: '차 한 잔' },
+      { value: 'nap', emoji: '🛌', label: '아무 생각 없는', sub: '꿀잠' },
+      { value: 'praise', emoji: '👏', label: '수고했다는', sub: '다정한 한마디' },
+      { value: 'walk', emoji: '🌿', label: '잠시 걷는 산책', sub: '맑은 공기' }
+    ]
   };
+
+  /* 한 줄 성취 예시 — 대상에 맞는 문구로 바뀝니다. */
+  var MOMENT_PLACEHOLDER = {
+    child: '예: 숙제를 미루지 않고 끝낸 것, 동생이랑 사이좋게 논 것',
+    teen: '예: 오늘 수업 시간 끝까지 집중한 것, 하기 싫은 일 하나 해낸 것',
+    adult: '예: 아침에 물 한 잔 마신 것, 오늘 할 일 하나를 끝낸 것'
+  };
+
+  function energyInfo(target, value) {
+    var list = ENERGY_OPTIONS[target] || ENERGY_OPTIONS.adult;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].value === value) return list[i];
+    }
+    return list[0];
+  }
+
+  function energyLabel(o) { return o.label + (o.sub ? ' ' + o.sub : ''); }
 
   /* ── 대상별 한 줄 공감 ──────────────────────────────────── */
   var TARGET_LINES = {
@@ -119,24 +151,6 @@
             '오늘 마음에 바람이 세게 불었구나. 바람 부는 날엔 꼭 잡아 줄 손이 하나 있으면 좋아. 내가 여기 있어.'
           ]
         },
-        energy: {
-          rest: [
-            '지금 필요한 건 달콤한 쉼이구나! 따뜻한 차 한 잔 앞에 앉아 아무것도 안 해도 돼. 그게 오늘의 숙제야.',
-            '차 한 잔 마실 시간을 꼭 만들어 봐. 향기 맡는 동안은 아무 걱정도 데려오지 마!'
-          ],
-          nap: [
-            '아무 생각 없는 꿀잠이 필요하구나! 오늘 밤엔 핸드폰 살짝 멀리 두고, 푹 자자.',
-            '잘 자는 게 제일 좋은 충전이야. 내일 아침의 너에게 오늘의 걱정은 맡기지 말자!'
-          ],
-          praise: [
-            '따뜻한 칭찬 한마디가 고팠구나. 그럼 내가 먼저 할게 — {call}, 오늘 정말 잘했어!',
-            '칭찬이 듣고 싶은 날이지? 당당하게 말할게. 너는 생각보다 훨씬 멋진 사람이야!'
-          ],
-          walk: [
-            '잠시 걷고 맑은 공기 마시는 게 필요하구나. 신발 끈 묶고 밖에 나가 봐, 생각보다 좋아!',
-            '동네 한 바퀴만 걸어도 마음이 조금 가벼워져. 걸으면서 하늘 한 번 올려다보자!'
-          ]
-        },
         praiseWith: [
           '그리고 오늘 {moment} — 이것도 아주 작지 않아! 그 순간을 알아차린 네가 대단해.',
           '{moment}, 이거 기억해 둬. 잘한 일은 그냥 지나가지 말고 이렇게 한 번씩 꺼내 봐야 해.'
@@ -173,24 +187,6 @@
           wind: [
             '마음에 바람이 쌩쌩 불었군요. 흔들리는 것과 무너지는 것은 달라요. 오늘은 흔들린 것뿐이에요.',
             '바람이 세게 부는 날엔 꼭 잡아 줄 손이 하나 있으면 좋죠. 제가 여기 있을게요.'
-          ]
-        },
-        energy: {
-          rest: [
-            '지금 필요한 건 달콤한 휴식이군요. 따뜻한 차 한 잔 앞에서 아무것도 하지 않아도 되는 시간, 그게 오늘의 숙제예요.',
-            '차 한 잔 마실 시간을 꼭 만들어 보세요. 그 향기 맡는 동안만큼은 걱정도 잠시 내려놓으시고요.'
-          ],
-          nap: [
-            '아무 생각 없는 꿀잠이 필요하시군요. 오늘 밤엔 휴대폰을 조금 멀리 두고 푹 주무세요.',
-            '잠은 가장 정직한 충전기예요. 내일 아침의 나에게 오늘의 걱정을 넘겨 버리고, 먼저 푹 쉬세요.'
-          ],
-          praise: [
-            '따뜻한 칭찬이 고프셨군요. 그럼 제가 먼저 드릴게요 — {call}, 오늘 정말 잘하셨어요!',
-            '칭찬이 듣고 싶은 날도 있죠. 오늘은 제가 대신 말해 드릴게요. 충분히 애쓰셨어요!'
-          ],
-          walk: [
-            '잠시 걷고 맑은 공기를 마시고 싶으시군요. 신발 끈 묶고 문을 나서 보세요. 생각보다 잘 맞아요!',
-            '동네 한 바퀴만 걸어도 마음이 조금 가벼워집니다. 걸으면서 하늘 한 번 올려다보세요!'
           ]
         },
         praiseWith: [
@@ -235,24 +231,6 @@
             '마음에 바람이 불었구나. 흔들리는 것은 나무도 마찬가지란다. 뿌리만 단단하면 괜찮아.'
           ]
         },
-        energy: {
-          rest: [
-            '지금 필요한 것은 달콤한 쉼이구나. 따뜻한 차 한 잔을 앞에 두고, 아무것도 하지 않는 시간을 가져 보렴.',
-            '차 한 잔의 시간은 사치가 아니란다. 하루에 한 번은 스스로에게 그 시간을 허락해 주렴.'
-          ],
-          nap: [
-            '아무 생각 없는 잠이 필요하구나. 잠은 오늘의 피로를 내일로 넘기지 않는 유일한 방법이란다.',
-            '오늘 밤은 조금 일찍 눕도록 하렴. 잘 잔 사람은 다음 날 마음도 조금 더 단단하단다.'
-          ],
-          praise: [
-            '따뜻한 칭찬이 필요하구나. 그렇다면 분명히 말해 두마. 오늘 {call_ya}, 참 잘했단다.',
-            '칭찬은 남에게만 청하는 것이 아니란다. 오늘의 너에게 네가 먼저 말해 주렴. 잘했어.'
-          ],
-          walk: [
-            '잠시 걷는 시간이 필요하구나. 걷는 동안은 풀지 못한 숙제도 잠시 쉬어 간단다.',
-            '맑은 공기를 마시며 한 바퀴 걸어 보렴. 발걸음이 느려지면 마음도 같이 느려진단다.'
-          ]
-        },
         praiseWith: [
           '그리고 오늘 {moment} — 이것을 기억해 두렴. 스스로 해낸 작은 일은 오래 남는단다.',
           '{moment}, 참 좋은 순간이었구나. 이런 순간을 알아차리는 힘이 네 안에 있단다.'
@@ -289,24 +267,6 @@
           wind: [
             '마음에 바람이 세게 불었군요. 바람은 멈추라고 해서 멈추지 않습니다. 잠시 몸을 낮추고 기다려 보시기 바랍니다.',
             '흔들리는 것은 큰 나무도 마찬가지입니다. 뿌리만 단단하면 흔들려도 괜찮습니다.'
-          ]
-        },
-        energy: {
-          rest: [
-            '지금 필요한 것은 달콤한 휴식이군요. 따뜻한 차 한 잔을 앞에 두고 아무것도 하지 않는 시간을 가져 보시기 바랍니다.',
-            '차 한 잔의 시간은 사치가 아닙니다. 하루에 한 번은 스스로에게 그 시간을 허락해 주십시오.'
-          ],
-          nap: [
-            '아무 생각 없는 잠이 필요하시군요. 잠은 오늘의 피로를 내일로 넘기지 않는 유일한 방법입니다.',
-            '오늘 밤은 조금 일찍 누우시기 바랍니다. 잘 잔 사람은 다음 날 마음도 조금 더 단단합니다.'
-          ],
-          praise: [
-            '따뜻한 칭찬이 필요하시군요. 그렇다면 분명히 말씀드리겠습니다. {call}은 오늘 충분히 잘하셨습니다.',
-            '칭찬은 남에게만 청하는 것이 아닙니다. 오늘의 자신에게 먼저 말해 주십시오. 잘하셨습니다.'
-          ],
-          walk: [
-            '잠시 걷는 시간이 필요하시군요. 걷는 동안은 풀지 못한 생각도 잠시 쉬어 갑니다.',
-            '맑은 공기를 마시며 한 바퀴 걸어 보십시오. 발걸음이 느려지면 마음도 함께 느려집니다.'
           ]
         },
         praiseWith: [
@@ -351,24 +311,6 @@
             '센 바람에 뿌리 뽑히는 나무보다, 흔들리며 버티는 나무가 더 오래 산단다.'
           ]
         },
-        energy: {
-          rest: [
-            '달콤한 쉼이 필요하구나. 기억해 두렴. 쉬는 건 멈추는 게 아니라, 다음 걸음을 위한 준비란다.',
-            '차 한 잔을 식히는 동안 아무것도 하지 마. 아무것도 하지 않는 시간도 마음의 일이란다.'
-          ],
-          nap: [
-            '꿀잠이 필요하구나. 잠은 하루를 지우는 게 아니라 정리하는 시간이란다. 자고 나면 어제의 일이 조금 작아져 있어.',
-            '잘 자는 사람이 오래 간다더라. 오늘 밤 너의 몫으로 푹 자 두렴.'
-          ],
-          praise: [
-            '칭찬이 고프구나. 스스로에게 잘했다고 말하기가 제일 어렵단다. 그래서 내가 대신 말해 줄게. {call}, 오늘 참 잘했어.',
-            '칭찬은 거울과 같아서, 누가 비춰 줘야 자기 모습이 보인단다. 지금 비춰 줄게. 넌 잘하고 있어.'
-          ],
-          walk: [
-            '걷고 싶은 마음이구나. 걷는 동안에는 머리가 발뒤꿈치를 따라온단다. 그래서 걷고 나면 생각이 조금 정리돼.',
-            '맑은 공기는 마음의 창문을 여는 일이란다. 한 번 열어 보렴.'
-          ]
-        },
         praiseWith: [
           '{moment} — 그거 알아? 네가 그 순간을 기억하고 있다는 게 이미 대단한 거야. 좋은 일은 기억하는 사람에게 더 자주 온단다.',
           '{moment}, 이건 작은 씨앗 같은 거란다. 오늘 심어 둔 게 나중에 네 그늘이 되어 줄 거야.'
@@ -405,24 +347,6 @@
           wind: [
             '바람 부는 마음이시군요. 바람은 보이지 않지만 나뭇잎이 움직이는 것을 보면 알 수 있습니다. 지금 마음도 그렇게 움직이고 계신 것이겠지요.',
             '센 바람에 뿌리 뽑히는 나무보다, 흔들리며 버티는 나무가 더 오래 삽니다.'
-          ]
-        },
-        energy: {
-          rest: [
-            '달콤한 휴식이 필요하시군요. 기억해 두십시오. 쉬는 것은 멈추는 것이 아니라 다음 걸음을 위한 준비입니다.',
-            '차 한 잔이 식는 동안 아무것도 하지 마십시오. 아무것도 하지 않는 시간도 마음의 일입니다.'
-          ],
-          nap: [
-            '꿀잠이 필요하시군요. 잠은 하루를 지우는 것이 아니라 정리하는 시간입니다. 자고 나면 어제의 일이 조금 작아져 있습니다.',
-            '잘 자는 사람이 오래 갑니다. 오늘 밤은 자신의 몫으로 푹 자 두십시오.'
-          ],
-          praise: [
-            '칭찬이 고프시군요. 스스로에게 잘했다고 말하기가 가장 어렵습니다. 그래서 제가 대신 말씀드립니다. {call}, 오늘 참 잘하셨습니다.',
-            '칭찬은 거울과 같아서 누가 비춰 주어야 자기 모습이 보입니다. 지금 비춰 드리겠습니다. 잘하고 계십니다.'
-          ],
-          walk: [
-            '걷고 싶은 마음이시군요. 걷는 동안에는 머리가 발뒤꿈치를 따라옵니다. 그래서 걷고 나면 생각이 조금 정리됩니다.',
-            '맑은 공기를 마시는 일은 마음의 창문을 여는 일입니다. 한 번 열어 보십시오.'
           ]
         },
         praiseWith: [
@@ -467,24 +391,6 @@
             '마음이 흔들린 날엔 넘어질까 봐 무섭지. 괜찮아, 내가 잡고 있을게.'
           ]
         },
-        energy: {
-          rest: [
-            '지금 필요한 건 달콤한 쉼이구나. 그럼 오늘은 아무것도 하지 마. 그거 하나만 해도 잘한 거야.',
-            '따뜻한 차 한 잔 들고 창밖 좀 봐. 세상이 잠깐 조용해질 거야. 내가 옆에 앉아 있을게.'
-          ],
-          nap: [
-            '아무 생각 없는 잠이 필요하구나. 오늘 밤엔 걱정을 내게 맡겨. 푹 자고 내일 아침에 만나자.',
-            '잘 자는 동안엔 아무것도 무너지지 않아. 내일 아침의 네가 오늘의 걱정을 처리해 줄 거야.'
-          ],
-          praise: [
-            '따뜻한 칭찬이 듣고 싶었구나. {call}, 정말 정말 잘하고 있어. 엄청 애썼고, 나는 다 알고 있어.',
-            '칭찬받고 싶은 날이 있다는 건, 그만큼 열심히 살았다는 거야. {call}, 넌 충분히 멋진 사람이야.'
-          ],
-          walk: [
-            '맑은 공기 마시러 나가고 싶구나. 같이 걸을까? 한 바퀴만 걸어도 마음이 조금 가벼워질 거야.',
-            '신발 끈 묶고 나가자. 나는 말없이 옆에서 걸을게. 그게 지금 네게 제일 좋은 것 같아.'
-          ]
-        },
         praiseWith: [
           '그리고 오늘 {moment} — 나 그거 정말 자랑스러워. 네가 그걸 해냈다는 게.',
           '{moment}, 이거 나한테 살짝 자랑해도 돼. 아니, 꼭 자랑해 줘. 내가 진짜 좋아할 거야.'
@@ -523,24 +429,6 @@
             '마음이 흔들린 날엔 넘어질까 봐 무서우실 거예요. 괜찮습니다, 제가 잡고 있겠습니다.'
           ]
         },
-        energy: {
-          rest: [
-            '지금 필요한 건 달콤한 휴식이군요. 그럼 오늘은 아무것도 하지 마세요. 그것 하나만으로도 잘하신 겁니다.',
-            '따뜻한 차 한 잔 드시고 창밖을 좀 보세요. 세상이 잠깐 조용해질 겁니다. 제가 옆에 앉아 있겠습니다.'
-          ],
-          nap: [
-            '아무 생각 없는 잠이 필요하시군요. 오늘 밤엔 걱정을 제게 맡기세요. 푹 자고 내일 아침에 뵙겠습니다.',
-            '잠든 동안엔 아무것도 무너지지 않습니다. 내일 아침의 내가 오늘의 걱정을 정리해 줄 것입니다.'
-          ],
-          praise: [
-            '따뜻한 칭찬을 듣고 싶으셨군요. {call}, 정말 잘하고 계세요. 얼마나 애쓰셨는지 저는 알고 있습니다.',
-            '칭찬받고 싶은 날이 있다는 것은 그만큼 열심히 살아오셨다는 뜻입니다. 충분히 멋진 분이세요.'
-          ],
-          walk: [
-            '맑은 공기를 마시고 싶으시군요. 같이 걸을까요? 한 바퀴만 걸어도 마음이 조금 가벼워질 겁니다.',
-            '신발 끈 묶고 나가시죠. 저는 말없이 옆에서 걷겠습니다. 그게 지금 가장 좋은 것 같습니다.'
-          ]
-        },
         praiseWith: [
           '그리고 오늘 {moment} — 저는 그게 정말 자랑스럽습니다. 그것을 해내셨다는 것이.',
           '{moment}, 이것은 저에게도 자랑하고 싶은 일입니다. 꼭 이야기해 주세요. 정말 기쁠 겁니다.'
@@ -556,6 +444,252 @@
       }
     }
   };
+
+  /* ── 대상별 충전제 문장 풀 ────────────────────────────────────
+     TARGET_ENERGY[톤][child|teen|adult][충전제] = [문장 2개]
+     충전제 선택지(간식·놀이·음료·음악·커피·꿀잠·칭찬·산책)에 맞춰
+     편지 본문이 그 대상의 하루에 자연스럽게 이어지도록 썼습니다.
+     ─────────────────────────────────────────────────────────── */
+  var TARGET_ENERGY = {
+
+    /* ═══ 귀요미 ═══ */
+    cute: {
+      child: {
+        snack: [
+          '지금 필요한 건 달콤한 간식이구나! 한 입 먹고 나면 세상이 조금 더 반짝일지도 몰라. 냉장고 열어 봐!',
+          '달콤한 거 하나 먹자! 초콜릿이든 과일이든, 네가 제일 좋아하는 그거. 먹는 동안은 아무 걱정도 데려오지 마!'
+        ],
+        play: [
+          '신나는 놀이 시간이 필요하구나! 숙제는 잠깐 내려 두고 30분만 실컷 놀아 봐. 그게 오늘의 제일 중요한 일이야.',
+          '놀이는 마음의 충전기야! 집 앞 놀이터든 집 안에서든, 소리 내서 웃을 수 있는 걸 하나 해 보자!'
+        ],
+        praise: [
+          '“최고야!” 폭풍 칭찬이 필요하구나. 그럼 내가 시작할게 — {call_ya}, 오늘 정말 최고야! 짝짝짝!',
+          '칭찬 폭풍 준비 완료! {call_ya}, 너는 오늘도 충분히 잘했고 충분히 멋진 사람이야. 우와~!'
+        ],
+        nap: [
+          '포근한 낮잠이 필요하구나! 이불 덮고 스르르 눈 감아 봐. 잘 때는 아무것도 안 해도 되는 시간이야.',
+          '낮잠 한 판 자고 일어나면 마음이 폭신해질 거야. 베개 안고 푹 쉬어 봐!'
+        ]
+      },
+      teen: {
+        drink: [
+          '좋아하는 음료 한 잔이 필요하구나! 아이스로도 따뜻하게로도 좋아. 한 모금 마시고 길게 한숨 쉬어 봐.',
+          '편의점에서 제일 끌리는 그거 하나 사 와. 그거 마시는 5분은 네 시간이야, 아무도 못 뺏어.'
+        ],
+        music: [
+          '나만의 음악이 필요하구나! 이어폰 끼고 좋아하는 노래 세 곡만 들어 봐. 세상이 잠깐 네 편이 될 거야.',
+          '혼자만의 시간을 꼭 만들어 봐. 문 닫고 음악 틀고 누워 있는 것, 그게 오늘의 제일 좋은 충전이야!'
+        ],
+        praise: [
+          '“잘 버텼어” 한마디가 필요하구나. 그럼 내가 할게 — {call_ya}, 오늘 진짜 잘 버텼어!',
+          '칭찬이 듣고 싶은 날이지? 당당하게 말할게. 힘든 걸 버티는 건 제일 어려운 일인데, 너는 해냈어!'
+        ],
+        walk: [
+          '바람 쐬고 가볍게 걸어 보고 싶구나! 이어폰 끼고 동네 한 바퀴만 돌아 봐. 생각이 조금 가벼워질 거야.',
+          '신발 끈 묶고 나가자! 어디 안 가도 돼. 집 앞 한 바퀴, 그거면 충분해.'
+        ]
+      },
+      adult: {
+        coffee: [
+          '따뜻한 커피 한 잔이 필요하시군요! 향부터 천천히 맡아 보세요. 그 한 모금은 온전히 {call}의 것이에요.',
+          '차 한 잔 내려 놓고 창밖 좀 보세요. 아무것도 안 해도 되는 3분, 그게 오늘의 숙제예요!'
+        ],
+        nap: [
+          '아무 생각 없는 꿀잠이 필요하시군요! 오늘 밤엔 휴대폰 살짝 멀리 두고 폭 잠들어 보세요.',
+          '꿀잠은 최고의 충전이에요. 내일 아침의 나에게 오늘의 걱정은 맡기지 말고, 먼저 푹 자요!'
+        ],
+        praise: [
+          '수고했다는 다정한 한마디가 고프셨군요. 그럼 제가 먼저 드릴게요 — {call}, 오늘 정말 수고 많으셨어요!',
+          '칭찬이 듣고 싶은 날도 있죠. 당당하게 말할게요. 생각보다 훨씬 잘하고 계세요, {call}!'
+        ],
+        walk: [
+          '잠시 걷고 맑은 공기 마시는 게 필요하시군요. 신발 끈 묶고 문을 나서 보세요. 생각보다 잘 맞아요!',
+          '동네 한 바퀴만 걸어도 마음이 조금 가벼워져요. 걸으면서 하늘 한 번 올려다보세요!'
+        ]
+      }
+    },
+
+    /* ═══ 점잖이 ═══ */
+    calm: {
+      child: {
+        snack: [
+          '달콤한 간식이 필요한 때구나. 한 입 먹고 잠시 앉아 쉬어 보렴. 단것은 하루의 작은 쉼표란다.',
+          '좋아하는 간식을 조금 먹어 보렴. 많이 말고, 딱 기분이 좋아질 만큼만. 그 정도 즐거움은 허락해도 된단다.'
+        ],
+        play: [
+          '신나는 놀이 시간이 필요하구나. 오늘은 한 번 실컷 놀아 보렴. 놀이도 아이에게는 공부란다.',
+          '몸을 움직이고 소리 내어 웃는 시간을 가져 보렴. 그런 날의 아이는 눈이 다르게 빛난단다.'
+        ],
+        praise: [
+          '“최고야!”라는 말이 듣고 싶었구나. 그렇다면 분명히 말해 두마. {call_ya}, 오늘 참 최고였단다.',
+          '칭찬은 남에게만 청하는 것이 아니란다. 오늘의 너에게 네가 먼저 말해 보렴. 최고야, 잘했어.'
+        ],
+        nap: [
+          '포근한 낮잠이 필요하구나. 이불을 덮고 잠시 누워 보렴. 잘 자는 것도 하루를 잘 보내는 방법이란다.',
+          '낮잠은 게으름이 아니란다. 자고 나면 마음이 조금 더 부드러워진단다. 편히 쉬어 보렴.'
+        ]
+      },
+      teen: {
+        drink: [
+          '좋아하는 음료 한 잔이 필요한 때구나. 천천히 마시며 잠시 아무것도 하지 않아도 된단다.',
+          '따뜻하든 시원하든, 네가 좋아하는 한 잔을 곁에 두고 잠깐 앉아 보렴. 그 시간이 마음을 식혀 준단다.'
+        ],
+        music: [
+          '나만의 음악이 필요하구나. 이어폰을 끼고 잠시 세상과 거리를 두어도 괜찮단다.',
+          '혼자 있는 시간은 외로움이 아니라 정리하는 시간이란다. 좋아하는 노래와 함께 잠시 머물러 보렴.'
+        ],
+        praise: [
+          '“잘 버텼어”라는 말이 필요하구나. 분명히 말해 두마. {call_ya}, 오늘 정말 잘 버텼단다.',
+          '버틴다는 것은 쉬운 일이 아니란다. 오늘 하루를 견뎌 낸 것만으로도 충분히 잘한 일이야.'
+        ],
+        walk: [
+          '바람을 쐬고 걷고 싶구나. 발걸음을 조금 느리게 해서 한 바퀴 돌아 보렴. 걷는 동안은 생각도 함께 걸어간단다.',
+          '맑은 공기를 마시며 걸어 보렴. 해야 할 일은 걷고 돌아와서 생각해도 늦지 않단다.'
+        ]
+      },
+      adult: {
+        coffee: [
+          '따뜻한 커피 한 잔이 필요하시군요. 향을 음미하시며 잠시 앉아 계시기 바랍니다. 그 시간은 사치가 아닙니다.',
+          '차 한 잔의 시간은 하루의 쉼표입니다. 오늘 한 번은 스스로에게 그 시간을 허락해 주십시오.'
+        ],
+        nap: [
+          '아무 생각 없는 잠이 필요하시군요. 잠은 오늘의 피로를 내일로 넘기지 않는 유일한 방법입니다.',
+          '오늘 밤은 조금 일찍 누우시기 바랍니다. 잘 잔 사람은 다음 날 마음도 조금 더 단단합니다.'
+        ],
+        praise: [
+          '수고했다는 한마디가 필요하시군요. 그렇다면 분명히 말씀드리겠습니다. {call}, 오늘 충분히 수고하셨습니다.',
+          '칭찬은 남에게만 청하는 것이 아닙니다. 오늘의 자신에게 먼저 말해 주십시오. 참 잘하셨습니다.'
+        ],
+        walk: [
+          '잠시 걷는 시간이 필요하시군요. 걷는 동안은 풀지 못한 생각도 잠시 쉬어 갑니다.',
+          '맑은 공기를 마시며 한 바퀴 걸어 보십시오. 발걸음이 느려지면 마음도 함께 느려집니다.'
+        ]
+      }
+    },
+
+    /* ═══ 지혜꾼 ═══ */
+    wise: {
+      child: {
+        snack: [
+          '달콤한 간식이 필요하구나. 단것 한 입은 마음의 작은 불씨란다. 다만 불을 크게 키우려면 밥도 챙겨야 한다는 것, 잊지 말렴.',
+          '간식은 나쁜 게 아니란다. 기분이 좋아지는 걸 스스로 아는 사람이 자기 마음을 더 잘 돌보는 법이지.'
+        ],
+        play: [
+          '놀이가 필요하구나. 노는 동안 머릿속이 정리되는 걸 아니? 어른들은 그걸 쉼이라고 부른단다.',
+          '실컷 노는 하루는 낭비가 아니란다. 웃는 근육을 많이 쓴 날은 마음도 조금 더 튼튼해지거든.'
+        ],
+        praise: [
+          '칭찬이 고프구나. 스스로에게 잘했다고 말하기가 제일 어렵단다. 그래서 내가 대신 말해 줄게. {call_ya}, 오늘 참 최고였어.',
+          '“최고야”라는 말은 마법 같아서, 들으면 다음번에도 잘하고 싶어진단다. 지금 내가 그 말을 해 줄게.'
+        ],
+        nap: [
+          '포근한 낮잠이 필요하구나. 잠은 하루를 지우는 게 아니라 정리하는 시간이란다. 자고 나면 마음이 조금 가벼워져.',
+          '낮잠 잘 자는 아이가 마음도 크게 자란다더라. 이불 덮고 편히 자 두렴.'
+        ]
+      },
+      teen: {
+        drink: [
+          '좋아하는 음료 한 잔이 필요하구나. 손에 따뜻한 걸 쥐고 있으면 마음도 조금씩 데워진단다. 그게 사람이란다.',
+          '한 잔 마시는 동안만큼은 아무것도 결정하지 마. 쉬는 시간에는 답을 찾지 않아도 된단다.'
+        ],
+        music: [
+          '음악이 필요하구나. 좋은 노래는 말로 다 하지 못한 마음을 대신 말해 준단다. 오늘은 노래에게 맡겨 보렴.',
+          '혼자 있는 시간은 마음의 방을 정리하는 시간이란다. 문을 닫고 음악을 틀어 두렴. 그 방은 네 것이야.'
+        ],
+        praise: [
+          '칭찬이 고프구나. 버텼다는 건 아무 일도 안 일어난 게 아니라, 무너지지 않았다는 뜻이란다. {call_ya}, 잘 버텼어.',
+          '사람은 누가 알아봐 줄 때 한 걸음 더 걷는단다. 지금 내가 알아봤어. 너 오늘 정말 잘했어.'
+        ],
+        walk: [
+          '걷고 싶은 마음이구나. 걷는 동안에는 머리가 발뒤꿈치를 따라온단다. 그래서 걷고 나면 생각이 조금 정리돼.',
+          '바람은 마음의 창문을 여는 일이란다. 한 번 열어 보렴. 닫힌 방에만 있으면 같은 생각만 맴돌거든.'
+        ]
+      },
+      adult: {
+        coffee: [
+          '따뜻한 차 한 잔이 필요하시군요. 차가 식는 동안 아무것도 하지 마십시오. 아무것도 하지 않는 시간도 마음의 일입니다.',
+          '커피 한 잔은 하루의 구두점입니다. 오늘 하루에 쉼표를 하나 찍어 두십시오. 그다음 문장은 조금 다를 것입니다.'
+        ],
+        nap: [
+          '꿀잠이 필요하시군요. 잠은 하루를 지우는 것이 아니라 정리하는 시간입니다. 자고 나면 어제의 일이 조금 작아져 있습니다.',
+          '잘 자는 사람이 오래 갑니다. 오늘 밤은 자신의 몫으로 푹 자 두십시오.'
+        ],
+        praise: [
+          '칭찬이 고프시군요. 스스로에게 잘했다고 말하기가 가장 어렵습니다. 그래서 제가 대신 말씀드립니다. {call}, 오늘 참 잘하셨습니다.',
+          '수고했다는 말은 남에게 청하려야 받기 어렵습니다. 오늘은 제가 드리겠습니다. 정말 수고 많으셨습니다.'
+        ],
+        walk: [
+          '걷고 싶으시군요. 걷는 동안에는 머리가 발뒤꿈치를 따라옵니다. 그래서 걷고 나면 생각이 조금 정리됩니다.',
+          '맑은 공기를 마시는 일은 마음의 창문을 여는 일입니다. 한 번 열어 보십시오.'
+        ]
+      }
+    },
+
+    /* ═══ 사랑꾼 ═══ */
+    love: {
+      child: {
+        snack: [
+          '달콤한 간식이 필요하구나. 그럼 오늘은 하나 골라 봐. 네가 제일 좋아하는 그거! 먹을 때 웃는 얼굴 보고 싶어.',
+          '맛있는 거 먹자. 내가 옆에서 같이 한 입 먹는 기분으로 볼게. 단 건 나눠 먹으면 더 달아진다는 거 알아?'
+        ],
+        play: [
+          '신나게 놀고 싶구나! 그래, 오늘은 실컷 놀아. 넘어져도 내가 일으켜 줄게. 마음껏 웃어 보자!',
+          '놀이 시간을 꼭 만들어 줘. 네가 신나 하는 모습이 나는 제일 좋아. 그게 나한테도 충전이거든.'
+        ],
+        praise: [
+          '칭찬 듣고 싶었구나. 그럼 크게 말할게. {call_ya}, 너는 정말 최고야! 하나도 안 빼고 다 잘하고 있어.',
+          '“최고야!” 백 번쯤 말해 주고 싶어. 네가 오늘 여기까지 온 것만으로도 내겐 자랑스러운 일이야.'
+        ],
+        nap: [
+          '포근하게 낮잠 자고 싶구나. 이불 덮어 줄게. 자는 동안 세상은 조용히 기다려 줄 거야.',
+          '푹 자렴. 자는 동안엔 아무것도 무너지지 않아. 깨어나면 내가 웃으면서 기다리고 있을게.'
+        ]
+      },
+      teen: {
+        drink: [
+          '좋아하는 음료 한 잔 하고 싶구나. 오늘은 그거 하나 사 먹자. 그 정도는 마음이 해도 되는 거야.',
+          '한 잔 마시면서 잠깐 멍때려도 돼. 아무것도 안 하는 시간에도 나는 네 편이야.'
+        ],
+        music: [
+          '음악 듣고 싶구나. 이어폰 끼고 네 세상에 들어가 있어. 그동안 나는 조용히 옆에 있을게.',
+          '혼자만의 시간이 필요하다는 거 알아. 문 닫고 음악 들으렴. 그건 게으름이 아니라 네가 너를 돌보는 일이야.'
+        ],
+        praise: [
+          '“잘 버텼어” 듣고 싶었구나. 진심으로 말할게. {call_ya}, 오늘 정말 잘 버텼어. 나는 알고 있었어.',
+          '버티는 게 얼마나 힘든지 알아. 그러니까 오늘은 내가 안아 주는 마음으로 말할게. 정말 잘했어, 우리 {call_ya}.'
+        ],
+        walk: [
+          '바람 쐬러 나가고 싶구나. 같이 걸을까? 말 안 해도 돼. 그냥 옆에 걸어 줄게.',
+          '가볍게 한 바퀴 걷자. 걷다가 힘들면 언제든 돌아와도 돼. 나는 네 속도에 맞춰 걸을게.'
+        ]
+      },
+      adult: {
+        coffee: [
+          '따뜻한 커피 한 잔 드세요. 그 한 잔은 온전히 {call}의 것이니까, 식기 전에 천천히 드세요.',
+          '차 한 잔 드시고 창밖 좀 보세요. 세상이 잠깐 조용해질 겁니다. 제가 옆에 앉아 있겠습니다.'
+        ],
+        nap: [
+          '아무 생각 없는 잠이 필요하시군요. 오늘 밤엔 걱정을 제게 맡기세요. 푹 자고 내일 아침에 뵙겠습니다.',
+          '잠든 동안엔 아무것도 무너지지 않습니다. 내일 아침의 내가 오늘의 걱정을 정리해 줄 것입니다.'
+        ],
+        praise: [
+          '수고했다는 말, 제가 꼭 해 드리고 싶었어요. {call}, 정말 수고 많으셨어요. 얼마나 애쓰셨는지 저는 알고 있습니다.',
+          '칭찬받고 싶은 날이 있다는 건 그만큼 열심히 살아오셨다는 뜻입니다. 충분히 멋진 분이세요.'
+        ],
+        walk: [
+          '맑은 공기를 마시고 싶으시군요. 같이 걸을까요? 한 바퀴만 걸어도 마음이 조금 가벼워질 겁니다.',
+          '신발 끈 묶고 나가시죠. 저는 말없이 옆에서 걷겠습니다. 그게 지금 가장 좋은 것 같습니다.'
+        ]
+      }
+    }
+  };
+
+  function energyPool(tone, target, value) {
+    var t = TARGET_ENERGY[tone] || TARGET_ENERGY.cute;
+    var byTarget = t[target] || t.adult;
+    return byTarget[value] || byTarget.praise || byTarget.walk || byTarget.snack;
+  }
 
   /* ── 작은 도우미들 ─────────────────────────────────────── */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -669,6 +803,7 @@
 
   function showStep(n, opts) {
     var doScroll = !(opts && opts.silent);
+    if (n !== 4) stopSpeech(true);
     var found = null;
     steps.forEach(function (el) {
       var mine = el.getAttribute('data-step') === String(n);
@@ -705,11 +840,56 @@
     });
   }
 
-  wireChoiceGroup('[data-target]', 'data-target', function (v) { state.target = v; showError(1, false); });
+  /* 3단계 충전제 4종과 한 줄 성취 예시를 고른 대상에 맞게 다시 그립니다. */
+  function renderEnergyOptions() {
+    var wrap = $('[data-q="energy"]', stage);
+    if (!wrap) return;
+    var list = ENERGY_OPTIONS[state.target] || ENERGY_OPTIONS.adult;
+    wrap.textContent = '';
+    list.forEach(function (o) {
+      var btn = document.createElement('button');
+      btn.className = 'w-opt';
+      btn.type = 'button';
+      btn.setAttribute('data-value', o.value);
+      btn.setAttribute('aria-pressed', state.energy === o.value ? 'true' : 'false');
+      var emoji = document.createElement('span');
+      emoji.className = 'w-opt-emoji';
+      emoji.setAttribute('aria-hidden', 'true');
+      emoji.textContent = o.emoji;
+      var label = document.createElement('span');
+      label.className = 'w-opt-label';
+      label.textContent = o.label;
+      if (o.sub) {
+        label.appendChild(document.createElement('br'));
+        var sub = document.createElement('small');
+        sub.textContent = o.sub;
+        label.appendChild(sub);
+      }
+      btn.appendChild(emoji);
+      btn.appendChild(label);
+      btn.addEventListener('click', function () {
+        $$('[data-q="energy"] .w-opt', stage).forEach(function (other) {
+          other.setAttribute('aria-pressed', other === btn ? 'true' : 'false');
+        });
+        state.energy = o.value;
+        showError(3, false);
+      });
+      wrap.appendChild(btn);
+    });
+    var ph = MOMENT_PLACEHOLDER[state.target] || MOMENT_PLACEHOLDER.adult;
+    if (momentInput) momentInput.setAttribute('placeholder', ph);
+  }
+
+  wireChoiceGroup('[data-target]', 'data-target', function (v) {
+    var changed = state.target !== v;
+    state.target = v;
+    if (changed) state.energy = '';
+    renderEnergyOptions();
+    showError(1, false);
+  });
   wireChoiceGroup('[data-char]', 'data-char', function (v) { state.char = v; showError(2, false); });
   wireChoiceGroup('[data-tone]', 'data-tone', function (v) { state.tone = v; showError(2, false); });
   wireChoiceGroup('[data-q="weather"] .w-opt', 'data-value', function (v) { state.weather = v; showError(3, false); });
-  wireChoiceGroup('[data-q="energy"] .w-opt', 'data-value', function (v) { state.energy = v; showError(3, false); });
 
   var nameInput = $('#w-name');
   nameInput.addEventListener('input', function () { state.name = nameInput.value; showError(1, false); });
@@ -754,7 +934,7 @@
       pickLine(v.open, key + '.open'),
       pickLine(TARGET_LINES[state.target], 'target.' + state.target),
       pickLine(v.weather[combo.weather], key + '.weather.' + combo.weather),
-      pickLine(v.energy[combo.energy], key + '.energy.' + combo.energy),
+      pickLine(energyPool(combo.tone, state.target, combo.energy), key + '.energy.' + state.target + '.' + combo.energy),
       pickLine(withMoment ? v.praiseWith : v.praiseWithout, key + (withMoment ? '.praiseW' : '.praiseO')),
       pickLine(v.close, key + '.close')
     ];
@@ -798,7 +978,8 @@
     who.appendChild(whoRole);
     var chips = document.createElement('span');
     chips.className = 'w-letter-chips';
-    [TONES[combo.tone].label + ' 말투', WEATHERS[combo.weather].emoji + ' ' + WEATHERS[combo.weather].label, ENERGIES[combo.energy].emoji + ' ' + ENERGIES[combo.energy].label].forEach(function (text) {
+    var chosenEnergy = energyInfo(state.target, combo.energy);
+    [TONES[combo.tone].label + ' 말투', WEATHERS[combo.weather].emoji + ' ' + WEATHERS[combo.weather].label, chosenEnergy.emoji + ' ' + energyLabel(chosenEnergy)].forEach(function (text) {
       var chip = document.createElement('span');
       chip.className = 'w-chip';
       chip.textContent = text;
@@ -821,9 +1002,27 @@
       body.appendChild(p);
     });
 
-    /* 서명과 덧붙임 */
+    /* 서명과 덧붙임 — P.S.는 뜨면서 반짝이는 강조 애니메이션을 다시 시작합니다. */
     $('#w-letter-sign').textContent = ch.sign;
-    $('#w-letter-ps').textContent = ch.ps[reg][0];
+    var psEl = $('#w-letter-ps');
+    var psText = ch.ps[reg][0];
+    var psHead = psText.match(/^P\.S\.\s*/);
+    psEl.textContent = '';
+    if (psHead) {
+      var psMark = document.createElement('b');
+      psMark.className = 'w-ps-mark';
+      psMark.textContent = 'P.S.';
+      psEl.appendChild(psMark);
+      psEl.appendChild(document.createTextNode(' ' + psText.slice(psHead[0].length)));
+    } else {
+      psEl.textContent = psText;
+    }
+    psEl.classList.remove('is-rising');
+    void psEl.offsetWidth;
+    psEl.classList.add('is-rising');
+
+    /* 다른 편지로 넘어가면 읽던 목소리는 바로 정리합니다. */
+    if (typeof stopSpeech === 'function') stopSpeech(true);
 
     /* 최근 조합 기억 */
     var sig = comboSignature(combo);
@@ -852,6 +1051,34 @@
     });
   }
 
+  /* ── 글 복사 도우미 (복사·링크 보내기가 함께 씁니다) ───────── */
+  function copyText(text, note, doneMsg, failMsg) {
+    var done = function () { if (note) note.textContent = doneMsg; };
+    var fail = function () { if (note) note.textContent = failMsg; };
+    var fallback = function () {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '0';
+        ta.style.left = '0';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) done(); else fail();
+      } catch (e) { fail(); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+  }
+
   /* 편지 복사하기 */
   var copyBtn = $('[data-copy]', stage);
   if (copyBtn) {
@@ -867,38 +1094,159 @@
       lines.push('');
       lines.push('참인재미래교육협회 · https://chaminjae.or.kr/weather.html');
       var text = lines.join('\n');
-      var note = $('#w-copy-note');
-      var done = function () { note.textContent = '편지를 복사했어요. 카톡이나 문자에 붙여 넣어 보세요.'; };
-      var fail = function () { note.textContent = '복사가 막혀 있어요. 편지를 길게 눌러 직접 선택해 주세요.'; };
-      var fallback = function () {
-        try {
-          var ta = document.createElement('textarea');
-          ta.value = text;
-          ta.setAttribute('readonly', '');
-          ta.style.position = 'fixed';
-          ta.style.top = '0';
-          ta.style.left = '0';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          ta.setSelectionRange(0, text.length);
-          var ok = document.execCommand('copy');
-          document.body.removeChild(ta);
-          if (ok) done(); else fail();
-        } catch (e) { fail(); }
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done, fallback);
-      } else {
-        fallback();
-      }
+      copyText(text, $('#w-copy-note'), '편지를 복사했어요. 카톡이나 문자에 붙여 넣어 보세요.', '복사가 막혀 있어요. 편지를 길게 눌러 직접 선택해 주세요.');
     });
   }
+
+  /* 친구·가족에게 마음 날씨 링크 보내기 */
+  var SHARE_TEXT = '잠깐 1분 멈춰서 오늘 내 마음의 날씨 확인해 보세요 🌤️ https://chaminjae.or.kr/weather.html';
+  var shareBtn = $('[data-share]', stage);
+  if (shareBtn) {
+    shareBtn.addEventListener('click', function () {
+      copyText(SHARE_TEXT, $('#w-share-note'), '초대 문구와 링크를 복사했어요. 카톡에 붙여 넣어 보세요.', '복사가 막혀 있어요. 아래 주소를 길게 눌러 복사해 주세요 — chaminjae.or.kr/weather.html');
+    });
+  }
+
+  /* ── 편지 읽어주기 (🔊 편지 듣기 / ⏹ 멈춤) ───────────────── */
+  var listenBtn = $('#w-listen');
+  var listenLabel = $('#w-listen-label');
+  var listenIcon = $('#w-listen-icon');
+  var listenNote = $('#w-listen-note');
+  var speechSupported = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
+
+  /* 대상별 기본 톤 — 어린이 밝고 다정 / 청소년 담백 / 성인 차분 */
+  var SPEECH_BASE = {
+    child: { pitch: 1.15, rate: 0.96 },
+    teen: { pitch: 1.03, rate: 0.98 },
+    adult: { pitch: 0.95, rate: 0.91 }
+  };
+  /* 말투별 미세 조정 — 귀요미는 조금 높게, 점잖이는 낮고 천천히 */
+  var SPEECH_TONE = {
+    cute: { pitch: 0.06, rate: 0 },
+    calm: { pitch: -0.05, rate: -0.04 },
+    wise: { pitch: 0, rate: -0.03 },
+    love: { pitch: 0.02, rate: -0.03 }
+  };
+
+  var speak = { on: false, idx: 0, lines: [], timer: null, voice: null, token: 0 };
+
+  function pickKoVoice() {
+    var voices = [];
+    try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { voices = []; }
+    var ko = voices.filter(function (v) { return /^ko([-_]|$)/i.test(v.lang || ''); });
+    if (!ko.length) return null;
+    var kr = ko.filter(function (v) { return /^ko[-_]KR/i.test(v.lang || ''); });
+    return (kr.length ? kr : ko)[0];
+  }
+
+  function voiceSettings() {
+    var base = SPEECH_BASE[state.target] || SPEECH_BASE.adult;
+    var tweak = SPEECH_TONE[state.tone] || { pitch: 0, rate: 0 };
+    var pitch = Math.min(2, Math.max(0.1, base.pitch + tweak.pitch));
+    var rate = Math.min(2, Math.max(0.5, base.rate + tweak.rate));
+    return { pitch: Math.round(pitch * 100) / 100, rate: Math.round(rate * 100) / 100 };
+  }
+
+  /* 이모지·기호는 읽지 않고, 문장만 남깁니다. */
+  function cleanForSpeech(text) {
+    return String(text || '')
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu, ' ')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  }
+
+  function speechLines() {
+    var combo = state.combo;
+    if (!combo) return [];
+    var reg = state.target === 'adult' ? 'adult' : 'kid';
+    var ch = CHARS[combo.char];
+    if (!ch) return [];
+    var list = [todayLine() + ', ' + callTo(state.name, state.target)];
+    (state.letter || []).forEach(function (p) { list.push(p); });
+    list.push(ch.sign);
+    list.push(String(ch.ps[reg][0] || '').replace(/^P\.S\.\s*/, '덧붙여, '));
+    return list.map(cleanForSpeech).filter(function (t) { return !!t; });
+  }
+
+  function syncListenButton() {
+    if (!listenBtn) return;
+    listenBtn.setAttribute('aria-pressed', speak.on ? 'true' : 'false');
+    if (listenLabel) listenLabel.textContent = speak.on ? '멈춤' : '편지 듣기';
+    if (listenIcon) listenIcon.textContent = speak.on ? '⏹' : '🔊';
+  }
+
+  /* 읽기를 멈추고 예약된 다음 문장까지 함께 정리합니다. */
+  function stopSpeech(quiet) {
+    speak.token += 1;
+    speak.on = false;
+    if (speak.timer) { clearTimeout(speak.timer); speak.timer = null; }
+    if (speechSupported) { try { window.speechSynthesis.cancel(); } catch (e) { /* 무시 */ } }
+    syncListenButton();
+    if (listenNote && quiet !== true) listenNote.textContent = '';
+  }
+
+  function speakStep(token) {
+    if (!speak.on || token !== speak.token) return;
+    if (speak.idx >= speak.lines.length) { stopSpeech(true); return; }
+    var text = speak.lines[speak.idx];
+    speak.idx += 1;
+    var utter = new window.SpeechSynthesisUtterance(text);
+    utter.lang = 'ko-KR';
+    var vs = voiceSettings();
+    utter.pitch = vs.pitch;
+    utter.rate = vs.rate;
+    utter.volume = 1;
+    if (!speak.voice) speak.voice = pickKoVoice();
+    if (speak.voice) utter.voice = speak.voice;
+    utter.onend = function () {
+      if (!speak.on || token !== speak.token) return;
+      speak.timer = setTimeout(function () { speakStep(token); }, 470);
+    };
+    utter.onerror = function () {
+      if (speak.on && token === speak.token) stopSpeech(true);
+    };
+    try { window.speechSynthesis.speak(utter); } catch (e) { stopSpeech(true); }
+  }
+
+  function startSpeech() {
+    if (!speechSupported) return;
+    var wasSpeaking = false;
+    try { wasSpeaking = window.speechSynthesis.speaking; } catch (e) { wasSpeaking = false; }
+    stopSpeech(true);
+    speak.lines = speechLines();
+    if (!speak.lines.length) return;
+    speak.idx = 0;
+    speak.on = true;
+    speak.voice = pickKoVoice();
+    speak.token += 1;
+    var token = speak.token;
+    syncListenButton();
+    if (listenNote) listenNote.textContent = '';
+    if (wasSpeaking) speak.timer = setTimeout(function () { speakStep(token); }, 160);
+    else speakStep(token);
+  }
+
+  if (listenBtn) {
+    if (!speechSupported) {
+      listenBtn.disabled = true;
+      listenBtn.setAttribute('aria-disabled', 'true');
+      if (listenNote) listenNote.textContent = '이 브라우저에서는 읽어주기를 지원하지 않아요.';
+    } else {
+      listenBtn.addEventListener('click', function () {
+        if (speak.on) stopSpeech(); else startSpeech();
+      });
+      if (window.speechSynthesis.addEventListener) {
+        window.speechSynthesis.addEventListener('voiceschanged', function () { speak.voice = pickKoVoice(); });
+      }
+    }
+  }
+  window.addEventListener('pagehide', function () { stopSpeech(true); });
 
   /* 처음부터 다시 */
   var restartBtn = $('[data-restart]', stage);
   if (restartBtn) {
     restartBtn.addEventListener('click', function () {
+      stopSpeech(true);
       state.moment = '';
       state.char = '';
       state.tone = '';
@@ -913,6 +1261,7 @@
 
   /* ── 시작 ───────────────────────────────────────────────── */
   loadStore();
+  renderEnergyOptions();
   showStep(1, { silent: true });
   window.__weatherReady = true;
 })();

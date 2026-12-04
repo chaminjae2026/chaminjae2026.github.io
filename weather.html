@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/weather.css?v=20261205d">
+<link rel="stylesheet" href="assets/weather.css?v=20261205e">
 </head>
 <body class="w-body">
 
@@ -161,10 +161,11 @@
       </div>
 
       <h3 class="w-subtitle">지금 이 순간, 나에게 가장 필요한 에너지 충전제는?</h3>
+      <!-- 충전제 4종은 고른 대상(어린이·청소년·성인)에 맞춰 스크립트가 다시 그립니다. -->
       <div class="w-opts" data-q="energy" role="group" aria-label="필요한 에너지 충전제">
-        <button class="w-opt" type="button" data-value="rest" aria-pressed="false"><span class="w-opt-emoji" aria-hidden="true">☕</span><span class="w-opt-label">달콤한 휴식<br><small>차 한 잔</small></span></button>
+        <button class="w-opt" type="button" data-value="coffee" aria-pressed="false"><span class="w-opt-emoji" aria-hidden="true">☕</span><span class="w-opt-label">따뜻한 커피<br><small>차 한 잔</small></span></button>
         <button class="w-opt" type="button" data-value="nap" aria-pressed="false"><span class="w-opt-emoji" aria-hidden="true">🛌</span><span class="w-opt-label">아무 생각 없는<br><small>꿀잠</small></span></button>
-        <button class="w-opt" type="button" data-value="praise" aria-pressed="false"><span class="w-opt-emoji" aria-hidden="true">👏</span><span class="w-opt-label">따뜻한 칭찬<br><small>한마디</small></span></button>
+        <button class="w-opt" type="button" data-value="praise" aria-pressed="false"><span class="w-opt-emoji" aria-hidden="true">👏</span><span class="w-opt-label">수고했다는<br><small>다정한 한마디</small></span></button>
         <button class="w-opt" type="button" data-value="walk" aria-pressed="false"><span class="w-opt-emoji" aria-hidden="true">🌿</span><span class="w-opt-label">잠시 걷는 산책<br><small>맑은 공기</small></span></button>
       </div>
 
@@ -185,6 +186,14 @@
       <p class="w-step-tag w-step-tag--letter"><span aria-hidden="true">✉️</span> 오늘의 마음 편지가 도착했어요</p>
       <div class="w-letter-meta" id="w-letter-meta"></div>
 
+      <div class="w-letter-tools">
+        <button class="w-listen" id="w-listen" type="button" aria-pressed="false">
+          <span class="w-listen-icon" id="w-listen-icon" aria-hidden="true">🔊</span>
+          <span class="w-listen-label" id="w-listen-label">편지 듣기</span>
+        </button>
+        <p class="w-listen-note" id="w-listen-note" role="status" aria-live="polite"></p>
+      </div>
+
       <div class="w-letter" id="w-letter">
         <p class="w-letter-date" id="w-letter-date"></p>
         <div class="w-letter-body" id="w-letter-body"></div>
@@ -198,13 +207,19 @@
       </div>
       <p class="w-copy-note" id="w-copy-note" role="status" aria-live="polite"></p>
 
+      <div class="w-share">
+        <p class="w-share-title">💌 마음이 조금 가벼워졌다면, 가까운 사람에게도 보내 주세요</p>
+        <div class="w-share-actions">
+          <button class="w-btn w-btn--share" type="button" data-share>💌 친구·가족에게 마음 날씨 링크 보내기</button>
+          <a class="w-btn w-btn--home" href="index.html">🏠 참인재미래교육협회 홈페이지 바로가기</a>
+        </div>
+        <p class="w-share-note" id="w-share-note" role="status" aria-live="polite"></p>
+      </div>
+
       <div class="w-next">
         <p class="w-next-kicker">참인재미래교육협회</p>
         <p class="w-next-title">이 편지는 참인재미래교육협회 홈페이지에서 만든 작은 응원입니다.</p>
         <p class="w-next-desc">아이와 가정을 함께 지키는 비영리 교육 단체입니다. 이 코너는 누구나 가볍게 마음을 돌아보실 수 있도록 로그인 없이 열어 두었습니다. 마음이 무거운 날, 다시 한 통 받아 가세요.</p>
-        <div class="w-next-actions">
-          <a class="w-btn w-btn--solid" href="index.html">참인재미래교육협회 홈페이지 둘러보기</a>
-        </div>
       </div>
 
       <button class="w-restart" type="button" data-restart>처음부터 다시 하기</button>
@@ -231,7 +246,7 @@
   </div>
 </footer>
 
-<script src="assets/weather.js?v=20261205d" defer></script>
+<script src="assets/weather.js?v=20261205e" defer></script>
 <script>document.getElementById('w-year').textContent = new Date().getFullYear();</script>
 </body>
 </html>
