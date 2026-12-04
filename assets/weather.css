@@ -81,7 +81,7 @@
   color:var(--w-terra-ink);
   background:linear-gradient(transparent 66%, rgba(230,194,120,.42) 66%);
 }
-.w-br-wide{display:none}
+.w-hero-title br{display:block}
 .w-hero-lead{margin:0 0 16px; font-size:clamp(15.5px,4vw,17px); line-height:1.85; color:var(--w-ink-soft)}
 .w-hero-lead b{color:var(--w-forest-deep); font-weight:800}
 .w-hero-badges{list-style:none; display:flex; flex-wrap:wrap; gap:7px; margin:0; padding:0}
@@ -387,9 +387,7 @@
 .weather-jump-bar:hover .weather-jump-go svg{transform:translateX(3px)}
 
 /* ── 좁은 화면 ──────────────────────────────────────────── */
-@media (min-width:900px){
-  .w-br-wide{display:inline}
-}
+.weather-jump-title-long{white-space:nowrap}
 @media (max-width:600px){
   .w-wrap{width:calc(100% - 32px)}
   .w-hero{padding-top:24px}
@@ -409,7 +407,9 @@
   .w-letter::after{width:48px; height:48px; font-size:9.5px; top:11px; right:11px}
   .w-letter-date{padding-right:52px}
   .w-actions .w-btn--primary{flex:1 1 auto}
-  .w-actions--split .w-btn{flex:1 1 0; padding:0 12px; font-size:15px}
+  .w-actions--split{flex-direction:column-reverse; gap:8px}
+  .w-actions--split .w-btn{width:100%; flex:1 1 auto; font-size:15.5px; white-space:nowrap}
+  .weather-jump-title-long{display:none}
   .w-letter-actions .w-btn{flex:1 1 100%}
   .weather-jump-sub{display:none}
   .weather-jump-sub--short{display:block}
