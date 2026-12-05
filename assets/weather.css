@@ -534,6 +534,14 @@
   }
   .weather-jump-copy[data-state="done"]::after{opacity:1; transform:translateY(0)}
 }
+
+/* 아주 좁은 화면(360dp 이하) — 제목이 잘리지 않게 조금 더 조입니다 */
+@media (max-width:380px){
+  .weather-jump-bar{padding:12px 10px}
+  .weather-jump-title{font-size:14.5px}
+  .weather-jump-go{padding:0 9px; font-size:12.5px}
+  .weather-jump-copy{width:30px; height:30px}
+}
 @media (max-width:380px){
   .w-body{font-size:16px}
   .w-targets{gap:6px}
