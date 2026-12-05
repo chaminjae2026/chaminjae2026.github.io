@@ -457,7 +457,7 @@
   flex:none; position:relative;
   display:inline-flex; align-items:center; justify-content:center; gap:5px;
   height:34px; padding:0 12px; border-radius:999px;
-  border:1px solid rgba(59,82,73,.3);
+  border:1px solid rgba(59,82,73,.38);
   background:rgba(255,255,255,.9); color:var(--forest,#3B5249);
   font-family:inherit; font-size:12.5px; font-weight:700; letter-spacing:-.01em;
   white-space:nowrap; cursor:pointer;
@@ -466,7 +466,7 @@
 .weather-jump-copy:hover{border-color:rgba(59,82,73,.55); background:#fff}
 .weather-jump-copy:active{transform:scale(.96)}
 .weather-jump-copy:focus-visible{outline:2px solid var(--forest,#3B5249); outline-offset:2px}
-.weather-jump-copy svg{width:14px; height:14px; flex:none}
+.weather-jump-copy svg{width:15px; height:15px; flex:none}
 .weather-jump-copy .wj-ico-check,
 .weather-jump-copy .wj-copy-done{display:none}
 .weather-jump-copy[data-state="done"]{
@@ -516,7 +516,8 @@
   .weather-jump-icon{width:34px; height:34px; font-size:18px; border-radius:10px}
   .weather-jump-title{font-size:15.5px}
   .weather-jump-bar{gap:8px; padding:12px 12px}
-  .weather-jump-link{gap:10px}
+  .weather-jump-link{gap:9px}
+  .weather-jump-sub{font-size:12.5px}
   .weather-jump-go{height:32px; padding:0 11px; font-size:13px}
   /* 좁은 화면에서는 아이콘만 — 버튼 폭을 아끼고 제목을 한 줄로 지킵니다 */
   .weather-jump-copy{width:32px; height:32px; padding:0}
