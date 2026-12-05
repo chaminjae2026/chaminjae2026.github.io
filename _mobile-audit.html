@@ -11,8 +11,11 @@
 <body>
 <iframe id="f" src="https://chaminjae.or.kr/" scrolling="no"></iframe>
 <script>
-  var u = new URLSearchParams(location.search).get('u');
-  if (u) document.getElementById('f').src = u;
+  var p = new URLSearchParams(location.search);
+  var f = document.getElementById('f');
+  if (p.get('w')) { f.style.width = p.get('w') + 'px'; }
+  if (p.get('h')) { f.style.height = p.get('h') + 'px'; }
+  if (p.get('u')) { f.src = p.get('u'); }
 </script>
 </body>
 </html>
