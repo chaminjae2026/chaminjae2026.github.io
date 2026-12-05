@@ -35,7 +35,7 @@
 <link rel="stylesheet" href="assets/regions.css?v=20261204a">
 <link rel="stylesheet" href="assets/invite-video.css?v=20261203d">
 <link rel="stylesheet" href="assets/academy.css?v=20261204a">
-<link rel="stylesheet" href="assets/weather.css?v=20261205d">
+<link rel="stylesheet" href="assets/weather.css?v=20261205g">
 <link rel="stylesheet" href="assets/sos-lock.css?v=20261205a">
 <noscript><style>.reveal{opacity:1 !important;transform:none !important}</style></noscript>
 <noscript><style>.acc-body{height:auto !important;opacity:1 !important;visibility:visible !important}.acc-panels > .acc-card{display:block !important}.acc-panels > .acc-card > .acc-bar{display:none !important}.acc-cue{display:none !important}</style></noscript>
@@ -213,17 +213,25 @@
   <!-- ── 오늘의 내 마음 날씨 · 1분 응원 편지 (2026-12-05 회장 요청 — 나눔 상담 바로 위) ── -->
   <section class="weather-jump" aria-label="오늘의 내 마음 날씨 · 1분 응원 편지">
     <div class="wrap">
-      <a class="weather-jump-bar" href="weather.html">
-        <span class="weather-jump-icon" aria-hidden="true">🌤️</span>
-        <span class="weather-jump-text">
-          <span class="weather-jump-title">오늘의 내 마음 날씨<span class="weather-jump-title-long"> — 1분 응원 편지</span></span>
-          <span class="weather-jump-sub">이름만 적고 세 가지만 고르면, 오늘만을 위한 응원 편지가 도착해요 · 로그인 없이</span>
-          <span class="weather-jump-sub weather-jump-sub--short">1분 응원 편지 · 매일 새 편지</span>
-        </span>
-        <span class="weather-jump-go">1분 체험
+      <div class="weather-jump-bar">
+        <a class="weather-jump-link" href="weather.html">
+          <span class="weather-jump-icon" aria-hidden="true">🌤️</span>
+          <span class="weather-jump-text">
+            <span class="weather-jump-title">오늘의 내 마음 날씨<span class="weather-jump-title-long"> — 1분 응원 편지</span></span>
+            <span class="weather-jump-sub">이름만 적고 세 가지만 고르면, 오늘만을 위한 응원 편지가 도착해요 · 로그인 없이</span>
+            <span class="weather-jump-sub weather-jump-sub--short">1분 응원 편지 · 매일 새 편지</span>
+          </span>
+        </a>
+        <button class="weather-jump-copy" type="button" data-weather-share aria-label="마음 날씨 링크 복사하기" title="링크 복사">
+          <svg class="wj-ico-copy" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 13.8a4.3 4.3 0 0 0 6.1.4l2.1-2.1a4.3 4.3 0 0 0-6.1-6.1l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M13.8 10.2a4.3 4.3 0 0 0-6.1-.4l-2.1 2.1a4.3 4.3 0 0 0 6.1 6.1l1.1-1.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <svg class="wj-ico-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="wj-copy-on">링크 복사</span>
+          <span class="wj-copy-done">✓ 복사됨</span>
+        </button>
+        <a class="weather-jump-go" href="weather.html">1분 체험
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </span>
-      </a>
+        </a>
+      </div>
     </div>
   </section>
 
@@ -4467,6 +4475,7 @@
 <script src="assets/news-board.js?v=20261201a" defer></script>
 <script src="assets/letter-archive.js?v=20261203f" defer></script>
 <script src="assets/sos.js?v=20261205a" defer></script>
+<script src="assets/weather-share.js?v=20261205a" defer></script>
 <script src="assets/regions.js?v=20261202a" defer></script>
 <script src="assets/branch-finder.js?v=20261203a" defer></script>
 <script src="assets/gate-code.js?v=20261203a" defer></script>
