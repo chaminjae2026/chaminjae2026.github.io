@@ -10,4 +10,7 @@ Disallow: /academy.html
 # [테스트용] 전화 동행 상담 시안 — 비교용 화면이라 검색에 올리지 않습니다.
 Disallow: /call-test.html
 
+# 선생님 전용 도구(레터지·급여 확인) — 검색에 올리지 않습니다.
+Disallow: /teacher/
+
 Sitemap: https://chaminjae.or.kr/sitemap.xml

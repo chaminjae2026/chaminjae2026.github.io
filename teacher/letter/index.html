@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>CLS 선생님 레터지 · 안부 관리</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f3460">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="선생님 레터지">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+  :root {
+    --bg: #f6f4ef;
+    --card: #ffffff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --line: #e2dfd7;
+    --brand: #0f3460;
+    --accent: #e05d1a;
+    --soft: #fff4ec;
+    --ok: #15803d;
+    --warn: #b91c1c;
+    --radius: 15px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121418;
+      --card: #1c2026;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --line: #2d333d;
+      --soft: #2a1d15;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--ink);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    line-height: 1.45;
+  }
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 12px 12px calc(42px + env(safe-area-inset-bottom));
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
+  }
+  .topbar h1 { margin: 0; font-size: 18px; font-weight: 800; }
+  .topbar p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px;
+  }
+  .tabs button {
+    height: 42px; border: 1px solid var(--line); border-radius: 12px;
+    background: var(--card); color: var(--ink);
+    font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .tabs button.active {
+    background: var(--brand); color: #fff; border-color: var(--brand);
+  }
+  .panel {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 14px; margin-bottom: 14px;
+  }
+  .sec-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+  }
+  .sec-head h2 { margin: 0; font-size: 15px; font-weight: 800; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  label.lbl {
+    display: block; font-size: 11.5px; font-weight: 700;
+    color: var(--muted); margin-bottom: 4px;
+  }
+  input[type="text"], select, textarea {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--line);
+    border-radius: 10px; background: var(--bg); color: var(--ink);
+    font-size: 13.5px; font-family: inherit; min-width: 0;
+  }
+  input[type="text"], select { height: 39px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .chip {
+    padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--ink); font-size: 12.5px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+  }
+  .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .btn-primary {
+    width: 100%; height: 44px; border: none; border-radius: 11px;
+    background: var(--accent); color: #fff; font-size: 14.5px; font-weight: 800;
+    cursor: pointer; font-family: inherit;
+  }
+  .btn-sub {
+    height: 40px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--bg); color: var(--ink); font-size: 13px; font-weight: 700;
+    cursor: pointer; font-family: inherit; padding: 0 12px;
+  }
+  .btn-ok {
+    width: 100%; height: 42px; border: none; border-radius: 10px;
+    background: var(--ok); color: #fff; font-size: 13.5px; font-weight: 800;
+    cursor: pointer; font-family: inherit;
+  }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+
+  /* 예쁜 편지 카드 (캡처 / PNG 저장용) */
+  .letter-card {
+    background: #fffdf8;
+    color: #1e293b;
+    border: 1.5px solid #e7dcc8;
+    border-radius: 14px;
+    padding: 20px 18px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+  }
+  .lc-top {
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1.5px dashed #e2d5be;
+    padding-bottom: 10px; margin-bottom: 12px;
+  }
+  .lc-badge {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    background: #fef3c7; color: #92400e; font-size: 11.5px; font-weight: 800;
+  }
+  .lc-date { font-size: 11.5px; color: #64748b; font-weight: 600; }
+  .lc-body {
+    white-space: pre-wrap;
+    font-size: 14px;
+    line-height: 1.72;
+    color: #1e293b;
+    font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  }
+  .lc-footer {
+    margin-top: 14px; padding-top: 10px;
+    border-top: 1px solid #ece5d8;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11.5px; color: #64748b; font-weight: 700;
+  }
+
+  /* 안부 발송 기록 (쏠림 방지) */
+  .stu-care-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 10px 12px;
+    border: 1px solid var(--line); border-radius: 12px;
+    background: var(--bg); margin-bottom: 7px;
+  }
+  .care-left strong { font-size: 14px; display: block; }
+  .care-left span { font-size: 12px; color: var(--muted); }
+  .care-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .days-pill {
+    font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+    background: #e2e8f0; color: #334155;
+  }
+  .days-pill.warn { background: #fee2e2; color: #b91c1c; }
+  .days-pill.ok { background: #dcfce7; color: #166534; }
+  .install-note {
+    margin: 0 0 12px; padding: 10px 12px; border: 1px dashed var(--line);
+    border-radius: 12px; background: var(--card); font-size: 12.5px; color: var(--muted);
+    line-height: 1.6;
+  }
+  .install-note summary { cursor: pointer; font-weight: 800; color: var(--ink); }
+  .install-note b { color: var(--ink); }
+  .empty-note {
+    padding: 14px 12px; border: 1px dashed var(--line); border-radius: 12px;
+    font-size: 12.5px; color: var(--muted); text-align: center; line-height: 1.6;
+  }
+  .toast {
+    display: none; text-align: center; margin-top: 8px;
+    font-size: 12.5px; font-weight: 700; color: var(--ok);
+  }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <h1>✉️ CLS 선생님 레터지 · 안부 관리</h1>
+      <p>겹치지 않는 맞춤 편지 생성 · 이미지 캡처/복사 · 학생별 안부 쏠림 방지 체크</p>
+    </div>
+  </div>
+
+  <details class="install-note">
+    <summary>📱 폰 홈 화면에 앱처럼 깔아 두는 법</summary>
+    <p style="margin:8px 0 0;">
+      <b>아이폰(사파리)</b> — 아래 <b>공유</b> 버튼(□↑)을 누르고 <b>‘홈 화면에 추가’</b>를 선택하세요.<br>
+      <b>안드로이드(크롬)</b> — 화면 오른쪽 위 <b>⋮</b>을 누르고 <b>‘홈 화면에 추가’</b>(또는 ‘앱 설치’)를 선택하세요.
+    </p>
+  </details>
+
+  <div class="tabs">
+    <button type="button" id="tabWrite" class="active">✍️ 레터지 자동 작성</button>
+    <button type="button" id="tabCare">📋 안부 발송 기록</button>
+  </div>
+
+  <!-- ========== TAB 1: 레터지 작성 ========== -->
+  <div id="viewWrite">
+    <div class="panel">
+      <div class="sec-head">
+        <h2>1. 받는 분 · 발송 형태 · 성격</h2>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div>
+          <label class="lbl">학생 선택 (발송 기록 연동)</label>
+          <select id="stuSelect"></select>
+        </div>
+        <div>
+          <label class="lbl">직접 이름 입력 (단체/신규 시)</label>
+          <input type="text" id="stuNameInput" placeholder="예: 김민준 (단체면 비우기)">
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div>
+          <label class="lbl">받는 분</label>
+          <select id="targetRole">
+            <option value="parent">학부모님께</option>
+            <option value="student">학생에게</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">문자 형태</label>
+          <select id="sendScope">
+            <option value="individual">개별 맞춤 문자</option>
+            <option value="group">단체 안내/응원 문자</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="lbl">편지 성격</label>
+      <div class="chips" id="toneChips">
+        <button type="button" class="chip active" data-tone="cheer">🌟 응원</button>
+        <button type="button" class="chip" data-tone="care">☀️ 안부</button>
+        <button type="button" class="chip" data-tone="advice">💡 조언</button>
+        <button type="button" class="chip" data-tone="firm">📌 충고/다짐</button>
+        <button type="button" class="chip" data-tone="welcome">🎉 환영(신규)</button>
+        <button type="button" class="chip" data-tone="farewell">💐 퇴원 인사</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="sec-head">
+        <h2>2. 주제 · 키워드 · 변화 내용</h2>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div>
+          <label class="lbl">주된 주제 / 핵심 단어</label>
+          <input type="text" id="topicWord" placeholder="예: 오답 노트, 집중력, 성실함">
+        </div>
+        <div>
+          <label class="lbl">선생님 성함 (서명용)</label>
+          <input type="text" id="teacherSign" value="담임 선생님">
+        </div>
+      </div>
+      <div style="margin-bottom:8px;">
+        <label class="lbl">긍정적인 변화</label>
+        <input type="text" id="positiveNote" placeholder="예: 최근 문제를 끝까지 읽고 풀어내려는 태도가 부쩍 좋아졌어요">
+      </div>
+      <div style="margin-bottom:10px;">
+        <label class="lbl">노력 · 훈련 · 지도 중인 내용</label>
+        <input type="text" id="effortNote" placeholder="예: 시간 배분과 서술형 정리 습관을 함께 다듬고 있습니다">
+      </div>
+
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div>
+          <label class="lbl">상단 고정 멘트</label>
+          <input type="text" id="headFixed" value="[CLS에듀케이션학원]">
+        </div>
+        <div>
+          <label class="lbl">하단 고정 멘트</label>
+          <input type="text" id="footFixed" value="궁금한 점은 언제든 편하게 답장 주세요 :)">
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" id="genBtn">✨ 겹치지 않게 새 레터지 생성하기</button>
+    </div>
+
+    <div class="panel">
+      <div class="sec-head">
+        <h2>3. 완성된 레터지 (직접 수정 · 캡처 · 복사)</h2>
+      </div>
+      <textarea id="letterText" rows="8" style="margin-bottom:12px;"></textarea>
+
+      <div class="letter-card" id="letterCard">
+        <div class="lc-top">
+          <span class="lc-badge" id="cardBadge">🌟 응원 레터</span>
+          <span class="lc-date" id="cardDate"></span>
+        </div>
+        <div class="lc-body" id="cardBody"></div>
+        <div class="lc-footer">
+          <span>CLS에듀케이션학원</span>
+          <span id="cardSign">담임 선생님 드림</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" id="copyOneBtn" style="grid-column:1/-1;">📋 한 번에 복사 (카톡·문자에 붙여넣기)</button>
+        <button type="button" class="btn-sub" id="saveImgBtn">🖼️ 레터지 이미지 저장</button>
+        <button type="button" class="btn-ok" id="markSentBtn" style="padding:0 8px;">✅ 발송 완료 체크</button>
+        <button type="button" class="btn-sub" id="showCopyBtn" style="grid-column:1/-1; font-size:12px; color:var(--muted); background:transparent; border-style:dashed;">📝 복사가 안 될 때 — 직접 선택해 복사</button>
+      </div>
+      <div id="copyWrap" style="display:none; margin-top:10px;">
+        <label class="lbl">아래 글자를 길게 눌러 전체 선택 후 복사하세요</label>
+        <textarea id="copyArea" readonly rows="6"></textarea>
+      </div>
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+
+  <!-- ========== TAB 2: 안부 발송 기록 ========== -->
+  <div id="viewCare" style="display:none;">
+    <div class="panel">
+      <div class="sec-head">
+        <h2>📋 학생·학부모 안부 발송 현황 (오래된 순)</h2>
+        <button type="button" class="btn-sub" id="addCareStuBtn">+ 학생 추가</button>
+      </div>
+      <div id="addStuBox" style="display:none; margin-bottom:10px; padding:10px; border:1px dashed var(--line); border-radius:10px;">
+        <div class="grid-2" style="margin-bottom:6px;">
+          <input type="text" id="newStuName" placeholder="학생 이름 (예: 김서연)">
+          <input type="text" id="newStuGrade" placeholder="학년/반 (예: 중2)">
+        </div>
+        <button type="button" class="btn-primary" id="saveNewStuBtn" style="height:38px; font-size:13px;">등록</button>
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">안부를 보낸 지 오래된 학생이 맨 위에 떠서 특정 학생에게만 쏠리지 않게 관리할 수 있어요.</p>
+      <div id="careList"></div>
+    </div>
+  </div>
+</div>
+
+<script src="html2canvas.min.js"></script>
+<script>
+(function() {
+  const LS_KEY = 'cls_teacher_letter_v1';
+  const $ = id => document.getElementById(id);
+
+  const DEFAULT_STATE = {
+    teacherSign: '담임 선생님',
+    headFixed: '[CLS에듀케이션학원]',
+    footFixed: '궁금한 점은 언제든 편하게 답장 주세요 :)',
+    students: []
+  };
+
+  let state = loadState();
+  let currentTone = 'cheer';
+  let seedCounter = Math.floor(Math.random() * 100);
+
+  const TONE_LABELS = {
+    cheer: '🌟 응원', care: '☀️ 안부', advice: '💡 조언',
+    firm: '📌 충고/다짐', welcome: '🎉 환영', farewell: '💐 퇴원 인사'
+  };
+
+  const TEMPLATES = {
+    cheer: {
+      openP: [
+        '안녕하세요, {name} 어머님. 날씨가 제법 쌀쌀한데 가정에 평안이 가득하시길 바랍니다.',
+        '{name} 어머님, 안녕하세요! 이번 주 수업에서 {name} 학생의 반가운 모습을 전해드리고자 연락드렸습니다.',
+        '어머님, 안녕하세요. 바쁜 한 주 보내고 계실 텐데 {name} 학생의 기특한 소식 하나 전합니다.'
+      ],
+      openS: [
+        '{name}아(야), 이번 주 정말 수고 많았어!',
+        '{name} 학생, 선생님이에요. 요즘 수업 시간 모습이 정말 인상 깊어서 편지 남겨요.',
+        '안녕 {name}! 오늘도 자기 몫을 묵묵히 해내는 모습이 참 대견하더라.'
+      ],
+      mid: [
+        '특히 "{topic}" 부분에서 {pos} 점이 돋보였습니다.',
+        '요즘 함께 집중하고 있는 "{topic}"과 관련해 {pos} 변화가 눈에 띄게 보입니다.',
+        '수업 중 "{topic}"을 다룰 때 {pos} 모습이 참 인상적이었어요.'
+      ],
+      coach: [
+        '앞으로는 {effort} 방향으로 한 걸음 더 다져갈 계획입니다.',
+        '지금의 좋은 흐름을 이어 {effort} 부분까지 자연스럽게 잡히도록 곁에서 꼼꼼히 지도하겠습니다.',
+        '다음 시간에도 {effort} 훈련을 차근차근 이어가며 자신감을 더 키우겠습니다.'
+      ],
+      close: [
+        '집에서도 따뜻한 격려 한마디 부탁드립니다. 늘 믿고 맡겨주셔서 감사합니다.',
+        '작은 성장이 큰 실력이 되도록 끝까지 함께하겠습니다. 항상 응원합니다!'
+      ]
+    },
+    care: {
+      openP: [
+        '어머님, 안녕하세요. {name} 학생의 요즘 컨디션과 학습 근황을 함께 나누고 싶어 인사드립니다.',
+        '안녕하세요, {name} 어머님! 환절기에 {name} 학생과 가족분들 모두 건강히 지내고 계신지요?'
+      ],
+      openS: [
+        '{name}아(야), 요즘 컨디션은 좀 어때? 피곤하거나 힘든 건 없는지 궁금해서 톡 남겨.',
+        '안녕 {name}! 요즘 학교 일정이랑 학원 수업 병행하느라 많이 바쁘지?'
+      ],
+      mid: [
+        '최근 학원에서는 "{topic}"을 중심으로 차분히 호흡을 맞추고 있으며, {pos} 모습이 반갑습니다.',
+        '수업 시간에는 "{topic}"에 집중하고 있는데, {pos} 흐름이 잘 유지되고 있습니다.'
+      ],
+      coach: [
+        '무리하지 않는 선에서 {effort} 부분을 조금씩 보완해 나가고 있습니다.',
+        '컨디션에 맞춰 {effort} 연습을 꾸준히 챙기며 안정감을 높이고 있어요.'
+      ],
+      close: [
+        '혹시 가정에서 보시기에 지치거나 신경 쓰이는 부분이 있으시면 언제든 말씀해 주세요.',
+        '늘 건강이 최우선입니다. 오늘도 기분 좋은 하루 보내세요!'
+      ]
+    },
+    advice: {
+      openP: [
+        '어머님, 안녕하세요. {name} 학생이 한 단계 더 도약할 수 있는 학습 포인트를 공유드립니다.',
+        '안녕하세요, {name} 어머님. 최근 수업 관찰을 바탕으로 도움이 될 만한 조언을 정리해 보았습니다.'
+      ],
+      openS: [
+        '{name}아(야), 지금보다 실력이 훨씬 더 탄탄해질 수 있는 중요한 시점이라 몇 가지 팁을 줄게.',
+        '{name} 학생, 지금 충분히 잘 해내고 있는데 딱 한 가지만 더 챙기면 훨씬 좋아질 거예요.'
+      ],
+      mid: [
+        '"{topic}" 영역에서 {pos} 강점이 분명히 있습니다.',
+        '현재 "{topic}"과 관련해 {pos} 장점이 잘 살아나고 있어요.'
+      ],
+      coach: [
+        '여기에 {effort} 습관만 더해진다면 실수가 크게 줄고 점수도 안정될 것입니다.',
+        '이번 주부터는 {effort} 순서로 접근해 보자고 지도하고 있으니 가정에서도 함께 살펴봐 주세요.'
+      ],
+      close: [
+        '방향만 잘 잡히면 충분히 해낼 수 있는 학생입니다. 믿고 함께 응원해 주세요!',
+        '다음 수업 때 변화된 모습 기대하며 꼼꼼히 챙기겠습니다.'
+      ]
+    },
+    firm: {
+      openP: [
+        '어머님, 안녕하세요. {name} 학생이 지금의 고비를 잘 넘길 수 있도록 진심을 담아 말씀드립니다.',
+        '안녕하세요, {name} 어머님. {name} 학생의 학습 태도를 바로잡고자 솔직한 의견 전해드립니다.'
+      ],
+      openS: [
+        '{name}아(야), 선생님이 너를 아끼고 기대하는 만큼 오늘은 꼭 필요한 이야기 하나 해줄게.',
+        '{name} 학생, 지금 마음을 다시 단단히 잡아야 할 때예요.'
+      ],
+      mid: [
+        '분명 "{topic}"에서 {pos} 가능성을 충분히 가지고 있는 학생입니다.',
+        '"{topic}"에 집중할 때는 {pos} 저력이 나오는데, 그 힘을 꾸준히 유지하는 게 중요합니다.'
+      ],
+      coach: [
+        '지금은 {effort} 부분에서 스스로와의 약속을 지켜내는 훈련이 꼭 필요합니다.',
+        '이번 달에는 타협 없이 {effort} 기준을 끝까지 지키도록 단호하고 따뜻하게 지도하겠습니다.'
+      ],
+      close: [
+        '가정에서도 단호하지만 믿음 어린 한마디로 중심을 잡아주시면 큰 힘이 될 것입니다.',
+        '포기하지 않고 끝까지 붙잡아 주겠습니다. 다음 시간엔 더 달라진 눈빛으로 만나요!'
+      ]
+    },
+    welcome: {
+      openP: [
+        '어머님, 안녕하세요! {name} 학생이 CLS에듀케이션학원의 새 식구가 된 것을 진심으로 환영합니다.',
+        '{name} 어머님, 반갑습니다! 귀한 아이를 믿고 맡겨주셔서 감사드립니다.'
+      ],
+      openS: [
+        '{name}아(야), 우리 학원에 온 걸 정말 환영해! 앞으로 함께 즐겁게 성장해 보자.',
+        '반가워 {name}! 첫 수업부터 밝고 성실한 모습이 참 좋았어요.'
+      ],
+      mid: [
+        '첫 주부터 "{topic}" 수업에 {pos} 모습으로 잘 적응해 나가고 있습니다.',
+        '낯선 환경일 텐데도 "{topic}" 시간에 {pos} 태도를 보여주어 기특합니다.'
+      ],
+      coach: [
+        '앞으로 {effort} 커리큘럼을 중심으로 기초부터 탄탄히 채워 나가겠습니다.',
+        '선생님과 호흡을 맞추며 {effort} 감각을 빠르게 익힐 수 있도록 세심히 살피겠습니다.'
+      ],
+      close: [
+        '적응 기간 동안 궁금하신 점은 언제든 편하게 연락 주세요. 반갑습니다!',
+        'CLS에서의 시간이 든든한 밑거름이 되도록 정성을 다하겠습니다.'
+      ]
+    },
+    farewell: {
+      openP: [
+        '어머님, 안녕하세요. 그동안 {name} 학생과 함께한 시간들에 진심으로 감사 인사를 전합니다.',
+        '안녕하세요, {name} 어머님. 아쉽게도 수업을 마무리하게 되었지만 {name} 학생의 앞날을 진심으로 응원합니다.'
+      ],
+      openS: [
+        '{name}아(야), 그동안 선생님과 함께 공부하느라 정말 고생 많았어!',
+        '{name} 학생, 비록 학원 수업은 여기서 잠시 멈추지만 선생님은 늘 너를 응원할게.'
+      ],
+      mid: [
+        '함께했던 "{topic}" 과정에서 {pos} 성장을 직접 볼 수 있어 선생님도 참 뿌듯했습니다.',
+        '그동안 "{topic}"을 공부하며 보여주었던 {pos} 노력은 어디서든 큰 자산이 될 거예요.'
+      ],
+      coach: [
+        '앞으로 어디서 공부하든 {effort} 습관만큼은 꼭 이어가길 바랍니다.',
+        '지금까지 다져온 {effort} 힘이 다음 단계에서도 빛을 발할 거라 믿습니다.'
+      ],
+      close: [
+        '언제든 도움이 필요하거나 안부 전하고 싶을 때 편하게 연락 주세요. 늘 건강하고 행복하길 바랍니다!',
+        '그동안 CLS에듀케이션학원을 믿고 함께해 주셔서 진심으로 감사했습니다.'
+      ]
+    }
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && Array.isArray(p.students)) return p;
+      }
+    } catch {}
+    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+  }
+
+  function saveState() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch {}
+  }
+
+  function pick(arr, offset) {
+    return arr[(seedCounter + offset) % arr.length];
+  }
+
+  function generateLetter() {
+    seedCounter += 1;
+    const t = TEMPLATES[currentTone];
+    const role = $('targetRole').value;
+    const scope = $('sendScope').value;
+    const selStu = state.students.find(s => s.id === $('stuSelect').value);
+    const rawName = $('stuNameInput').value.trim() || (selStu ? selStu.name : '') || (scope === 'group' ? '우리' : '');
+    const topic = $('topicWord').value.trim() || '학습 태도와 개념 정리';
+    const pos = $('positiveNote').value.trim() || '끝까지 집중해 내려는';
+    const effort = $('effortNote').value.trim() || '핵심 개념 복습과 오답 정리';
+    const head = $('headFixed').value.trim();
+    const foot = $('footFixed').value.trim();
+
+    let open = role === 'parent' ? pick(t.openP, 0) : pick(t.openS, 1);
+    if (scope === 'group' && role === 'parent') {
+      open = open.replace(/\{name\}\s*학생/g, '우리 아이들').replace(/\{name\}\s*어머님/g, '학부모님');
+    } else if (scope === 'group' && role === 'student') {
+      open = open.replace(/\{name\}아\(야\)/g, '여러분').replace(/\{name\}\s*학생/g, '여러분');
+    } else if (!rawName) {
+      open = open.replace(/\{name\}\s*어머님/g, '학부모님')
+        .replace(/\{name\}\s*학생/g, '학생')
+        .replace(/\{name\}아\(야\)/g, '학생')
+        .replace(/\{name\}/g, '학생');
+    } else {
+      open = open.replace(/\{name\}/g, rawName);
+    }
+
+    const mid = pick(t.mid, 2).replace('{topic}', topic).replace('{pos}', pos);
+    const coach = pick(t.coach, 3).replace('{effort}', effort);
+    const close = pick(t.close, 4);
+
+    const lines = [];
+    if (head) lines.push(head);
+    lines.push(open);
+    lines.push('');
+    lines.push(mid);
+    lines.push(coach);
+    lines.push('');
+    lines.push(close);
+    if (foot) lines.push(foot);
+
+    const full = lines.join('\n');
+    $('letterText').value = full;
+    syncPreview();
+  }
+
+  function syncPreview() {
+    const now = new Date();
+    $('cardBadge').textContent = `${TONE_LABELS[currentTone]} 레터`;
+    $('cardDate').textContent = `${now.getMonth() + 1}월 ${now.getDate()}일`;
+    $('cardBody').textContent = $('letterText').value;
+    $('cardSign').textContent = `${$('teacherSign').value.trim() || '담임 선생님'} 드림`;
+    if ($('copyWrap').style.display === 'block') {
+      $('copyArea').value = $('letterText').value;
+    }
+  }
+
+  function renderStudents() {
+    const sel = $('stuSelect');
+    const prev = sel.value;
+    sel.innerHTML = '<option value="">-- 직접 입력 / 단체 --</option>';
+    state.students.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s.id;
+      opt.textContent = `${s.name} (${s.grade || ''})`;
+      sel.appendChild(opt);
+    });
+    if (prev) sel.value = prev;
+
+    // 쏠림 방지: 안 보낸 학생 / 오래된 순으로 정렬
+    const sorted = [...state.students].sort((a, b) => {
+      if (!a.lastSent && b.lastSent) return -1;
+      if (a.lastSent && !b.lastSent) return 1;
+      return String(a.lastSent).localeCompare(String(b.lastSent));
+    });
+
+    const today = new Date();
+    const box = $('careList');
+    box.innerHTML = '';
+    if (!state.students.length) {
+      const note = document.createElement('div');
+      note.className = 'empty-note';
+      note.innerHTML = '아직 등록된 학생이 없어요.<br>위의 <b>＋ 학생 추가</b>로 우리 반 학생을 먼저 등록해 주세요.<br>(이름은 이 폰에만 저장되고 밖으로 나가지 않습니다.)';
+      box.appendChild(note);
+      return;
+    }
+    sorted.forEach(s => {
+      let badgeTxt = '미발송';
+      let pillCls = 'warn';
+      if (s.lastSent) {
+        const diff = Math.floor((today - new Date(s.lastSent + 'T00:00:00')) / 86400000);
+        badgeTxt = diff <= 0 ? '오늘 발송' : `${diff}일 경과`;
+        pillCls = diff >= 14 ? 'warn' : 'ok';
+      }
+      const div = document.createElement('div');
+      div.className = 'stu-care-row';
+      div.innerHTML = `
+        <div class="care-left">
+          <strong>${s.name} (${s.grade || '-'})</strong>
+          <span>누적 ${s.count || 0}회 · 최근: ${s.lastSent || '없음'} ${s.lastTone ? '· ' + s.lastTone : ''}</span>
+        </div>
+        <div class="care-right">
+          <span class="days-pill ${pillCls}">${badgeTxt}</span>
+          <button type="button" class="btn-sub" style="height:32px; font-size:12px; padding:0 9px;" data-pick="${s.id}">작성</button>
+        </div>
+      `;
+      box.appendChild(div);
+    });
+
+    box.querySelectorAll('[data-pick]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        $('stuSelect').value = btn.dataset.pick;
+        const st = state.students.find(x => x.id === btn.dataset.pick);
+        if (st) $('stuNameInput').value = st.name;
+        $('tabWrite').click();
+        generateLetter();
+      });
+    });
+  }
+
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  $('tabWrite').addEventListener('click', () => {
+    $('tabWrite').classList.add('active');
+    $('tabCare').classList.remove('active');
+    $('viewWrite').style.display = 'block';
+    $('viewCare').style.display = 'none';
+  });
+  $('tabCare').addEventListener('click', () => {
+    $('tabCare').classList.add('active');
+    $('tabWrite').classList.remove('active');
+    $('viewCare').style.display = 'block';
+    $('viewWrite').style.display = 'none';
+    renderStudents();
+  });
+
+  document.querySelectorAll('#toneChips .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#toneChips .chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentTone = btn.dataset.tone;
+      generateLetter();
+    });
+  });
+
+  $('stuSelect').addEventListener('change', () => {
+    const st = state.students.find(s => s.id === $('stuSelect').value);
+    if (st) $('stuNameInput').value = st.name;
+    generateLetter();
+  });
+
+  ['teacherSign', 'headFixed', 'footFixed'].forEach(id => {
+    $(id).value = state[id] || $(id).value;
+    $(id).addEventListener('input', () => {
+      state[id] = $(id).value;
+      saveState();
+      syncPreview();
+    });
+  });
+
+  $('genBtn').addEventListener('click', generateLetter);
+  $('letterText').addEventListener('input', syncPreview);
+
+  async function copyToClipboard(text) {
+    if (!text) return false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (e) {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  $('copyOneBtn').addEventListener('click', async () => {
+    const sign = $('teacherSign').value.trim();
+    const body = $('letterText').value.trim();
+    if (!body) { showToast('먼저 레터지를 만들어 주세요.'); return; }
+    const full = sign ? `${body}\n\n- ${sign} -` : body;
+    const ok = await copyToClipboard(full);
+    if (ok) {
+      showToast('복사했어요! 카톡·문자에 붙여넣기 하세요.');
+    } else {
+      $('copyWrap').style.display = 'block';
+      $('copyArea').value = full;
+      $('copyArea').focus();
+      $('copyArea').select();
+      showToast('아래 칸에서 길게 눌러 복사해 주세요.');
+    }
+  });
+
+  $('showCopyBtn').addEventListener('click', () => {
+    const w = $('copyWrap');
+    w.style.display = w.style.display === 'none' ? 'block' : 'none';
+    if (w.style.display === 'block') {
+      $('copyArea').value = $('letterText').value;
+      $('copyArea').focus();
+      $('copyArea').select();
+    }
+  });
+
+  $('markSentBtn').addEventListener('click', () => {
+    const sid = $('stuSelect').value;
+    const nm = $('stuNameInput').value.trim();
+    let st = state.students.find(s => s.id === sid || (nm && s.name === nm));
+    if (!st && nm) {
+      st = { id: 's_' + Date.now(), name: nm, grade: '', lastSent: '', count: 0, lastTone: '' };
+      state.students.push(st);
+    }
+    if (!st) {
+      showToast('발송 체크할 학생을 선택하거나 이름을 입력해 주세요.');
+      return;
+    }
+    const now = new Date();
+    const ymd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    st.lastSent = ymd;
+    st.count = (st.count || 0) + 1;
+    st.lastTone = TONE_LABELS[currentTone];
+    saveState();
+    renderStudents();
+    showToast(`${st.name} 학생 안부 발송 기록 완료! (${st.count}회)`);
+  });
+
+  $('addCareStuBtn').addEventListener('click', () => {
+    const b = $('addStuBox');
+    b.style.display = b.style.display === 'none' ? 'block' : 'none';
+  });
+  $('saveNewStuBtn').addEventListener('click', () => {
+    const nm = $('newStuName').value.trim();
+    if (!nm) return;
+    state.students.push({ id: 's_' + Date.now(), name: nm, grade: $('newStuGrade').value.trim(), lastSent: '', count: 0, lastTone: '' });
+    $('newStuName').value = '';
+    $('newStuGrade').value = '';
+    $('addStuBox').style.display = 'none';
+    saveState();
+    renderStudents();
+  });
+
+  $('saveImgBtn').addEventListener('click', () => {
+    const el = $('letterCard');
+    if (typeof html2canvas !== 'function') {
+      showToast('이미지 도구를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+      return;
+    }
+    showToast('이미지를 만드는 중이에요…');
+    html2canvas(el, { backgroundColor: '#ffffff', scale: 2, logging: false, useCORS: true })
+      .then(canvas => canvas.toBlob(blob => {
+        if (!blob) { showToast('이미지 저장에 실패했어요.'); return; }
+        const pu = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = pu;
+        a.download = `CLS_레터지_${$('stuNameInput').value.trim() || '안내'}.png`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(pu), 5000);
+        showToast('레터지 이미지가 저장되었어요!');
+      }, 'image/png'))
+      .catch(() => showToast('이미지 저장에 실패했어요. 화면을 캡처해 주세요.'));
+  });
+
+  renderStudents();
+  generateLetter();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>

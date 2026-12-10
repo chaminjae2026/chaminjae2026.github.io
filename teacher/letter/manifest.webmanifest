@@ -1,0 +1,17 @@
+{
+  "name": "CLS 선생님 레터지 · 안부 관리",
+  "short_name": "선생님 레터지",
+  "description": "겹치지 않는 맞춤 레터지 생성과 학생별 안부 발송 기록",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f4ef",
+  "theme_color": "#0f3460",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}

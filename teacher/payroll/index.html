@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>CLS 선생님 급여 확인</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0a2463">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="선생님 급여">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --card: #ffffff;
+    --ink: #111827;
+    --muted: #6b7280;
+    --line: #d1d5db;
+    --navy: #0a2463;
+    --yellow: #fff500;
+    --yellow-soft: #fef9c3;
+    --accent: #e05d1a;
+    --up: #dc2626;
+    --down: #2563eb;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111318;
+      --card: #1b1f27;
+      --ink: #f3f4f6;
+      --muted: #9ca3af;
+      --line: #313744;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    line-height: 1.4;
+  }
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 12px 12px calc(42px + env(safe-area-inset-bottom));
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .topbar h1 { margin: 0; font-size: 18px; font-weight: 800; }
+  .topbar p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .tabs button {
+    height: 42px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .tabs button.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .sec-head h2 { margin: 0; font-size: 15px; font-weight: 800; }
+  .teacher-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .t-chip {
+    padding: 7px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .t-chip.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+  .t-chip small { opacity: 0.8; font-weight: 600; margin-left: 3px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media (max-width: 600px) { .grid-3 { grid-template-columns: 1fr 1fr; } }
+  label.lbl {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  input[type="text"], input[type="number"], input[type="month"], select, textarea {
+    width: 100%;
+    padding: 7px 9px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 13.5px;
+    font-family: inherit;
+    min-width: 0;
+  }
+  input[type="text"], input[type="number"], input[type="month"], select { height: 38px; }
+  .btn-sm {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-add {
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 9px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-del {
+    border: 1px solid #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .check-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .check-inline input { width: 17px; height: 17px; accent-color: var(--accent); margin: 0; }
+
+  /* 학생 리스트 (한눈에 요약 + 접고 펴기) */
+  .item-card {
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: var(--bg);
+    margin-bottom: 6px;
+    overflow: hidden;
+  }
+  .stu-row-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 11px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .stu-row-left {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    min-width: 0;
+    font-size: 13px;
+  }
+  .stu-row-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .badge-mini {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+  .b-combo { background: #fef3c7; color: #92400e; }
+  .b-prorate { background: #dbeafe; color: #1e40af; }
+  .b-new { background: #dcfce7; color: #166534; }
+  .b-out { background: #fee2e2; color: #991b1b; }
+  .stu-detail {
+    border-top: 1px dashed var(--line);
+    padding: 10px;
+    background: var(--card);
+    display: none;
+  }
+  .stu-detail.open { display: block; }
+  .item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 7px;
+  }
+
+  /* 성과급 박스 */
+  .bonus-box {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+    background: var(--bg);
+    margin-top: 10px;
+  }
+  .bonus-note {
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .summary-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    background: var(--navy);
+    color: #fff;
+    border-radius: 12px;
+    padding: 12px;
+    margin: 12px 0;
+  }
+  @media (max-width: 640px) { .summary-bar { grid-template-columns: 1fr 1fr; } }
+  .sb-cell span { display: block; font-size: 11px; opacity: 0.8; }
+  .sb-cell strong { display: block; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .sb-diff { font-size: 11px; opacity: 0.9; margin-top: 2px; }
+
+  .actions { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 10px; }
+  .btn-primary {
+    height: 44px;
+    border: none;
+    border-radius: 11px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .toast {
+    display: none;
+    text-align: center;
+    margin-top: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #059669;
+  }
+  .toast.show { display: block; }
+
+  /* 전월 대비 비교 그래프 */
+  .cmp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 680px) { .cmp-grid { grid-template-columns: 1fr; } }
+  .cmp-card {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px;
+    background: var(--bg);
+  }
+  .cmp-card h3 { margin: 0 0 8px; font-size: 13.5px; font-weight: 800; display: flex; justify-content: space-between; }
+  .bar-row { margin-bottom: 8px; }
+  .bar-lbl { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 3px; }
+  .bar-track { height: 14px; border-radius: 999px; background: var(--line); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+  .diff-up { color: var(--up); }
+  .diff-down { color: var(--down); }
+
+  /* 실제 정산서 / 급여대장 미리보기 */
+  .sheet-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .paper-sheet {
+    background: #ffffff;
+    color: #111827;
+    border: 2px solid #0a2463;
+    min-width: 640px;
+    font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  }
+  .ps-header {
+    background: #0a2463;
+    color: #fff;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .ps-left { font-size: 13px; font-weight: 700; line-height: 1.35; }
+  .ps-center { text-align: center; flex: 1; }
+  .ps-center .ps-title { font-size: 19px; font-weight: 900; letter-spacing: 0.04em; }
+  .ps-center .ps-sub { font-size: 12px; opacity: 0.92; margin-top: 2px; }
+  .ps-code { font-size: 12px; font-weight: 800; }
+
+  table.ps-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.ps-tbl th, table.ps-tbl td {
+    border: 1px solid #374151;
+    padding: 6px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  table.ps-tbl thead th { background: #fff500; color: #111827; font-weight: 800; }
+  .bg-y { background: #fff500; font-weight: 800; }
+  .bg-y-soft { background: #fef9c3; font-weight: 700; }
+  .bg-navy { background: #0a2463; color: #fff; font-weight: 800; }
+  .bg-combo { background: #f59e0b; color: #111827; font-weight: 800; }
+  .txt-red { color: #dc2626; font-weight: 800; }
+  .txt-r { text-align: right !important; }
+  .txt-l { text-align: left !important; }
+  .ps-memo {
+    padding: 8px 12px;
+    border-top: 1px solid #374151;
+    background: #fffbeb;
+    font-size: 12px;
+    color: #111827;
+  }
+
+  /* ── 잠금 화면 ───────────────────────────── */
+  body.locked { overflow: hidden; }
+  .lock {
+    position: fixed; inset: 0; z-index: 300; background: var(--bg);
+    overflow-y: auto; display: block;
+    padding: 16px 14px calc(24px + env(safe-area-inset-bottom));
+  }
+  .lock[hidden] { display: none; }
+  .lock-inner { width: 100%; max-width: 470px; margin: 0 auto; }
+  .lock-brand { text-align: center; font-size: 20px; font-weight: 900; color: var(--navy); margin: 8px 0 3px; }
+  .lock-sub { text-align: center; font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+  .lock-roster { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .lock-roster button {
+    padding: 11px 8px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); font-family: inherit;
+    font-size: 14px; font-weight: 800; cursor: pointer; line-height: 1.25;
+  }
+  .lock-roster button small { display: block; font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 3px; }
+  .lock-roster button.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .lock-pin { margin-top: 6px; }
+  .pin-name { text-align: center; font-size: 15px; font-weight: 900; margin: 2px 0 8px; }
+  .pin-name span { color: var(--muted); font-weight: 700; font-size: 12px; display: block; margin-top: 2px; }
+  .pin-dots { display: flex; justify-content: center; gap: 14px; margin: 6px 0 14px; }
+  .pin-dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); display: block; }
+  .pin-dots i.on { background: var(--navy); border-color: var(--navy); }
+  .pin-dots.shake { animation: shake .32s; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-7px); }
+    75% { transform: translateX(7px); }
+  }
+  .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; max-width: 300px; margin: 0 auto; }
+  .pin-pad button {
+    height: 54px; border-radius: 14px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); font-size: 20px; font-weight: 800;
+    font-family: inherit; cursor: pointer;
+  }
+  .pin-pad button.wide { font-size: 14px; font-weight: 800; }
+  .pin-pad button:active { background: var(--yellow-soft); }
+  .lock-msg { text-align: center; min-height: 20px; font-size: 12.5px; font-weight: 800; color: var(--up); margin-top: 10px; }
+  .lock-msg.ok { color: #15803d; }
+  .lock-back { display: block; margin: 8px auto 0; border: none; background: none; color: var(--muted); font-size: 12.5px; font-family: inherit; text-decoration: underline; cursor: pointer; }
+  .lock-help { margin-top: 18px; padding: 12px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); font-size: 12px; color: var(--ink); line-height: 1.65; }
+  .lock-help p { margin: 0 0 6px; }
+  .lock-help p:last-child { margin-bottom: 0; }
+  .lock-help b { color: var(--navy); }
+  .lock-install { margin-top: 12px; font-size: 12.5px; color: var(--muted); }
+  .lock-install summary { cursor: pointer; font-weight: 800; color: var(--ink); }
+  .lock-install p { margin: 8px 0 0; line-height: 1.65; }
+
+  /* ── 로그인 후 상단 바 · 보고 문구 ───────────────── */
+  .rolebar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin: 0 0 10px; padding: 9px 12px; border-radius: 12px;
+    background: var(--card); border: 1px solid var(--line); font-size: 13px; font-weight: 800;
+  }
+  .rolebar .who small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+  .rolebar button {
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+    border-radius: 9px; padding: 6px 10px; font-size: 12px; font-weight: 800;
+    font-family: inherit; cursor: pointer; flex-shrink: 0; white-space: nowrap;
+  }
+  .lock-roster[hidden] { display: none; }
+  .setup-note {
+    margin: 8px 0 0; padding: 9px 11px; border-radius: 10px;
+    background: #fef9c3; color: #713f12; font-size: 12px; font-weight: 700; line-height: 1.55;
+  }
+  .report-preview {
+    margin: 10px 0 0; padding: 12px 14px; border-radius: 12px;
+    border: 1px dashed var(--line); background: var(--bg); color: var(--ink);
+    font-size: 14.5px; font-weight: 800; line-height: 1.55; min-height: 21px;
+  }
+  .report-preview.empty { color: var(--muted); font-weight: 600; font-size: 12.5px; }
+  .hint { font-size: 11.5px; color: var(--muted); margin: 8px 0 0; line-height: 1.6; }
+</style>
+</head>
+<body class="locked">
+<!-- ========== PIN 잠금 화면 ========== -->
+<div class="lock" id="lockScreen">
+  <div class="lock-inner">
+    <div class="lock-brand">💼 CLS 선생님 급여 확인</div>
+    <p class="lock-sub">성함을 고르고 PIN 4자리를 눌러 주세요.</p>
+
+    <div class="lock-roster" id="lockRoster"></div>
+
+    <div class="lock-pin" id="lockPinWrap" hidden>
+      <div class="pin-name" id="lockPinName"></div>
+      <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
+      <div class="pin-pad" id="pinPad"></div>
+      <div class="lock-msg" id="lockMsg"></div>
+      <button type="button" class="lock-back" id="lockBack">← 다른 선생님 선택</button>
+    </div>
+
+    <div class="lock-help">
+      <p><b>PIN 안내</b> — PIN은 <b>강사코드 뒤 4자리</b>입니다. (예: CLS016 → 0016)</p>
+      <p><b>원장님</b>은 <b>0000</b>으로 전체 선생님 정산서와 월간 대장을 보실 수 있습니다.</p>
+      <p>입력한 학생·급여 내용은 <b>이 폰에만</b> 저장됩니다. 교무실에는 <b>보고 문구 복사</b>나 <b>정산서 이미지</b>로 전달해 주세요.</p>
+    </div>
+
+    <details class="lock-install">
+      <summary>📱 폰 홈 화면에 앱처럼 깔아 두는 법</summary>
+      <p>
+        <b>아이폰(사파리)</b> — 아래 <b>공유</b> 버튼(□↑)을 누르고 <b>‘홈 화면에 추가’</b>를 선택하세요.<br>
+        <b>안드로이드(크롬)</b> — 오른쪽 위 <b>⋮</b>을 누르고 <b>‘홈 화면에 추가’</b>(또는 ‘앱 설치’)를 선택하세요.
+      </p>
+    </details>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <h1>💼 CLS 선생님 급여 확인 · 정산서</h1>
+      <p>내 학생·근무일 입력 → 정산액 자동 계산 · 보고 문구·이미지 저장</p>
+    </div>
+    <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+      <input type="month" id="payMonth" style="width:138px; height:36px;">
+      <button type="button" class="btn-add" id="carryOverBtn" title="지난달 데이터를 현재 월로 복사">📅 지난달 불러오기</button>
+      <button type="button" class="btn-sm" id="resetBtn">초기화</button>
+    </div>
+  </div>
+
+  <div class="rolebar" id="roleBar" hidden>...</div>
+
+  <div class="tabs">
+    <button type="button" id="tabTeacher" class="active">📋 강사별 급여 정산서</button>
+    <button type="button" id="tabLedger">📊 월간 대장 · 증감 그래프</button>
+  </div>
+
+  <!-- ========== TAB 1: 강사별 정산서 ========== -->
+  <div id="viewTeacher">
+    <div class="panel">
+      <div class="sec-head">
+        <h2 id="secTitle">1. 선생님 선택</h2>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-add" id="addTeacherBtn">+ 선생님 추가</button>
+          <button type="button" class="btn-del" id="delTeacherBtn">선택 삭제</button>
+        </div>
+      </div>
+      <div class="teacher-chips" id="teacherChips"></div>
+
+      <div class="grid-3">
+        <div><label class="lbl">선생님 성함</label><input type="text" id="tName"></div>
+        <div><label class="lbl">담당 교과 / 직무</label><input type="text" id="tSubject"></div>
+        <div>
+          <label class="lbl">지급 형태</label>
+          <select id="tType">
+            <option value="ratio">비율제 (수강료 × %)</option>
+            <option value="hourly">시급제 (근무시간 × 시급)</option>
+            <option value="fixed">정액제 (월정급 + 수당)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-3" style="margin-top:8px;">
+        <div><label class="lbl">강사 코드</label><input type="text" id="tCode" placeholder="예: CLS016"></div>
+        <div><label class="lbl">근무 / 수업 조건 (부제)</label><input type="text" id="tSchedule"></div>
+        <div style="display:flex; align-items:flex-end; padding-bottom:6px;">
+          <label class="check-inline"><input type="checkbox" id="tNoTax"> 세금 3.3% 미공제 (실수령 예외)</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- 비율제 입력 -->
+    <div class="panel" id="panelRatio" style="display:none;">
+      <div class="sec-head">
+        <h2>2. 비율제 출석부 (한눈에 보기)</h2>
+        <button type="button" class="btn-add" id="addStudentBtn">+ 학생 추가</button>
+      </div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div><label class="lbl">초등 비율 (%)</label><input type="number" id="rElemPct" step="0.5" placeholder="예: 30"></div>
+        <div><label class="lbl">중·고등 비율 (%)</label><input type="number" id="rHighPct" step="0.5" placeholder="예: 40"></div>
+      </div>
+      <div class="setup-note" id="ratioNote">내 계약 비율(초등 · 중·고등 %)을 입력하면 학생별 정산액이 자동 계산됩니다.</div>
+      <div id="studentList"></div>
+    </div>
+
+    <!-- 시급제 입력 -->
+    <div class="panel" id="panelHourly" style="display:none;">
+      <div class="sec-head">
+        <h2>2. 시급제 근무일 · 인정시간</h2>
+        <button type="button" class="btn-add" id="addShiftBtn">+ 근무일 추가</button>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label class="lbl">적용 시급 (원)</label>
+        <input type="number" id="hRate" step="100" placeholder="예: 12000">
+      </div>
+      <div class="setup-note" id="hourlyNote">적용 시급을 입력하면 근무 인정시간 × 시급으로 계산됩니다.</div>
+      <div id="shiftList"></div>
+    </div>
+
+    <!-- 정액제 입력 -->
+    <div class="panel" id="panelFixed" style="display:none;">
+      <div class="sec-head">
+        <h2>2. 정액제 항목별 금액</h2>
+        <button type="button" class="btn-add" id="addFixedBtn">+ 항목 추가</button>
+      </div>
+      <div id="fixedList"></div>
+    </div>
+
+    <!-- 성과급 & 특이사항 메모 -->
+    <div class="panel">
+      <div class="sec-head">
+        <h2>3. 성과급 적용 · 특이사항 메모</h2>
+        <label class="check-inline"><input type="checkbox" id="bEnabled"> 성과급 적용 대상</label>
+      </div>
+
+      <div class="bonus-box" id="bonusBox" style="display:none;">
+        <div class="grid-3">
+          <div>
+            <label class="lbl">기준 학생 수 (명 이상)</label>
+            <input type="number" id="bMinStudents" min="0" step="1">
+          </div>
+          <div>
+            <label class="lbl">초과 1인당 수당 (원)</label>
+            <input type="number" id="bPerExtra" min="0" step="10000">
+          </div>
+          <div>
+            <label class="lbl">고정 성과급 / 특별수당 (원)</label>
+            <input type="number" id="bFlat" min="0" step="10000">
+          </div>
+        </div>
+        <div class="bonus-note" id="bonusCalcNote">성과급 계산 내역</div>
+      </div>
+
+      <div style="margin-top:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <label class="lbl" for="tMemo" style="margin:0;">특이사항 메모 (신규·퇴원 자동 반영 + 직접 수정)</label>
+          <button type="button" class="btn-sm" id="syncMemoBtn">신규/퇴원 자동 채우기</button>
+        </div>
+        <textarea id="tMemo" rows="2" placeholder="신규/퇴원 학생 및 특이사항이 정산서 하단에 표시됩니다."></textarea>
+      </div>
+
+      <div class="summary-bar" id="teacherSummary"></div>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" id="saveTeacherImgBtn">🖼️ 선생님 정산서 이미지 저장 (카톡/인쇄용)</button>
+      </div>
+      <div class="toast" id="toast"></div>
+    </div>
+
+    <!-- 교무실 보고 문구 + 내 정산서 이미지 -->
+    <div class="panel" id="reportPanel">
+      <div class="sec-head">
+        <h2>📣 교무실 보고 문구</h2>
+        <span style="font-size:11.5px; color:var(--muted);">수업일·퇴원일을 그대로 적어 보내세요</span>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div>
+          <label class="lbl">보고 방식</label>
+          <select id="rpMode">
+            <option value="sessions">총 횟수 (12월 총 4회 (1, 3, 5, 7일))</option>
+            <option value="until">마지막 수업일 (12월 15일까지)</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">학생 이름 (전체 수업이면 비우기)</label>
+          <input type="text" id="rpStudent" placeholder="예: 학생 이름">
+        </div>
+      </div>
+      <div id="rpDaysRow">
+        <label class="lbl">실제 수업일 — 쉼표로 구분 (예: 1, 3, 5, 7 또는 12/1, 12/3)</label>
+        <input type="text" id="rpDays" placeholder="1, 3, 5, 7">
+        <button type="button" class="btn-sm" id="rpAutoBtn" style="margin-top:6px;">근무일 목록에서 채우기</button>
+      </div>
+      <div id="rpUntilRow" style="display:none;">
+        <label class="lbl">마지막 수업일 (퇴원·종강)</label>
+        <input type="date" id="rpUntil">
+      </div>
+      <div class="report-preview empty" id="rpPreview">수업일을 적으면 보낼 문구가 여기에 나타납니다.</div>
+      <div class="actions" style="grid-template-columns:1fr 1fr;">
+        <button type="button" class="btn-primary" id="rpCopyBtn">📋 교무실 보고 문구 복사</button>
+        <button type="button" class="btn-sub" id="rpImgBtn">🖼️ 내 정산서 이미지 저장</button>
+      </div>
+      <p class="hint">복사한 문구는 교무실 카톡·문자에 그대로 붙여넣으면 됩니다. 정산서 이미지에도 이 보고 문구가 함께 담깁니다.</p>
+    </div>
+
+    <!-- 정산서 실시간 미리보기 -->
+    <div class="panel">
+      <div class="sec-head">
+        <h2>정산서 미리보기</h2>
+        <span style="font-size:12px; color:var(--muted);">좌우로 밀어 전체 표 확인</span>
+      </div>
+      <div class="sheet-scroll"><div id="teacherSheetWrap"></div></div>
+    </div>
+  </div>
+
+  <!-- ========== TAB 2: 월간 급여 지급 대장 + 증감 그래프 ========== -->
+  <div id="viewLedger" style="display:none;">
+    <div class="panel">
+      <div class="sec-head">
+        <h2>📈 전월 대비 급여 · 학생 수 비교</h2>
+        <span style="font-size:12px; color:var(--muted);" id="cmpLabel">지난달 vs 이번달</span>
+      </div>
+      <div class="cmp-grid" id="cmpGrid"></div>
+    </div>
+
+    <div class="panel">
+      <div class="sec-head">
+        <h2>📊 월간 급여 지급 대장 (전체 합산)</h2>
+        <button type="button" class="btn-add" id="saveLedgerImgBtn">🖼️ 급여 지급 대장 이미지 저장</button>
+      </div>
+      <div class="sheet-scroll"><div id="ledgerSheetWrap"></div></div>
+      <p class="hint">선생님 폰에서 입력한 내용은 그 폰에만 저장됩니다. 교무실 확인은 선생님이 보내온 <b>보고 문구</b>와 <b>정산서 이미지</b>로 맞춰 주세요.</p>
+    </div>
+  </div>
+</div>
+
+<script src="html2canvas.min.js"></script>
+<script>
+(function() {
+  const LS_KEY = 'cls_payroll_monthly_v2';
+  const $ = id => document.getElementById(id);
+  const fmt = n => Math.round(Number(n) || 0).toLocaleString('ko-KR');
+  const floor10 = n => Math.floor(Math.max(0, Number(n) || 0) / 10) * 10;
+
+  // ── 초기 선생님 목록 (빈 서식) ─────────────────────────────────
+  // 공개 웹 소스에는 실제 급여·학생 정보를 넣지 않습니다.
+  // 각 선생님이 본인 폰에서 직접 입력하고, 입력한 내용은 그 폰(localStorage)에만 저장됩니다.
+  const TEACHER_ROSTER = [
+    { id: 't1', name: '오영일', subject: '수학', type: 'ratio', code: 'CLS001' },
+    { id: 't2', name: '윤동명', subject: '국어', type: 'ratio', code: 'CLS002' },
+    { id: 't3', name: '김정길', subject: '고등수학', type: 'ratio', code: 'CLS003' },
+    { id: 't4', name: '이은하', subject: '중등국어과', type: 'hourly', code: 'CLS009' },
+    { id: 't5', name: '김은영', subject: '초등영어과', type: 'hourly', code: 'CLS016' },
+    { id: 't6', name: '박지인', subject: '데스크', type: 'hourly', code: 'CLS018' },
+    { id: 't7', name: '반재남', subject: '데스크', type: 'hourly', code: 'CLS031' },
+    { id: 't8', name: '김도윤', subject: '중등과학', type: 'hourly', code: 'CLS038' },
+    { id: 't9', name: '김지영', subject: '초중등영어', type: 'hourly', code: 'CLS039' },
+    { id: 't10', name: '박병열', subject: '고등영어과', type: 'fixed', code: 'CLS010' },
+    { id: 't11', name: '장금주', subject: '환경과', type: 'fixed', code: 'CLS011' },
+    { id: 't12', name: '김연준', subject: '영어주임', type: 'fixed', code: 'CLS037' }
+  ];
+
+  function blankTeacher(r) {
+    const t = {
+      id: r.id, name: r.name, subject: r.subject, type: r.type, code: r.code,
+      schedule: '', noTax: false, memo: '',
+      bonusCfg: { enabled: false, minStudents: 0, perExtra: 0, flat: 0 },
+      report: { mode: 'sessions', days: '', until: '', student: '' }
+    };
+    if (r.type === 'ratio') { t.elemPct = null; t.highPct = null; t.students = []; }
+    else if (r.type === 'hourly') { t.rate = null; t.shifts = []; }
+    else { t.fixedItems = [{ title: '월정급', detail: '1일~말일', amount: 0 }]; }
+    return t;
+  }
+  const TEMPLATE_TEACHERS = TEACHER_ROSTER.map(blankTeacher);
+
+  const NOW_D = new Date();
+  const THIS_YM = `${NOW_D.getFullYear()}-${String(NOW_D.getMonth() + 1).padStart(2, '0')}`;
+
+  let store = loadStore();
+  let activeId = TEACHER_ROSTER[0].id;
+  let openStudentIdx = null;
+  let session = { role: null, id: null };
+  let pendingId = null;
+  let pinBuf = '';
+
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && p.months && p.currentMonth) return p;
+      }
+    } catch {}
+    return {
+      currentMonth: THIS_YM,
+      months: { [THIS_YM]: JSON.parse(JSON.stringify(TEMPLATE_TEACHERS)) }
+    };
+  }
+
+  function saveStore() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch {}
+  }
+
+  // ── 잠금 · 역할 ───────────────────────────────────────────────
+  const SESSION_KEY = 'cls_payroll_last_teacher_v1';
+  const pinOf = t => {
+    const n = String(t.code || '').replace(/\D/g, '');
+    return n ? n.slice(-4).padStart(4, '0') : '1234';
+  };
+
+  function buildLockRoster() {
+    const box = $('lockRoster');
+    box.innerHTML = '';
+    TEACHER_ROSTER.forEach(r => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.id = r.id;
+      b.innerHTML = `${r.name}<small>${r.subject}</small>`;
+      b.addEventListener('click', () => openPin(r.id));
+      box.appendChild(b);
+    });
+  }
+
+  function buildPinPad() {
+    const pad = $('pinPad');
+    pad.innerHTML = '';
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '취소'].forEach(k => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = k;
+      if (k === '⌫' || k === '취소') b.className = 'wide';
+      b.addEventListener('click', () => onPinKey(k));
+      pad.appendChild(b);
+    });
+  }
+
+  function paintDots() {
+    document.querySelectorAll('#pinDots i').forEach((d, i) => d.classList.toggle('on', i < pinBuf.length));
+  }
+
+  function openPin(id) {
+    const r = TEACHER_ROSTER.find(x => x.id === id);
+    if (!r) return;
+    pendingId = id;
+    pinBuf = '';
+    $('lockPinName').innerHTML = `${r.name} 선생님<span>${r.subject} · ${r.code}</span>`;
+    document.querySelectorAll('#lockRoster button').forEach(b => b.classList.toggle('active', b.dataset.id === id));
+    $('lockRoster').hidden = true;
+    $('lockPinWrap').hidden = false;
+    $('lockMsg').textContent = '';
+    $('lockMsg').classList.remove('ok');
+    paintDots();
+  }
+
+  function closePin() {
+    pendingId = null;
+    pinBuf = '';
+    $('lockPinWrap').hidden = true;
+    $('lockRoster').hidden = false;
+    document.querySelectorAll('#lockRoster button').forEach(b => b.classList.remove('active'));
+  }
+
+  function onPinKey(k) {
+    if (k === '⌫') { pinBuf = pinBuf.slice(0, -1); paintDots(); return; }
+    if (k === '취소') { closePin(); return; }
+    if (pinBuf.length >= 4) return;
+    pinBuf += k;
+    paintDots();
+    if (pinBuf.length === 4) setTimeout(tryUnlock, 170);
+  }
+
+  function tryUnlock() {
+    const r = TEACHER_ROSTER.find(x => x.id === pendingId);
+    if (!r) return;
+    if (pinBuf === '0000') { enterSession('admin', null); return; }
+    if (pinBuf === pinOf(r)) { enterSession('teacher', r.id); return; }
+    const msg = $('lockMsg');
+    msg.textContent = 'PIN이 맞지 않습니다. 다시 눌러 주세요.';
+    msg.classList.remove('ok');
+    $('pinDots').classList.add('shake');
+    setTimeout(() => $('pinDots').classList.remove('shake'), 360);
+    pinBuf = '';
+    setTimeout(paintDots, 300);
+  }
+
+  function enterSession(role, id) {
+    session = { role, id };
+    if (role === 'teacher') {
+      const list = getTeachers();
+      if (!list.some(x => x.id === id)) {
+        list.push(blankTeacher(TEACHER_ROSTER.find(r => r.id === id)));
+        saveStore();
+      }
+      activeId = id;
+      try { localStorage.setItem(SESSION_KEY, id); } catch {}
+    } else {
+      activeId = getTeachers()[0].id;
+    }
+    $('lockMsg').textContent = '확인되었습니다.';
+    $('lockMsg').classList.add('ok');
+    setTimeout(() => {
+      $('lockScreen').hidden = true;
+      document.body.classList.remove('locked');
+      openStudentIdx = null;
+      renderAll();
+      applyRoleUI();
+      window.scrollTo(0, 0);
+    }, 250);
+  }
+
+  function showLock() {
+    session = { role: null, id: null };
+    $('roleBar').hidden = true;
+    $('lockScreen').hidden = false;
+    document.body.classList.add('locked');
+    closePin();
+    let last = null;
+    try { last = localStorage.getItem(SESSION_KEY); } catch {}
+    if (last && TEACHER_ROSTER.some(r => r.id === last)) openPin(last);
+    else window.scrollTo(0, 0);
+  }
+
+  function applyRoleUI() {
+    const isAdmin = session.role === 'admin';
+    const t = getTeacher();
+    const bar = $('roleBar');
+    bar.hidden = false;
+    bar.innerHTML = isAdmin
+      ? `<div class="who">🔑 원장님 모드 · 전체 열람<small>모든 선생님 정산서와 월간 대장을 볼 수 있습니다.</small></div><button type="button" id="lockBtn">🔒 잠그기</button>`
+      : `<div class="who">👩‍🏫 ${t.name} 선생님<small>${t.subject || ''} · ${t.code || ''} · 내 화면만 보입니다</small></div><button type="button" id="lockBtn">🔒 잠그기</button>`;
+    $('lockBtn').addEventListener('click', showLock);
+    $('secTitle').textContent = isAdmin ? '1. 선생님 선택' : '1. 내 정보 (이름·비율 고정)';
+    $('tabLedger').style.display = isAdmin ? '' : 'none';
+    $('teacherChips').style.display = isAdmin ? '' : 'none';
+    ['addTeacherBtn', 'delTeacherBtn', 'resetBtn'].forEach(id => { $(id).style.display = isAdmin ? '' : 'none'; });
+    ['tName', 'tSubject', 'tCode', 'tType', 'tSchedule'].forEach(id => { $(id).disabled = !isAdmin; });
+    if (!isAdmin) {
+      $('tabTeacher').classList.add('active');
+      $('tabLedger').classList.remove('active');
+      $('viewTeacher').style.display = 'block';
+      $('viewLedger').style.display = 'none';
+      $('ledgerSheetWrap').innerHTML = '';
+    }
+  }
+
+  // ── 교무실 보고 문구 ─────────────────────────────────────────
+  function curMonthNum() { return Number(String(store.currentMonth).split('-')[1] || 1); }
+
+  function parseDayList(str) {
+    const out = [];
+    String(str || '').split(/[\s,，、/·|]+/).forEach(tok => {
+      const nums = tok.match(/\d+/g);
+      if (!nums) return;
+      const d = Number(nums[nums.length - 1]);
+      if (d >= 1 && d <= 31) out.push(d);
+    });
+    return Array.from(new Set(out)).sort((a, b) => a - b);
+  }
+
+  function buildReportText(t) {
+    const r = (t && t.report) || {};
+    const who = String(r.student || '').trim();
+    const prefix = who ? `${who} 학생은 ` : '';
+    if (r.mode === 'until') {
+      if (!r.until) return '';
+      const d = new Date(`${r.until}T00:00:00`);
+      if (isNaN(d.getTime())) return '';
+      return `${prefix}${d.getMonth() + 1}월 ${d.getDate()}일까지 수업했습니다.`;
+    }
+    const days = parseDayList(r.days);
+    if (!days.length) return '';
+    return `${prefix}${curMonthNum()}월 총 ${days.length}회 (${days.join(', ')}일) 수업했습니다.`;
+  }
+
+  function renderReport() {
+    const t = getTeacher();
+    const r = t.report || (t.report = { mode: 'sessions', days: '', until: '', student: '' });
+    $('rpMode').value = r.mode || 'sessions';
+    $('rpStudent').value = r.student || '';
+    $('rpDays').value = r.days || '';
+    $('rpUntil').value = r.until || '';
+    const isUntil = (r.mode === 'until');
+    $('rpDaysRow').style.display = isUntil ? 'none' : 'block';
+    $('rpUntilRow').style.display = isUntil ? 'block' : 'none';
+    $('rpAutoBtn').style.display = t.type === 'hourly' ? '' : 'none';
+    const txt = buildReportText(t);
+    const box = $('rpPreview');
+    box.textContent = txt || '수업일을 적으면 보낼 문구가 여기에 나타납니다.';
+    box.classList.toggle('empty', !txt);
+  }
+
+  function prevMonthKey(ym) {
+    const [y, m] = ym.split('-').map(Number);
+    const d = new Date(y, m - 2, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  function getTeachers(ym) {
+    const k = ym || store.currentMonth;
+    if (!store.months[k]) {
+      const pk = prevMonthKey(k);
+      const src = store.months[pk] || Object.values(store.months)[0] || TEMPLATE_TEACHERS;
+      store.months[k] = carryOverTeachers(src);
+      saveStore();
+    }
+    return store.months[k];
+  }
+
+  function carryOverTeachers(srcList) {
+    const cloned = JSON.parse(JSON.stringify(srcList));
+    cloned.forEach(t => {
+      if (t.type === 'ratio' && Array.isArray(t.students)) {
+        // 퇴원생은 다음 달 기본 목록에서 제외, 신입생은 정규(100%)로 전환
+        t.students = t.students
+          .filter(s => s.status !== 'out')
+          .map(s => ({ ...s, status: 'regular', calcMode: 'full', prorate: 1, note: s.status === 'new' ? '' : (s.note || '') }));
+      }
+      t.memo = '';
+      if (t.type === 'hourly') t.shifts = [];
+      t.report = { mode: 'sessions', days: '', until: '', student: '' };
+    });
+    return cloned;
+  }
+
+  function getTeacher() {
+    const list = getTeachers();
+    return list.find(t => t.id === activeId) || list[0];
+  }
+
+  function calcBonus(t, studentCount) {
+    const cfg = t.bonusCfg || { enabled: false, minStudents: 0, perExtra: 0, flat: 0 };
+    if (!cfg.enabled) return { bonusPay: 0, desc: '성과급 미적용' };
+    const extraCnt = Math.max(0, studentCount - (Number(cfg.minStudents) || 0));
+    const extraPay = extraCnt * (Number(cfg.perExtra) || 0);
+    const flatPay = Number(cfg.flat) || 0;
+    const total = extraPay + flatPay;
+    const parts = [];
+    if (flatPay > 0) parts.push(`기본/특별수당 ${fmt(flatPay)}원`);
+    if (extraPay > 0) parts.push(`기준(${cfg.minStudents}명) 초과 ${extraCnt}명 × ${fmt(cfg.perExtra)}원 = ${fmt(extraPay)}원`);
+    return { bonusPay: total, desc: parts.length ? parts.join(' + ') : `현재 ${studentCount}명 (기준 ${cfg.minStudents}명 이상 시 적용)` };
+  }
+
+  function calcTeacher(t) {
+    let gross = 0;
+    let tuitionSum = 0;
+    let totalHours = 0;
+    const rows = [];
+
+    if (t.type === 'ratio') {
+      (t.students || []).forEach(s => {
+        const base = Number(s.base) || 0;
+        const discPct = Number(s.discPct) || 0;
+        const afterDisc = Math.round(base * (1 - discPct / 100));
+        const prorate = Number(s.prorate) || 1;
+        const extracted = Math.round(afterDisc * prorate);
+        const isElem = String(s.grade || '').includes('초');
+        const pct = isElem ? (Number(t.elemPct) || 0) : (Number(t.highPct) || 0);
+        const pay = Math.round(extracted * (pct / 100));
+        tuitionSum += extracted;
+        gross += pay;
+        rows.push({ ...s, afterDisc, extracted, pct, pay });
+      });
+    } else if (t.type === 'hourly') {
+      const rate = Number(t.rate) || 0;
+      (t.shifts || []).forEach(sh => {
+        const hrs = Number(sh.hours) || 0;
+        const pay = Math.round(hrs * rate);
+        totalHours += hrs;
+        gross += pay;
+        rows.push({ ...sh, pay });
+      });
+    } else {
+      (t.fixedItems || []).forEach(fi => {
+        const amt = Number(fi.amount) || 0;
+        gross += amt;
+        rows.push({ ...fi, amt });
+      });
+    }
+
+    const stuCnt = t.type === 'ratio' ? (t.students || []).length : 0;
+    const bonusInfo = calcBonus(t, stuCnt);
+    gross += bonusInfo.bonusPay;
+
+    const incTax = floor10(gross * 0.03);
+    const locTax = floor10(incTax * 0.10);
+    const dedSum = incTax + locTax;
+    const net = t.noTax ? gross : Math.max(0, gross - dedSum);
+    return { gross, incTax, locTax, dedSum, net, tuitionSum, totalHours, rows, bonusInfo, stuCnt };
+  }
+
+  function buildStatusMemo(t) {
+    if (t.type !== 'ratio') return '';
+    const news = (t.students || []).filter(s => s.status === 'new' && s.name).map(s => s.name);
+    const outs = (t.students || []).filter(s => s.status === 'out' && s.name).map(s => s.name);
+    const parts = [];
+    if (news.length) parts.push(`신규생(${news.join(', ')}) 반영`);
+    if (outs.length) parts.push(`퇴원생(${outs.join(', ')}) 반영`);
+    return parts.join(' · ');
+  }
+
+  function renderChips() {
+    const box = $('teacherChips');
+    box.innerHTML = '';
+    if (session.role === 'teacher') return;
+    const lbl = { ratio: '비율', hourly: '시급', fixed: '정액' };
+    getTeachers().forEach(t => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 't-chip' + (t.id === activeId ? ' active' : '');
+      b.innerHTML = `${t.name}<small>${lbl[t.type]}</small>`;
+      b.addEventListener('click', () => {
+        activeId = t.id;
+        openStudentIdx = null;
+        renderAll();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function renderEditor() {
+    const t = getTeacher();
+    $('payMonth').value = store.currentMonth;
+    $('tName').value = t.name || '';
+    $('tSubject').value = t.subject || '';
+    $('tType').value = t.type;
+    $('tCode').value = t.code || '';
+    $('tSchedule').value = t.schedule || '';
+    $('tNoTax').checked = !!t.noTax;
+    $('tMemo').value = t.memo || '';
+
+    const bCfg = t.bonusCfg || { enabled: false, minStudents: 0, perExtra: 0, flat: 0 };
+    $('bEnabled').checked = !!bCfg.enabled;
+    $('bonusBox').style.display = bCfg.enabled ? 'block' : 'none';
+    $('bMinStudents').value = bCfg.minStudents || 0;
+    $('bPerExtra').value = bCfg.perExtra || 0;
+    $('bFlat').value = bCfg.flat || 0;
+
+    $('panelRatio').style.display = t.type === 'ratio' ? 'block' : 'none';
+    $('panelHourly').style.display = t.type === 'hourly' ? 'block' : 'none';
+    $('panelFixed').style.display = t.type === 'fixed' ? 'block' : 'none';
+
+    if (t.type === 'ratio') {
+      $('rElemPct').value = (t.elemPct ?? '') === null ? '' : (t.elemPct ?? '');
+      $('rHighPct').value = (t.highPct ?? '') === null ? '' : (t.highPct ?? '');
+      const box = $('studentList');
+      box.innerHTML = '';
+      (t.students || []).forEach((s, idx) => {
+        const base = Number(s.base) || 0;
+        const discPct = Number(s.discPct) || 0;
+        const afterDisc = Math.round(base * (1 - discPct / 100));
+        const prorate = Number(s.prorate) || 1;
+        const extracted = Math.round(afterDisc * prorate);
+        const isElem = String(s.grade || '').includes('초');
+        const pct = isElem ? (Number(t.elemPct) || 0) : (Number(t.highPct) || 0);
+        const pay = Math.round(extracted * (pct / 100));
+        const calcMode = s.calcMode || (prorate < 0.999 ? 'prorate' : 'full');
+        const status = s.status || 'regular';
+        const isOpen = openStudentIdx === idx;
+
+        const div = document.createElement('div');
+        div.className = 'item-card';
+        div.innerHTML = `
+          <div class="stu-row-head" data-stoggle="${idx}">
+            <div class="stu-row-left">
+              <strong>${idx + 1}. ${s.name || '새 학생'}</strong>
+              <span style="color:var(--muted);">${s.school || ''} ${s.grade || ''} · ${s.subj || ''}</span>
+              ${status === 'new' ? '<span class="badge-mini b-new">신규</span>' : ''}
+              ${status === 'out' ? '<span class="badge-mini b-out">퇴원</span>' : ''}
+              ${s.combo ? '<span class="badge-mini b-combo">종합</span>' : ''}
+              ${calcMode === 'prorate' ? '<span class="badge-mini b-prorate">일할</span>' : ''}
+              ${calcMode === 'sessions' ? '<span class="badge-mini b-prorate">횟수</span>' : ''}
+            </div>
+            <div class="stu-row-right">
+              <span>${fmt(pay)}원</span>
+              <span style="color:var(--muted); font-size:11px;">${isOpen ? '▲' : '▼'}</span>
+            </div>
+          </div>
+          <div class="stu-detail ${isOpen ? 'open' : ''}">
+            <div class="item-top">
+              <strong style="font-size:12.5px; color:var(--muted);">상세 수정 (추출 ${fmt(extracted)}원 × ${pct}% = ${fmt(pay)}원)</strong>
+              <button type="button" class="btn-del" data-sdel="${idx}">삭제</button>
+            </div>
+            <div class="grid-3">
+              <div><label class="lbl">성명</label><input type="text" data-sf="name" data-i="${idx}" value="${s.name || ''}"></div>
+              <div><label class="lbl">학교</label><input type="text" data-sf="school" data-i="${idx}" value="${s.school || ''}"></div>
+              <div><label class="lbl">학년</label><input type="text" data-sf="grade" data-i="${idx}" value="${s.grade || ''}"></div>
+            </div>
+            <div class="grid-3" style="margin-top:6px;">
+              <div><label class="lbl">수강과목</label><input type="text" data-sf="subj" data-i="${idx}" value="${s.subj || ''}"></div>
+              <div><label class="lbl">기본수강료 (원)</label><input type="number" data-sf="base" data-i="${idx}" value="${s.base || 0}" step="10000"></div>
+              <div>
+                <label class="lbl">학생 상태</label>
+                <select data-sf="status" data-i="${idx}">
+                  <option value="regular" ${status === 'regular' ? 'selected' : ''}>기존 정규</option>
+                  <option value="new" ${status === 'new' ? 'selected' : ''}>신규 합류</option>
+                  <option value="out" ${status === 'out' ? 'selected' : ''}>중간 퇴원</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-3" style="margin-top:6px;">
+              <div style="display:flex; align-items:flex-end; padding-bottom:6px;">
+                <label class="check-inline"><input type="checkbox" data-sf="combo" data-i="${idx}" ${s.combo ? 'checked' : ''}> 종합반 할인</label>
+              </div>
+              <div><label class="lbl">할인율 (%)</label><input type="number" data-sf="discPct" data-i="${idx}" value="${s.discPct || 0}" step="0.5"></div>
+              <div>
+                <label class="lbl">정산 방식</label>
+                <select data-scmode="${idx}">
+                  <option value="full" ${calcMode === 'full' ? 'selected' : ''}>정규 (1일~말일)</option>
+                  <option value="prorate" ${calcMode === 'prorate' ? 'selected' : ''}>일할 (날짜 계산)</option>
+                  <option value="sessions" ${calcMode === 'sessions' ? 'selected' : ''}>횟수별 계산</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-3" data-box-prorate="${idx}" style="margin-top:6px; display:${calcMode === 'prorate' ? 'grid' : 'none'};">
+              <div><label class="lbl">월 전체 일수</label><input type="number" data-sf="monthDays" data-i="${idx}" value="${s.monthDays || 30}" min="28" max="31"></div>
+              <div><label class="lbl">수강 일수</label><input type="number" data-sf="usedDays" data-i="${idx}" value="${s.usedDays || 15}" min="1" max="31"></div>
+              <div><label class="lbl">반영 비율</label><input type="number" data-sf="prorate" data-i="${idx}" value="${s.prorate ?? 1}" step="0.01"></div>
+            </div>
+            <div class="grid-3" data-box-sess="${idx}" style="margin-top:6px; display:${calcMode === 'sessions' ? 'grid' : 'none'};">
+              <div><label class="lbl">월 총 횟수</label><input type="number" data-sf="totSess" data-i="${idx}" value="${s.totSess || 8}" min="1" max="31"></div>
+              <div><label class="lbl">실제 횟수</label><input type="number" data-sf="usedSess" data-i="${idx}" value="${s.usedSess || 4}" min="0" max="31"></div>
+              <div><label class="lbl">반영 비율</label><input type="number" data-sf="prorate" data-i="${idx}" value="${s.prorate ?? 1}" step="0.01"></div>
+            </div>
+            <div style="margin-top:6px;">
+              <label class="lbl">비고</label>
+              <input type="text" data-sf="note" data-i="${idx}" value="${s.note || ''}">
+            </div>
+          </div>
+        `;
+        box.appendChild(div);
+      });
+
+      box.querySelectorAll('[data-stoggle]').forEach(el => {
+        el.addEventListener('click', () => {
+          const i = Number(el.dataset.stoggle);
+          openStudentIdx = (openStudentIdx === i) ? null : i;
+          renderEditor();
+        });
+      });
+
+      box.querySelectorAll('[data-scmode]').forEach(sel => {
+        sel.addEventListener('change', e => {
+          const i = Number(e.target.dataset.scmode);
+          const mode = e.target.value;
+          const st = t.students[i];
+          st.calcMode = mode;
+          if (mode === 'full') st.prorate = 1;
+          else if (mode === 'prorate') {
+            st.monthDays = st.monthDays || 30;
+            st.usedDays = st.usedDays || 15;
+            st.prorate = Number((st.usedDays / st.monthDays).toFixed(4));
+          } else {
+            st.totSess = st.totSess || 8;
+            st.usedSess = st.usedSess || 4;
+            st.prorate = Number((st.usedSess / st.totSess).toFixed(4));
+          }
+          saveStore();
+          renderEditor();
+          renderOutputs();
+        });
+      });
+
+      box.querySelectorAll('[data-sf]').forEach(el => {
+        const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+        el.addEventListener(evt, e => {
+          const i = Number(e.target.dataset.i);
+          const f = e.target.dataset.sf;
+          const st = t.students[i];
+          st[f] = e.target.type === 'checkbox'
+            ? e.target.checked
+            : (e.target.type === 'number' ? Number(e.target.value) : e.target.value);
+          if (f === 'monthDays' || f === 'usedDays') {
+            st.prorate = Number(((Number(st.usedDays) || 0) / Math.max(1, Number(st.monthDays) || 30)).toFixed(4));
+          } else if (f === 'totSess' || f === 'usedSess') {
+            st.prorate = Number(((Number(st.usedSess) || 0) / Math.max(1, Number(st.totSess) || 8)).toFixed(4));
+          }
+          if (f === 'status') {
+            const auto = buildStatusMemo(t);
+            if (auto) { t.memo = auto; $('tMemo').value = auto; }
+            renderEditor();
+          }
+          saveStore();
+          renderOutputs();
+        });
+      });
+
+      box.querySelectorAll('[data-sdel]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          t.students.splice(Number(e.target.dataset.sdel), 1);
+          openStudentIdx = null;
+          saveStore();
+          renderAll();
+        });
+      });
+    } else if (t.type === 'hourly') {
+      $('hRate').value = (t.rate ?? '') === null ? '' : (t.rate ?? '');
+      const box = $('shiftList');
+      box.innerHTML = '';
+      (t.shifts || []).forEach((sh, idx) => {
+        const div = document.createElement('div');
+        div.className = 'item-card';
+        div.style.padding = '10px';
+        div.innerHTML = `
+          <div class="item-top">
+            <strong>근무 #${idx + 1}</strong>
+            <button type="button" class="btn-del" data-hdel="${idx}">삭제</button>
+          </div>
+          <div class="grid-3">
+            <div><label class="lbl">근무일</label><input type="text" data-hf="date" data-i="${idx}" value="${sh.date || ''}"></div>
+            <div><label class="lbl">출근~퇴근</label><input type="text" data-hf="inTime" data-i="${idx}" value="${sh.inTime || ''}"></div>
+            <div><label class="lbl">인정시간 (H)</label><input type="number" data-hf="hours" data-i="${idx}" value="${sh.hours || 0}" step="0.5"></div>
+          </div>
+        `;
+        box.appendChild(div);
+      });
+      box.querySelectorAll('[data-hf]').forEach(el => {
+        el.addEventListener('input', e => {
+          const i = Number(e.target.dataset.i);
+          t.shifts[i][e.target.dataset.hf] = e.target.type === 'number' ? Number(e.target.value) : e.target.value;
+          saveStore();
+          renderOutputs();
+        });
+      });
+      box.querySelectorAll('[data-hdel]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          t.shifts.splice(Number(e.target.dataset.hdel), 1);
+          saveStore();
+          renderAll();
+        });
+      });
+    } else {
+      const box = $('fixedList');
+      box.innerHTML = '';
+      (t.fixedItems || []).forEach((fi, idx) => {
+        const div = document.createElement('div');
+        div.className = 'item-card';
+        div.style.padding = '10px';
+        div.innerHTML = `
+          <div class="item-top">
+            <strong>항목 #${idx + 1}</strong>
+            <button type="button" class="btn-del" data-fdel="${idx}">삭제</button>
+          </div>
+          <div class="grid-3">
+            <div><label class="lbl">항목명</label><input type="text" data-ff="title" data-i="${idx}" value="${fi.title || ''}"></div>
+            <div><label class="lbl">내역</label><input type="text" data-ff="detail" data-i="${idx}" value="${fi.detail || ''}"></div>
+            <div><label class="lbl">금액 (원)</label><input type="number" data-ff="amount" data-i="${idx}" value="${fi.amount || 0}" step="10000"></div>
+          </div>
+        `;
+        box.appendChild(div);
+      });
+      box.querySelectorAll('[data-ff]').forEach(el => {
+        el.addEventListener('input', e => {
+          const i = Number(e.target.dataset.i);
+          t.fixedItems[i][e.target.dataset.ff] = e.target.type === 'number' ? Number(e.target.value) : e.target.value;
+          saveStore();
+          renderOutputs();
+        });
+      });
+      box.querySelectorAll('[data-fdel]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          t.fixedItems.splice(Number(e.target.dataset.fdel), 1);
+          saveStore();
+          renderAll();
+        });
+      });
+    }
+  }
+
+  function renderOutputs() {
+    const t = getTeacher();
+    const res = calcTeacher(t);
+    const mNum = Number(store.currentMonth.split('-')[1] || 11);
+
+    $('bonusCalcNote').textContent = res.bonusInfo.desc;
+
+    // 전월 동일 강사 비교
+    const prevList = store.months[prevMonthKey(store.currentMonth)] || [];
+    const prevT = prevList.find(x => x.id === t.id || x.name === t.name);
+    const prevRes = prevT ? calcTeacher(prevT) : null;
+    const netDiff = prevRes ? (res.net - prevRes.net) : 0;
+    const stuDiff = prevRes ? (res.stuCnt - prevRes.stuCnt) : 0;
+
+    $('teacherSummary').innerHTML = `
+      <div class="sb-cell"><span>급여총액</span><strong>${fmt(res.gross)}원</strong></div>
+      <div class="sb-cell"><span>소득세 (3%)</span><strong>${fmt(res.incTax)}원</strong></div>
+      <div class="sb-cell"><span>지방소득세</span><strong>${fmt(res.locTax)}원</strong></div>
+      <div class="sb-cell">
+        <span>실지급액</span>
+        <strong>${fmt(res.net)}원</strong>
+        ${prevRes ? `<div class="sb-diff">전월 대비 ${netDiff >= 0 ? '+' : ''}${fmt(netDiff)}원${t.type === 'ratio' ? ` (${stuDiff >= 0 ? '+' : ''}${stuDiff}명)` : ''}</div>` : ''}
+      </div>
+    `;
+
+    let bodyHtml = '';
+    if (t.type === 'ratio') {
+      const trs = res.rows.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td><td>${r.name}</td><td>${r.school}</td><td>${r.grade}</td>
+          <td class="txt-l">${r.subj}</td><td class="txt-r">${fmt(r.base)}</td>
+          <td class="${r.combo ? 'bg-combo' : ''}">${r.combo ? '종합' : ''}</td>
+          <td class="txt-r">${fmt(r.afterDisc)}</td><td class="txt-r">${fmt(r.extracted)}</td>
+          <td>${r.pct}%</td><td class="txt-r txt-red">${fmt(r.pay)}</td>
+          <td class="txt-l">${r.note || ''}</td>
+        </tr>
+      `).join('');
+      const bonusRow = res.bonusInfo.bonusPay > 0
+        ? `<tr><td colspan="9" class="txt-r"><strong>성과급 / 특별수당</strong></td><td>-</td><td class="txt-r txt-red">${fmt(res.bonusInfo.bonusPay)}</td><td class="txt-l">${res.bonusInfo.desc}</td></tr>`
+        : '';
+
+      bodyHtml = `
+        <div class="ps-header">
+          <div class="ps-left">${t.subject}<br>${t.name} 강사님</div>
+          <div class="ps-center"><div class="ps-title">${mNum}월 수강료 정산 현황</div><div class="ps-sub">${t.schedule ? `(${t.schedule})` : ''}</div></div>
+          <div class="ps-code">${t.code || ''}</div>
+        </div>
+        <table class="ps-tbl">
+          <thead><tr><th>번호</th><th>성명</th><th>학교</th><th>학년</th><th>수강과목</th><th>기본수강료</th><th>구분</th><th>할인적용</th><th>추출수강료</th><th>비율</th><th>정산금액</th><th>비고</th></tr></thead>
+          <tbody>
+            ${trs}${bonusRow}
+            <tr><td colspan="8" class="txt-r"><strong>추출수강료 합계 / 정산 합계</strong></td><td class="txt-r"><strong>₩ ${fmt(res.tuitionSum)}</strong></td><td></td><td class="txt-r bg-y"><strong>₩ ${fmt(res.gross)}</strong></td><td>①</td></tr>
+            <tr><td colspan="9" rowspan="3" style="font-weight:800; font-size:14px;">공 제 세 액 (3.3%)</td><td>소득세 3%</td><td class="txt-r">${fmt(res.incTax)}</td><td>②</td></tr>
+            <tr><td>지방소득세</td><td class="txt-r">${fmt(res.locTax)}</td><td>③</td></tr>
+            <tr><td>공제합계</td><td class="txt-r txt-red">${fmt(res.dedSum)}</td><td>②+③</td></tr>
+            <tr class="bg-navy"><td colspan="10" style="font-size:15px; padding:9px;">실 지 급 액 ${t.noTax ? '(세금 미공제)' : ''}</td><td class="txt-r" style="font-size:16px;">₩ ${fmt(res.net)}</td><td>①-(②+③)</td></tr>
+          </tbody>
+        </table>
+      `;
+    } else if (t.type === 'hourly') {
+      const trs = res.rows.map((r, idx) => `
+        <tr>
+          <td>${r.date}</td>
+          ${idx === 0 ? `<td rowspan="${Math.max(1, res.rows.length)}" style="font-weight:800; font-size:14px;">₩ ${fmt(t.rate)}</td>` : ''}
+          <td>${r.inTime || ''}</td><td>${r.hours}H</td><td class="txt-r bg-y">${fmt(r.pay)}</td>
+        </tr>
+      `).join('');
+      const bonusRow = res.bonusInfo.bonusPay > 0
+        ? `<tr><td colspan="3" class="txt-r">성과급 / 특별수당</td><td>-</td><td class="txt-r bg-y">${fmt(res.bonusInfo.bonusPay)}</td></tr>`
+        : '';
+      bodyHtml = `
+        <div class="ps-header">
+          <div class="ps-left">${t.subject}<br>${t.name} 선생님</div>
+          <div class="ps-center"><div class="ps-title">${mNum}월 급여 정산서</div><div class="ps-sub">${t.schedule ? `(${t.schedule})` : ''}</div></div>
+          <div class="ps-code">${t.code || ''}</div>
+        </div>
+        <table class="ps-tbl">
+          <thead><tr><th>근무일</th><th>적용 시급</th><th>출퇴근 시간</th><th>인정시간</th><th>정산액</th></tr></thead>
+          <tbody>
+            ${trs}${bonusRow}
+            <tr><td colspan="3" style="font-weight:800;">총 합 계</td><td style="font-weight:800;">${res.totalHours}H</td><td class="txt-r bg-y-soft"><strong>${fmt(res.gross)}</strong></td></tr>
+            <tr><td colspan="2" rowspan="3" style="font-weight:800;">공 제 세 액 (3.3%)</td><td>소득세</td><td>3%</td><td class="txt-r bg-y">${fmt(res.incTax)}</td></tr>
+            <tr><td>지방소득세</td><td>소득세 10%</td><td class="txt-r bg-y">${fmt(res.locTax)}</td></tr>
+            <tr><td>공제합계</td><td></td><td class="txt-r bg-y-soft">${fmt(res.dedSum)}</td></tr>
+            <tr class="bg-navy"><td colspan="4" style="font-size:15px; padding:9px;">실 지 급 액</td><td class="txt-r" style="font-size:16px;">₩ ${fmt(res.net)}</td></tr>
+          </tbody>
+        </table>
+      `;
+    } else {
+      const trs = res.rows.map(r => `<tr><td>${r.title}</td><td>${r.detail}</td><td class="txt-r bg-y">${r.amt > 0 ? fmt(r.amt) : '-'}</td></tr>`).join('');
+      const bonusRow = res.bonusInfo.bonusPay > 0
+        ? `<tr><td>성과급 / 특별수당</td><td>${res.bonusInfo.desc}</td><td class="txt-r bg-y">${fmt(res.bonusInfo.bonusPay)}</td></tr>`
+        : '';
+      bodyHtml = `
+        <div class="ps-header">
+          <div class="ps-left">${t.subject}<br>${t.name} 선생님</div>
+          <div class="ps-center"><div class="ps-title">${mNum}월 급여 정산서</div><div class="ps-sub">${t.schedule ? `(${t.schedule})` : ''}</div></div>
+          <div class="ps-code">${t.code || ''}</div>
+        </div>
+        <table class="ps-tbl">
+          <thead><tr><th>항목</th><th>내역</th><th>금액</th></tr></thead>
+          <tbody>
+            ${trs}${bonusRow}
+            <tr><td colspan="2" style="font-weight:800;">총 합 계</td><td class="txt-r bg-y"><strong>${fmt(res.gross)}</strong></td></tr>
+            <tr><td rowspan="3" style="font-weight:800;">공 제 세 액 (3.3%)</td><td>소득세 (3%)</td><td class="txt-r">${fmt(res.incTax)}</td></tr>
+            <tr><td>지방소득세 (소득세 10%)</td><td class="txt-r">${fmt(res.locTax)}</td></tr>
+            <tr><td>공제합계</td><td class="txt-r">${fmt(res.dedSum)}</td></tr>
+            <tr class="bg-navy"><td colspan="2" style="font-size:15px; padding:9px;">실 지 급 액 ${t.noTax ? '(세금 미공제)' : ''}</td><td class="txt-r" style="font-size:16px;">₩ ${fmt(res.net)}</td></tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    const memoHtml = t.memo ? `<div class="ps-memo"><strong>특이사항:</strong> ${t.memo}</div>` : '';
+    const repTxt = buildReportText(t);
+    const repHtml = repTxt ? `<div class="ps-memo" style="border-top:1px dashed #94a3b8;"><strong>교무실 보고:</strong> ${repTxt}</div>` : '';
+    $('teacherSheetWrap').innerHTML = `<div class="paper-sheet" id="teacherPaper">${bodyHtml}${memoHtml}${repHtml}</div>`;
+    if (session.role === 'admin') renderLedger();
+  }
+
+  function sumMonth(list) {
+    return (list || []).reduce((acc, t) => {
+      const c = calcTeacher(t);
+      acc.net += c.net;
+      acc.gross += c.gross;
+      acc.students += c.stuCnt;
+      return acc;
+    }, { net: 0, gross: 0, students: 0 });
+  }
+
+  function renderLedger() {
+    const curYm = store.currentMonth;
+    const prevYm = prevMonthKey(curYm);
+    const curList = getTeachers(curYm);
+    const prevList = store.months[prevYm] || [];
+
+    const curS = sumMonth(curList);
+    const prevS = sumMonth(prevList);
+    const maxNet = Math.max(1, curS.net, prevS.net);
+    const maxStu = Math.max(1, curS.students, prevS.students);
+    const netDiff = curS.net - prevS.net;
+    const stuDiff = curS.students - prevS.students;
+
+    $('cmpLabel').textContent = `${prevYm} vs ${curYm}`;
+    $('cmpGrid').innerHTML = `
+      <div class="cmp-card">
+        <h3>
+          <span>💰 월 실지급액 합계</span>
+          <span class="${netDiff >= 0 ? 'diff-up' : 'diff-down'}">${prevList.length ? (netDiff >= 0 ? '▲ +' : '▼ ') + fmt(netDiff) + '원' : '비교 데이터 없음'}</span>
+        </h3>
+        <div class="bar-row">
+          <div class="bar-lbl"><span>지난달 (${prevYm})</span><span>${fmt(prevS.net)}원</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${(prevS.net / maxNet) * 100}%; background:#94a3b8;"></div></div>
+        </div>
+        <div class="bar-row" style="margin-bottom:0;">
+          <div class="bar-lbl"><span>이번달 (${curYm})</span><span>${fmt(curS.net)}원</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${(curS.net / maxNet) * 100}%; background:#0a2463;"></div></div>
+        </div>
+      </div>
+      <div class="cmp-card">
+        <h3>
+          <span>👩‍🎓 비율제 정산 학생 수</span>
+          <span class="${stuDiff >= 0 ? 'diff-up' : 'diff-down'}">${prevList.length ? (stuDiff >= 0 ? '▲ +' : '▼ ') + stuDiff + '명' : '비교 데이터 없음'}</span>
+        </h3>
+        <div class="bar-row">
+          <div class="bar-lbl"><span>지난달 (${prevYm})</span><span>${prevS.students}명</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${(prevS.students / maxStu) * 100}%; background:#94a3b8;"></div></div>
+        </div>
+        <div class="bar-row" style="margin-bottom:0;">
+          <div class="bar-lbl"><span>이번달 (${curYm})</span><span>${curS.students}명</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${(curS.students / maxStu) * 100}%; background:#e05d1a;"></div></div>
+        </div>
+      </div>
+    `;
+
+    const mNum = Number(curYm.split('-')[1] || 11);
+    const typeLabel = { ratio: '비율제', hourly: '시급제', fixed: '정액제' };
+    let sumGross = 0, sumInc = 0, sumLoc = 0, sumDed = 0, sumNet = 0;
+    let sumRatio = 0, sumHourly = 0, sumFixed = 0;
+
+    const trs = curList.map((t, i) => {
+      const c = calcTeacher(t);
+      sumGross += c.gross; sumInc += c.incTax; sumLoc += c.locTax; sumDed += c.dedSum; sumNet += c.net;
+      if (t.type === 'ratio') sumRatio += c.net;
+      else if (t.type === 'hourly') sumHourly += c.net;
+      else sumFixed += c.net;
+
+      return `
+        <tr>
+          <td>${i + 1}</td><td>${t.name}</td><td>${t.subject}</td><td>${typeLabel[t.type]}</td>
+          <td class="txt-r">${fmt(c.gross)}</td><td class="txt-r">${fmt(c.incTax)}</td>
+          <td class="txt-r">${fmt(c.locTax)}</td><td class="txt-r">${fmt(c.dedSum)}</td>
+          <td class="txt-r"><strong>${fmt(c.net)}</strong></td>
+        </tr>
+      `;
+    }).join('');
+
+    $('ledgerSheetWrap').innerHTML = `
+      <div class="paper-sheet" id="ledgerPaper">
+        <div class="ps-header"><div class="ps-center"><div class="ps-title">${mNum}월 급여 지급 대장</div></div></div>
+        <table class="ps-tbl">
+          <thead><tr><th>No.</th><th>강사명</th><th>담당교과</th><th>지급형태</th><th>급여총액</th><th>소득세 (3.0%)</th><th>지방소득세</th><th>공제합계</th><th>실지급액</th></tr></thead>
+          <tbody>
+            ${trs}
+            <tr style="background:#e0f2fe; font-weight:800;">
+              <td colspan="4">합계 금액</td>
+              <td class="txt-r">₩${fmt(sumGross)}</td><td class="txt-r">₩${fmt(sumInc)}</td>
+              <td class="txt-r">₩${fmt(sumLoc)}</td><td class="txt-r">₩${fmt(sumDed)}</td><td class="txt-r">₩${fmt(sumNet)}</td>
+            </tr>
+          </tbody>
+        </table>
+        <table class="ps-tbl" style="margin-top:8px;">
+          <tr>
+            <td class="bg-y-soft">비율제 합계</td><td class="txt-r">₩ ${fmt(sumRatio)}</td>
+            <td class="bg-y-soft">시급제 합계</td><td class="txt-r">₩ ${fmt(sumHourly)}</td>
+            <td class="bg-y-soft">정액제 합계</td><td class="txt-r">₩ ${fmt(sumFixed)}</td>
+            <td class="bg-navy">총 합계</td><td class="txt-r" style="font-weight:900;">₩ ${fmt(sumNet)}</td>
+          </tr>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderAll() {
+    renderChips();
+    renderEditor();
+    renderOutputs();
+    renderReport();
+  }
+
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function downloadCanvas(canvas, filename) {
+    canvas.toBlob(blob => {
+      if (!blob) { showToast('이미지 저장에 실패했어요. 화면을 캡처해 주세요.'); return; }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      showToast('이미지가 저장되었어요! (사진첩·카톡으로 보내기)');
+    }, 'image/png');
+  }
+
+  function exportElementAsPng(elId, filename) {
+    const el = $(elId);
+    if (!el) return;
+    if (typeof html2canvas !== 'function') {
+      showToast('이미지 도구를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+      return;
+    }
+    showToast('이미지를 만드는 중이에요…');
+    html2canvas(el, { backgroundColor: '#ffffff', scale: 2, logging: false, useCORS: true })
+      .then(canvas => downloadCanvas(canvas, filename))
+      .catch(() => showToast('이미지 저장에 실패했어요. 화면을 캡처해 주세요.'));
+  }
+
+  $('tabTeacher').addEventListener('click', () => {
+    $('tabTeacher').classList.add('active');
+    $('tabLedger').classList.remove('active');
+    $('viewTeacher').style.display = 'block';
+    $('viewLedger').style.display = 'none';
+  });
+  $('tabLedger').addEventListener('click', () => {
+    if (session.role !== 'admin') return;
+    $('tabLedger').classList.add('active');
+    $('tabTeacher').classList.remove('active');
+    $('viewLedger').style.display = 'block';
+    $('viewTeacher').style.display = 'none';
+    renderLedger();
+  });
+
+  $('payMonth').addEventListener('change', e => {
+    store.currentMonth = e.target.value;
+    getTeachers(store.currentMonth);
+    activeId = session.role === 'teacher' ? session.id : getTeachers()[0].id;
+    openStudentIdx = null;
+    saveStore();
+    renderAll();
+    applyRoleUI();
+  });
+
+  $('carryOverBtn').addEventListener('click', () => {
+    const pk = prevMonthKey(store.currentMonth);
+    const prev = store.months[pk];
+    if (!prev) {
+      showToast(`${pk} 데이터가 아직 없어요.`);
+      return;
+    }
+    store.months[store.currentMonth] = carryOverTeachers(prev);
+    activeId = session.role === 'teacher' ? session.id : store.months[store.currentMonth][0].id;
+    saveStore();
+    renderAll();
+    applyRoleUI();
+    showToast(`${pk} 데이터를 불러와 퇴원생을 정리했어요!`);
+  });
+
+  ['tName', 'tSubject', 'tCode', 'tSchedule', 'tMemo'].forEach(id => {
+    $(id).addEventListener('input', () => {
+      const t = getTeacher();
+      const map = { tName: 'name', tSubject: 'subject', tCode: 'code', tSchedule: 'schedule', tMemo: 'memo' };
+      t[map[id]] = $(id).value;
+      saveStore();
+      renderChips();
+      renderOutputs();
+    });
+  });
+
+  $('tType').addEventListener('change', e => {
+    const t = getTeacher();
+    t.type = e.target.value;
+    if (t.type === 'ratio' && !t.students) { if (t.elemPct == null) t.elemPct = null; if (t.highPct == null) t.highPct = null; t.students = []; }
+    else if (t.type === 'hourly' && !t.shifts) { if (t.rate == null) t.rate = null; t.shifts = []; }
+    else if (t.type === 'fixed' && !t.fixedItems) { t.fixedItems = [{ title: '월정급', detail: '1일~말일', amount: 0 }]; }
+    saveStore();
+    renderAll();
+  });
+
+  $('tNoTax').addEventListener('change', e => { getTeacher().noTax = e.target.checked; saveStore(); renderOutputs(); });
+  $('rElemPct').addEventListener('input', e => { getTeacher().elemPct = Number(e.target.value); saveStore(); renderOutputs(); });
+  $('rHighPct').addEventListener('input', e => { getTeacher().highPct = Number(e.target.value); saveStore(); renderOutputs(); });
+  ['rElemPct', 'rHighPct'].forEach(id => {
+    $(id).addEventListener('change', () => { renderEditor(); renderOutputs(); });
+  });
+  $('hRate').addEventListener('input', e => { getTeacher().rate = Number(e.target.value); saveStore(); renderOutputs(); });
+
+  $('bEnabled').addEventListener('change', e => {
+    const t = getTeacher();
+    t.bonusCfg = t.bonusCfg || { enabled: false, minStudents: 0, perExtra: 0, flat: 0 };
+    t.bonusCfg.enabled = e.target.checked;
+    $('bonusBox').style.display = e.target.checked ? 'block' : 'none';
+    saveStore();
+    renderOutputs();
+  });
+  ['bMinStudents', 'bPerExtra', 'bFlat'].forEach(id => {
+    $(id).addEventListener('input', () => {
+      const t = getTeacher();
+      t.bonusCfg = t.bonusCfg || { enabled: true, minStudents: 0, perExtra: 0, flat: 0 };
+      const map = { bMinStudents: 'minStudents', bPerExtra: 'perExtra', bFlat: 'flat' };
+      t.bonusCfg[map[id]] = Number($(id).value) || 0;
+      saveStore();
+      renderOutputs();
+    });
+  });
+
+  $('syncMemoBtn').addEventListener('click', () => {
+    const t = getTeacher();
+    const auto = buildStatusMemo(t);
+    t.memo = auto || '신규/퇴원 변동 없음';
+    $('tMemo').value = t.memo;
+    saveStore();
+    renderOutputs();
+  });
+
+  $('addStudentBtn').addEventListener('click', () => {
+    const t = getTeacher();
+    t.students = t.students || [];
+    t.students.push({ name: '', school: '', grade: '중1', subj: t.subject || '', base: 0, combo: false, discPct: 0, prorate: 1, status: 'regular', calcMode: 'full', note: '' });
+    openStudentIdx = t.students.length - 1;
+    saveStore();
+    renderAll();
+  });
+  $('addShiftBtn').addEventListener('click', () => {
+    const t = getTeacher();
+    t.shifts = t.shifts || [];
+    t.shifts.push({ date: '', inTime: '', hours: 4 });
+    saveStore();
+    renderAll();
+  });
+  $('addFixedBtn').addEventListener('click', () => {
+    const t = getTeacher();
+    t.fixedItems = t.fixedItems || [];
+    t.fixedItems.push({ title: '수당', detail: '', amount: 0 });
+    saveStore();
+    renderAll();
+  });
+
+  $('addTeacherBtn').addEventListener('click', () => {
+    if (session.role !== 'admin') return;
+    const nid = 't_' + Date.now();
+    getTeachers().push({
+      id: nid, name: '새 선생님', subject: '과목', type: 'ratio', code: '', schedule: '',
+      elemPct: null, highPct: null, noTax: false, bonusCfg: { enabled: false, minStudents: 0, perExtra: 0, flat: 0 },
+      memo: '', students: []
+    });
+    activeId = nid;
+    saveStore();
+    renderAll();
+  });
+  $('delTeacherBtn').addEventListener('click', () => {
+    if (session.role !== 'admin') return;
+    const list = getTeachers();
+    if (list.length <= 1) return;
+    store.months[store.currentMonth] = list.filter(t => t.id !== activeId);
+    activeId = getTeachers()[0].id;
+    saveStore();
+    renderAll();
+  });
+  $('resetBtn').addEventListener('click', () => {
+    if (session.role !== 'admin') return;
+    localStorage.removeItem(LS_KEY);
+    store = loadStore();
+    activeId = getTeachers()[0].id;
+    openStudentIdx = null;
+    renderAll();
+  });
+
+  $('saveTeacherImgBtn').addEventListener('click', () => {
+    exportElementAsPng('teacherPaper', `CLS_급여정산서_${store.currentMonth}_${getTeacher().name}.png`);
+  });
+  $('saveLedgerImgBtn').addEventListener('click', () => {
+    exportElementAsPng('ledgerPaper', `CLS_급여지급대장_${store.currentMonth}.png`);
+  });
+
+  // ── 보고 문구 입력 · 복사 · 이미지 ────────────────────
+  async function copyToClipboard(text) {
+    if (!text) return false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (e) {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  ['rpDays', 'rpStudent', 'rpUntil'].forEach(id => {
+    $(id).addEventListener('input', () => {
+      const t = getTeacher();
+      t.report = t.report || { mode: 'sessions', days: '', until: '', student: '' };
+      const map = { rpDays: 'days', rpStudent: 'student', rpUntil: 'until' };
+      t.report[map[id]] = $(id).value;
+      saveStore();
+      renderReport();
+      renderOutputs();
+    });
+  });
+
+  $('rpMode').addEventListener('change', e => {
+    const t = getTeacher();
+    t.report = t.report || { mode: 'sessions', days: '', until: '', student: '' };
+    t.report.mode = e.target.value;
+    saveStore();
+    renderReport();
+    renderOutputs();
+  });
+
+  $('rpAutoBtn').addEventListener('click', () => {
+    const t = getTeacher();
+    const days = (t.shifts || []).map(sh => {
+      const nums = String(sh.date || '').match(/\d+/g);
+      return nums ? Number(nums[nums.length - 1]) : null;
+    }).filter(d => d && d >= 1 && d <= 31);
+    if (!days.length) { showToast('근무일 목록이 비어 있어요. 근무일을 먼저 적어 주세요.'); return; }
+    t.report = t.report || { mode: 'sessions', days: '', until: '', student: '' };
+    t.report.days = Array.from(new Set(days)).sort((a, b) => a - b).join(', ');
+    saveStore();
+    renderReport();
+    renderOutputs();
+  });
+
+  $('rpCopyBtn').addEventListener('click', async () => {
+    const txt = buildReportText(getTeacher());
+    if (!txt) { showToast('수업일을 먼저 적어 주세요.'); return; }
+    const ok = await copyToClipboard(txt);
+    showToast(ok ? '복사했어요! 교무실 방에 붙여넣으세요.' : '복사가 안 되면 아래 문구를 길게 눌러 선택해 주세요.');
+  });
+
+  $('rpImgBtn').addEventListener('click', () => {
+    exportElementAsPng('teacherPaper', `CLS_급여정산서_${store.currentMonth}_${getTeacher().name}.png`);
+  });
+
+  // ── 시작: 잠금 화면부터 ────────────────────────────────
+  $('lockBack').addEventListener('click', closePin);
+  buildLockRoster();
+  buildPinPad();
+  showLock();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
