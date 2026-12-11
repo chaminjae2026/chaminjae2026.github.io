@@ -1134,6 +1134,7 @@
       ['바랍니다', '바라요'], ['옵니다', '와요'], ['갑니다', '가요']
     ];
     for (const [a, b] of dict) if (c.endsWith(a)) return c.slice(0, -a.length) + b;
+    if (c.endsWith('십시오')) return c.slice(0, -3) + '세요';
     if (c.endsWith('입니다')) {
       const stem = c.slice(0, -3);
       const p = sylParts(stem.slice(-1));
