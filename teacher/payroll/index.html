@@ -391,6 +391,9 @@
     background: #fffbeb;
     font-size: 12px;
     color: #111827;
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.55;
   }
 
   /* ── 잠금 화면 ───────────────────────────── */
@@ -460,12 +463,20 @@
     margin: 8px 0 0; padding: 9px 11px; border-radius: 10px;
     background: #fef9c3; color: #713f12; font-size: 12px; font-weight: 700; line-height: 1.55;
   }
-  .report-preview {
-    margin: 10px 0 0; padding: 12px 14px; border-radius: 12px;
-    border: 1px dashed var(--line); background: var(--bg); color: var(--ink);
-    font-size: 14.5px; font-weight: 800; line-height: 1.55; min-height: 21px;
+  .memo-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 7px; }
+  .memo-head .btn-sm { white-space: nowrap; flex-shrink: 0; }
+  .memo-cap { font-size: 11.5px; font-weight: 700; color: var(--muted); line-height: 1.4; }
+  .memo-chips { display: grid; gap: 6px; margin: 0 0 9px; }
+  @media (min-width: 720px) { .memo-chips { grid-template-columns: 1fr 1fr; } }
+  .memo-chips button {
+    display: flex; align-items: flex-start; gap: 6px; width: 100%;
+    padding: 9px 11px; border-radius: 10px; border: 1px solid #fde68a;
+    background: #fffbeb; color: #78350f; font-family: inherit;
+    font-size: 12.5px; font-weight: 700; line-height: 1.45; text-align: left; cursor: pointer;
   }
-  .report-preview.empty { color: var(--muted); font-weight: 600; font-size: 12.5px; }
+  .memo-chips button:active { background: #fef3c7; border-color: var(--accent); }
+  .memo-chips button .em { flex-shrink: 0; }
+  #memoTxt { min-height: 76px; line-height: 1.55; font-size: 14px; }
   .hint { font-size: 11.5px; color: var(--muted); margin: 8px 0 0; line-height: 1.6; }
 </style>
 </head>
@@ -597,7 +608,7 @@
     <!-- 성과급 & 특이사항 메모 -->
     <div class="panel">
       <div class="sec-head">
-        <h2>3. 성과급 적용 · 특이사항 메모</h2>
+        <h2>3. 성과급 적용</h2>
         <label class="check-inline"><input type="checkbox" id="bEnabled"> 성과급 적용 대상</label>
       </div>
 
@@ -619,56 +630,28 @@
         <div class="bonus-note" id="bonusCalcNote">성과급 계산 내역</div>
       </div>
 
-      <div style="margin-top:10px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-          <label class="lbl" for="tMemo" style="margin:0;">특이사항 메모 (신규·퇴원 자동 반영 + 직접 수정)</label>
-          <button type="button" class="btn-sm" id="syncMemoBtn">신규/퇴원 자동 채우기</button>
-        </div>
-        <textarea id="tMemo" rows="2" placeholder="신규/퇴원 학생 및 특이사항이 정산서 하단에 표시됩니다."></textarea>
-      </div>
-
       <div class="summary-bar" id="teacherSummary"></div>
 
-      <div class="actions">
-        <button type="button" class="btn-primary" id="saveTeacherImgBtn">🖼️ 선생님 정산서 이미지 저장 (카톡/인쇄용)</button>
-      </div>
       <div class="toast" id="toast"></div>
     </div>
 
-    <!-- 교무실 보고 문구 + 내 정산서 이미지 -->
+    <!-- 특이사항 메모(교무실 보고) + 내 정산서 이미지 -->
     <div class="panel" id="reportPanel">
       <div class="sec-head">
-        <h2>📣 교무실 보고 문구</h2>
-        <span style="font-size:11.5px; color:var(--muted);">수업일·퇴원일을 그대로 적어 보내세요</span>
+        <h2>📝 특이사항 메모 (교무실 보고)</h2>
+        <span style="font-size:11.5px; color:var(--muted);">정산서 하단에도 그대로 인쇄됩니다</span>
       </div>
-      <div class="grid-2" style="margin-bottom:8px;">
-        <div>
-          <label class="lbl">보고 방식</label>
-          <select id="rpMode">
-            <option value="sessions">총 횟수 (12월 총 4회 (1, 3, 5, 7일))</option>
-            <option value="until">마지막 수업일 (12월 15일까지)</option>
-          </select>
-        </div>
-        <div>
-          <label class="lbl">학생 이름 (전체 수업이면 비우기)</label>
-          <input type="text" id="rpStudent" placeholder="예: 학생 이름">
-        </div>
+      <div class="memo-head">
+        <span class="memo-cap">💡 예시를 누르면 메모에 들어갑니다</span>
+        <button type="button" class="btn-sm" id="syncMemoBtn">신규/퇴원 자동 채우기</button>
       </div>
-      <div id="rpDaysRow">
-        <label class="lbl">실제 수업일 — 쉼표로 구분 (예: 1, 3, 5, 7 또는 12/1, 12/3)</label>
-        <input type="text" id="rpDays" placeholder="1, 3, 5, 7">
-        <button type="button" class="btn-sm" id="rpAutoBtn" style="margin-top:6px;">근무일 목록에서 채우기</button>
-      </div>
-      <div id="rpUntilRow" style="display:none;">
-        <label class="lbl">마지막 수업일 (퇴원·종강)</label>
-        <input type="date" id="rpUntil">
-      </div>
-      <div class="report-preview empty" id="rpPreview">수업일을 적으면 보낼 문구가 여기에 나타납니다.</div>
+      <div class="memo-chips" id="memoChips"></div>
+      <textarea id="memoTxt" rows="3" placeholder="예) 12월 총 4회 (1, 3, 5, 7일) 수업했습니다"></textarea>
       <div class="actions" style="grid-template-columns:1fr 1fr;">
         <button type="button" class="btn-primary" id="rpCopyBtn">📋 교무실 보고 문구 복사</button>
         <button type="button" class="btn-sub" id="rpImgBtn">🖼️ 내 정산서 이미지 저장</button>
       </div>
-      <p class="hint">복사한 문구는 교무실 카톡·문자에 그대로 붙여넣으면 됩니다. 정산서 이미지에도 이 보고 문구가 함께 담깁니다.</p>
+      <p class="hint">예시를 눌러 넣은 뒤 학생 이름·날짜만 고쳐 쓰세요. 복사한 문구는 교무실 카톡·문자에 그대로 붙여넣으면 되고, 정산서 이미지 하단의 특이사항 란에도 같은 내용이 인쇄됩니다.</p>
     </div>
 
     <!-- 정산서 실시간 미리보기 -->
@@ -731,9 +714,8 @@
   function blankTeacher(r) {
     const t = {
       id: r.id, name: r.name, subject: r.subject, type: r.type, code: r.code,
-      schedule: '', noTax: false, memo: '',
-      bonusCfg: { enabled: false, minStudents: 0, perExtra: 0, flat: 0 },
-      report: { mode: 'sessions', days: '', until: '', student: '' }
+      schedule: '', noTax: false, memo: '', autoMemo: '',
+      bonusCfg: { enabled: false, minStudents: 0, perExtra: 0, flat: 0 }
     };
     if (r.type === 'ratio') { t.elemPct = null; t.highPct = null; t.students = []; }
     else if (r.type === 'hourly') { t.rate = null; t.shifts = []; }
@@ -746,6 +728,7 @@
   const THIS_YM = `${NOW_D.getFullYear()}-${String(NOW_D.getMonth() + 1).padStart(2, '0')}`;
 
   let store = loadStore();
+  migrateOldReport();
   let activeId = TEACHER_ROSTER[0].id;
   let openStudentIdx = null;
   let session = { role: null, id: null };
@@ -912,50 +895,84 @@
     }
   }
 
-  // ── 교무실 보고 문구 ─────────────────────────────────────────
+  // ── 특이사항 메모 (교무실 보고) ──────────────────────────────
   function curMonthNum() { return Number(String(store.currentMonth).split('-')[1] || 1); }
 
-  function parseDayList(str) {
-    const out = [];
-    String(str || '').split(/[\s,，、/·|]+/).forEach(tok => {
-      const nums = tok.match(/\d+/g);
-      if (!nums) return;
-      const d = Number(nums[nums.length - 1]);
-      if (d >= 1 && d <= 31) out.push(d);
-    });
-    return Array.from(new Set(out)).sort((a, b) => a - b);
+  const esc = s => String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  const memoText = t => String((t && t.memo) || '').trim();
+
+  // 예시 칩 — 누르면 메모에 그대로 들어가고, 학생 이름·날짜만 고쳐 쓰면 됩니다.
+  function memoExamples() {
+    const m = curMonthNum();
+    return [
+      { text: `${m}월 총 4회 (1, 3, 5, 7일) 수업했습니다`, pick: '1, 3, 5, 7' },
+      { text: `OO 학생은 ${m}월 15일까지 수업했습니다`, pick: 'OO' },
+      { text: `OO 학생 ${m}월 10일 신규 합류했습니다`, pick: 'OO' },
+      { text: '특이사항 없이 전원 정상 수업했습니다', pick: '' }
+    ];
   }
 
-  function buildReportText(t) {
-    const r = (t && t.report) || {};
-    const who = String(r.student || '').trim();
-    const prefix = who ? `${who} 학생은 ` : '';
-    if (r.mode === 'until') {
-      if (!r.until) return '';
-      const d = new Date(`${r.until}T00:00:00`);
-      if (isNaN(d.getTime())) return '';
-      return `${prefix}${d.getMonth() + 1}월 ${d.getDate()}일까지 수업했습니다.`;
-    }
-    const days = parseDayList(r.days);
-    if (!days.length) return '';
-    return `${prefix}${curMonthNum()}월 총 ${days.length}회 (${days.join(', ')}일) 수업했습니다.`;
-  }
-
-  function renderReport() {
+  function applyMemoExample(text, pick) {
     const t = getTeacher();
-    const r = t.report || (t.report = { mode: 'sessions', days: '', until: '', student: '' });
-    $('rpMode').value = r.mode || 'sessions';
-    $('rpStudent').value = r.student || '';
-    $('rpDays').value = r.days || '';
-    $('rpUntil').value = r.until || '';
-    const isUntil = (r.mode === 'until');
-    $('rpDaysRow').style.display = isUntil ? 'none' : 'block';
-    $('rpUntilRow').style.display = isUntil ? 'block' : 'none';
-    $('rpAutoBtn').style.display = t.type === 'hourly' ? '' : 'none';
-    const txt = buildReportText(t);
-    const box = $('rpPreview');
-    box.textContent = txt || '수업일을 적으면 보낼 문구가 여기에 나타납니다.';
-    box.classList.toggle('empty', !txt);
+    t.memo = text;
+    saveStore();
+    const ta = $('memoTxt');
+    ta.value = text;
+    renderOutputs();
+    try {
+      ta.focus();
+      const i = pick ? text.indexOf(pick) : -1;
+      if (i >= 0) ta.setSelectionRange(i, i + pick.length);
+      else ta.setSelectionRange(text.length, text.length);
+    } catch (e) {}
+  }
+
+  function renderMemo() {
+    const t = getTeacher();
+    $('memoTxt').value = memoText(t);
+    const box = $('memoChips');
+    const mKey = String(curMonthNum());
+    if (box.dataset.month === mKey) return;
+    box.dataset.month = mKey;
+    box.innerHTML = '';
+    memoExamples().forEach(ex => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = `<span class="em">💡</span><span>&ldquo;${esc(ex.text)}&rdquo;</span>`;
+      b.addEventListener('click', () => applyMemoExample(ex.text, ex.pick));
+      box.appendChild(b);
+    });
+  }
+
+  // 예전 화면(보고 방식·수업일 입력)으로 적어 둔 내용을 특이사항 메모로 옮깁니다.
+  function migrateOldReport() {
+    let changed = false;
+    Object.entries(store.months || {}).forEach(([ym, list]) => {
+      const mNum = Number(String(ym).split('-')[1] || 1);
+      (list || []).forEach(t => {
+        const r = t.report;
+        if (!r) return;
+        if (!String(t.memo || '').trim()) {
+          const who = String(r.student || '').trim();
+          const prefix = who ? `${who} 학생은 ` : '';
+          let txt = '';
+          if (r.mode === 'until' && r.until) {
+            const d = new Date(`${r.until}T00:00:00`);
+            if (!isNaN(d.getTime())) txt = `${prefix}${d.getMonth() + 1}월 ${d.getDate()}일까지 수업했습니다`;
+          } else {
+            const days = Array.from(new Set((String(r.days || '').match(/\d{1,2}/g) || []).map(Number).filter(d => d >= 1 && d <= 31))).sort((a, b) => a - b);
+            if (days.length) txt = `${prefix}${mNum}월 총 ${days.length}회 (${days.join(', ')}일) 수업했습니다`;
+          }
+          if (txt) t.memo = txt;
+        }
+        delete t.report;
+        changed = true;
+      });
+    });
+    if (changed) saveStore();
   }
 
   function prevMonthKey(ym) {
@@ -985,8 +1002,8 @@
           .map(s => ({ ...s, status: 'regular', calcMode: 'full', prorate: 1, note: s.status === 'new' ? '' : (s.note || '') }));
       }
       t.memo = '';
+      t.autoMemo = '';
       if (t.type === 'hourly') t.shifts = [];
-      t.report = { mode: 'sessions', days: '', until: '', student: '' };
     });
     return cloned;
   }
@@ -1094,7 +1111,7 @@
     $('tCode').value = t.code || '';
     $('tSchedule').value = t.schedule || '';
     $('tNoTax').checked = !!t.noTax;
-    $('tMemo').value = t.memo || '';
+    $('memoTxt').value = t.memo || '';
 
     const bCfg = t.bonusCfg || { enabled: false, minStudents: 0, perExtra: 0, flat: 0 };
     $('bEnabled').checked = !!bCfg.enabled;
@@ -1236,7 +1253,10 @@
           }
           if (f === 'status') {
             const auto = buildStatusMemo(t);
-            if (auto) { t.memo = auto; $('tMemo').value = auto; }
+            const prevAuto = t.autoMemo || '';
+            // 선생님이 직접 쓴 메모는 자동 문구로 덮어쓰지 않습니다.
+            if (auto && (!memoText(t) || memoText(t) === prevAuto)) t.memo = auto;
+            t.autoMemo = auto;
             renderEditor();
           }
           saveStore();
@@ -1441,11 +1461,10 @@
       `;
     }
 
-    const memoHtml = t.memo ? `<div class="ps-memo"><strong>특이사항:</strong> ${t.memo}</div>` : '';
+    const memo = memoText(t);
+    const memoHtml = memo ? `<div class="ps-memo"><strong>특이사항:</strong> ${esc(memo)}</div>` : '';
     const basisNoteHtml = `<div class="ps-memo" style="border-top:1px dashed #e2d5be; color:#92400e;">※ 본 화면은 <b>단과 수강료 기준 예상 금액</b>이며, 종합반·할인 적용 여부는 교무실 최종 확인 시 반영됩니다.</div>`;
-    const repTxt = buildReportText(t);
-    const repHtml = repTxt ? `<div class="ps-memo" style="border-top:1px dashed #94a3b8;"><strong>교무실 보고:</strong> ${repTxt}</div>` : '';
-    $('teacherSheetWrap').innerHTML = `<div class="paper-sheet" id="teacherPaper">${bodyHtml}${memoHtml}${basisNoteHtml}${repHtml}</div>`;
+    $('teacherSheetWrap').innerHTML = `<div class="paper-sheet" id="teacherPaper">${bodyHtml}${memoHtml}${basisNoteHtml}</div>`;
     if (session.role === 'admin') renderLedger();
   }
 
@@ -1556,7 +1575,7 @@
     renderChips();
     renderEditor();
     renderOutputs();
-    renderReport();
+    renderMemo();
   }
 
   function showToast(msg) {
@@ -1634,10 +1653,10 @@
     showToast(`${pk} 데이터를 불러와 퇴원생을 정리했어요!`);
   });
 
-  ['tName', 'tSubject', 'tCode', 'tSchedule', 'tMemo'].forEach(id => {
+  ['tName', 'tSubject', 'tCode', 'tSchedule'].forEach(id => {
     $(id).addEventListener('input', () => {
       const t = getTeacher();
-      const map = { tName: 'name', tSubject: 'subject', tCode: 'code', tSchedule: 'schedule', tMemo: 'memo' };
+      const map = { tName: 'name', tSubject: 'subject', tCode: 'code', tSchedule: 'schedule' };
       t[map[id]] = $(id).value;
       saveStore();
       renderChips();
@@ -1686,7 +1705,8 @@
     const t = getTeacher();
     const auto = buildStatusMemo(t);
     t.memo = auto || '신규/퇴원 변동 없음';
-    $('tMemo').value = t.memo;
+    t.autoMemo = auto;
+    $('memoTxt').value = t.memo;
     saveStore();
     renderOutputs();
   });
@@ -1744,9 +1764,6 @@
     renderAll();
   });
 
-  $('saveTeacherImgBtn').addEventListener('click', () => {
-    exportElementAsPng('teacherPaper', `CLS_급여정산서_${store.currentMonth}_${getTeacher().name}.png`);
-  });
   $('saveLedgerImgBtn').addEventListener('click', () => {
     exportElementAsPng('ledgerPaper', `CLS_급여지급대장_${store.currentMonth}.png`);
   });
@@ -1778,46 +1795,18 @@
     }
   }
 
-  ['rpDays', 'rpStudent', 'rpUntil'].forEach(id => {
-    $(id).addEventListener('input', () => {
-      const t = getTeacher();
-      t.report = t.report || { mode: 'sessions', days: '', until: '', student: '' };
-      const map = { rpDays: 'days', rpStudent: 'student', rpUntil: 'until' };
-      t.report[map[id]] = $(id).value;
-      saveStore();
-      renderReport();
-      renderOutputs();
-    });
-  });
-
-  $('rpMode').addEventListener('change', e => {
+  $('memoTxt').addEventListener('input', e => {
     const t = getTeacher();
-    t.report = t.report || { mode: 'sessions', days: '', until: '', student: '' };
-    t.report.mode = e.target.value;
+    t.memo = e.target.value;
     saveStore();
-    renderReport();
-    renderOutputs();
-  });
-
-  $('rpAutoBtn').addEventListener('click', () => {
-    const t = getTeacher();
-    const days = (t.shifts || []).map(sh => {
-      const nums = String(sh.date || '').match(/\d+/g);
-      return nums ? Number(nums[nums.length - 1]) : null;
-    }).filter(d => d && d >= 1 && d <= 31);
-    if (!days.length) { showToast('근무일 목록이 비어 있어요. 근무일을 먼저 적어 주세요.'); return; }
-    t.report = t.report || { mode: 'sessions', days: '', until: '', student: '' };
-    t.report.days = Array.from(new Set(days)).sort((a, b) => a - b).join(', ');
-    saveStore();
-    renderReport();
     renderOutputs();
   });
 
   $('rpCopyBtn').addEventListener('click', async () => {
-    const txt = buildReportText(getTeacher());
-    if (!txt) { showToast('수업일을 먼저 적어 주세요.'); return; }
+    const txt = memoText(getTeacher());
+    if (!txt) { showToast('특이사항 메모를 먼저 적어 주세요.'); return; }
     const ok = await copyToClipboard(txt);
-    showToast(ok ? '복사했어요! 교무실 방에 붙여넣으세요.' : '복사가 안 되면 아래 문구를 길게 눌러 선택해 주세요.');
+    showToast(ok ? '복사했어요! 교무실 방에 붙여넣으세요.' : '복사가 안 되면 메모를 길게 눌러 선택해 주세요.');
   });
 
   $('rpImgBtn').addEventListener('click', () => {
