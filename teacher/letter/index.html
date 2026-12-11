@@ -172,6 +172,35 @@
     padding: 14px 12px; border: 1px dashed var(--line); border-radius: 12px;
     font-size: 12.5px; color: var(--muted); text-align: center; line-height: 1.6;
   }
+
+  .field-hint { margin: 0 0 10px; font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+  .lbl-sub { font-weight: 700; color: var(--muted); }
+  .samples { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 10px; }
+  @media (min-width: 640px) { .samples { grid-template-columns: repeat(3, 1fr); } }
+  .sample {
+    display: block; text-align: left; padding: 11px 13px; border-radius: 13px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+    font-family: inherit; cursor: pointer; line-height: 1.45;
+  }
+  .sample .s-no {
+    display: inline-block; font-size: 10.5px; font-weight: 800; color: #fff;
+    background: var(--brand); border-radius: 999px; padding: 2px 8px; margin-bottom: 5px;
+  }
+  .sample strong { display: block; font-size: 13.5px; font-weight: 800; }
+  .sample small { display: block; font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .sample.active { border-color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); background: var(--soft); }
+  .sample.active .s-no { background: var(--accent); }
+  .tone-more { margin-top: 6px; border-top: 1px dashed var(--line); padding-top: 9px; }
+  .tone-more summary { cursor: pointer; font-size: 12px; font-weight: 800; color: var(--muted); }
+  .moods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+  @media (max-width: 380px) { .moods { grid-template-columns: 1fr 1fr; } }
+  .mood {
+    height: 38px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--bg); color: var(--ink); font-size: 12px; font-weight: 800;
+    font-family: inherit; cursor: pointer; padding: 0 2px;
+  }
+  .mood.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+
   .toast {
     display: none; text-align: center; margin-top: 8px;
     font-size: 12.5px; font-weight: 700; color: var(--ok);
@@ -205,7 +234,7 @@
   <div id="viewWrite">
     <div class="panel">
       <div class="sec-head">
-        <h2>1. 받는 분 · 발송 형태 · 성격</h2>
+        <h2>1. 받는 분 · 샘플 고르기</h2>
       </div>
       <div class="grid-2" style="margin-bottom:8px;">
         <div>
@@ -235,20 +264,42 @@
         </div>
       </div>
 
-      <label class="lbl">편지 성격 <span style="font-weight:700; color:var(--muted);">(1~3개 중복 선택 가능)</span></label>
-      <div class="chips" id="toneChips">
-        <button type="button" class="chip active" data-tone="cheer">🌟 응원</button>
-        <button type="button" class="chip" data-tone="care">☀️ 안부</button>
-        <button type="button" class="chip" data-tone="advice">💡 조언</button>
-        <button type="button" class="chip" data-tone="firm">📌 충고/다짐</button>
-        <button type="button" class="chip" data-tone="welcome">🎉 환영(신규)</button>
-        <button type="button" class="chip" data-tone="farewell">💐 퇴원 인사</button>
+      <label class="lbl" style="margin-top:2px;">완성형 샘플 레터 <span class="lbl-sub">— 하나만 누르면 전체 글이 완성됩니다</span></label>
+      <div class="samples" id="sampleBtns">
+        <button type="button" class="sample" data-sample="welcome">
+          <span class="s-no">샘플 1</span>
+          <strong>첫 수업 환영 · 인사</strong>
+          <small>신입생 첫 수업 후 학부모님께 보내는 첫인사</small>
+        </button>
+        <button type="button" class="sample" data-sample="care">
+          <span class="s-no">샘플 2</span>
+          <strong>수업 안부 · 학습 안내</strong>
+          <small>요즘 태도·집중력·숙제 등 최근 학습 상태</small>
+        </button>
+        <button type="button" class="sample" data-sample="deep">
+          <span class="s-no">샘플 3</span>
+          <strong>진심 어린 위로 · 격려</strong>
+          <small>상담 후속 · 마음이 무거운 학부모님께</small>
+        </button>
       </div>
+
+      <details class="tone-more">
+        <summary>🎨 성격 태그로 다른 분위기 만들기 (선택 · 1~3개)</summary>
+        <div class="chips" id="toneChips" style="margin:10px 0 8px;">
+          <button type="button" class="chip active" data-tone="cheer">🌟 응원</button>
+          <button type="button" class="chip" data-tone="care">☀️ 안부</button>
+          <button type="button" class="chip" data-tone="advice">💡 조언</button>
+          <button type="button" class="chip" data-tone="firm">📌 충고/다짐</button>
+          <button type="button" class="chip" data-tone="welcome">🎉 환영(신규)</button>
+          <button type="button" class="chip" data-tone="farewell">💐 퇴원 인사</button>
+        </div>
+        <button type="button" class="btn-sub" id="genBtn" style="width:100%;">이 성격으로 만들기</button>
+      </details>
     </div>
 
     <div class="panel">
       <div class="sec-head">
-        <h2>2. 주제 · 키워드 · 변화 내용</h2>
+        <h2>2. 이름 · 학습 내용 <span class="lbl-sub" style="font-weight:700; font-size:11.5px;">(고치면 본문에 바로 반영)</span></h2>
       </div>
       <div class="grid-2" style="margin-bottom:8px;">
         <div>
@@ -261,11 +312,11 @@
         </div>
       </div>
       <div style="margin-bottom:8px;">
-        <label class="lbl">긍정적인 변화</label>
+        <label class="lbl">최근 상태 · 학습 모습</label>
         <input type="text" id="positiveNote" placeholder="예: 최근 문제를 끝까지 읽고 풀어내려는 태도가 부쩍 좋아졌어요">
       </div>
       <div style="margin-bottom:10px;">
-        <label class="lbl">노력 · 훈련 · 지도 중인 내용</label>
+        <label class="lbl">지도 · 노력 중인 내용</label>
         <input type="text" id="effortNote" placeholder="예: 시간 배분과 서술형 정리 습관을 함께 다듬고 있습니다">
       </div>
 
@@ -280,15 +331,21 @@
         </div>
       </div>
 
-      <button type="button" class="btn-primary" id="genBtn">✨ 겹치지 않게 새 레터지 생성하기</button>
-      <p style="margin:8px 0 0; font-size:11.5px; color:var(--muted); line-height:1.6;">성격을 2~3개 고르면 <b>인사 → 아이의 모습 → 지도·응원 → 마무리</b> 순서로 한 편의 글로 이어집니다. 이름은 성을 빼고(김재현 → 재현이) 조사까지 자동으로 맞춰 씁니다.</p>
     </div>
 
     <div class="panel">
       <div class="sec-head">
-        <h2>3. 완성된 레터지 (직접 수정 · 캡처 · 복사)</h2>
+        <h2>3. 완성된 레터지 <span class="lbl-sub" style="font-weight:700; font-size:11.5px;">(본문을 눌러 바로 고치세요)</span></h2>
       </div>
-      <textarea id="letterText" rows="14" style="margin-bottom:12px; line-height:1.7;"></textarea>
+      <label class="lbl">분위기 (어조만 바뀌고 내용은 그대로)</label>
+      <div class="moods" id="moodBtns">
+        <button type="button" class="mood" data-mood="cheer">🌟 응원</button>
+        <button type="button" class="mood" data-mood="soft">🌸 상냥</button>
+        <button type="button" class="mood" data-mood="casual">💬 캐주얼</button>
+        <button type="button" class="mood" data-mood="formal">🎓 권위(정중)</button>
+      </div>
+      <textarea id="letterText" rows="14" style="margin-bottom:8px; line-height:1.75;"></textarea>
+      <p class="field-hint" style="margin:0 0 12px;">위 본문을 직접 눌러 단어·문장을 고칠 수 있어요. 고친 그대로 복사·이미지 저장됩니다.</p>
 
       <div class="letter-card" id="letterCard">
         <div class="lc-top">
@@ -306,6 +363,7 @@
         <button type="button" class="btn-primary" id="copyOneBtn" style="grid-column:1/-1;">📋 한 번에 복사 (카톡·문자에 붙여넣기)</button>
         <button type="button" class="btn-sub" id="saveImgBtn">🖼️ 레터지 이미지 저장</button>
         <button type="button" class="btn-ok" id="markSentBtn" style="padding:0 8px;">✅ 발송 완료 체크</button>
+        <button type="button" class="btn-sub" id="remakeBtn" style="grid-column:1/-1; font-size:12px;">↺ 지금 샘플로 처음부터 다시 만들기</button>
         <button type="button" class="btn-sub" id="showCopyBtn" style="grid-column:1/-1; font-size:12px; color:var(--muted); background:transparent; border-style:dashed;">📝 복사가 안 될 때 — 직접 선택해 복사</button>
       </div>
       <div id="copyWrap" style="display:none; margin-top:10px;">
@@ -352,6 +410,10 @@
   let state = loadState();
   let selectedTones = ['cheer'];
   let seedCounter = Math.floor(Math.random() * 100);
+  let activeSample = '';
+  let activeMood = 'soft';
+  let lastGen = null;      // 마지막으로 만든 글의 이름·학습내용 (실시간 치환용)
+  let bodyDirty = false;   // 본문을 직접 고친 뒤에는 새로 만들지 않고 치환만
 
   function loadState() {
     try {
@@ -374,10 +436,11 @@
 
   const TONE_LABELS = {
     cheer: '🌟 응원', care: '☀️ 안부', advice: '💡 조언',
-    firm: '📌 충고/다짐', welcome: '🎉 환영', farewell: '💐 퇴원 인사'
+    firm: '📌 충고/다짐', welcome: '🎉 환영', farewell: '💐 퇴원 인사',
+    deep: '🕊️ 위로·격려'
   };
   // 편지 순서: 환영 → 안부 → 응원 → 조언 → 충고 → 퇴원 인사 순으로 자연스럽게 이어지도록 고정
-  const TONE_ORDER = ['welcome', 'care', 'cheer', 'advice', 'firm', 'farewell'];
+  const TONE_ORDER = ['welcome', 'care', 'cheer', 'advice', 'firm', 'farewell', 'deep'];
 
   /* ───────────────────────────────────────────────────────────────
      편지 문단 사전
@@ -737,6 +800,55 @@
     }
   };
 
+
+  /* ── 샘플 3: 진심 어린 위로 · 격려 (상담 후속, 원장님 편지 문체) ───────── */
+  T.deep = {
+    P: {
+      greet: [
+        '어머님, 안녕하세요. 선생님입니다. 오늘 통화를 나누면서 일하시느라 바쁘신 와중에도 {nm} 걱정으로 마음고생이 얼마나 많으실까 싶어 제 마음도 참 쓰이고 무거웠습니다. 자녀를 키우며 지켜보는 부모님의 자리가 늘 쉽지 않은데, 혼자 애태우셨을 어머님께 진심 어린 위로와 응원의 말씀을 먼저 드립니다.',
+        '어머님, 안녕하세요. 요즘 {nm} 일로 어머님 마음이 얼마나 무거우실지 생각하면 제가 다 마음이 아픕니다. 아이를 키우는 일은 늘 쉽지 않은데, 그 마음을 혼자 감당하고 계신 것 같아 먼저 이렇게 글을 드립니다.',
+        '어머님, 안녕하세요. 바쁜 하루 끝에 이 글을 보시게 될 텐데, 오늘은 꼭 드리고 싶은 말씀이 있어 몇 자 적어봅니다. 아이 걱정에 잠 못 이루시는 어머님 마음, 잘 알고 있습니다.'
+      ],
+      look: [
+        '{nm}가 잠시 방황하고 마음을 잡지 못하는 것처럼 보여도, 알고 보면 생각도 깊고 친구들 사이에서 리더십도 있는 속 깊은 아이입니다. {pos} 지금 겪는 이 시기는 아이가 성장하며 지나가는 하나의 과정일 뿐이니, 너무 자책하시거나 크게 낙담하지 않으셨으면 좋겠습니다.',
+        '{nm}의 지금 모습만 보면 마음이 조급해지실 수 있습니다. 그런데 아이를 조금 더 들여다보면, {pos} 속으로는 자기 나름대로 애쓰고 있는 게 보입니다. 그 마음을 알아봐 주는 것만으로도 아이는 조금씩 달라집니다.',
+        '선생님이 보기에 {nm}는 아직 자기 자리를 찾아가는 중인 아이입니다. {pos} 그래서 지금의 흔들림을 실패로 보지 않으셨으면 합니다. 아이들은 대개 이 시기를 지나며 한 뼘씩 자랍니다.',
+        '지금 {nm}의 모습만 보면 마음이 조급하실 수 있습니다. 그런데 아이를 조금 더 들여다보면 속으로는 자기 나름대로 애쓰고 있는 게 보입니다. 그 마음을 알아봐 주는 것만으로도 아이는 조금씩 달라집니다.'
+      ],
+      guide: [
+        '저는 공부라는 것이 단순히 시험 성적을 올리거나 대학 간판을 얻기 위한 수단만은 아니라고 생각합니다. 매일 마주하는 지루함과 힘든 과정을 묵묵히 버텨내고 작은 결실을 맺어보는 그 수고로움 자체가, 앞으로 {nm}가 세상에 나가 어떤 어려움을 만나도 스스로 딛고 일어설 수 있는 인생의 단단한 힘과 내면의 근육이 되어주기 때문입니다. {effort} 이번에 {nm}가 학원에 오면 편안하면서도 진솔하게 이야기를 나눠보려고 합니다. 일방적으로 다그치기보다는, 왜 지금의 시간과 작은 노력이 본인의 미래에 소중한 밑거름이 되는지 따뜻하게 격려하며 동기를 심어주겠습니다.',
+        '공부를 오래 해온 사람으로서 한 말씀 드리면, 아이가 무너질 때 필요한 건 채찍이 아니라 손을 잡아주는 사람입니다. 지금 {nm}에게 필요한 것도 그것이라고 생각합니다. {effort} 학원에서는 작은 성공을 자주 만들어 주려고 합니다. 한 문제를 끝까지 풀어내는 경험이 쌓이면 아이는 다시 자기 힘으로 일어섭니다.',
+        '부모님의 마음과 선생님의 마음이 같을 수는 없지만, 아이를 아끼는 마음만은 같다고 믿습니다. 그래서 이 이야기를 조심스럽게 꺼냅니다. {effort} 아이가 스스로를 미워하지 않으면서도 현실을 직시할 수 있도록, 단단하되 따뜻하게 이끌어 보려고 합니다.',
+        '공부를 오래 해온 사람으로서 한 말씀 드리면, 아이가 무너질 때 필요한 건 채찍이 아니라 손을 잡아주는 사람입니다. 학원에서는 작은 성공을 자주 만들어 주려고 합니다. 한 문제를 끝까지 풀어내는 경험이 쌓이면 아이는 다시 자기 힘으로 일어섭니다.'
+      ],
+      end: [
+        '어머님, 너무 염려 마시고 힘내세요. {nm}가 다시 중심을 잡고 한 걸음씩 나아갈 수 있도록 제가 곁에서 든든한 조력자가 되어 함께 고민하고 이끌겠습니다. 늘 애쓰시는 어머님을 진심으로 응원합니다.',
+        '지금은 답이 빨리 보이지 않아 답답하시겠지만, 아이는 반드시 자기 속도로 자랍니다. 그 시간을 어머님께서 조금만 너그럽게 기다려 주시면 좋겠습니다. 저도 그 옆에서 끝까지 함께하겠습니다.',
+        '어머님께서 아이를 믿어주시는 마음이 아이를 일으키는 가장 큰 힘이 됩니다. 오늘은 마음 편히 쉬시고, 힘드실 때면 언제든 연락 주세요. 늘 응원하겠습니다.'
+      ]
+    },
+    S: {
+      greet: [
+        '{nm}야, 요즘 마음이 많이 복잡하지? 선생님은 네가 그런 마음도 다 이해해.',
+        '{nm}야, 오늘은 선생님이 꼭 해주고 싶은 말이 있어서 이렇게 남겨.'
+      ],
+      look: [
+        '너는 겉으로만 보면 마음이 흐트러진 것 같아도, 속은 깊고 생각도 많은 아이야. {pos} 지금 힘든 건 네가 잘못해서가 아니라 그냥 이 시기를 지나고 있는 거야.',
+        '요즘 네 모습이 예전 같지 않다고 느낄 수 있어. 근데 선생님은 알아. {pos} 너는 충분히 잘하고 있어.',
+        '요즘 네가 예전 같지 않다고 느낄 수 있어. 그래도 선생님은 네가 애쓰고 있는 거 다 보고 있어.'
+      ],
+      guide: [
+        '공부는 성적을 올리는 일만이 아니야. 답답하고 힘든 시간을 버텨보는 게 나중에 너를 지켜주는 힘이 돼. {effort} 선생님이 같이 해줄게.',
+        '네가 스스로를 미워하지 않았으면 좋겠어. 대신 조금씩 해보자. {effort} 나도 옆에 있을게.',
+        '공부는 성적만을 위한 게 아니야. 힘든 시간을 버텨보는 게 나중에 너를 지켜주는 힘이 돼. 선생님이 같이 해줄게.'
+      ],
+      end: [
+        '너무 무리하지 말고, 힘들면 꼭 말해. 선생님은 언제든 네 편이야.',
+        '지금은 힘들어도 괜찮아. 너는 분명히 해낼 수 있는 아이야.'
+      ]
+    }
+  };
+
   /* ── 한국어 조사 자동 판별 ───────────────────────────────── */
   const DOUBLE_SURNAME = ['남궁', '황보', '제갈', '선우', '독고', '사공', '서문', '동방'];
 
@@ -871,25 +983,23 @@
     });
   }
 
-  function generateLetter() {
+  function readForm() {
     const role = $('targetRole').value;
     const scope = $('sendScope').value;
     const selStu = state.students.find(s => s.id === $('stuSelect').value);
     const rawInput = ($('stuNameInput').value.trim() || (selStu ? selStu.name : '')).replace(/\s*\([^)]*\)\s*$/, '').trim();
     const isGroup = scope === 'group' || (!rawInput && role === 'student');
-    const tones = currentTones().length ? currentTones() : ['cheer'];
-
     const topic = $('topicWord').value.trim();
     const posRaw = $('positiveNote').value.trim();
     const effortRaw = $('effortNote').value.trim();
     const pos = asSentence(posRaw, 'pos');
     const effort = asSentence(effortRaw, 'effort');
-    const posTxt = role === 'student' ? toBanmal(pos) : pos;
-    const effortTxt = role === 'student' ? toBanmal(effort) : effort;
     const short = shortNameOf(rawInput);
     const call = isGroup ? '우리 아이들' : callNameOf(short);
     const vocParent = isGroup || !rawInput ? '학부모님' : '어머님';
     const vocStudent = isGroup ? '여러분' : josa(short || '학생', '아야');
+    const posTxt = role === 'student' ? toBanmal(pos) : pos;
+    const effortTxt = role === 'student' ? toBanmal(effort) : effort;
 
     const tk = {
       nm: call,
@@ -910,46 +1020,319 @@
       pos: posTxt,
       effort: effortTxt
     };
-
-    // 입력이 비어 있으면 그 토큰을 쓰는 문단은 자동 제외
     const ctx = { pos: !!posRaw, effort: !!effortRaw, topic: !!topic };
-    const which = role === 'parent' ? 'P' : 'S';
-    seedCounter += 1;
+    return { role, scope, isGroup, rawInput, call, voc: vocStudent, topic, pos: posTxt, effort: effortTxt, tk, ctx };
+  }
+
+  /* ── 분위기(말투) 변환 : 어미·문체만 바꾸고 내용은 그대로 ───────── */
+  const SOFT_DICT = [
+    ['반갑습니다', '반가워요'], ['아쉽습니다', '아쉬워요'], ['고맙습니다', '고마워요'],
+    ['모릅니다', '몰라요'], ['다릅니다', '달라요'], ['아픕니다', '아파요'],
+    ['만듭니다', '만들어요'], ['씁니다', '써요'], ['겁니다', '거예요'],
+    ['아닙니다', '아니에요'], ['설렙니다', '설레요'], ['붙습니다', '붙어요']
+  ];
+  const FORMAL_DICT = [
+    ['반가워요', '반갑습니다'], ['아쉬워요', '아쉽습니다'], ['고마워요', '고맙습니다'],
+    ['몰라요', '모릅니다'], ['달라요', '다릅니다'], ['아파요', '아픕니다'],
+    ['만들어요', '만듭니다'], ['써요', '씁니다'], ['거예요', '겁니다'],
+    ['아니에요', '아닙니다'], ['설레요', '설렙니다'], ['붙어요', '붙습니다']
+  ];
+  const VOWEL_JOIN_A = { 0: 0, 8: 9 };              // ㅏ+ㅏ, ㅗ+ㅏ→ㅘ
+  const VOWEL_JOIN_E = { 4: 4, 13: 14, 18: 4, 20: 6, 11: 10, 1: 1, 5: 5, 16: 16, 8: 9, 14: 14, 10: 10 };
+  const VOWEL_FUSE_BACK = { 6: 20, 2: 20, 14: 13, 9: 8, 10: 11 };
+
+  function sylParts(ch) {
+    if (!ch) return null;
+    const code = ch.charCodeAt(0);
+    if (code < 0xAC00 || code > 0xD7A3) return null;
+    const t = code - 0xAC00;
+    return { cho: Math.floor(t / 588), jung: Math.floor((t % 588) / 28), jong: t % 28 };
+  }
+
+  function composeSyl(cho, jung, jong) {
+    return String.fromCharCode(0xAC00 + cho * 588 + jung * 28 + jong);
+  }
+
+  function addFinalB(ch) {
+    const p = sylParts(ch);
+    if (!p || p.jong !== 0) return null;
+    return composeSyl(p.cho, p.jung, 17);   // ㅂ 받침
+  }
+
+  function formalEnd(stem) {
+    const p = sylParts(stem.slice(-1));
+    if (!p || p.jong !== 0) return '습니다';
+    const b = addFinalB(stem.slice(-1));
+    return b ? '니다' : '습니다';
+  }
+
+  function haeyoEnd(stem) {
+    const p = sylParts(stem.slice(-1));
+    if (!p) return '어요';
+    if (p.jong === 20) return '어요';                     // 았/었/였/겠 → …어요
+    if (p.cho === 18 && p.jung === 0) return '해요';       // 하 → 해요
+    return (p.jung === 0 || p.jung === 8) ? '아요' : '어요';
+  }
+
+  // …ㅂ니다 → …해요 (모음 축약까지)
+  function haeyoFromNida(head) {
+    const p = sylParts(head.slice(-1));
+    if (!p || p.jong !== 17) return null;
+    const stem = head.slice(0, -1) + composeSyl(p.cho, p.jung, 0);
+    const sp = sylParts(stem.slice(-1));
+    if (!sp || sp.jong !== 0) return null;
+    const useA = (sp.jung === 0 || sp.jung === 8);
+    const join = useA ? VOWEL_JOIN_A : VOWEL_JOIN_E;
+    const v = join[sp.jung] != null ? join[sp.jung] : sp.jung;
+    return stem.slice(0, -1) + composeSyl(sp.cho, v, 0) + '요';
+  }
+
+  function toFormalCore(c) {
+    if (/안녕하세요$/.test(c)) return c;
+    if (/군요$/.test(c)) return c;
+    if (/세요$/.test(c) && !/계세요$/.test(c)) return c.slice(0, -2) + '십시오';
+    for (const [a, b] of FORMAL_DICT) if (c.endsWith(a)) return c.slice(0, -a.length) + b;
+    const dict = [
+      ['해요', '합니다'], ['돼요', '됩니다'], ['예요', '입니다'], ['이에요', '입니다'],
+      ['주세요', '주십시오'], ['하세요', '하십시오'], ['계세요', '계십니다'],
+      ['드려요', '드립니다'], ['보여요', '보입니다'], ['바라요', '바랍니다'],
+      ['와요', '옵니다'], ['가요', '갑니다'], ['봐요', '봅니다'], ['줘요', '줍니다']
+    ];
+    for (const [a, b] of dict) if (c.endsWith(a)) return c.slice(0, -a.length) + b;
+    if (/네요$/.test(c)) return c.slice(0, -2) + '습니다';
+    if (/거든요$/.test(c)) return c.slice(0, -3) + '습니다';
+    if (/더라고요$/.test(c)) return c.slice(0, -4) + '더군요';
+    if (/죠$/.test(c)) return c.slice(0, -1) + '습니다';
+    if (/게요$/.test(c)) {
+      let st = c.slice(0, -2);
+      const p = sylParts(st.slice(-1));
+      if (p && p.jong === 8) st = st.slice(0, -1) + composeSyl(p.cho, p.jung, 0);
+      return st + '겠습니다';
+    }
+    if (!c.endsWith('요')) return c;
+    let stem = c.slice(0, -1);
+    if (/[아어]$/.test(stem)) {
+      stem = stem.slice(0, -1);
+    } else {
+      const p = sylParts(stem.slice(-1));
+      if (p && VOWEL_FUSE_BACK[p.jung] != null) {
+        stem = stem.slice(0, -1) + composeSyl(p.cho, VOWEL_FUSE_BACK[p.jung], p.jong);
+      }
+    }
+    const p2 = sylParts(stem.slice(-1));
+    if (!p2) return c;
+    if (p2.jong !== 0) return stem + '습니다';
+    const b = addFinalB(stem.slice(-1));
+    return b ? stem.slice(0, -1) + b + '니다' : stem + '습니다';
+  }
+
+  function toHaeyoCore(c) {
+    for (const [a, b] of SOFT_DICT) if (c.endsWith(a)) return c.slice(0, -a.length) + b;
+    const dict = [
+      ['합니다', '해요'], ['됩니다', '돼요'], ['주십시오', '주세요'], ['하십시오', '하세요'],
+      ['계십니다', '계세요'], ['드립니다', '드려요'], ['보입니다', '보여요'],
+      ['바랍니다', '바라요'], ['옵니다', '와요'], ['갑니다', '가요']
+    ];
+    for (const [a, b] of dict) if (c.endsWith(a)) return c.slice(0, -a.length) + b;
+    if (c.endsWith('입니다')) {
+      const stem = c.slice(0, -3);
+      const p = sylParts(stem.slice(-1));
+      return stem + (p && p.jong !== 0 ? '이에요' : '예요');
+    }
+    if (c.endsWith('습니다')) {
+      const stem = c.slice(0, -3);
+      return stem + haeyoEnd(stem);
+    }
+    if (c.endsWith('니다')) {
+      const conv = haeyoFromNida(c.slice(0, -2));
+      if (conv) return conv;
+    }
+    return c;
+  }
+
+  // 문장 단위로 어미만 바꿔 줌 (문단·줄바꿈·직접 고친 표현은 그대로 둠)
+  function mapSentences(text, fn) {
+    let out = '', cur = '';
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === '\n') { if (cur) { out += fn(cur); cur = ''; } out += '\n'; continue; }
+      cur += ch;
+      if (ch === '.' || ch === '?' || ch === '!') { out += fn(cur); cur = ''; }
+    }
+    if (cur) out += fn(cur);
+    return out;
+  }
+
+  function mapCore(sentence, fn) {
+    const m = String(sentence).match(/^(\s*)([\s\S]*?)([.?!]*)(\s*)$/);
+    if (!m) return sentence;
+    if (!m[2]) return sentence;
+    return m[1] + fn(m[2]) + m[3] + m[4];
+  }
+
+  function moodTransform(text, mood) {
+    if (!text) return text;
+    if (mood === 'formal') {
+      let t = mapSentences(text, s => mapCore(s, toFormalCore));
+      t = t.replace(/근데/g, '다만').replace(/그래서/g, '그러므로').replace(/좀 /g, '조금 ');
+      return t;
+    }
+    let t = mapSentences(text, s => mapCore(s, toHaeyoCore));
+    if (mood === 'cheer') {
+      t = t.replace(/감사합니다/g, '정말 감사해요')
+           .replace(/감사해요/g, '정말 감사해요')
+           .replace(/응원합니다/g, '진심으로 응원할게요')
+           .replace(/믿습니다/g, '정말 믿어요')
+           .replace(/힘이 됩니다/g, '큰 힘이 돼요')
+           .replace(/좋겠습니다/g, '정말 좋겠어요');
+      t = t.replace(/요\.(\s*)$/, '요!$1');
+    } else if (mood === 'soft') {
+      t = t.replace(/그러므로/g, '그래서').replace(/다만 /g, '그런데 ')
+           .replace(/주세요/g, '주시면 좋겠어요')
+           .replace(/부탁드립니다/g, '부탁드려요');
+    } else if (mood === 'casual') {
+      t = t.replace(/그러나/g, '근데').replace(/따라서/g, '그래서').replace(/그러므로/g, '그래서')
+           .replace(/다만 /g, '근데 ')
+           .replace(/또한/g, '그리고').replace(/하시길 바랍니다/g, '하시면 좋아요')
+           .replace(/바랍니다/g, '바라요')
+           .replace(/주시면 좋겠습니다/g, '주세요');
+      if (!/\)\s*$/.test(t)) t = t.replace(/\s*$/, '') + ' :)';
+    }
+    return t;
+  }
+
+  function generateLetter(opts) {
+    opts = opts || {};
+    if (opts.bump !== false) seedCounter += 1;
+    const f = readForm();
+    const which = f.role === 'parent' ? 'P' : 'S';
+    const tones = currentTones();
     const first = tones[0];
     const last = tones[tones.length - 1];
 
-    const greetTpl = pickLine(T[first][which].greet, ctx, 'plain', 0);
-    const lookTpl = pickLine(T[first][which].look, ctx, 'pos', 1);
-    const guideTpl = pickLine(T[last][which].guide, ctx, 'effort', 2);
-    const endTpl = pickLine(T[last][which].end, ctx, 'plain', 3);
+    const greetTpl = pickLine(T[first][which].greet, f.ctx, 'plain', 0);
+    const lookTpl = pickLine(T[first][which].look, f.ctx, 'pos', 1);
+    const guideTpl = pickLine(T[last][which].guide, f.ctx, 'effort', 2);
+    const endTpl = pickLine(T[last][which].end, f.ctx, 'plain', 3);
 
     const paras = [];
-    if (greetTpl) paras.push(fillTokens(greetTpl, tk));
-    if (lookTpl) paras.push(fillTokens(lookTpl, tk));
+    if (greetTpl) paras.push(fillTokens(greetTpl, f.tk));
+    if (lookTpl) paras.push(fillTokens(lookTpl, f.tk));
 
     // 성격을 2~3개 골랐으면 가운데 성격의 시선을 한 문단씩 자연스럽게 이어 붙임
-    const connByTone = { care: '그리고 ', cheer: '그리고 ', advice: '여기에 ', firm: '다만 ', welcome: '그리고 ', farewell: '한편 ' };
+    const connByTone = { care: '그리고 ', cheer: '그리고 ', advice: '여기에 ', firm: '다만 ', welcome: '그리고 ', farewell: '한편 ', deep: '' };
     for (let i = 1; i < tones.length; i++) {
       const tt = T[tones[i]][which];
-      const extra = pickLine(tt.look, ctx, 'plain', 3 + i);
+      const extra = pickLine(tt.look, f.ctx, 'plain', 3 + i);
       if (!extra) continue;
-      let line = fillTokens(extra, tk).replace(/\s+\.$/, '.');
+      let line = fillTokens(extra, f.tk).replace(/\s+\.$/, '.');
       const br = connByTone[tones[i]] || '';
       if (br && !/^(그리고|거기에|다만|그래서|무엇보다|또|한편|여기에)/.test(line)) line = br + line;
       paras.push(line);
     }
 
-    if (guideTpl) paras.push(fillTokens(guideTpl, tk));
-    if (endTpl) paras.push(fillTokens(endTpl, tk));
+    if (guideTpl) paras.push(fillTokens(guideTpl, f.tk));
+    if (endTpl) paras.push(fillTokens(endTpl, f.tk));
 
     const head = $('headFixed').value.trim();
     const foot = $('footFixed').value.trim();
     const body = paras.filter(Boolean).join('\n\n');
     const full = [head, body].filter(Boolean).join('\n\n') + (foot ? '\n\n' + foot : '');
 
-    $('letterText').value = full;
+    const moodText = f.role === 'parent' ? moodTransform(full, activeMood) : full;
+    $('letterText').value = moodText;
+    lastGen = {
+      call: f.call, voc: f.voc, topic: f.topic,
+      pos: moodTransform(f.pos, f.role === 'parent' ? activeMood : 'plain'),
+      effort: moodTransform(f.effort, f.role === 'parent' ? activeMood : 'plain'),
+      isGroup: f.isGroup
+    };
+    bodyDirty = false;
     syncPreview();
     syncChips();
+    syncSamples();
+    syncMoods();
+  }
+
+  /* ── 이름·학습내용 실시간 치환 (본문을 직접 고친 뒤에도 유지) ───────── */
+  function replaceNameIn(text, o, n) {
+    let t = text;
+    if (o.voc && n.voc && o.voc !== n.voc) t = t.split(o.voc).join(n.voc);
+    ['에게', '가', '는', '를', '와', '의', '도'].forEach(suf => {
+      const a = o.call + suf, b = n.call + suf;
+      if (a !== b) t = t.split(a).join(b);
+    });
+    if (o.call !== n.call) t = t.split(o.call).join(n.call);
+    return t;
+  }
+
+  function replaceWordIn(text, oldW, newW) {
+    if (!oldW || !newW || oldW === newW) return text;
+    let t = text;
+    ['을를', '이가표준', '은는'].forEach(pair => {
+      const a = josa(oldW, pair), b = josa(newW, pair);
+      if (a !== b) t = t.split(a).join(b);
+    });
+    return t.split(oldW).join(newW);
+  }
+
+  function replaceSentenceIn(text, oldS, newS) {
+    if (!oldS || oldS === newS) return text;
+    if (!newS) return text.split(oldS).join('');
+    return text.split(oldS).join(newS);
+  }
+
+  function liveUpdate() {
+    if (!lastGen || !bodyDirty) { generateLetter({ bump: false }); return; }
+    const f = readForm();
+    if (f.isGroup !== lastGen.isGroup) { generateLetter({ bump: false }); return; }
+    const mood = f.role === 'parent' ? activeMood : 'plain';
+    let t = $('letterText').value;
+    if (f.call !== lastGen.call || f.voc !== lastGen.voc) t = replaceNameIn(t, lastGen, f);
+    if (f.topic !== lastGen.topic) t = replaceWordIn(t, lastGen.topic, f.topic);
+    const npos = moodTransform(f.pos, mood);
+    const neff = moodTransform(f.effort, mood);
+    if (npos !== lastGen.pos) t = replaceSentenceIn(t, lastGen.pos, npos);
+    if (neff !== lastGen.effort) t = replaceSentenceIn(t, lastGen.effort, neff);
+    $('letterText').value = t;
+    lastGen = { call: f.call, voc: f.voc, topic: f.topic, pos: npos, effort: neff, isGroup: f.isGroup };
+    syncPreview();
+  }
+
+  function syncSamples() {
+    document.querySelectorAll('#sampleBtns .sample').forEach(b => {
+      b.classList.toggle('active', !!activeSample && b.dataset.sample === activeSample);
+    });
+  }
+
+  function syncMoods() {
+    document.querySelectorAll('#moodBtns .mood').forEach(b => {
+      b.classList.toggle('active', b.dataset.mood === activeMood);
+    });
+  }
+
+  function pickSample(key) {
+    activeSample = key;
+    selectedTones = [key];
+    activeMood = (key === 'deep') ? 'formal' : 'soft';
+    generateLetter({ bump: true });
+    showToast('샘플을 만들었어요. 본문을 직접 고치거나 분위기를 바꿔 보세요.');
+  }
+
+  function setMood(mood) {
+    activeMood = mood;
+    const cur = $('letterText').value;
+    if (!cur.trim()) { syncMoods(); return; }
+    const role = $('targetRole').value;
+    let t = moodTransform(cur, role === 'parent' ? mood : 'plain');
+    $('letterText').value = t;
+    if (lastGen) {
+      lastGen.pos = moodTransform(lastGen.pos, role === 'parent' ? mood : 'plain');
+      lastGen.effort = moodTransform(lastGen.effort, role === 'parent' ? mood : 'plain');
+    }
+    syncPreview();
+    syncMoods();
+    showToast('분위기를 바꿨어요. 내용은 그대로입니다.');
   }
 
   function syncPreview() {
@@ -1050,6 +1433,8 @@
   document.querySelectorAll('#toneChips .chip').forEach(btn => {
     btn.addEventListener('click', () => {
       const tone = btn.dataset.tone;
+      activeSample = '';
+      selectedTones = selectedTones.filter(t => t !== 'deep');
       const at = selectedTones.indexOf(tone);
       if (at >= 0) {
         if (selectedTones.length === 1) { showToast('편지 성격은 최소 1개는 골라 주세요.'); return; }
@@ -1061,14 +1446,35 @@
       } else {
         selectedTones.push(tone);
       }
-      generateLetter();
+      generateLetter({ bump: true });
     });
+  });
+
+  document.querySelectorAll('#sampleBtns .sample').forEach(btn => {
+    btn.addEventListener('click', () => pickSample(btn.dataset.sample));
+  });
+
+  document.querySelectorAll('#moodBtns .mood').forEach(btn => {
+    btn.addEventListener('click', () => setMood(btn.dataset.mood));
+  });
+
+  $('remakeBtn').addEventListener('click', () => {
+    if (!activeSample) { generateLetter({ bump: true }); showToast('지금 성격으로 다시 만들었어요.'); return; }
+    generateLetter({ bump: true });
+    showToast('샘플을 처음부터 다시 만들었어요.');
   });
 
   $('stuSelect').addEventListener('change', () => {
     const st = state.students.find(s => s.id === $('stuSelect').value);
     if (st) $('stuNameInput').value = st.name;
-    generateLetter();
+    liveUpdate();
+  });
+
+  ['stuNameInput', 'topicWord', 'positiveNote', 'effortNote'].forEach(id => {
+    $(id).addEventListener('input', liveUpdate);
+  });
+  ['targetRole', 'sendScope'].forEach(id => {
+    $(id).addEventListener('change', () => { activeSample = ''; liveUpdate(); });
   });
 
   ['teacherSign', 'headFixed', 'footFixed'].forEach(id => {
@@ -1076,12 +1482,13 @@
     $(id).addEventListener('input', () => {
       state[id] = $(id).value;
       saveState();
-      syncPreview();
+      if (id === 'teacherSign') { syncPreview(); return; }
+      if (!bodyDirty) generateLetter({ bump: false }); else syncPreview();
     });
   });
 
-  $('genBtn').addEventListener('click', generateLetter);
-  $('letterText').addEventListener('input', syncPreview);
+  $('genBtn').addEventListener('click', () => { activeSample = ''; generateLetter({ bump: true }); });
+  $('letterText').addEventListener('input', () => { bodyDirty = true; syncPreview(); });
 
   async function copyToClipboard(text) {
     if (!text) return false;
