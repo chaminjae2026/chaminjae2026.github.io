@@ -1317,6 +1317,7 @@
     activeMood = (key === 'deep') ? 'formal' : 'soft';
     generateLetter({ bump: true });
     showToast('샘플을 만들었어요. 본문을 직접 고치거나 분위기를 바꿔 보세요.');
+    try { $('letterText').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
   }
 
   function setMood(mood) {
@@ -1602,7 +1603,11 @@
   });
 
   renderStudents();
-  generateLetter();
+  // 처음 화면에는 샘플 2(수업 안부)를 완성해 둔다
+  activeSample = 'care';
+  selectedTones = ['care'];
+  activeMood = 'soft';
+  generateLetter({ bump: true });
 })();
 </script>
 <script>
