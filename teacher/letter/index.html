@@ -794,7 +794,8 @@
 
   // 부르는 이름 뒤에 조사를 붙임 (단체는 받침 규칙 그대로)
   function attach(w, pair, group) {
-    if (!group) return josa(w, pair);
+    if (!group && w !== '학생') return josa(w, pair);
+    if (!group && w === '학생') return josa(w, pair === '이가' ? '이가표준' : (pair === '이와' ? '와과' : pair));
     if (pair === '이가') return josa(w, '이가표준');
     if (pair === '이와') return josa(w, '와과');
     return josa(w, pair);
