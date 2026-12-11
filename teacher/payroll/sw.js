@@ -1,5 +1,5 @@
 /* 선생님 급여 확인 — 오프라인에서도 열리도록 (네트워크 우선, 실패 시 캐시) */
-const CACHE = 'cls-teacher-payroll-v1';
+const CACHE = 'cls-teacher-payroll-v2';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './html2canvas.min.js'];
 
 self.addEventListener('install', event => {

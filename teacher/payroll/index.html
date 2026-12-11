@@ -228,6 +228,7 @@
     border-radius: 6px;
   }
   .b-combo { background: #fef3c7; color: #92400e; }
+  .b-unknown { background: #fee2e2; color: #991b1b; }
   .b-prorate { background: #dbeafe; color: #1e40af; }
   .b-new { background: #dcfce7; color: #166534; }
   .b-out { background: #fee2e2; color: #991b1b; }
@@ -356,6 +357,25 @@
   .bg-y-soft { background: #fef9c3; font-weight: 700; }
   .bg-navy { background: #0a2463; color: #fff; font-weight: 800; }
   .bg-combo { background: #f59e0b; color: #111827; font-weight: 800; }
+  .bg-unknown { background: #fecaca; color: #7f1d1d; font-weight: 800; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 6px; margin-top: 2px; }
+  .seg button {
+    height: 38px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--bg); color: var(--ink); font-family: inherit;
+    font-size: 12.5px; font-weight: 800; cursor: pointer; line-height: 1.15; padding: 0 4px;
+  }
+  .seg button small { display: block; font-size: 10px; font-weight: 700; opacity: 0.75; }
+  .seg button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .seg button.on.c-unknown { background: #b91c1c; border-color: #b91c1c; }
+  .combo-warn {
+    margin: 8px 0 0; padding: 9px 11px; border-radius: 10px;
+    background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
+    font-size: 11.5px; font-weight: 700; line-height: 1.55;
+  }
+  .sb-check {
+    grid-column: 1 / -1; margin-top: 2px; padding: 8px 10px; border-radius: 8px;
+    background: #fecaca; color: #7f1d1d; font-size: 11.5px; font-weight: 800; line-height: 1.5;
+  }
   .txt-red { color: #dc2626; font-weight: 800; }
   .txt-r { text-align: right !important; }
   .txt-l { text-align: left !important; }
@@ -540,6 +560,7 @@
         <div><label class="lbl">중·고등 비율 (%)</label><input type="number" id="rHighPct" step="0.5" placeholder="예: 40"></div>
       </div>
       <div class="setup-note" id="ratioNote">내 계약 비율(초등 · 중·고등 %)을 입력하면 학생별 정산액이 자동 계산됩니다.</div>
+      <div class="combo-warn" id="comboCheckNote" style="display:none;"></div>
       <div id="studentList"></div>
     </div>
 
@@ -902,15 +923,19 @@
     const r = (t && t.report) || {};
     const who = String(r.student || '').trim();
     const prefix = who ? `${who} 학생은 ` : '';
+    const needCheck = comboCheckNames(t);
+    const checkTail = needCheck.length
+      ? `\n※ [종합여부 확인필요] ${needCheck.join(', ')} — 종합반 여부는 교무실 확인 후 최종 반영해 주세요.`
+      : '';
     if (r.mode === 'until') {
       if (!r.until) return '';
       const d = new Date(`${r.until}T00:00:00`);
       if (isNaN(d.getTime())) return '';
-      return `${prefix}${d.getMonth() + 1}월 ${d.getDate()}일까지 수업했습니다.`;
+      return `${prefix}${d.getMonth() + 1}월 ${d.getDate()}일까지 수업했습니다.${checkTail}`;
     }
     const days = parseDayList(r.days);
-    if (!days.length) return '';
-    return `${prefix}${curMonthNum()}월 총 ${days.length}회 (${days.join(', ')}일) 수업했습니다.`;
+    if (!days.length) return checkTail.trim();
+    return `${prefix}${curMonthNum()}월 총 ${days.length}회 (${days.join(', ')}일) 수업했습니다.${checkTail}`;
   }
 
   function renderReport() {
@@ -981,6 +1006,23 @@
     return { bonusPay: total, desc: parts.length ? parts.join(' + ') : `현재 ${studentCount}명 (기준 ${cfg.minStudents}명 이상 시 적용)` };
   }
 
+  function comboModeOf(s) {
+    if (!s) return 'single';
+    if (s.comboMode === 'combo' || s.comboMode === 'unknown' || s.comboMode === 'single') return s.comboMode;
+    return s.combo ? 'combo' : 'single';
+  }
+
+  function setComboMode(s, mode) {
+    s.comboMode = mode;
+    s.combo = (mode === 'combo');
+  }
+
+  function comboCheckNames(t) {
+    return ((t && t.students) || [])
+      .filter(s => comboModeOf(s) === 'unknown' && String(s.name || '').trim())
+      .map(s => s.name);
+  }
+
   function calcTeacher(t) {
     let gross = 0;
     let tuitionSum = 0;
@@ -990,7 +1032,8 @@
     if (t.type === 'ratio') {
       (t.students || []).forEach(s => {
         const base = Number(s.base) || 0;
-        const discPct = Number(s.discPct) || 0;
+        const cmode = comboModeOf(s);
+        const discPct = cmode === 'combo' ? (Number(s.discPct) || 0) : 0;
         const afterDisc = Math.round(base * (1 - discPct / 100));
         const prorate = Number(s.prorate) || 1;
         const extracted = Math.round(afterDisc * prorate);
@@ -999,7 +1042,7 @@
         const pay = Math.round(extracted * (pct / 100));
         tuitionSum += extracted;
         gross += pay;
-        rows.push({ ...s, afterDisc, extracted, pct, pay });
+        rows.push({ ...s, comboMode: cmode, comboCheck: cmode === 'unknown', afterDisc, extracted, pct, pay });
       });
     } else if (t.type === 'hourly') {
       const rate = Number(t.rate) || 0;
@@ -1077,6 +1120,16 @@
     $('bFlat').value = bCfg.flat || 0;
 
     $('panelRatio').style.display = t.type === 'ratio' ? 'block' : 'none';
+    (function () {
+      const need = comboCheckNames(t);
+      const box = $('comboCheckNote');
+      if (box) {
+        box.style.display = need.length ? 'block' : 'none';
+        box.innerHTML = need.length
+          ? `⚠️ 종합반 여부 확인 중: <b>${need.join(', ')}</b><br>종합반 여부는 교무실 확인 후 최종 반영됩니다 (아래는 단과 기준 예상 금액).`
+          : '';
+      }
+    })();
     $('panelHourly').style.display = t.type === 'hourly' ? 'block' : 'none';
     $('panelFixed').style.display = t.type === 'fixed' ? 'block' : 'none';
 
@@ -1087,7 +1140,8 @@
       box.innerHTML = '';
       (t.students || []).forEach((s, idx) => {
         const base = Number(s.base) || 0;
-        const discPct = Number(s.discPct) || 0;
+        const cmode = comboModeOf(s);
+        const discPct = cmode === 'combo' ? (Number(s.discPct) || 0) : 0;
         const afterDisc = Math.round(base * (1 - discPct / 100));
         const prorate = Number(s.prorate) || 1;
         const extracted = Math.round(afterDisc * prorate);
@@ -1107,7 +1161,8 @@
               <span style="color:var(--muted);">${s.school || ''} ${s.grade || ''} · ${s.subj || ''}</span>
               ${status === 'new' ? '<span class="badge-mini b-new">신규</span>' : ''}
               ${status === 'out' ? '<span class="badge-mini b-out">퇴원</span>' : ''}
-              ${s.combo ? '<span class="badge-mini b-combo">종합</span>' : ''}
+              ${cmode === 'combo' ? '<span class="badge-mini b-combo">종합</span>' : ''}
+              ${cmode === 'unknown' ? '<span class="badge-mini b-unknown">종합여부 확인필요</span>' : ''}
               ${calcMode === 'prorate' ? '<span class="badge-mini b-prorate">일할</span>' : ''}
               ${calcMode === 'sessions' ? '<span class="badge-mini b-prorate">횟수</span>' : ''}
             </div>
@@ -1138,11 +1193,17 @@
                 </select>
               </div>
             </div>
-            <div class="grid-3" style="margin-top:6px;">
-              <div style="display:flex; align-items:flex-end; padding-bottom:6px;">
-                <label class="check-inline"><input type="checkbox" data-sf="combo" data-i="${idx}" ${s.combo ? 'checked' : ''}> 종합반 할인</label>
+            <div style="margin-top:8px;">
+              <label class="lbl">종합반 여부</label>
+              <div class="seg" data-cseg="${idx}">
+                <button type="button" data-cmode="single" class="${cmode === 'single' ? 'on' : ''}">단과</button>
+                <button type="button" data-cmode="combo" class="${cmode === 'combo' ? 'on' : ''}">종합(할인)</button>
+                <button type="button" data-cmode="unknown" class="${cmode === 'unknown' ? 'on c-unknown' : ''}">확인안됨<small>교무실 확인</small></button>
               </div>
-              <div><label class="lbl">할인율 (%)</label><input type="number" data-sf="discPct" data-i="${idx}" value="${s.discPct || 0}" step="0.5"></div>
+            </div>
+            ${cmode === 'unknown' ? '<div class="combo-warn">종합반 여부는 교무실 확인 후 최종 반영됩니다. 아래 금액은 <b>단과 기준 예상 금액</b>입니다.</div>' : ''}
+            <div class="grid-2" style="margin-top:6px;">
+              <div><label class="lbl">할인율 (%)</label><input type="number" data-sf="discPct" data-i="${idx}" value="${s.discPct || 0}" step="0.5" ${cmode === 'combo' ? '' : 'disabled'}></div>
               <div>
                 <label class="lbl">정산 방식</label>
                 <select data-scmode="${idx}">
@@ -1176,6 +1237,17 @@
           const i = Number(el.dataset.stoggle);
           openStudentIdx = (openStudentIdx === i) ? null : i;
           renderEditor();
+        });
+      });
+
+      box.querySelectorAll('[data-cmode]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const i = Number(btn.closest('[data-cseg]').dataset.cseg);
+          setComboMode(t.students[i], btn.dataset.cmode);
+          saveStore();
+          renderEditor();
+          renderOutputs();
         });
       });
 
@@ -1331,6 +1403,7 @@
         <strong>${fmt(res.net)}원</strong>
         ${prevRes ? `<div class="sb-diff">전월 대비 ${netDiff >= 0 ? '+' : ''}${fmt(netDiff)}원${t.type === 'ratio' ? ` (${stuDiff >= 0 ? '+' : ''}${stuDiff}명)` : ''}</div>` : ''}
       </div>
+      ${comboCheckNames(t).length ? `<div class="sb-check">⚠️ 종합반 여부 확인 필요: ${comboCheckNames(t).join(', ')}<br>교무실 확인 후 최종 반영됩니다. (지금 금액은 단과 기준 예상)</div>` : ''}
     `;
 
     let bodyHtml = '';
@@ -1339,7 +1412,7 @@
         <tr>
           <td>${i + 1}</td><td>${r.name}</td><td>${r.school}</td><td>${r.grade}</td>
           <td class="txt-l">${r.subj}</td><td class="txt-r">${fmt(r.base)}</td>
-          <td class="${r.combo ? 'bg-combo' : ''}">${r.combo ? '종합' : ''}</td>
+          <td class="${r.comboMode === 'combo' ? 'bg-combo' : (r.comboMode === 'unknown' ? 'bg-unknown' : '')}">${r.comboMode === 'combo' ? '종합' : (r.comboMode === 'unknown' ? '[종합여부 확인필요]' : '')}</td>
           <td class="txt-r">${fmt(r.afterDisc)}</td><td class="txt-r">${fmt(r.extracted)}</td>
           <td>${r.pct}%</td><td class="txt-r txt-red">${fmt(r.pay)}</td>
           <td class="txt-l">${r.note || ''}</td>
@@ -1422,9 +1495,13 @@
     }
 
     const memoHtml = t.memo ? `<div class="ps-memo"><strong>특이사항:</strong> ${t.memo}</div>` : '';
+    const checkNames = comboCheckNames(t);
+    const comboCheckHtml = checkNames.length
+      ? `<div class="ps-memo" style="border-top:1px dashed #fca5a5; color:#991b1b;"><strong>[종합여부 확인필요]</strong> ${checkNames.map(n => n + ' [종합여부 확인필요]').join(', ')} — 종합반 여부는 교무실 확인 후 최종 반영됩니다(현재 금액은 단과 기준 예상).</div>`
+      : '';
     const repTxt = buildReportText(t);
     const repHtml = repTxt ? `<div class="ps-memo" style="border-top:1px dashed #94a3b8;"><strong>교무실 보고:</strong> ${repTxt}</div>` : '';
-    $('teacherSheetWrap').innerHTML = `<div class="paper-sheet" id="teacherPaper">${bodyHtml}${memoHtml}${repHtml}</div>`;
+    $('teacherSheetWrap').innerHTML = `<div class="paper-sheet" id="teacherPaper">${bodyHtml}${memoHtml}${comboCheckHtml}${repHtml}</div>`;
     if (session.role === 'admin') renderLedger();
   }
 
