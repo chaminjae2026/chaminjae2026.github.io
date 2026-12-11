@@ -1256,7 +1256,12 @@
   }
 
   /* ── 이름·학습내용 실시간 치환 (본문을 직접 고친 뒤에도 유지) ───────── */
+  function isFullName(v) {
+    return !!v && (v.length >= 2 || v === '학생' || v === '우리 아이들');
+  }
+
   function replaceNameIn(text, o, n) {
+    if (!isFullName(o.call) || !isFullName(n.call)) return text;
     let t = text;
     if (o.voc && n.voc && o.voc !== n.voc) t = t.split(o.voc).join(n.voc);
     ['에게', '가', '는', '를', '와', '의', '도'].forEach(suf => {
@@ -1472,8 +1477,11 @@
     liveUpdate();
   });
 
+  // 본문을 직접 고치기 전에는 글자를 칠 때마다 다시 만들고,
+  // 직접 고친 뒤에는 입력을 마치고(포커스 이동) 이름·내용만 조용히 치환한다.
   ['stuNameInput', 'topicWord', 'positiveNote', 'effortNote'].forEach(id => {
-    $(id).addEventListener('input', liveUpdate);
+    $(id).addEventListener('input', () => { if (!bodyDirty) liveUpdate(); });
+    $(id).addEventListener('change', () => { if (bodyDirty) liveUpdate(); });
   });
   ['targetRole', 'sendScope'].forEach(id => {
     $(id).addEventListener('change', () => { activeSample = ''; liveUpdate(); });
