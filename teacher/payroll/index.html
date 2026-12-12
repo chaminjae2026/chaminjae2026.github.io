@@ -1005,7 +1005,7 @@
     return step * 4;
   }
 
-  function trendSvg(points, color) {
+  function trendSvg(points, color, width) {
     if (!points || !points.length) {
       return '<div class="chart-empty">아직 표시할 월별 데이터가 없습니다.</div>';
     }
@@ -1013,20 +1013,24 @@
     if (!values.some(v => v > 0)) {
       return '<div class="chart-empty">아직 금액이 입력된 달이 없어 그래프를 그릴 수 없습니다.</div>';
     }
-    const W = 640, H = 220, padL = 62, padR = 16, padT = 24, padB = 36;
+    // 화면 폭에 맞춰 1:1로 그려 글자가 작아지지 않게 합니다.
+    const W = Math.max(300, Math.round(width || 600));
+    const H = W < 520 ? 190 : 215;
+    const padL = 48, padR = 26, padT = 26, padB = 30;
     const maxV = Math.max.apply(null, values);
     const top = niceMax(maxV * 1.08);
     const innerW = W - padL - padR;
     const xAt = i => points.length === 1 ? padL + innerW / 2 : padL + (i * innerW / (points.length - 1));
     const yAt = v => padT + (H - padT - padB) * (1 - v / top);
+    const fs = W < 520 ? 10.5 : 11.5;
     let grid = '';
     for (let k = 0; k <= 4; k++) {
       const v = top * k / 4;
       const y = yAt(v);
       grid += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) +
         '" stroke="#e5e7eb" stroke-width="1"' + (k === 0 ? '' : ' stroke-dasharray="3 3"') + '/>';
-      grid += '<text x="' + (padL - 8) + '" y="' + (y + 4).toFixed(1) +
-        '" text-anchor="end" font-size="11" fill="#6b7280">' + shortWon(v) + '</text>';
+      grid += '<text x="' + (padL - 7) + '" y="' + (y + 3.5).toFixed(1) +
+        '" text-anchor="end" font-size="' + fs + '" fill="#6b7280">' + shortWon(v) + '</text>';
     }
     const pts = points.map((p, i) => xAt(i).toFixed(1) + ',' + yAt(values[i]).toFixed(1)).join(' ');
     const area = padL + ',' + (H - padB) + ' ' + pts + ' ' + xAt(points.length - 1).toFixed(1) + ',' + (H - padB);
@@ -1034,10 +1038,10 @@
     points.forEach((p, i) => {
       marks += '<circle cx="' + xAt(i).toFixed(1) + '" cy="' + yAt(values[i]).toFixed(1) +
         '" r="4.5" fill="#fff" stroke="' + color + '" stroke-width="2.5"/>';
-      marks += '<text x="' + xAt(i).toFixed(1) + '" y="' + (yAt(values[i]) - 11).toFixed(1) +
-        '" text-anchor="middle" font-size="11" font-weight="700" fill="' + color + '">' + shortWon(values[i]) + '</text>';
-      labels += '<text x="' + xAt(i).toFixed(1) + '" y="' + (H - padB + 19) +
-        '" text-anchor="middle" font-size="11.5" font-weight="700" fill="#374151">' + esc(p.label) + '</text>';
+      marks += '<text x="' + xAt(i).toFixed(1) + '" y="' + (yAt(values[i]) - 10).toFixed(1) +
+        '" text-anchor="middle" font-size="' + (fs + 0.5) + '" font-weight="700" fill="' + color + '">' + shortWon(values[i]) + '</text>';
+      labels += '<text x="' + xAt(i).toFixed(1) + '" y="' + (H - padB + 18) +
+        '" text-anchor="middle" font-size="' + (fs + 1) + '" font-weight="700" fill="#374151">' + esc(p.label) + '</text>';
     });
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="chart-svg" preserveAspectRatio="xMidYMid meet" role="img">' +
       grid +
@@ -1188,7 +1192,7 @@
       $('tvSheetWrap').innerHTML = '<div class="paper-sheet" id="tvPaper">' + sheetHtmlFromPayload(cur) + '</div>';
 
       const asc = months.map(ym => ({ label: monthLabel(ym, months.length > 2 && String(months[0]).slice(0, 4) !== String(months[months.length - 1]).slice(0, 4)), value: Number((inbox[ym] || {}).net) || 0 }));
-      $('tvChart').innerHTML = trendSvg(asc, '#0a2463');
+      $('tvChart').innerHTML = trendSvg(asc, '#0a2463', $('tvChart').clientWidth);
       const tot = asc.reduce((a, b) => a + b.value, 0);
       $('tvChartNote').textContent = tot > 0
         ? '보관된 ' + months.length + '개월 합계 ' + fmt(tot) + '원'
@@ -2120,7 +2124,7 @@
             (prev ? '<em class="' + (diff >= 0 ? 'diff-up' : 'diff-down') + '">전월 대비 ' + (diff >= 0 ? '+' : '-') + fmt(Math.abs(diff)) + '원</em>' : '') + '</div>' +
           '<div class="trend-cell"><span>기록된 누적 합계</span><strong>' + fmt(allSum) + '원</strong><em>' + months.length + '개월</em></div>' +
           '<div class="trend-cell"><span>월 평균 지급액</span><strong>' + fmt(allSum / totals.length) + '원</strong><em>선생님 ' + (store.months[last.ym] || []).length + '명</em></div>';
-        $('trendAllChart').innerHTML = trendSvg(totals.map(r => ({ label: monthLabel(r.ym, withYear), value: r.net })), '#0a2463');
+        $('trendAllChart').innerHTML = trendSvg(totals.map(r => ({ label: monthLabel(r.ym, withYear), value: r.net })), '#0a2463', $('trendAllChart').clientWidth);
         $('trendAllNote').textContent = '합계는 실지급액 기준입니다';
       }
 
@@ -2143,7 +2147,7 @@
           if (t) pts.push({ label: monthLabel(ym, withYear), value: calcTeacher(t).net });
         });
         $('trendOneChart').innerHTML = pts.length
-          ? trendSvg(pts, '#e05d1a')
+          ? trendSvg(pts, '#e05d1a', $('trendOneChart').clientWidth)
           : '<div class="chart-empty">이 선생님의 월별 데이터가 없습니다.</div>';
         const sum = pts.reduce((a, b) => a + b.value, 0);
         $('trendOneNote').textContent = (pts.length && sum > 0) ? (pts.length + '개월 합계 ' + fmt(sum) + '원 · 월 평균 ' + fmt(sum / pts.length) + '원') : '';
