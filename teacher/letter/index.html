@@ -1597,7 +1597,16 @@
       return;
     }
     showToast('이미지를 만드는 중이에요…');
-    html2canvas(el, { backgroundColor: '#ffffff', scale: 2, logging: false, useCORS: true })
+    html2canvas(el, {
+      backgroundColor: '#ffffff', scale: 2, logging: false, useCORS: true,
+      onclone: clonedDoc => {
+        // 저장되는 이미지에서는 상단 카테고리 배지를 빼고 날짜만 오른쪽에 남긴다
+        const badge = clonedDoc.getElementById('cardBadge');
+        if (badge) badge.style.display = 'none';
+        const top = clonedDoc.querySelector('#letterCard .lc-top');
+        if (top) top.style.justifyContent = 'flex-end';
+      }
+    })
       .then(canvas => canvas.toBlob(blob => {
         if (!blob) { showToast('이미지 저장에 실패했어요.'); return; }
         const pu = URL.createObjectURL(blob);
