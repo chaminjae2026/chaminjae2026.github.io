@@ -766,10 +766,10 @@
     histOf(sid, name).forEach(h => { if (h.sk) set.add(h.sk); });
     return set;
   }
-  // 그 학생에게 보낸 샘플 키별 가장 마지막 날짜
+  // 그 학생에게 보낸 샘플 키별 { 마지막 날짜, 그때 쓴 명언 해시 }
   function sentSampleDates(sid, name) {
     const map = {};
-    histOf(sid, name).forEach(h => { if (h.sk) map[h.sk] = h.d; });
+    histOf(sid, name).forEach(h => { if (h.sk) map[h.sk] = { d: h.d, qh: h.qh || '' }; });
     return map;
   }
   // 피해야 할 명언 해시 = 이 학생에게 이미 보낸 것 (반드시 피함)
@@ -1393,7 +1393,7 @@
      과목(subj)과 성격(moods)에 맞는 한 편을 골라
      명언 이야기 + 그 과목의 공부 흐름을 한 단락으로 잇는다. */
   // avoid = 반드시 피할 명언해시(이 학생이 이미 받은 것) · soft = 되도록 피할 해시(최근·같은 목록)
-  function pickQuote(subj, moods, seed, strictSubj, avoid, soft) {
+  function pickQuote(subj, moods, seed, strictSubj, avoid, soft, force) {
     const want = moods || [];
     const hit = bag => (bag || []).filter(q => (q.m || []).some(m => want.indexOf(m) >= 0));
     const subjBag = (subj && subj !== 'all' && LQ.quotes && LQ.quotes[subj]) || [];
@@ -1402,6 +1402,11 @@
     if (!pool.length && !(strictSubj && subjBag.length)) pool = hit(allBag);
     if (!pool.length) pool = subjBag.length ? subjBag : allBag;
     if (!pool.length) return null;
+    // 이미 보낸 문구를 다시 그릴 때는 그때 쓴 명언을 그대로 찾아 쓴다
+    if (force) {
+      const found = pool.find(q => qHash(q) === force);
+      if (found) return found;
+    }
     const n = pool.length;
     const base = Math.abs(seed || 0) % n;
     let best = pool[base], bestScore = -1;
@@ -1418,8 +1423,8 @@
   }
 
   // 명언 단락 + 쓴 명언의 해시(중복 방지 이력용)
-  function quoteParagraphEx(subj, role, moods, seed, strictSubj, avoid, soft) {
-    const q = pickQuote(subj, moods, seed, strictSubj, avoid, soft);
+  function quoteParagraphEx(subj, role, moods, seed, strictSubj, avoid, soft, force) {
+    const q = pickQuote(subj, moods, seed, strictSubj, avoid, soft, force);
     if (!q) return { text: '', qh: '' };
     const body = (role === 'P' ? q.P : q.S) || '';
     // 과목을 고르면 명언 문단 안에 그 과목의 공부 흐름이 들어 있으므로
@@ -2092,7 +2097,7 @@
 
     // ② 과목·상황에 어울리는 명언·격언·사자성어 (이미 보낸 것은 피해서)
     const qEx = quoteParagraphEx(STUDY_CATS[cheerCat] ? cheerSubject : 'all', role,
-      CAT_MOODS[cheerCat] || ['cheer'], idx, false, opts.avoid, opts.soft);
+      CAT_MOODS[cheerCat] || ['cheer'], idx, false, opts.avoid, opts.soft, opts.force);
     if (qEx.text) parts.push(qEx.text);
     if (opts.out) opts.out.qh = qEx.qh;
 
@@ -2137,7 +2142,7 @@
       (sentMap[key] ? used : fresh).push({ it: it, i: i, key: key });
     });
     fresh.sort((a, b) => String(g[a.key] || '').localeCompare(String(g[b.key] || '')));
-    used.sort((a, b) => String(sentMap[a.key] || '').localeCompare(String(sentMap[b.key] || '')));
+    used.sort((a, b) => String((sentMap[a.key] || {}).d || '').localeCompare(String((sentMap[b.key] || {}).d || '')));
     return { list: list, fresh: fresh, used: used, sentMap: sentMap };
   }
 
@@ -2151,12 +2156,12 @@
     const out = new Map();
     list.forEach(it => {
       const o = {};
-      const already = !!sentMap[sampleKeyOf(it)];
-      // 이미 보낸 문구는 보냈을 때 모습 그대로 두고, 새 문구만 서로 겹치지 않게 돌려 쓴다
-      const body = cheerBodyOf(it, tk, already
-        ? { avoid: null, soft: null, out: o }
+      const info = sentMap[sampleKeyOf(it)];
+      // 이미 보낸 문구는 그때 쓴 명언 그대로, 새 문구만 서로 겹치지 않게 돌려 쓴다
+      const body = cheerBodyOf(it, tk, info
+        ? { avoid: null, soft: null, force: info.qh, out: o }
         : { avoid: hard, soft: soft, out: o });
-      if (o.qh && !already) { hard.add(o.qh); soft.add(o.qh); }
+      if (o.qh && !info) { hard.add(o.qh); soft.add(o.qh); }
       out.set(it, { body: body, qh: o.qh || '' });
     });
     return out;
@@ -2287,7 +2292,7 @@
     }
 
     fresh.concat(used).forEach(x => {
-      box.appendChild(sampleButton(x.it, x.i, ((bodies.get(x.it) || {}).body || ''), sentMap[x.key]));
+      box.appendChild(sampleButton(x.it, x.i, ((bodies.get(x.it) || {}).body || ''), (sentMap[x.key] || {}).d));
     });
   }
 
