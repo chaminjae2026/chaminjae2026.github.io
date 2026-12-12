@@ -312,7 +312,9 @@
         <button type="button" class="chip subj" data-subj="korean">국어</button>
         <button type="button" class="chip subj" data-subj="english">영어</button>
         <button type="button" class="chip subj" data-subj="math">수학</button>
-        <button type="button" class="chip subj" data-subj="science">과학</button>
+        <button type="button" class="chip subj" data-subj="sci_int">통합과학</button>
+        <button type="button" class="chip subj" data-subj="sci1">과학1</button>
+        <button type="button" class="chip subj" data-subj="sci2">과학2</button>
         <button type="button" class="chip subj" data-subj="social">사회·한국사</button>
       </div>
 
@@ -489,7 +491,9 @@
         <button type="button" class="chip subj" data-subj="korean">국어</button>
         <button type="button" class="chip subj" data-subj="english">영어</button>
         <button type="button" class="chip subj" data-subj="math">수학</button>
-        <button type="button" class="chip subj" data-subj="science">과학</button>
+        <button type="button" class="chip subj" data-subj="sci_int">통합과학</button>
+        <button type="button" class="chip subj" data-subj="sci1">과학1</button>
+        <button type="button" class="chip subj" data-subj="sci2">과학2</button>
         <button type="button" class="chip subj" data-subj="social">사회·한국사</button>
       </div>
       <label class="lbl">대상</label>
@@ -561,7 +565,7 @@
 </div>
 
 <script src="cheer-data.js?v=20261213b"></script>
-<script src="letter-quotes.js?v=20261213a"></script>
+<script src="letter-quotes.js?v=20261213b"></script>
 <script src="html2canvas.min.js"></script>
 <script>
 (function() {
@@ -584,7 +588,7 @@
   let seedCounter = Math.floor(Math.random() * 100);
   let activeSample = '';
   let activeMood = 'soft';
-  let letterSubject = state.letterSubject || 'all';
+  let letterSubject = normSubj(state.letterSubject);
   let lastGen = null;      // 마지막으로 만든 글의 이름·학습내용 (실시간 치환용)
   let bodyDirty = false;   // 본문을 직접 고친 뒤에는 새로 만들지 않고 치환만
 
@@ -1185,6 +1189,13 @@
     return s ? s.label : '';
   }
 
+  // 예전에 저장된 과목 키('science')는 통합과학으로 읽는다
+  function normSubj(k) {
+    if (!k) return 'all';
+    if (k === 'science') return 'sci_int';
+    return k;
+  }
+
   function syncSubjectChips() {
     document.querySelectorAll('#subjChips .chip').forEach(b => b.classList.toggle('active', b.dataset.subj === letterSubject));
     document.querySelectorAll('#cheerSubjChips .chip').forEach(b => b.classList.toggle('active', b.dataset.subj === cheerSubject));
@@ -1648,7 +1659,7 @@
   let cheerCat = (CD.cats[0] && CD.cats[0].key) || 'cheer';
   let cheerTarget = 'all';
   let cheerSeason = 'all';
-  let cheerSubject = state.cheerSubject || 'all';
+  let cheerSubject = normSubj(state.cheerSubject);
   let cheerPickTitle = '';
   let cheerDirty = false;
   let cheerLastTk = null;
