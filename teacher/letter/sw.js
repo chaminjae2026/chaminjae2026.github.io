@@ -1,6 +1,6 @@
 /* 선생님 레터지 — 오프라인에서도 열리도록 (네트워크 우선, 실패 시 캐시) */
-const CACHE = 'cls-teacher-letter-v3';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './html2canvas.min.js'];
+const CACHE = 'cls-teacher-letter-v4';
+const ASSETS = ['./', './index.html', './cheer-data.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './html2canvas.min.js'];
 
 self.addEventListener('install', event => {
   event.waitUntil(

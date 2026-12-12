@@ -56,12 +56,16 @@
   .topbar h1 { margin: 0; font-size: 18px; font-weight: 800; }
   .topbar p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
   .tabs {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px;
   }
   .tabs button {
-    height: 42px; border: 1px solid var(--line); border-radius: 12px;
+    min-height: 44px; border: 1px solid var(--line); border-radius: 12px;
     background: var(--card); color: var(--ink);
-    font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit;
+    font-size: 12.5px; font-weight: 800; cursor: pointer; font-family: inherit;
+    line-height: 1.25; padding: 3px 4px; letter-spacing: -0.3px;
+  }
+  @media (max-width: 420px) {
+    .tabs button { font-size: 11.5px; letter-spacing: -0.4px; }
   }
   .tabs button.active {
     background: var(--brand); color: #fff; border-color: var(--brand);
@@ -201,6 +205,38 @@
   }
   .mood.active { background: var(--brand); border-color: var(--brand); color: #fff; }
 
+  /* 💌 학생 응원 문자 */
+  .cheer-cats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 2px 0 12px;
+  }
+  @media (min-width: 640px) { .cheer-cats { grid-template-columns: repeat(4, 1fr); } }
+  .cheer-cat {
+    min-height: 42px; border: 1px solid var(--line); border-radius: 11px;
+    background: var(--bg); color: var(--ink); font-size: 11.5px; font-weight: 800;
+    font-family: inherit; cursor: pointer; padding: 4px 2px; line-height: 1.3;
+    letter-spacing: -0.3px;
+  }
+  .cheer-cat.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .cheer-samples { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 4px; }
+  @media (min-width: 640px) { .cheer-samples { grid-template-columns: 1fr 1fr; } }
+  .cheer-sample {
+    display: block; text-align: left; padding: 11px 13px; border-radius: 13px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+    font-family: inherit; cursor: pointer; line-height: 1.5;
+  }
+  .cheer-sample .s-no {
+    display: inline-block; font-size: 10.5px; font-weight: 800; color: #fff;
+    background: var(--brand); border-radius: 999px; padding: 2px 8px; margin-bottom: 5px;
+  }
+  .cheer-sample strong { display: block; font-size: 13.5px; font-weight: 800; margin-bottom: 3px; }
+  .cheer-sample small {
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+    overflow: hidden; font-size: 11.5px; color: var(--muted); white-space: pre-wrap;
+  }
+  .cheer-sample.active { border-color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); background: var(--soft); }
+  .cheer-sample.active .s-no { background: var(--accent); }
+  .cheer-step { margin: 0 0 8px; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+
   .toast {
     display: none; text-align: center; margin-top: 8px;
     font-size: 12.5px; font-weight: 700; color: var(--ok);
@@ -213,7 +249,7 @@
   <div class="topbar">
     <div>
       <h1>✉️ CLS 선생님 레터지 · 안부 관리</h1>
-      <p>겹치지 않는 맞춤 편지 생성 · 이미지 캡처/복사 · 학생별 안부 쏠림 방지 체크</p>
+      <p>맞춤 편지 · 안부 쏠림 방지 체크 · 상황 12 × 대상 5 × 계절 응원 문자</p>
     </div>
   </div>
 
@@ -228,6 +264,7 @@
   <div class="tabs">
     <button type="button" id="tabWrite" class="active">✍️ 레터지 자동 작성</button>
     <button type="button" id="tabCare">📋 안부 발송 기록</button>
+    <button type="button" id="tabCheer">💌 학생 응원 문자</button>
   </div>
 
   <!-- ========== TAB 1: 레터지 작성 ========== -->
@@ -392,8 +429,110 @@
       <div id="careList"></div>
     </div>
   </div>
+
+  <!-- ========== TAB 3: 학생 응원 문자 ========== -->
+  <div id="viewCheer" style="display:none;">
+    <div class="panel">
+      <div class="sec-head">
+        <h2>1. 누구에게 · 누가 보내나요</h2>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div>
+          <label class="lbl">학생 이름 <span class="lbl-sub">(비우면 '친구')</span></label>
+          <input type="text" id="cheerName" placeholder="예: 민준 (성은 빼고)">
+        </div>
+        <div>
+          <label class="lbl">보내는 분</label>
+          <select id="cheerFrom">
+            <option value="총무 선생님" selected>총무 선생님</option>
+            <option value="부장 선생님">부장 선생님</option>
+            <option value="원장 선생님">원장 선생님</option>
+            <option value="담임 선생님">담임 선생님</option>
+            <option value="CLS에듀케이션학원">CLS에듀케이션학원</option>
+            <option value="__custom">직접 입력…</option>
+          </select>
+        </div>
+      </div>
+      <div id="cheerFromCustomWrap" style="display:none;">
+        <input type="text" id="cheerFromCustom" placeholder="예: 총무 김선희">
+      </div>
+      <p class="field-hint" id="cheerNameHint" style="margin:8px 0 0;">이름을 넣으면 '민준아', '민준이는'처럼 조사가 맞춰집니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="sec-head">
+        <h2>2. 대상 · 계절 · 상황 고르기</h2>
+        <span class="lbl-sub" id="cheerCount">0개</span>
+      </div>
+      <label class="lbl">대상</label>
+      <div class="chips" id="cheerTargetChips">
+        <button type="button" class="chip active" data-target="all">전체</button>
+        <button type="button" class="chip" data-target="elem">초등부</button>
+        <button type="button" class="chip" data-target="mid">중등부</button>
+        <button type="button" class="chip" data-target="high">고등부</button>
+        <button type="button" class="chip" data-target="parent">학부모</button>
+      </div>
+      <label class="lbl">계절</label>
+      <div class="chips" id="cheerSeasonChips">
+        <button type="button" class="chip active" data-season="all">사계절</button>
+        <button type="button" class="chip" data-season="spring">🌸 봄</button>
+        <button type="button" class="chip" data-season="summer">☀️ 여름</button>
+        <button type="button" class="chip" data-season="autumn">🍂 가을</button>
+        <button type="button" class="chip" data-season="winter">❄️ 겨울</button>
+      </div>
+      <label class="lbl">상황</label>
+      <div class="cheer-cats" id="cheerCats">
+        <button type="button" class="cheer-cat active" data-cat="cheer">🌟 응원</button>
+        <button type="button" class="cheer-cat" data-cat="hwaiting">🔥 화이팅</button>
+        <button type="button" class="cheer-cat" data-cat="console">💪 격려</button>
+        <button type="button" class="cheer-cat" data-cat="praise">👏 칭찬</button>
+        <button type="button" class="cheer-cat" data-cat="exam">📝 시험 대비</button>
+        <button type="button" class="cheer-cat" data-cat="done">🎉 시험 끝·수고</button>
+        <button type="button" class="cheer-cat" data-cat="weather">☀️ 날씨</button>
+        <button type="button" class="cheer-cat" data-cat="hello">💬 안부</button>
+        <button type="button" class="cheer-cat" data-cat="sick">🩹 병문안·쾌유</button>
+        <button type="button" class="cheer-cat" data-cat="welcome">👋 반가움·등원</button>
+        <button type="button" class="cheer-cat" data-cat="formal">🎓 정중·입시</button>
+        <button type="button" class="cheer-cat" data-cat="weekend">🌿 주말·휴식</button>
+      </div>
+      <label class="lbl">샘플 <span class="lbl-sub">— 누르면 아래에 그대로 들어갑니다</span></label>
+      <div class="cheer-samples" id="cheerSampleList"></div>
+    </div>
+
+    <div class="panel">
+      <div class="sec-head">
+        <h2>3. 확인하고 고쳐서 보내기</h2>
+      </div>
+      <textarea id="cheerText" rows="8" style="line-height:1.75;"></textarea>
+      <p class="field-hint" style="margin:6px 0 12px;">여기서 고친 그대로 아래 카드와 복사·이미지 저장에 반영됩니다.</p>
+
+      <div class="letter-card" id="cheerCard">
+        <div class="lc-top">
+          <span class="lc-badge" id="cheerBadge">💌 응원 문자</span>
+          <span class="lc-date" id="cheerDate"></span>
+        </div>
+        <div class="lc-body" id="cheerCardBody"></div>
+        <div class="lc-footer">
+          <span id="cheerTarget">친구에게</span>
+          <span>CLS에듀케이션학원</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" id="cheerCopyBtn" style="grid-column:1/-1;">📋 문자 복사하기</button>
+        <button type="button" class="btn-sub" id="cheerImgBtn" style="grid-column:1/-1;">🖼️ 레터지 이미지로 저장</button>
+        <button type="button" class="btn-sub" id="cheerCopyFallbackBtn" style="grid-column:1/-1; font-size:12px; color:var(--muted); background:transparent; border-style:dashed;">📝 복사가 안 될 때 — 직접 선택해 복사</button>
+      </div>
+      <div id="cheerCopyWrap" style="display:none; margin-top:10px;">
+        <label class="lbl">아래 글자를 길게 눌러 전체 선택 후 복사하세요</label>
+        <textarea id="cheerCopyArea" readonly rows="6"></textarea>
+      </div>
+      <div class="toast" id="cheerToast"></div>
+    </div>
+  </div>
 </div>
 
+<script src="cheer-data.js"></script>
 <script src="html2canvas.min.js"></script>
 <script>
 (function() {
@@ -1423,18 +1562,314 @@
     setTimeout(() => t.classList.remove('show'), 2500);
   }
 
-  $('tabWrite').addEventListener('click', () => {
-    $('tabWrite').classList.add('active');
-    $('tabCare').classList.remove('active');
-    $('viewWrite').style.display = 'block';
-    $('viewCare').style.display = 'none';
+  /* ── 💌 학생 응원 문자 ─────────────────────────────────────────── */
+  const CD = window.CHEER_DATA || { cats: [], targets: [], seasons: [], samples: {}, seasonOpen: {}, seasonClose: {}, seasonTokens: {} };
+  let cheerCat = (CD.cats[0] && CD.cats[0].key) || 'cheer';
+  let cheerTarget = 'all';
+  let cheerSeason = 'all';
+  let cheerPickTitle = '';
+  let cheerDirty = false;
+  let cheerLastTk = null;
+
+  function cheerNameRaw() {
+    return $('cheerName').value.trim().replace(/\s*\([^)]*\)\s*$/, '').trim();
+  }
+
+  function cheerFromTitle() {
+    const v = $('cheerFrom').value;
+    if (v === '__custom') return $('cheerFromCustom').value.trim() || '총무 선생님';
+    return v || '총무 선생님';
+  }
+
+  function cheerTokens() {
+    const raw = cheerNameRaw();
+    const short = raw ? (shortNameOf(raw) || raw) : '';
+    const nm = short || '친구';
+    return {
+      nm: nm,
+      call: short ? callNameOf(nm) : '친구',
+      voc: josa(nm, '아야'),
+      '은는': josa(nm, '은는'),
+      '이가': josa(nm, '이가표준'),
+      '을를': josa(nm, '을를'),
+      '도': nm + '도',
+      '에게': nm + '에게',
+      '의': nm + '의'
+    };
+  }
+
+  function fillCheer(tpl, tk) {
+    const se = (CD.seasonTokens && (CD.seasonTokens[cheerSeason] || CD.seasonTokens.all)) || {};
+    return String(tpl).replace(/\{(nm|call|voc|은는|이가|을를|도|에게|의|날씨문장2|날씨문장3|날씨문장4|날씨문장|옷차림|몸관리|기온)\}/g, (m, k) => {
+      if (tk[k] != null) return tk[k];
+      if (se[k] != null) return se[k];
+      return '';
+    });
+  }
+
+  function cheerList() {
+    const bag = (CD.samples && CD.samples[cheerCat]) || {};
+    return (bag[cheerTarget] || []).slice();
+  }
+
+  function currentCheerItem() {
+    return cheerList().find(it => it.t === cheerPickTitle) || null;
+  }
+
+  function cheerCatLabel() {
+    const c = (CD.cats || []).find(x => x.key === cheerCat);
+    return c ? c.label : '💌 응원 문자';
+  }
+
+  // 본문 + 계절 첫줄(학생) / 끝줄(학부모)
+  function cheerBodyOf(item, tk) {
+    let body = fillCheer(item.b, tk);
+    const idx = Math.max(0, cheerList().indexOf(item));
+    if (cheerSeason !== 'all' && !item.seasonal) {
+      if (cheerTarget === 'parent') {
+        const arr = (CD.seasonClose && CD.seasonClose[cheerSeason]) || [];
+        if (arr.length) body = body + '\n' + arr[idx % arr.length];
+      } else {
+        const arr = (CD.seasonOpen && CD.seasonOpen[cheerSeason]) || [];
+        if (arr.length) body = arr[idx % arr.length] + '\n' + body;
+      }
+    }
+    return body;
+  }
+
+  // 서명까지 포함한 최종 문자 (텍스트칸 = 카드 = 복사 내용)
+  function withSign(body) {
+    const sign = cheerFromTitle();
+    return body + '\n\n- ' + sign + ' -';
+  }
+
+  function renderCheerCats() {
+    document.querySelectorAll('#cheerCats .cheer-cat').forEach(b => {
+      b.classList.toggle('active', b.dataset.cat === cheerCat);
+    });
+    document.querySelectorAll('#cheerTargetChips .chip').forEach(b => {
+      b.classList.toggle('active', b.dataset.target === cheerTarget);
+    });
+    document.querySelectorAll('#cheerSeasonChips .chip').forEach(b => {
+      b.classList.toggle('active', b.dataset.season === cheerSeason);
+    });
+    $('cheerNameHint').textContent = cheerTarget === 'parent'
+      ? '학부모님께 드리는 문자라 학생 이름 없이 보냅니다.'
+      : '이름을 넣으면 \'민준아\', \'민준이는\'처럼 조사가 맞춰집니다.';
+  }
+
+  function renderCheerSamples() {
+    const tk = cheerTokens();
+    const box = $('cheerSampleList');
+    const list = cheerList();
+    box.innerHTML = '';
+    $('cheerCount').textContent = list.length + '개';
+    if (!list.length) {
+      const note = document.createElement('div');
+      note.className = 'empty-note';
+      note.textContent = '이 조합은 아직 준비 중이에요. 다른 대상이나 상황을 골라 주세요.';
+      box.appendChild(note);
+      return;
+    }
+    list.forEach((it, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cheer-sample' + (it.t === cheerPickTitle ? ' active' : '');
+      const no = document.createElement('span');
+      no.className = 's-no';
+      no.textContent = '샘플 ' + (i + 1);
+      const st = document.createElement('strong');
+      st.textContent = it.t;
+      const sm = document.createElement('small');
+      sm.textContent = cheerBodyOf(it, tk);
+      btn.appendChild(no);
+      btn.appendChild(st);
+      btn.appendChild(sm);
+      btn.addEventListener('click', () => pickCheer(it));
+      box.appendChild(btn);
+    });
+  }
+
+  function pickCheer(item) {
+    if (!item) return;
+    cheerPickTitle = item.t;
+    cheerDirty = false;
+    cheerLastTk = cheerTokens();
+    $('cheerText').value = withSign(cheerBodyOf(item, cheerLastTk));
+    renderCheerSamples();
+    syncCheerPreview();
+    $('cheerCopyWrap').style.display = 'none';
+  }
+
+  function syncCheerPreview() {
+    const now = new Date();
+    $('cheerBadge').textContent = cheerCatLabel();
+    $('cheerDate').textContent = (now.getMonth() + 1) + '월 ' + now.getDate() + '일';
+    $('cheerCardBody').textContent = $('cheerText').value;
+    $('cheerTarget').textContent = cheerTokens().call + '에게';
+    if ($('cheerCopyWrap').style.display === 'block') {
+      $('cheerCopyArea').value = $('cheerText').value;
+    }
+  }
+
+  // 이름이 바뀌면 본문을 직접 고친 뒤라도 이름 부분만 조용히 바꿔 준다
+  function cheerNameSwap(text, o, n) {
+    if (!o || !n) return text;
+    const keys = ['은는', '이가', '을를', '에게', '의', '도', 'voc', 'call', 'nm'];
+    const pairs = keys
+      .map(k => [o[k], n[k]])
+      .filter(p => p[0] && p[1] && p[0] !== p[1])
+      .sort((a, b) => b[0].length - a[0].length);
+    let t = text;
+    pairs.forEach(p => { t = t.split(p[0]).join(p[1]); });
+    return t;
+  }
+
+  function onCheerNameChange() {
+    const tk = cheerTokens();
+    const item = currentCheerItem();
+    const cur = $('cheerText').value;
+    if (cheerDirty && cur.trim() && cheerLastTk) {
+      $('cheerText').value = cheerNameSwap(cur, cheerLastTk, tk);
+    } else if (item) {
+      $('cheerText').value = withSign(cheerBodyOf(item, tk));
+      cheerDirty = false;
+    }
+    cheerLastTk = tk;
+    renderCheerSamples();
+    syncCheerPreview();
+  }
+
+  function onCheerFromChange() {
+    const t = $('cheerText').value;
+    if (t) {
+      const lines = t.split('\n');
+      let idx = -1;
+      for (let i = lines.length - 1; i >= 0; i--) {
+        if (lines[i].trim()) { idx = i; break; }
+      }
+      if (idx >= 0 && /^-\s*.+\s*-$/.test(lines[idx].trim())) {
+        lines[idx] = '- ' + cheerFromTitle() + ' -';
+        $('cheerText').value = lines.join('\n');
+      }
+    }
+    syncCheerPreview();
+  }
+
+  function cheerReset() {
+    renderCheerCats();
+    cheerPickTitle = '';
+    const list = cheerList();
+    renderCheerSamples();
+    pickCheer(list[0]);
+  }
+
+  function cheerToast(msg) {
+    const t = $('cheerToast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(cheerToast._t);
+    cheerToast._t = setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function showTab(which) {
+    const tabs = { write: 'tabWrite', care: 'tabCare', cheer: 'tabCheer' };
+    const views = { write: 'viewWrite', care: 'viewCare', cheer: 'viewCheer' };
+    Object.keys(tabs).forEach(k => {
+      $(tabs[k]).classList.toggle('active', k === which);
+      $(views[k]).style.display = (k === which) ? 'block' : 'none';
+    });
+  }
+
+  $('tabWrite').addEventListener('click', () => showTab('write'));
+  $('tabCare').addEventListener('click', () => { showTab('care'); renderStudents(); });
+  $('tabCheer').addEventListener('click', () => { showTab('cheer'); renderCheerSamples(); syncCheerPreview(); });
+
+  document.querySelectorAll('#cheerCats .cheer-cat').forEach(btn => {
+    btn.addEventListener('click', () => { cheerCat = btn.dataset.cat; cheerReset(); });
   });
-  $('tabCare').addEventListener('click', () => {
-    $('tabCare').classList.add('active');
-    $('tabWrite').classList.remove('active');
-    $('viewCare').style.display = 'block';
-    $('viewWrite').style.display = 'none';
-    renderStudents();
+  document.querySelectorAll('#cheerTargetChips .chip').forEach(btn => {
+    btn.addEventListener('click', () => { cheerTarget = btn.dataset.target; cheerReset(); });
+  });
+  document.querySelectorAll('#cheerSeasonChips .chip').forEach(btn => {
+    btn.addEventListener('click', () => { cheerSeason = btn.dataset.season; cheerReset(); });
+  });
+
+  $('cheerName').addEventListener('input', onCheerNameChange);
+  $('cheerName').addEventListener('change', onCheerNameChange);
+  $('cheerFrom').addEventListener('change', () => {
+    const custom = $('cheerFrom').value === '__custom';
+    $('cheerFromCustomWrap').style.display = custom ? 'block' : 'none';
+    if (custom) { $('cheerFromCustom').focus(); onCheerFromChange(); }
+    else onCheerFromChange();
+  });
+  $('cheerFromCustom').addEventListener('input', onCheerFromChange);
+
+  $('cheerText').addEventListener('input', () => {
+    cheerDirty = true;
+    syncCheerPreview();
+  });
+
+  $('cheerCopyBtn').addEventListener('click', async () => {
+    const body = $('cheerText').value.trim();
+    if (!body) { cheerToast('먼저 샘플을 하나 골라 주세요.'); return; }
+    const ok = await copyToClipboard(body);
+    if (ok) {
+      cheerToast('복사했어요! 위 칸에서 고치면 카드·이미지도 같이 바뀝니다.');
+      try {
+        const ta = $('cheerText');
+        ta.focus();
+        ta.setSelectionRange(ta.value.length, ta.value.length);
+      } catch (e) {}
+    } else {
+      $('cheerCopyWrap').style.display = 'block';
+      $('cheerCopyArea').value = body;
+      $('cheerCopyArea').focus();
+      $('cheerCopyArea').select();
+      cheerToast('아래 칸에서 길게 눌러 복사해 주세요.');
+    }
+  });
+
+  $('cheerCopyFallbackBtn').addEventListener('click', () => {
+    const w = $('cheerCopyWrap');
+    w.style.display = w.style.display === 'none' ? 'block' : 'none';
+    if (w.style.display === 'block') {
+      $('cheerCopyArea').value = $('cheerText').value;
+      $('cheerCopyArea').focus();
+      $('cheerCopyArea').select();
+    }
+  });
+
+  $('cheerImgBtn').addEventListener('click', () => {
+    const el = $('cheerCard');
+    if (typeof html2canvas !== 'function') {
+      cheerToast('이미지 도구를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+      return;
+    }
+    if (!$('cheerText').value.trim()) { cheerToast('먼저 샘플을 하나 골라 주세요.'); return; }
+    syncCheerPreview();
+    cheerToast('이미지를 만드는 중이에요…');
+    html2canvas(el, {
+      backgroundColor: '#ffffff', scale: 2, logging: false, useCORS: true,
+      onclone: clonedDoc => {
+        const badge = clonedDoc.getElementById('cheerBadge');
+        if (badge) badge.style.display = 'none';
+        const top = clonedDoc.querySelector('#cheerCard .lc-top');
+        if (top) top.style.justifyContent = 'flex-end';
+      }
+    })
+      .then(canvas => canvas.toBlob(blob => {
+        if (!blob) { cheerToast('이미지 저장에 실패했어요.'); return; }
+        const pu = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = pu;
+        a.download = 'CLS_응원문자_' + (cheerNameRaw() || '친구') + '.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(pu), 5000);
+        cheerToast('레터지 이미지가 저장되었어요!');
+      }, 'image/png'))
+      .catch(() => cheerToast('이미지 저장에 실패했어요. 화면을 캡처해 주세요.'));
   });
 
   document.querySelectorAll('#toneChips .chip').forEach(btn => {
@@ -1620,8 +2055,11 @@
       .catch(() => showToast('이미지 저장에 실패했어요. 화면을 캡처해 주세요.'));
   });
 
+  renderCheerCats();
+  renderCheerSamples();
+  pickCheer(cheerList()[0]);
+
   renderStudents();
-  // 처음 화면에는 샘플 2(수업 안부)를 완성해 둔다
   activeSample = 'care';
   selectedTones = ['care'];
   activeMood = 'soft';
