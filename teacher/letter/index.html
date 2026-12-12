@@ -1600,7 +1600,7 @@
 
   function fillCheer(tpl, tk) {
     const se = (CD.seasonTokens && (CD.seasonTokens[cheerSeason] || CD.seasonTokens.all)) || {};
-    return String(tpl).replace(/\{(nm|call|voc|은는|이가|을를|도|에게|의|날씨문장2|날씨문장3|날씨문장4|날씨문장|옷차림|몸관리|기온)\}/g, (m, k) => {
+    return String(tpl).replace(/\{(nm|call|voc|은는|이가|을를|도|에게|의|날씨문장2|날씨문장3|날씨문장4|날씨문장5|날씨문장6|날씨문장|옷차림|몸관리|기온)\}/g, (m, k) => {
       if (tk[k] != null) return tk[k];
       if (se[k] != null) return se[k];
       return '';
