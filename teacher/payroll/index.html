@@ -723,7 +723,7 @@
       </div>
       <div class="grid-2">
         <div>
-          <label class="lbl">선생님 PIN (비우면 강사코드 뒤 4자리)</label>
+          <label class="lbl">선생님 PIN (4자리 · 비우면 자동)</label>
           <input type="text" id="tPin" inputmode="numeric" maxlength="4" placeholder="예: 0016">
         </div>
         <div style="display:flex; align-items:flex-end; padding-bottom:8px;">
@@ -738,6 +738,7 @@
         <button type="button" class="btn-sm" id="linkPreviewBtn">👀 새 탭에서 선생님 화면 미리 보기</button>
       </div>
       <div class="link-msg" id="linkMsg"></div>
+      <div class="muted-sm" id="linkPinNote" style="margin-top:6px;"></div>
       <div class="link-box" id="linkBox">링크는 정산서 미리보기가 갱신될 때마다 새로 만들어집니다.</div>
       <p class="hint">이번 달(<b id="linkMonthTxt"></b>) 정산서 내용이 링크에 담깁니다. 선생님은 링크를 열면 <b>본인 화면만</b> 보이고, 받은 달이 폰에 차곡차곡 쌓여 <b>월별 누적 그래프</b>가 그려집니다. 정산 금액이 바뀌면 같은 달 링크를 다시 보내 주세요(같은 달은 최신 내용으로 바뀝니다).</p>
     </div>
@@ -2227,6 +2228,9 @@
       $('linkBox').textContent = linkTextFor(p, url);
       $('linkBox').dataset.url = url;
       $('linkBox').dataset.text = linkTextFor(p, url);
+      $('linkPinNote').textContent = p.lk
+        ? ('이 링크는 PIN ' + p.pn + ' 으로 잠깁니다. 선생님께 PIN도 함께 알려 주세요.')
+        : 'PIN 잠금 없이 링크만 누르면 바로 열립니다.';
     }
 
     function renderAll() {
