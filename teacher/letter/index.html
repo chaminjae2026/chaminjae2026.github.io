@@ -262,7 +262,7 @@
   </details>
 
   <div class="tabs">
-    <button type="button" id="tabWrite" class="active">✍️ 레터지 자동 작성</button>
+    <button type="button" id="tabWrite" class="active">✍️ 레터지 작성</button>
     <button type="button" id="tabCare">📋 안부 발송 기록</button>
     <button type="button" id="tabCheer">💌 학생 응원 문자</button>
   </div>
@@ -1706,7 +1706,7 @@
     $('cheerBadge').textContent = cheerCatLabel();
     $('cheerDate').textContent = (now.getMonth() + 1) + '월 ' + now.getDate() + '일';
     $('cheerCardBody').textContent = $('cheerText').value;
-    $('cheerTarget').textContent = cheerTokens().call + '에게';
+    $('cheerTarget').textContent = (cheerTarget === 'parent') ? '학부모님께' : (cheerTokens().call + '에게');
     if ($('cheerCopyWrap').style.display === 'block') {
       $('cheerCopyArea').value = $('cheerText').value;
     }
