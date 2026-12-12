@@ -617,6 +617,50 @@
   }
   .tv-month-chips button.active { background: var(--navy); border-color: var(--navy); color: #fff; }
   .tv-month-chips button small { display: block; font-size: 10.5px; font-weight: 700; opacity: 0.8; margin-top: 1px; }
+  .ps-pay { font-size: 10.5px; font-weight: 800; color: #0a2463; letter-spacing: -0.2px; margin-top: 1px; }
+
+  /* ── 계산 내역 요약 박스 ─────────────────────── */
+  .calc-box {
+    background: linear-gradient(180deg, #f8fbff, #eef4ff);
+    border: 1px solid #cfdcf5; border-left: 4px solid #0a2463;
+    border-radius: 11px; padding: 9px 11px; margin-bottom: 8px;
+  }
+  .calc-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; font-size: 12px; line-height: 1.65; }
+  .calc-row + .calc-row { margin-top: 3px; }
+  .calc-row .cb-k { color: #4b5563; font-weight: 700; }
+  .calc-row .cb-v { font-weight: 900; color: #111827; }
+  .calc-row .cb-op {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 17px; height: 17px; padding: 0 3px; border-radius: 5px;
+    background: #dbe7ff; color: #1d4ed8; font-weight: 900; font-size: 11px;
+  }
+  .calc-row .cb-v.out { color: #b91c1c; font-size: 13.5px; }
+  .calc-note { margin-top: 5px; font-size: 11px; color: #6b7280; font-weight: 700; }
+  .sum-box { background: #fffdf5; border: 1px dashed #e2c98a; border-radius: 11px; padding: 10px 12px; margin-bottom: 10px; }
+  .sum-box .sb-title { font-size: 11.5px; font-weight: 900; color: #92400e; margin-bottom: 5px; }
+  .sum-box .sb-line { font-size: 12.5px; line-height: 1.85; color: #374151; font-weight: 600; }
+  .sum-box .sb-line b { color: #111827; }
+  .sum-box .sb-op { color: #9ca3af; font-weight: 900; }
+  .sum-box .sb-net { color: #0a2463; font-size: 14px; }
+  .sum-box .sb-note { margin-top: 4px; font-size: 11px; color: #6b7280; font-weight: 700; }
+  .sum-box .sb-chip { display: inline-block; padding: 1px 7px; border-radius: 999px; background: #fef3c7; color: #92400e; font-size: 11px; font-weight: 800; margin: 0 4px 3px 0; }
+  .seg { display: flex; gap: 5px; }
+  .seg button {
+    flex: 1; padding: 9px 4px; border-radius: 9px; border: 1px solid var(--line);
+    background: #fff; color: #4b5563; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+  }
+  .seg button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .ev-box { margin-top: 7px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 10px; }
+  .ev-box input[type=date] { height: 38px; }
+  .ev-hint { margin-top: 5px; font-size: 11px; font-weight: 700; color: #1d4ed8; line-height: 1.6; }
+  .tax-detail td { background: #f8fafc; }
+  .tax-row { cursor: pointer; }
+  .tax-row:hover td { background: #f1f5f9; }
+  .tax-detail .td-box { text-align: left; font-size: 12px; line-height: 1.75; color: #374151; padding: 9px 12px; }
+  .td-box .sb-title { font-size: 11.5px; font-weight: 900; color: #92400e; margin-bottom: 4px; }
+  .td-box .sb-line b { color: #111827; }
+  .td-box .sb-net { color: #0a2463; font-size: 13.5px; }
+  .td-box .sb-op { color: #9ca3af; font-weight: 800; }
   .tv-flag { display: inline-block; padding: 2px 7px; border-radius: 999px; background: #e0e7ff; color: #3730a3; font-size: 10.5px; font-weight: 800; margin-left: 4px; vertical-align: 1px; }
 </style>
 </head>
@@ -672,6 +716,7 @@
   <div class="tabs">
     <button type="button" id="tabTeacher" class="active">📋 강사별 정산서</button>
     <button type="button" id="tabLedger">📊 월간 대장</button>
+    <button type="button" id="tabTax">🧾 세무사 전달용</button>
     <button type="button" id="tabTrend">📈 누적 그래프</button>
   </div>
 
@@ -704,6 +749,13 @@
         <div><label class="lbl">근무 / 수업 조건 (부제)</label><input type="text" id="tSchedule"></div>
         <div style="display:flex; align-items:flex-end; padding-bottom:6px;">
           <label class="check-inline"><input type="checkbox" id="tNoTax"> 세금 3.3% 미공제 (실수령 예외)</label>
+        </div>
+      </div>
+      <div class="grid-3" style="margin-top:8px;">
+        <div><label class="lbl">지급일 (기본: 익월 10일)</label><input type="date" id="tPayDate"></div>
+        <div><label class="lbl">대장 교과 표기 (세무사 전달용)</label><input type="text" id="tBookSubj" placeholder="예: 영어"></div>
+        <div style="display:flex; align-items:flex-end; padding-bottom:6px;">
+          <span class="muted-sm" id="payDateNote"></span>
         </div>
       </div>
       <label class="lbl" style="margin-top:9px;">과목 빠른 선택</label>
@@ -773,7 +825,12 @@
         <label class="lbl">적용 시급 (원)</label>
         <input type="number" id="hRate" step="100" placeholder="예: 12000">
       </div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div><label class="lbl">정액 수당 이름 (선택)</label><input type="text" id="hExtraLabel" placeholder="예: 강의수당(정액)"></div>
+        <div><label class="lbl">정액 수당 금액 (원)</label><input type="number" id="hExtraFlat" step="10000" placeholder="예: 300000"></div>
+      </div>
       <div class="setup-note" id="hourlyNote">적용 시급을 입력하면 근무 인정시간 × 시급으로 계산됩니다.</div>
+      <div class="sum-box" id="hourlySum"></div>
       <div id="shiftList"></div>
     </div>
 
@@ -783,6 +840,22 @@
         <h2>2. 정액제 항목별 금액</h2>
         <button type="button" class="btn-add" id="addFixedBtn">+ 항목 추가</button>
       </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div>
+          <label class="lbl">공제</label>
+          <select id="fDeduct">
+            <option value="tax">3.3% 공제</option>
+            <option value="none">공제 없음(전액 지급)</option>
+          </select>
+        </div>
+        <div style="display:flex; align-items:flex-end; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn-sm" data-fadd="인센티브">+ 인센티브</button>
+          <button type="button" class="btn-sm" data-fadd="온라인수업">+ 온라인수업</button>
+          <button type="button" class="btn-sm" data-fadd="방학특강">+ 방학특강</button>
+        </div>
+      </div>
+      <div class="setup-note" id="fixedNote">월정급을 기본으로 두고 인센티브·온라인수업·방학특강 같은 항목을 더합니다. 공제를 '없음'으로 두면 소득세·지방소득세는 표에 적히되 실지급액은 전액이 됩니다.</div>
+      <div class="sum-box" id="fixedSum"></div>
       <div id="fixedList"></div>
     </div>
 
@@ -859,8 +932,9 @@
           <label class="lbl">선생님 PIN (4자리 · 비우면 자동)</label>
           <input type="text" id="tPin" inputmode="numeric" maxlength="4" placeholder="예: 0016">
         </div>
-        <div style="display:flex; align-items:flex-end; padding-bottom:8px;">
+        <div style="display:flex; flex-direction:column; gap:6px; justify-content:flex-end; padding-bottom:8px;">
           <label class="check-inline"><input type="checkbox" id="linkLock" checked> PIN 잠금 (링크 열 때 PIN 입력)</label>
+          <label class="check-inline"><input type="checkbox" id="linkGz" checked> 짧은 링크 (카톡 글자수 절약)</label>
         </div>
       </div>
       <div class="actions" style="grid-template-columns:1fr 1fr;">
@@ -869,7 +943,9 @@
       </div>
       <div class="actions">
         <button type="button" class="btn-sm" id="linkPreviewBtn">👀 새 탭에서 선생님 화면 미리 보기</button>
+        <button type="button" class="btn-sm" id="linkAllBtn">📦 이 달 전체 선생님 링크 한꺼번에</button>
       </div>
+      <div class="link-box" id="allLinkBox" hidden></div>
       <div class="link-msg" id="linkMsg"></div>
       <div class="muted-sm" id="linkPinNote" style="margin-top:6px;"></div>
       <div class="link-box" id="linkBox">링크는 정산서 미리보기가 갱신될 때마다 새로 만들어집니다.</div>
@@ -914,7 +990,29 @@
     </div>
   </div>
 
-  <!-- ========== TAB 3: 월별 누적 그래프 ========== -->
+  <!-- ========== TAB 3: 세무사 전달용 ========== -->
+  <div id="viewTax" style="display:none;">
+    <div class="panel">
+      <div class="sec-head">
+        <h2>🧾 세무사 전달용 월별 지급 대장</h2>
+        <span class="muted-sm" id="taxMonthLbl"></span>
+      </div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div><label class="lbl">전달할 월</label><input type="month" id="taxMonth"></div>
+        <div><label class="lbl">지급일 (기본 익월 10일 · 바꾸면 이 달 전체에 적용)</label><input type="date" id="taxPayDate"></div>
+      </div>
+      <div class="sheet-scroll"><div id="taxSheetWrap"></div></div>
+      <div class="actions" style="grid-template-columns:1fr 1fr 1fr;">
+        <button type="button" class="btn-primary" id="taxPngBtn">🖼️ 대장 이미지 저장(PNG)</button>
+        <button type="button" class="btn-sub" id="taxCsvBtn">📊 엑셀(CSV) 다운로드</button>
+        <button type="button" class="btn-sub" id="taxCopyBtn">📋 세무사 전달용 요약 복사</button>
+      </div>
+      <div class="link-msg" id="taxMsg"></div>
+      <p class="hint">표의 <b>행을 누르면</b> 그 선생님의 계산 요약(지급형태·인원/시간·공제 상세·비고)이 펼쳐집니다. 매달 입력한 값이 이 폰에 월별로 저장되므로, <b>월만 바꾸면 그 달 대장이 바로</b> 나옵니다.</p>
+    </div>
+  </div>
+
+  <!-- ========== TAB 4: 월별 누적 그래프 ========== -->
   <div id="viewTrend" style="display:none;">
     <div class="panel">
       <div class="sec-head">
@@ -1114,7 +1212,8 @@
     return new TextDecoder().decode(bytes);
   }
 
-  function readPayload() {
+  // 선생님 전용 링크(#p=) — 기본 링크와 짧은(gzip) 링크를 모두 읽습니다.
+  function readPayloadRaw() {
     let raw = '';
     try {
       const qs = new URLSearchParams(location.search || '');
@@ -1126,16 +1225,19 @@
       raw = qs.get('p') || (/^p=/.test(hs) ? hs.slice(2) : '');
     }
     if (!raw) return null;
+    raw = decodeURIComponent(raw).replace(/\s/g, '');
+    if (/^gz1\./.test(raw)) return { gz: true, data: raw.slice(4) };
     try {
-      const obj = JSON.parse(b64uDecode(decodeURIComponent(raw)));
+      const obj = JSON.parse(b64uDecode(raw));
       if (!obj || !obj.id || !obj.ym || !obj.nm) return null;
-      return obj;
+      return { gz: false, obj: obj };
     } catch (e) {
       return null;
     }
   }
 
-  const PAYLOAD = readPayload();
+  const PAYLOAD_RAW = readPayloadRaw();
+  const PAYLOAD = PAYLOAD_RAW && !PAYLOAD_RAW.gz ? PAYLOAD_RAW.obj : null;
 
   // 선생님이 보낸 제출 링크(#s=…)를 읽습니다.
   function readSubmit() {
@@ -1160,6 +1262,79 @@
   }
 
   const SUBMISSION = readSubmit();
+
+  // 원장님 전체 일괄 불러오기 링크(#b=…)를 읽습니다. (한 달 12명을 한 번에)
+  //  · 짧은 링크 : gz1.<YYYY-MM>.<gzip+base64url>  (Chrome 80+/삼성인터넷 14+ 에서 풀립니다)
+  //  · 기본 링크 : <base64url(JSON)>                (모든 브라우저에서 풀립니다)
+  function readBatchRaw() {
+    let raw = '';
+    try {
+      const qs = new URLSearchParams(location.search || '');
+      if (qs.get('b')) raw = qs.get('b');
+    } catch (e) {}
+    if (!raw && location.hash) {
+      const hs = location.hash.replace(/^#/, '');
+      const qs = new URLSearchParams(hs);
+      raw = qs.get('b') || (/^b=/.test(hs) ? hs.slice(2) : '');
+    }
+    if (!raw) return null;
+    raw = decodeURIComponent(raw).replace(/\s/g, '');
+    if (/^gz1\./.test(raw)) {
+      const parts = raw.split('.');
+      return { gz: true, ym: parts[1] || '', data: parts.slice(2).join('.') };
+    }
+    try {
+      const obj = JSON.parse(b64uDecode(raw));
+      if (!obj || !obj.ym || !Array.isArray(obj.t)) return null;
+      return { gz: false, ym: obj.ym, obj: obj };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function b64uToBytes(s) {
+    let t = String(s || '').replace(/-/g, '+').replace(/_/g, '/').replace(/\s/g, '');
+    while (t.length % 4) t += '=';
+    const bin = atob(t);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function inflateJson(data) {
+    if (typeof DecompressionStream !== 'function') return { err: 'no-decompress' };
+    try {
+      const bytes = b64uToBytes(data);
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      const text = await new Response(stream).text();
+      return JSON.parse(text);
+    } catch (e) {
+      return { err: 'bad-gzip' };
+    }
+  }
+
+  // 문자열 → gzip → base64url (카톡 글자수 절약용 짧은 링크)
+  async function gzipB64u(str) {
+    const bytes = new TextEncoder().encode(str);
+    const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));
+    const buf = await new Response(stream).arrayBuffer();
+    const u = new Uint8Array(buf);
+    let bin = '';
+    for (let i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  async function inflateBatch(raw) {
+    if (!raw) return null;
+    if (!raw.gz) return raw.obj;
+    const obj = await inflateJson(raw.data);
+    if (obj && obj.err) return { err: obj.err, ym: raw.ym };
+    if (!obj || !obj.ym || !Array.isArray(obj.t)) return null;
+    return obj;
+  }
+
+  const BATCH_RAW = readBatchRaw();
+  let BATCH = BATCH_RAW && !BATCH_RAW.gz ? BATCH_RAW.obj : null;
 
   /* ═══════════════════════════════════════════════════════════
      월별 추이 SVG 그래프 (원장님 · 선생님 공용)
@@ -1216,6 +1391,22 @@
       '<polygon points="' + area + '" fill="' + color + '" opacity="0.08"/>' +
       '<polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
       marks + labels + '</svg>';
+  }
+
+  /* 지급일 — 기본은 귀속월 다음 달 10일 (예: 2026-11분 → 2026-12-10) */
+  function defaultPayDate(ym) {
+    const p = String(ym || '').split('-').map(Number);
+    if (!p[0] || !p[1]) return '';
+    const d = new Date(p[0], p[1], 10);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-10';
+  }
+  function payDateOf(t, ym) {
+    const v = String((t && t.payDate) || '');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+    return defaultPayDate(ym);
+  }
+  function payLabel(ym, pd) {
+    return String(ym || '') + '분 · 지급일 ' + (pd || defaultPayDate(ym));
   }
 
   function stampDiv(at) {
@@ -1423,7 +1614,7 @@
         ? '<tr><td colspan="9" class="txt-r"><strong>성과급 / 특별수당</strong></td><td>-</td><td class="txt-r txt-red">' + fmt(p.bn) + '</td><td class="txt-l">' + esc(p.bd) + '</td></tr>'
         : '';
       body = '<div class="ps-header"><div class="ps-left">' + esc(p.sb) + '<br>' + esc(p.nm) + ' 강사님</div>' +
-        '<div class="ps-center"><div class="ps-title">' + mNum + '월 수강료 정산 현황</div><div class="ps-sub">' + (p.sc ? '(' + esc(p.sc) + ')' : '') + '</div>' + stampDiv(p.uf) + '</div>' +
+        '<div class="ps-center"><div class="ps-title">' + mNum + '월 수강료 정산 현황</div><div class="ps-sub">' + (p.sc ? '(' + esc(p.sc) + ')' : '') + '</div>' + '<div class="ps-pay">' + esc(payLabel(p.ym, p.pd)) + '</div>' + stampDiv(p.uf) + '</div>' +
         '<div class="ps-code">' + esc(p.cd) + '</div></div>' +
         '<table class="ps-tbl"><thead><tr><th>번호</th><th>성명</th><th>학교</th><th>학년</th><th>수강과목</th><th>기본수강료</th><th>구분</th><th>할인적용</th><th>추출수강료</th><th>비율</th><th>정산금액</th><th>비고</th></tr></thead>' +
         '<tbody>' + trs + bonusRow +
@@ -1439,14 +1630,17 @@
         (i === 0 ? '<td rowspan="' + Math.max(1, rows.length) + '" style="font-weight:800; font-size:14px;">₩ ' + fmt(p.rt) + '</td>' : '') +
         '<td>' + esc(r.i) + '</td><td>' + (Number(r.h) || 0) + 'H</td><td class="txt-r bg-y">' + fmt(r.y) + '</td></tr>'
       ).join('');
+      const extraRow = Number(p.xa) > 0
+        ? '<tr><td colspan="3" class="txt-r">' + esc(p.xl || '추가 수당(정액)') + '</td><td>-</td><td class="txt-r bg-y">' + fmt(p.xa) + '</td></tr>'
+        : '';
       const bonusRow = Number(p.bn) > 0
         ? '<tr><td colspan="3" class="txt-r">성과급 / 특별수당</td><td>-</td><td class="txt-r bg-y">' + fmt(p.bn) + '</td></tr>'
         : '';
       body = '<div class="ps-header"><div class="ps-left">' + esc(p.sb) + '<br>' + esc(p.nm) + ' 선생님</div>' +
-        '<div class="ps-center"><div class="ps-title">' + mNum + '월 급여 정산서</div><div class="ps-sub">' + (p.sc ? '(' + esc(p.sc) + ')' : '') + '</div></div>' +
+        '<div class="ps-center"><div class="ps-title">' + mNum + '월 급여 정산서</div><div class="ps-sub">' + (p.sc ? '(' + esc(p.sc) + ')' : '') + '</div><div class="ps-pay">' + esc(payLabel(p.ym, p.pd)) + '</div></div>' +
         '<div class="ps-code">' + esc(p.cd) + '</div></div>' +
         '<table class="ps-tbl"><thead><tr><th>근무일</th><th>적용 시급</th><th>출퇴근 시간</th><th>인정시간</th><th>정산액</th></tr></thead><tbody>' +
-        trs + bonusRow +
+        trs + extraRow + bonusRow +
         '<tr><td colspan="3" style="font-weight:800;">총 합 계</td><td style="font-weight:800;">' + (Number(p.th) || 0) + 'H</td><td class="txt-r bg-y-soft"><strong>' + fmt(p.gr) + '</strong></td></tr>' +
         '<tr><td colspan="2" rowspan="3" style="font-weight:800;">공 제 세 액 (3.3%)</td><td>소득세</td><td>3%</td><td class="txt-r bg-y">' + fmt(p.it) + '</td></tr>' +
         '<tr><td>지방소득세</td><td>소득세 10%</td><td class="txt-r bg-y">' + fmt(p.lt) + '</td></tr>' +
@@ -1461,7 +1655,7 @@
         ? '<tr><td>성과급 / 특별수당</td><td>' + esc(p.bd) + '</td><td class="txt-r bg-y">' + fmt(p.bn) + '</td></tr>'
         : '';
       body = '<div class="ps-header"><div class="ps-left">' + esc(p.sb) + '<br>' + esc(p.nm) + ' 선생님</div>' +
-        '<div class="ps-center"><div class="ps-title">' + mNum + '월 급여 정산서</div><div class="ps-sub">' + (p.sc ? '(' + esc(p.sc) + ')' : '') + '</div></div>' +
+        '<div class="ps-center"><div class="ps-title">' + mNum + '월 급여 정산서</div><div class="ps-sub">' + (p.sc ? '(' + esc(p.sc) + ')' : '') + '</div><div class="ps-pay">' + esc(payLabel(p.ym, p.pd)) + '</div></div>' +
         '<div class="ps-code">' + esc(p.cd) + '</div></div>' +
         '<table class="ps-tbl"><thead><tr><th>항목</th><th>내역</th><th>금액</th></tr></thead><tbody>' +
         trs + bonusRow +
@@ -1490,29 +1684,31 @@
     // ── 초기 선생님 목록 (빈 서식) ─────────────────────────────────
     // 공개 웹 소스에는 실제 급여·학생 정보를 넣지 않습니다.
     // 입력한 내용은 이 폰(localStorage)에만 저장됩니다.
+    // 이름·코드·지급형태·근무조건만 둡니다. 급여 금액·학생 명단은 이 폰에 입력한 값만 씁니다.
     const TEACHER_ROSTER = [
-      { id: 't1', name: '오영일', subject: '수학', type: 'ratio', code: 'CLS001' },
-      { id: 't2', name: '윤동명', subject: '국어', type: 'ratio', code: 'CLS002' },
-      { id: 't3', name: '김정길', subject: '고등수학', type: 'ratio', code: 'CLS003' },
-      { id: 't4', name: '이은하', subject: '중등국어과', type: 'hourly', code: 'CLS009' },
-      { id: 't5', name: '김은영', subject: '초등영어과', type: 'hourly', code: 'CLS016' },
-      { id: 't6', name: '박지인', subject: '데스크', type: 'hourly', code: 'CLS018' },
-      { id: 't7', name: '반재남', subject: '데스크', type: 'hourly', code: 'CLS031' },
-      { id: 't8', name: '김도윤', subject: '중등과학', type: 'hourly', code: 'CLS038' },
-      { id: 't9', name: '김지영', subject: '초중등영어', type: 'hourly', code: 'CLS039' },
-      { id: 't10', name: '박병열', subject: '고등영어과', type: 'fixed', code: 'CLS010' },
-      { id: 't11', name: '장금주', subject: '환경과', type: 'fixed', code: 'CLS011' },
-      { id: 't12', name: '김연준', subject: '영어주임', type: 'fixed', code: 'CLS037' }
+      { id: 't1', name: '오영일', subject: '수학', type: 'ratio', code: 'CLS001', book: '수학', schedule: '초등 30% / 중·고등 40%' },
+      { id: 't2', name: '윤동명', subject: '국어', type: 'ratio', code: 'CLS002', book: '국어', schedule: '비율 45%' },
+      { id: 't3', name: '김정길', subject: '고등수학', type: 'ratio', code: 'CLS003', book: '고등수학', schedule: '비율 50%' },
+      { id: 't4', name: '이은하', subject: '중등국어과', type: 'hourly', code: 'CLS009', book: '국어', schedule: '주1회 / 고정급여 / [화] 17:30~20:30 / 3H' },
+      { id: 't5', name: '김은영', subject: '초등영어과', type: 'hourly', code: 'CLS016', book: '영어', schedule: '주1회 / [금] 15:00~21:00 / 6H' },
+      { id: 't6', name: '박지인', subject: '데스크 실장', type: 'hourly', code: 'CLS018', book: '데스크', schedule: '주5회 / [월,화,목] 14:00~22:00 6H · [수,금] 14:00~18:00 4H' },
+      { id: 't7', name: '반재남', subject: '데스크 총무', type: 'hourly', code: 'CLS031', book: '데스크', schedule: '주2회 / [수,금] 18:00~22:00 4H' },
+      { id: 't8', name: '김도윤', subject: '중등과학', type: 'hourly', code: 'CLS038', book: '과학', schedule: '주3회 / [목,금] 18:00~22:00 4H' },
+      { id: 't9', name: '김지영', subject: '초중등영어', type: 'hourly', code: 'CLS039', book: '영어', schedule: '주2회 / [화,목] 15:30~21:00 5.5H' },
+      { id: 't10', name: '박병열', subject: '고등영어과', type: 'fixed', code: 'CLS010', book: '영어', schedule: '주3회 / 고정급여 / [월,수,금] 17:00~22:00 5H' },
+      { id: 't11', name: '장금주', subject: '환경과', type: 'fixed', code: 'CLS011', book: '환경미화', schedule: '주5회 / 고정급여 / [월~금] 시간변동' },
+      { id: 't12', name: '김연준', subject: '영어주임', type: 'fixed', code: 'CLS037', book: '영어', schedule: '주3회 / 고정급여 / [월,수,금] 15:00~22:00 7H' }
     ];
 
     function blankTeacher(r) {
       const t = {
-        id: r.id, name: r.name, subject: r.subject, type: r.type, code: r.code,
-        schedule: '', noTax: false, memo: '', autoMemo: '',
+        id: r.id, name: r.name, subject: r.subject, bookSubj: r.book || r.subject, type: r.type, code: r.code,
+        schedule: r.schedule || '', noTax: false, memo: '', autoMemo: '',
+        rate: null, extraLabel: '', extraFlat: 0,
         bonusCfg: { enabled: false, minStudents: 0, perExtra: 0, flat: 0 }
       };
       if (r.type === 'ratio') { t.elemPct = null; t.highPct = null; t.students = []; }
-      else if (r.type === 'hourly') { t.rate = null; t.shifts = []; }
+      else if (r.type === 'hourly') { t.shifts = []; }
       else { t.fixedItems = [{ title: '월정급', detail: '1일~말일', amount: 0 }]; }
       return t;
     }
@@ -1742,14 +1938,21 @@
       const msg = $('lockMsg');
       msg.textContent = '확인되었습니다.';
       msg.classList.add('ok');
-      setTimeout(() => {
+      setTimeout(async () => {
         $('lockScreen').hidden = true;
         document.body.classList.remove('locked');
         openStudentIdx = null;
         if (submission) importSubmission();
+        if (BATCH_RAW && !BATCH) {
+          const got = await inflateBatch(BATCH_RAW);
+          if (got && got.err) batchError = got.err;
+          else BATCH = got;
+        }
+        if (BATCH_RAW) importBatch();
         renderAll();
         applyAdminUI();
         if (submission) showImportBanner();
+        if (BATCH_RAW) showBatchBanner();
         window.scrollTo(0, 0);
       }, 250);
     }
@@ -1833,6 +2036,111 @@
       $('impCloseBtn').addEventListener('click', () => { el.hidden = true; });
       $('impImgBtn').addEventListener('click', () => {
         exportElementAsPng($('teacherPaper'), 'CLS_급여정산서_' + importedInfo.ym + '_' + importedInfo.name + '.png');
+      });
+    }
+
+    /* ── 원장님 전체 일괄 불러오기(#b=…): 한 달 12명을 한 번에 ── */
+    let importedBatch = null;
+    let batchError = '';
+
+    function teacherFromBatch(d, ym, pd) {
+      const roster = TEACHER_ROSTER.filter(r => r.id === d.i)[0] || {};
+      const type = d.k === 'r' ? 'ratio' : (d.k === 'h' ? 'hourly' : 'fixed');
+      const t = {
+        id: d.i || ('t_' + Date.now() + '_' + Math.floor(Math.random() * 999)),
+        name: d.n || roster.name || '선생님',
+        subject: d.s || roster.subject || '',
+        bookSubj: d.bs || d.s || roster.book || '',
+        code: d.c || roster.code || '',
+        schedule: (d.sc != null) ? d.sc : (roster.schedule || ''),
+        type: type,
+        noTax: !!d.nt,
+        payDate: d.pd || pd || '',
+        memo: '', autoMemo: '',
+        rate: (d.rate == null) ? null : Number(d.rate),
+        extraLabel: d.xl || '',
+        extraFlat: Number(d.xa) || 0,
+        bonusCfg: d.bn
+          ? { enabled: true, minStudents: Number(d.bn.min) || 0, perExtra: Number(d.bn.pe) || 0, flat: Number(d.bn.flat) || 0 }
+          : { enabled: false, minStudents: 0, perExtra: 0, flat: 0 },
+        students: [], shifts: [], fixedItems: [],
+        updatedAt: nowStamp()
+      };
+      if (type === 'ratio') {
+        t.elemPct = (d.ep == null) ? null : Number(d.ep);
+        t.highPct = (d.hp == null) ? null : Number(d.hp);
+        t.students = (d.ss || []).map(a => {
+          const st = a[5] === 'n' ? 'new' : (a[5] === 'o' ? 'out' : 'regular');
+          return {
+            name: a[0] || '', school: a[1] || '', grade: a[2] || '', subj: a[3] || '',
+            base: Number(a[4]) || 0, prorate: 1, calcMode: 'full', status: st,
+            outMode: (st === 'out') ? 'prorate' : null,
+            note: a[6] || '', eventDate: a[7] || '',
+            cls: '', discOn: false, discType: 'pct', discVal: 10
+          };
+        });
+      } else if (type === 'hourly') {
+        t.shifts = (d.sh || []).map(a => ({ date: a[0] || '', inTime: a[1] || '', hours: Number(a[2]) || 0 }));
+      } else {
+        t.fixedItems = (d.fx || []).map(a => ({ title: a[0] || '', detail: a[1] || '', amount: Number(a[2]) || 0 }));
+      }
+      return t;
+    }
+
+    function importBatch() {
+      const p = BATCH;
+      if (!p) { importedBatch = { ok: false, err: batchError || 'no-batch' }; return; }
+      const ym = String(p.ym || '').slice(0, 7);
+      if (!/^\d{4}-\d{2}$/.test(ym) || !Array.isArray(p.t)) { importedBatch = { ok: false, err: true }; return; }
+      const existing = store.months[ym];
+      const hasOld = Array.isArray(existing) && existing.some(t =>
+        (t.students || []).some(s => String(s.name || '').trim()) ||
+        (t.shifts || []).some(s => Number(s.hours) > 0) ||
+        (t.fixedItems || []).some(f => Number(f.amount) > 0));
+      let apply = true;
+      if (hasOld) {
+        apply = window.confirm(monthLabel(ym, true) + ' 자료가 이미 있습니다.\n\n보내 드린 12명 자료로 바꿀까요?\n(취소하면 지금 자료를 그대로 둡니다)');
+      }
+      let count = 0;
+      if (apply) {
+        const list = p.t.map(d => teacherFromBatch(d, ym, p.pd));
+        store.months[ym] = list;
+        store.currentMonth = ym;
+        list.forEach(t => autoSync(t));
+        activeId = list.length ? list[0].id : activeId;
+        openStudentIdx = null;
+        comboSel = {};
+        taxYm = ym;
+        taxOpen = null;
+        saveStore();
+        count = list.length;
+      }
+      importedBatch = { ok: apply, ym: ym, count: count, pay: p.pd || defaultPayDate(ym) };
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    }
+
+    function showBatchBanner() {
+      const el = $('importBanner');
+      if (!el || !importedBatch) return;
+      el.hidden = false;
+      if (importedBatch.err || !importedBatch.ok) {
+        el.innerHTML = (importedBatch.err === 'no-decompress' || importedBatch.err === 'bad-gzip')
+          ? '⚠️ 이 브라우저에서는 <b>짧은 링크</b>를 풀 수 없습니다.<br>같이 보내 드린 <b>기본(긴) 불러오기 링크</b>로 다시 열어 주세요. 지금 자료는 그대로 두었습니다.'
+          : '⚠️ 불러오기를 취소했거나 링크를 읽을 수 없습니다. 지금 자료를 그대로 두었습니다.';
+        return;
+      }
+      const list = getTeachers(importedBatch.ym);
+      const s = sumMonth(list);
+      el.innerHTML = '📥 <b>' + monthLabel(importedBatch.ym, true) + '</b> 급여 자료 <b>' + importedBatch.count + '명</b>을 한 번에 불러왔습니다 · ' +
+        esc(payLabel(importedBatch.ym, importedBatch.pay)) + '<br>' +
+        '급여총액 <b>' + fmt(s.gross) + '원</b> · 실지급액 <b>' + fmt(s.net) + '원</b>' +
+        '<div class="imp-actions"><button type="button" id="impBatchOk">확인</button>' +
+        '<button type="button" id="impBatchTax">🧾 세무사 전달용 대장 보기</button></div>';
+      $('impBatchOk').addEventListener('click', () => { el.hidden = true; });
+      $('impBatchTax').addEventListener('click', () => {
+        el.hidden = true;
+        showTab('tax');
+        window.scrollTo(0, 0);
       });
     }
 
@@ -2035,6 +2343,10 @@
         });
       }
 
+      // 시급제에 붙는 정액 수당(강의수당 등)
+      const extraFlat = (t.type === 'hourly') ? Math.max(0, Number(t.extraFlat) || 0) : 0;
+      if (extraFlat > 0) gross += extraFlat;
+
       const stuCnt = t.type === 'ratio' ? countedStudents : 0;
       const bonusInfo = calcBonus(t, stuCnt);
       gross += bonusInfo.bonusPay;
@@ -2043,7 +2355,7 @@
       const locTax = floor10(incTax * 0.10);
       const dedSum = incTax + locTax;
       const net = t.noTax ? gross : Math.max(0, gross - dedSum);
-      return { gross, incTax, locTax, dedSum, net, tuitionSum, totalHours, rows, bonusInfo, stuCnt };
+      return { gross, incTax, locTax, dedSum, net, tuitionSum, totalHours, rows, bonusInfo, stuCnt, extraFlat };
     }
 
     function stripAutoMemo(txt) {
@@ -2080,11 +2392,13 @@
         if (!nm) return;
         const st = s.status || 'regular';
         if (st === 'out') {
-          if (outs.indexOf(nm) < 0) outs.push(nm);
+          const tag = s.eventDate ? '(' + mmdd(s.eventDate) + ' 퇴원)' : '';
+          if (outs.indexOf(nm + tag) < 0) outs.push(nm + tag);
           return;
         }
         if (st === 'new' || (prevNames.length && prevNames.indexOf(nm) < 0)) {
-          if (news.indexOf(nm) < 0) news.push(nm);
+          const tag = s.eventDate ? '(' + mmdd(s.eventDate) + '~)' : '';
+          if (news.indexOf(nm + tag) < 0) news.push(nm + tag);
         }
       });
       if (prevNames.length) {
@@ -2126,6 +2440,64 @@
       });
     }
 
+    // 학생 한 명의 계산 과정을 눈에 띄는 요약 박스로 보여 줍니다.
+    function calcBoxHtml(s, t, c, calcMode, manual) {
+      const op = k => '<span class="cb-op">' + k + '</span>';
+      const kv = (k, v) => '<span class="cb-k">' + k + '</span><span class="cb-v">' + v + '</span>';
+      const ratioTxt = Math.round((Number(c.ratio) || 0) * 100) + '%';
+      const line1 = '<div class="calc-row">' + kv('기본수강료', fmt(c.base) + '원') +
+        (c.discAmt ? op('−') + kv('할인', fmt(c.discAmt) + '원') : '') +
+        op('=') + kv('수강료', fmt(c.afterDisc) + '원') + '</div>';
+      const modeTxt = calcMode === 'sessions'
+        ? kv('횟수 반영', (Number(s.usedSess) || 0) + '/' + (Number(s.totSess) || 0) + '회 · ' + ratioTxt)
+        : calcMode === 'prorate'
+          ? kv('일할 반영', (Number(s.usedDays) || 0) + '/' + (Number(s.monthDays) || 0) + '일 · ' + ratioTxt)
+          : kv('정규', '1일~말일 · 100%');
+      const line2 = '<div class="calc-row">' + op('×') + modeTxt + op('=') + kv('추출수강료', fmt(c.extracted) + '원') +
+        op('×') + kv('강사비율', c.pct + '%') + op('=') +
+        '<span class="cb-k">정산금액</span><span class="cb-v out">' + fmt(c.pay) + '원</span></div>';
+      const notes = [];
+      notes.push((String(s.grade || '').indexOf('초') >= 0 ? '초등 ' : '중·고등 ') + c.pct + '%');
+      if (calcMode === 'prorate') notes.push('수강 ' + (Number(s.usedDays) || 0) + '일');
+      if (calcMode === 'sessions') notes.push('수강 ' + (Number(s.usedSess) || 0) + '회');
+      if (s.discOn) notes.push(s.discType === 'amt' ? '할인 ' + fmt(s.discVal) + '원' : '할인 ' + (Number(s.discVal) || 0) + '%');
+      if (manual) notes.push('추출수강료 직접 수정');
+      if (s.eventDate) notes.push(mmdd(s.eventDate) + (s.status === 'new' ? ' 입원' : ' 퇴원'));
+      if (c.excluded) notes.push('퇴원 — 이번 달 정산 제외');
+      return '<div class="calc-box">' + line1 + line2 +
+        '<div class="calc-note">' + esc(notes.join(' · ')) + '</div></div>';
+    }
+
+    // 입·퇴원 날짜 → 그 달 일할 수강일수 (신규: 입원일~말일 / 퇴원: 1일~퇴원일)
+    function eventRatio(dateStr, status) {
+      const m = String(dateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return null;
+      const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+      const monthDays = new Date(y, mo, 0).getDate();
+      const usedDays = (status === 'new') ? (monthDays - d + 1) : d;
+      return { monthDays: monthDays, usedDays: usedDays, ratio: Number((usedDays / monthDays).toFixed(4)) };
+    }
+
+    function eventNote(dateStr, status) {
+      const md = mmdd(dateStr);
+      if (!md) return '';
+      return (status === 'new') ? (md + '~신규') : (md + ' 퇴원');
+    }
+
+    function eventHint(s, status) {
+      if (!s.eventDate) return '날짜를 넣으면 그 달 수강일수를 자동 계산해 비고·메모에 적습니다.';
+      const r = eventRatio(s.eventDate, status);
+      if (!r) return '';
+      return mmdd(s.eventDate) + (status === 'new' ? '~' : ' → ') + ' 수강 ' + r.usedDays + '일 / ' + r.monthDays + '일 = ' +
+        Math.round((r.usedDays / r.monthDays) * 100) + '% · 비고에 "' + eventNote(s.eventDate, status) + '" 기록';
+    }
+
+    // 2026-11-24 → 11/24
+    function mmdd(v) {
+      const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      return m ? (Number(m[2]) + '/' + Number(m[3])) : '';
+    }
+
     function renderEditor() {
       const t = getTeacher();
       $('payMonth').value = store.currentMonth;
@@ -2135,6 +2507,9 @@
       $('tCode').value = t.code || '';
       $('tSchedule').value = t.schedule || '';
       $('tNoTax').checked = !!t.noTax;
+      $('tPayDate').value = payDateOf(t, store.currentMonth);
+      $('payDateNote').textContent = payLabel(store.currentMonth, payDateOf(t, store.currentMonth));
+      $('tBookSubj').value = t.bookSubj || t.subject || '';
       $('memoTxt').value = t.memo || '';
 
       const bCfg = t.bonusCfg || { enabled: false, minStudents: 0, perExtra: 0, flat: 0 };
@@ -2162,9 +2537,7 @@
           const isStdSubj = SUBJ_LIST.indexOf(subjVal) >= 0;
           const discTxt = s.discOn ? (s.discType === 'amt' ? '-' + fmt(c.discAmt) : '-' + (Number(s.discVal) || 0) + '%') : '';
           const manual = (s.xManual != null && s.xManual !== '');
-          const calcLine = '기본 ' + fmt(c.base) + (c.discAmt ? ' − 할인 ' + fmt(c.discAmt) : '') + ' = ' + fmt(c.afterDisc) +
-            ' × ' + Math.round(c.ratio * 100) + '% = 추출 ' + fmt(c.extracted) + ' × ' + c.pct + '% = ' + fmt(c.pay) + '원' +
-            (c.excluded ? ' (퇴원 · 이번 달 제외)' : '');
+          const calcBox = calcBoxHtml(s, t, c, calcMode, manual);
 
           const div = document.createElement('div');
           div.className = 'item-card';
@@ -2201,9 +2574,10 @@
             '</div>' +
             '<div class="stu-detail ' + (isOpen ? 'open' : '') + '">' +
               '<div class="item-top">' +
-                '<strong style="font-size:11.5px; color:var(--muted); line-height:1.5;">' + calcLine + '</strong>' +
+                '<span class="muted-sm">🧮 계산 내역</span>' +
                 '<button type="button" class="btn-del" data-sdel="' + idx + '">삭제</button>' +
               '</div>' +
+              calcBox +
               '<div class="grid-3">' +
                 '<div><label class="lbl">성명</label><input type="text" data-sf="name" data-i="' + idx + '" value="' + esc(s.name) + '"></div>' +
                 '<div><label class="lbl">학교</label><input type="text" data-sf="school" data-i="' + idx + '" value="' + esc(s.school) + '"></div>' +
@@ -2251,13 +2625,20 @@
                     '<option value="exclude"' + (c.outMode === 'exclude' ? ' selected' : '') + '>정산 합계에서 제외</option>' +
                     '<option value="prorate"' + (c.outMode === 'prorate' ? ' selected' : '') + '>수강한 만큼 일할 반영</option>' +
                   '</select></div>' : '') +
-              '<div style="margin-top:6px;"><label class="lbl">정산 방식</label>' +
-                '<select data-scmode="' + idx + '">' +
-                  '<option value="full"' + (calcMode === 'full' ? ' selected' : '') + '>정규 (1일~말일)</option>' +
-                  '<option value="prorate"' + (calcMode === 'prorate' ? ' selected' : '') + '>일할 (날짜 계산)</option>' +
-                  '<option value="sessions"' + (calcMode === 'sessions' ? ' selected' : '') + '>횟수별 계산</option>' +
-                '</select>' +
+              '<div style="margin-top:8px;"><label class="lbl">정산 방식 (한 번에 누르기)</label>' +
+                '<div class="seg">' +
+                  [['full', '정규'], ['prorate', '일할 계산'], ['sessions', '횟수 반영']].map(function(x) {
+                    return '<button type="button" data-scm="' + x[0] + '" data-i="' + idx + '" class="' + (calcMode === x[0] ? 'on' : '') + '">' + x[1] + '</button>';
+                  }).join('') +
+                '</div>' +
               '</div>' +
+              ((status === 'new' || status === 'out')
+                ? '<div class="ev-box">' +
+                    '<label class="lbl">' + (status === 'new' ? '입원일 (신규 등록일)' : '퇴원일') + '</label>' +
+                    '<input type="date" data-sf="eventDate" data-i="' + idx + '" value="' + esc(s.eventDate || '') + '">' +
+                    '<div class="ev-hint">' + esc(eventHint(s, status)) + '</div>' +
+                  '</div>'
+                : '') +
               '<div class="grid-3" data-box-prorate="' + idx + '" style="margin-top:6px; display:' + (calcMode === 'prorate' ? 'grid' : 'none') + ';">' +
                 '<div><label class="lbl">월 전체 일수</label><input type="number" data-sf="monthDays" data-i="' + idx + '" value="' + (s.monthDays || 30) + '" min="28" max="31"></div>' +
                 '<div><label class="lbl">수강 일수</label><input type="number" data-sf="usedDays" data-i="' + idx + '" value="' + (s.usedDays || 15) + '" min="1" max="31"></div>' +
@@ -2346,23 +2727,31 @@
           });
         });
 
-        box.querySelectorAll('[data-scmode]').forEach(sel => {
-          sel.addEventListener('change', e => {
-            const i = Number(e.target.dataset.scmode);
-            const mode = e.target.value;
+        // 정산 방식 버튼 (정규 / 일할 계산 / 횟수 반영)
+        box.querySelectorAll('[data-scm]').forEach(btn => {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            const i = Number(e.currentTarget.dataset.i);
+            const mode = e.currentTarget.dataset.scm;
             const st = t.students[i];
             beginEdit(t);
             st.calcMode = mode;
-            if (mode === 'full') st.prorate = 1;
-            else if (mode === 'prorate') {
-              st.monthDays = st.monthDays || 30;
-              st.usedDays = st.usedDays || 15;
-              st.prorate = Number((st.usedDays / st.monthDays).toFixed(4));
+            if (mode === 'full') {
+              st.prorate = 1;
+            } else if (mode === 'prorate') {
+              const ev = eventRatio(st.eventDate, st.status);
+              if (ev) { st.monthDays = ev.monthDays; st.usedDays = ev.usedDays; st.prorate = ev.ratio; }
+              else {
+                st.monthDays = st.monthDays || 30;
+                st.usedDays = st.usedDays || (Number(st.monthDays) || 30);
+                st.prorate = Number((st.usedDays / st.monthDays).toFixed(4));
+              }
             } else {
               st.totSess = st.totSess || 8;
               st.usedSess = st.usedSess || 4;
               st.prorate = Number((st.usedSess / st.totSess).toFixed(4));
             }
+            openStudentIdx = i;
             saveStore();
             renderEditor();
             renderOutputs();
@@ -2407,6 +2796,23 @@
             st[f] = e.target.type === 'checkbox'
               ? e.target.checked
               : (e.target.type === 'number' ? Number(e.target.value) : e.target.value);
+            if (f === 'eventDate') {
+              const ev = eventRatio(st.eventDate, st.status);
+              if (ev) {
+                st.monthDays = ev.monthDays;
+                st.usedDays = ev.usedDays;
+                st.prorate = ev.ratio;
+                st.calcMode = 'prorate';
+              }
+              const note = eventNote(st.eventDate, st.status);
+              if (note) st.note = note;
+              autoSync(t);
+              saveStore();
+              renderEditor();
+              renderOutputs();
+              renderMemo();
+              return;
+            }
             if (f === 'monthDays' || f === 'usedDays') {
               st.prorate = Number(((Number(st.usedDays) || 0) / Math.max(1, Number(st.monthDays) || 30)).toFixed(4));
             } else if (f === 'totSess' || f === 'usedSess') {
@@ -2465,6 +2871,8 @@
         });
       } else if (t.type === 'hourly') {
         $('hRate').value = (t.rate == null) ? '' : t.rate;
+        $('hExtraLabel').value = t.extraLabel || '';
+        $('hExtraFlat').value = (Number(t.extraFlat) > 0) ? t.extraFlat : '';
         const box = $('shiftList');
         box.innerHTML = '';
         (t.shifts || []).forEach((sh, idx) => {
@@ -2497,6 +2905,7 @@
           });
         });
       } else {
+        $('fDeduct').value = t.noTax ? 'none' : 'tax';
         const box = $('fixedList');
         box.innerHTML = '';
         (t.fixedItems || []).forEach((fi, idx) => {
@@ -2537,6 +2946,31 @@
       const mNum = Number(store.currentMonth.split('-')[1] || 1);
 
       $('bonusCalcNote').textContent = res.bonusInfo.desc;
+
+      // ── 시급제 · 정액제 계산 근거 요약 ──────────────────────
+      const O = k => '<span class="sb-op">' + k + '</span>';
+      const netChain = (r) => t.noTax
+        ? (O('−') + ' 공제 없음(전액 지급) ' + O('=') + ' 실지급 <b class="sb-net">' + fmt(r.net) + '원</b>')
+        : (O('−') + ' 소득세 ' + fmt(r.incTax) + '원 ' + O('−') + ' 지방소득세 ' + fmt(r.locTax) + '원 ' +
+           O('=') + ' 공제 ' + fmt(r.dedSum) + '원 ' + O('−') + ' 실지급 <b class="sb-net">' + fmt(r.net) + '원</b>');
+      if (t.type === 'hourly' && $('hourlySum')) {
+        const ratePay = Math.round((Number(t.rate) || 0) * res.totalHours);
+        let lines = '<div class="sb-line">시급 <b>' + fmt(t.rate) + '원</b> ' + O('×') + ' 인정시간 <b>' + res.totalHours + 'H</b> ' + O('=') + ' <b>' + fmt(ratePay) + '원</b></div>';
+        if (res.extraFlat > 0) lines += '<div class="sb-line">' + O('+') + ' ' + esc(t.extraLabel || '정액 수당') + ' <b>' + fmt(res.extraFlat) + '원</b></div>';
+        if (res.bonusInfo.bonusPay > 0) lines += '<div class="sb-line">' + O('+') + ' 성과급·특별수당 <b>' + fmt(res.bonusInfo.bonusPay) + '원</b></div>';
+        lines += '<div class="sb-line">급여총액 <b>' + fmt(res.gross) + '원</b> ' + netChain(res) + '</div>';
+        lines += '<div class="sb-note">근무 ' + res.rows.length + '일 · 인정 ' + res.totalHours + 'H · 소득세 3% / 지방소득세 0.3%</div>';
+        $('hourlySum').innerHTML = '<div class="sb-title">🧮 계산 내역</div>' + lines;
+      }
+      if (t.type === 'fixed' && $('fixedSum')) {
+        const chips = res.rows.map(r => '<span class="sb-chip">' + esc(r.title || '항목') + ' ' + fmt(r.amt) + '원</span>').join('');
+        let lines = '<div class="sb-line">' + (chips || '<span class="sb-chip">항목 없음</span>') + '</div>';
+        lines += '<div class="sb-line">급여총액 <b>' + fmt(res.gross) + '원</b> ' + netChain(res) + '</div>';
+        lines += '<div class="sb-note">' + (t.noTax
+          ? '3.3% 공제 없음 — 실지급 전액. 소득세 ' + fmt(res.incTax) + '원·지방소득세 ' + fmt(res.locTax) + '원은 표에 참고로만 적습니다.'
+          : '3.3% 공제 적용 · 소득세 3% + 지방소득세 0.3%') + '</div>';
+        $('fixedSum').innerHTML = '<div class="sb-title">🧮 계산 내역</div>' + lines;
+      }
 
       const prevList = store.months[prevMonthKey(store.currentMonth)] || [];
       const prevT = prevList.find(x => x.id === t.id || x.name === t.name);
@@ -2581,7 +3015,7 @@
         bodyHtml =
           '<div class="ps-header">' +
             '<div class="ps-left">' + esc(t.subject) + '<br>' + esc(t.name) + ' 강사님</div>' +
-            '<div class="ps-center"><div class="ps-title">' + mNum + '월 수강료 정산 현황</div><div class="ps-sub">' + (t.schedule ? '(' + esc(t.schedule) + ')' : '') + '</div>' + stampDiv(t.updatedAt) + '</div>' +
+            '<div class="ps-center"><div class="ps-title">' + mNum + '월 수강료 정산 현황</div><div class="ps-sub">' + (t.schedule ? '(' + esc(t.schedule) + ')' : '') + '</div><div class="ps-pay">' + esc(payLabel(store.currentMonth, payDateOf(t, store.currentMonth))) + '</div>' + stampDiv(t.updatedAt) + '</div>' +
             '<div class="ps-code">' + esc(t.code) + '</div>' +
           '</div>' +
           '<table class="ps-tbl">' +
@@ -2601,19 +3035,22 @@
           (idx === 0 ? '<td rowspan="' + Math.max(1, res.rows.length) + '" style="font-weight:800; font-size:14px;">₩ ' + fmt(t.rate) + '</td>' : '') +
           '<td>' + esc(r.inTime) + '</td><td>' + r.hours + 'H</td><td class="txt-r bg-y">' + fmt(r.pay) + '</td></tr>'
         ).join('');
+        const extraRow = res.extraFlat > 0
+          ? '<tr><td colspan="3" class="txt-r">' + esc(t.extraLabel || '추가 수당(정액)') + '</td><td>-</td><td class="txt-r bg-y">' + fmt(res.extraFlat) + '</td></tr>'
+          : '';
         const bonusRow = res.bonusInfo.bonusPay > 0
           ? '<tr><td colspan="3" class="txt-r">성과급 / 특별수당</td><td>-</td><td class="txt-r bg-y">' + fmt(res.bonusInfo.bonusPay) + '</td></tr>'
           : '';
         bodyHtml =
           '<div class="ps-header">' +
             '<div class="ps-left">' + esc(t.subject) + '<br>' + esc(t.name) + ' 선생님</div>' +
-            '<div class="ps-center"><div class="ps-title">' + mNum + '월 급여 정산서</div><div class="ps-sub">' + (t.schedule ? '(' + esc(t.schedule) + ')' : '') + '</div></div>' +
+            '<div class="ps-center"><div class="ps-title">' + mNum + '월 급여 정산서</div><div class="ps-sub">' + (t.schedule ? '(' + esc(t.schedule) + ')' : '') + '</div><div class="ps-pay">' + esc(payLabel(store.currentMonth, payDateOf(t, store.currentMonth))) + '</div></div>' +
             '<div class="ps-code">' + esc(t.code) + '</div>' +
           '</div>' +
           '<table class="ps-tbl">' +
             '<thead><tr><th>근무일</th><th>적용 시급</th><th>출퇴근 시간</th><th>인정시간</th><th>정산액</th></tr></thead>' +
             '<tbody>' +
-              trs + bonusRow +
+              trs + extraRow + bonusRow +
               '<tr><td colspan="3" style="font-weight:800;">총 합 계</td><td style="font-weight:800;">' + res.totalHours + 'H</td><td class="txt-r bg-y-soft"><strong>' + fmt(res.gross) + '</strong></td></tr>' +
               '<tr><td colspan="2" rowspan="3" style="font-weight:800;">공 제 세 액 (3.3%)</td><td>소득세</td><td>3%</td><td class="txt-r bg-y">' + fmt(res.incTax) + '</td></tr>' +
               '<tr><td>지방소득세</td><td>소득세 10%</td><td class="txt-r bg-y">' + fmt(res.locTax) + '</td></tr>' +
@@ -2629,7 +3066,7 @@
         bodyHtml =
           '<div class="ps-header">' +
             '<div class="ps-left">' + esc(t.subject) + '<br>' + esc(t.name) + ' 선생님</div>' +
-            '<div class="ps-center"><div class="ps-title">' + mNum + '월 급여 정산서</div><div class="ps-sub">' + (t.schedule ? '(' + esc(t.schedule) + ')' : '') + '</div></div>' +
+            '<div class="ps-center"><div class="ps-title">' + mNum + '월 급여 정산서</div><div class="ps-sub">' + (t.schedule ? '(' + esc(t.schedule) + ')' : '') + '</div><div class="ps-pay">' + esc(payLabel(store.currentMonth, payDateOf(t, store.currentMonth))) + '</div></div>' +
             '<div class="ps-code">' + esc(t.code) + '</div>' +
           '</div>' +
           '<table class="ps-tbl">' +
@@ -2713,7 +3150,7 @@
         else if (t.type === 'hourly') sumHourly += c.net;
         else sumFixed += c.net;
 
-        return '<tr><td>' + (i + 1) + '</td><td>' + esc(t.name) + '</td><td>' + esc(t.subject) + '</td><td>' + typeLabel[t.type] + '</td>' +
+        return '<tr><td>' + (i + 1) + '</td><td>' + esc(t.name) + '</td><td>' + esc(t.bookSubj || t.subject) + '</td><td>' + typeLabel[t.type] + '</td>' +
           '<td class="txt-r">' + fmt(c.gross) + '</td><td class="txt-r">' + fmt(c.incTax) + '</td>' +
           '<td class="txt-r">' + fmt(c.locTax) + '</td><td class="txt-r">' + fmt(c.dedSum) + '</td>' +
           '<td class="txt-r"><strong>' + fmt(c.net) + '</strong></td></tr>';
@@ -2721,7 +3158,7 @@
 
       $('ledgerSheetWrap').innerHTML =
         '<div class="paper-sheet" id="ledgerPaper">' +
-          '<div class="ps-header"><div class="ps-center"><div class="ps-title">' + mNum + '월 급여 지급 대장</div></div></div>' +
+          '<div class="ps-header"><div class="ps-center"><div class="ps-title">' + mNum + '월 급여 지급 대장</div><div class="ps-pay">' + esc(payLabel(curYm, payDateOf(curList[0], curYm))) + '</div></div></div>' +
           '<table class="ps-tbl">' +
             '<thead><tr><th>No.</th><th>강사명</th><th>담당교과</th><th>지급형태</th><th>급여총액</th><th>소득세 (3.0%)</th><th>지방소득세</th><th>공제합계</th><th>실지급액</th></tr></thead>' +
             '<tbody>' + trs +
@@ -2739,6 +3176,172 @@
             '<td class="bg-navy">총 합계</td><td class="txt-r" style="font-weight:900;">₩ ' + fmt(sumNet) + '</td>' +
           '</tr></table>' +
         '</div>';
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       🧾 세무사 전달용 월별 지급 대장
+    ═══════════════════════════════════════════════════════════ */
+    let taxYm = store.currentMonth;
+    let taxOpen = null;
+
+    function taxRowsOf(ym) {
+      const list = store.months[ym];
+      return Array.isArray(list) ? list : [];
+    }
+
+    function taxData(ym) {
+      const list = taxRowsOf(ym);
+      const typeLabel = { ratio: '비율제', hourly: '시급제', fixed: '정액제' };
+      const out = [];
+      const sum = { gross: 0, inc: 0, loc: 0, ded: 0, net: 0, ratio: 0, hourly: 0, fixed: 0 };
+      list.forEach((t, i) => {
+        const c = calcTeacher(t);
+        sum.gross += c.gross; sum.inc += c.incTax; sum.loc += c.locTax;
+        sum.ded += c.dedSum; sum.net += c.net;
+        if (t.type === 'ratio') sum.ratio += c.net;
+        else if (t.type === 'hourly') sum.hourly += c.net;
+        else sum.fixed += c.net;
+        out.push({ i: i, t: t, c: c, type: typeLabel[t.type] || '' });
+      });
+      return { list: out, sum: sum };
+    }
+
+    // 행을 눌렀을 때 펼쳐지는 계산 요약
+    function taxDetailHtml(t, c) {
+      const O = k => '<span class="sb-op">' + k + '</span>';
+      const rows = [];
+      if (t.type === 'ratio') {
+        rows.push('지급형태 <b>비율제</b> · 초등 <b>' + (Number(t.elemPct) || 0) + '%</b> / 중·고등 <b>' + (Number(t.highPct) || 0) + '%</b> · 정산 학생 <b>' + c.stuCnt + '명</b>');
+        rows.push('기본수강료 합 <b>' + fmt(c.rows.reduce((a, r) => a + (Number(r.base) || 0), 0)) + '원</b> ' + O('→') +
+          ' 추출수강료 합 <b>' + fmt(c.tuitionSum) + '원</b> ' + O('×') + ' 강사비율 ' + O('=') + ' 급여총액 <b>' + fmt(c.gross) + '원</b>' +
+          (c.bonusInfo.bonusPay > 0 ? ' (성과급 ' + fmt(c.bonusInfo.bonusPay) + '원 포함)' : ''));
+        const news = c.rows.filter(r => (r.status || '') === 'new').map(r => r.name + (r.eventDate ? '(' + mmdd(r.eventDate) + '~)' : ''));
+        const outs = c.rows.filter(r => (r.status || '') === 'out').map(r => r.name + (r.eventDate ? '(' + mmdd(r.eventDate) + ' 퇴원)' : ''));
+        if (news.length) rows.push('신규 <b>' + news.length + '계좌</b>: ' + esc(news.join(', ')));
+        if (outs.length) rows.push('퇴원 <b>' + outs.length + '명</b>: ' + esc(outs.join(', ')));
+      } else if (t.type === 'hourly') {
+        const ratePay = Math.round((Number(t.rate) || 0) * c.totalHours);
+        rows.push('지급형태 <b>시급제</b> · 시급 <b>' + fmt(t.rate) + '원</b> ' + O('×') + ' 인정시간 <b>' + c.totalHours + 'H</b> (' + c.rows.length + '일) ' + O('=') + ' <b>' + fmt(ratePay) + '원</b>');
+        if (c.extraFlat > 0) rows.push('정액 수당 <b>' + esc(t.extraLabel || '추가 수당') + ' ' + fmt(c.extraFlat) + '원</b>');
+        if (c.bonusInfo.bonusPay > 0) rows.push('성과급·특별수당 <b>' + fmt(c.bonusInfo.bonusPay) + '원</b>');
+        rows.push('급여총액 <b>' + fmt(c.gross) + '원</b>');
+      } else {
+        rows.push('지급형태 <b>정액제</b> · 항목 <b>' + (t.fixedItems || []).length + '개</b>');
+        (c.rows || []).forEach(r => rows.push('· ' + esc(r.title || '항목') + ' <span class="sb-op">' + esc(r.detail || '') + '</span> <b>' + fmt(r.amt) + '원</b>'));
+        rows.push('급여총액 <b>' + fmt(c.gross) + '원</b>');
+      }
+      rows.push('소득세 3% <b>' + fmt(c.incTax) + '원</b> · 지방소득세(소득세 10%) <b>' + fmt(c.locTax) + '원</b> · 공제합계 <b>' + fmt(c.dedSum) + '원</b>' +
+        (t.noTax ? ' <b>→ 공제 없음(전액 지급)</b>' : ''));
+      rows.push('실지급액 <b class="sb-net">' + fmt(c.net) + '원</b>' + (t.noTax ? ' (세금 미공제)' : ''));
+      const memo = String(t.memo || '').trim();
+      if (memo) rows.push('비고: ' + esc(memo).replace(/\n/g, '<br>'));
+      return '<div class="sb-title">🧮 ' + esc(t.name) + ' 선생님 계산 요약 · ' + esc(payLabel(taxYm, payDateOf(t, taxYm))) + '</div><div class="sb-line">' + rows.join('<br>') + '</div>';
+    }
+
+    function renderTax() {
+      if (!taxYm) taxYm = store.currentMonth;
+      $('taxMonth').value = taxYm;
+      const D = taxData(taxYm);
+      const list = D.list, S = D.sum;
+      const payDates = Array.from(new Set(taxRowsOf(taxYm).map(t => payDateOf(t, taxYm))));
+      $('taxPayDate').value = payDates.length === 1 ? payDates[0] : payDateOf(null, taxYm);
+      $('taxMonthLbl').textContent = payLabel(taxYm, $('taxPayDate').value);
+
+      if (!list.length) {
+        $('taxSheetWrap').innerHTML = '<div class="chart-empty">' + monthLabel(taxYm, true) + ' 입력된 자료가 없습니다. 정산 입력에서 먼저 저장해 주세요.</div>';
+        return;
+      }
+
+      const trs = list.map(r => {
+        const open = (taxOpen === r.i);
+        return '<tr class="tax-row" data-tax="' + r.i + '">' +
+          '<td>' + (r.i + 1) + '</td><td>' + esc(r.t.name) + '</td><td>' + esc(r.t.bookSubj || r.t.subject) + '</td>' +
+          '<td>' + r.type + '</td>' +
+          '<td class="txt-r">' + fmt(r.c.gross) + '</td><td class="txt-r">' + fmt(r.c.incTax) + '</td>' +
+          '<td class="txt-r">' + fmt(r.c.locTax) + '</td><td class="txt-r">' + fmt(r.c.dedSum) + '</td>' +
+          '<td class="txt-r"><strong>' + fmt(r.c.net) + '</strong></td></tr>' +
+          '<tr class="tax-detail" data-tdet="' + r.i + '"' + (open ? '' : ' hidden') + '><td colspan="9" class="td-box">' + taxDetailHtml(r.t, r.c) + '</td></tr>';
+      }).join('');
+
+      $('taxSheetWrap').innerHTML =
+        '<div class="paper-sheet" id="taxPaper">' +
+          '<div class="ps-header"><div class="ps-center"><div class="ps-title">' + Number(String(taxYm).split('-')[1]) + '월 급여 지급 대장</div>' +
+            '<div class="ps-sub">CLS에듀케이션학원</div>' +
+            '<div class="ps-pay">' + esc(payLabel(taxYm, $('taxPayDate').value)) + '</div></div></div>' +
+          '<table class="ps-tbl">' +
+            '<thead><tr><th>No.</th><th>강사명</th><th>담당교과</th><th>지급형태</th><th>급여총액</th><th>소득세<br><span style="font-size:9.5px;">(3.0%)</span></th><th>지방소득세<br><span style="font-size:9.5px;">(소득세 10%)</span></th><th>공제합계</th><th>실지급액</th></tr></thead>' +
+            '<tbody>' + trs +
+              '<tr style="background:#e0f2fe; font-weight:800;"><td colspan="4">합계 금액</td>' +
+                '<td class="txt-r">₩' + fmt(S.gross) + '</td><td class="txt-r">₩' + fmt(S.inc) + '</td>' +
+                '<td class="txt-r">₩' + fmt(S.loc) + '</td><td class="txt-r">₩' + fmt(S.ded) + '</td><td class="txt-r">₩' + fmt(S.net) + '</td></tr>' +
+            '</tbody>' +
+          '</table>' +
+          '<table class="ps-tbl" style="margin-top:10px; width:auto;">' +
+            '<thead><tr><th colspan="2">' + Number(String(taxYm).split('-')[1]) + ' 급여 합산 구분 <span style="font-size:9.5px;">(실 지급액 기준)</span></th></tr></thead>' +
+            '<tbody>' +
+              '<tr><td class="bg-y-soft">비율제합</td><td class="txt-r">₩ ' + fmt(S.ratio) + '</td></tr>' +
+              '<tr><td class="bg-y-soft">시급제합</td><td class="txt-r">₩ ' + fmt(S.hourly) + '</td></tr>' +
+              '<tr><td class="bg-y-soft">정액제합</td><td class="txt-r">₩ ' + fmt(S.fixed) + '</td></tr>' +
+              '<tr style="background:#cfe8f7; font-weight:900;"><td>총 합</td><td class="txt-r">₩ ' + fmt(S.net) + '</td></tr>' +
+            '</tbody>' +
+          '</table>' +
+
+        '</div>';
+
+      $('taxSheetWrap').querySelectorAll('[data-tax]').forEach(tr => {
+        tr.addEventListener('click', () => {
+          const i = Number(tr.dataset.tax);
+          taxOpen = (taxOpen === i) ? null : i;
+          renderTax();
+        });
+      });
+    }
+
+    function taxCsvRows() {
+      const D = taxData(taxYm);
+      const rows = [['No', '강사명', '담당교과', '지급형태', '급여총액', '소득세(3.0%)', '지방소득세', '공제합계', '실지급액', '지급일']];
+      D.list.forEach(r => rows.push([
+        r.i + 1, r.t.name, r.t.bookSubj || r.t.subject, r.type,
+        r.c.gross, r.c.incTax, r.c.locTax, r.c.dedSum, r.c.net, payDateOf(r.t, taxYm)
+      ]));
+      rows.push(['합계', '', '', '', D.sum.gross, D.sum.inc, D.sum.loc, D.sum.ded, D.sum.net, '']);
+      rows.push([]);
+      rows.push(['비율제합', D.sum.ratio]);
+      rows.push(['시급제합', D.sum.hourly]);
+      rows.push(['정액제합', D.sum.fixed]);
+      rows.push(['총합(실지급)', D.sum.net]);
+      return rows;
+    }
+
+    function downloadCsv(filename, rows) {
+      const body = rows.map(r => r.map(v => {
+        const x = String(v == null ? '' : v);
+        return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x;
+      }).join(',')).join('\r\n');
+      const blob = new Blob(['\ufeff' + body], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    function taxSummaryText() {
+      const D = taxData(taxYm);
+      const pd = $('taxPayDate').value || payDateOf(null, taxYm);
+      const lines = ['[CLS에듀케이션학원] ' + payLabel(taxYm, pd) + ' 급여 지급 대장', ''];
+      D.list.forEach(r => {
+        lines.push((r.i + 1) + '. ' + r.t.name + ' (' + (r.t.bookSubj || r.t.subject) + '·' + r.type + ')  급여 ' + fmt(r.c.gross) +
+          ' / 소득세 ' + fmt(r.c.incTax) + ' / 지방 ' + fmt(r.c.locTax) + ' / 공제 ' + fmt(r.c.dedSum) + ' / 실지급 ' + fmt(r.c.net));
+      });
+      lines.push('');
+      lines.push('합계  급여 ' + fmt(D.sum.gross) + ' / 소득세 ' + fmt(D.sum.inc) + ' / 지방 ' + fmt(D.sum.loc) +
+        ' / 공제 ' + fmt(D.sum.ded) + ' / 실지급 ' + fmt(D.sum.net));
+      lines.push('비율제 ' + fmt(D.sum.ratio) + ' · 시급제 ' + fmt(D.sum.hourly) + ' · 정액제 ' + fmt(D.sum.fixed) + ' (실지급 기준)');
+      return lines.join('\n');
     }
 
     // ── 월별 누적 그래프 ─────────────────────────────────────────
@@ -2853,7 +3456,9 @@
         gr: res.gross, it: res.incTax, lt: res.locTax, dd: res.dedSum, net: res.net,
         ts: res.tuitionSum, th: res.totalHours, rt: Number(t.rate) || 0,
         bn: res.bonusInfo.bonusPay || 0, bd: res.bonusInfo.desc || '',
+        xl: t.extraLabel || '', xa: Number(res.extraFlat) || 0,
         st: res.stuCnt,
+        pd: payDateOf(t, store.currentMonth),
         mm: memoText(t),
         uf: t.updatedAt || '',
         rw: res.rows.map(r => t.type === 'ratio'
@@ -2888,6 +3493,17 @@
       return lines.join('\n');
     }
 
+    function applyLink(p, url) {
+      const txt = linkTextFor(p, url);
+      $('linkBox').textContent = txt;
+      $('linkBox').dataset.url = url;
+      $('linkBox').dataset.text = txt;
+      $('linkPinNote').textContent = p.lk
+        ? ('이 링크는 PIN ' + p.pn + ' 으로 잠깁니다. 선생님께 PIN도 함께 알려 주세요.')
+        : 'PIN 잠금 없이 링크만 누르면 바로 열립니다.';
+    }
+
+    let linkSeq = 0;
     function renderLinkPanel() {
       const t = getTeacher();
       $('linkWho').textContent = (t.name || '') + ' · ' + store.currentMonth;
@@ -2896,13 +3512,16 @@
       const custom = String(pins[t.id] || '');
       if (document.activeElement !== $('tPin')) $('tPin').value = custom;
       const p = buildPayload(t, $('linkLock').checked);
-      const url = payloadUrl(p);
-      $('linkBox').textContent = linkTextFor(p, url);
-      $('linkBox').dataset.url = url;
-      $('linkBox').dataset.text = linkTextFor(p, url);
-      $('linkPinNote').textContent = p.lk
-        ? ('이 링크는 PIN ' + p.pn + ' 으로 잠깁니다. 선생님께 PIN도 함께 알려 주세요.')
-        : 'PIN 잠금 없이 링크만 누르면 바로 열립니다.';
+      const seq = ++linkSeq;
+      const useGz = !$('linkGz') || $('linkGz').checked;
+      applyLink(p, payloadUrl(p));
+      if (useGz && typeof CompressionStream === 'function') {
+        return gzipB64u(JSON.stringify(p)).then(gz => {
+          if (seq !== linkSeq) return;
+          applyLink(p, linkBase() + '#p=gz1.' + gz);
+        }).catch(() => {});
+      }
+      return Promise.resolve();
     }
 
     function renderAll() {
@@ -3097,18 +3716,20 @@
     }
 
     // ── 탭 ──────────────────────────────────────────────────────
-    const views = { teacher: 'viewTeacher', ledger: 'viewLedger', trend: 'viewTrend' };
-    const tabIds = { teacher: 'tabTeacher', ledger: 'tabLedger', trend: 'tabTrend' };
+    const views = { teacher: 'viewTeacher', ledger: 'viewLedger', tax: 'viewTax', trend: 'viewTrend' };
+    const tabIds = { teacher: 'tabTeacher', ledger: 'tabLedger', tax: 'tabTax', trend: 'tabTrend' };
     function showTab(which) {
       Object.keys(views).forEach(k => {
         $(views[k]).style.display = (k === which) ? 'block' : 'none';
         $(tabIds[k]).classList.toggle('active', k === which);
       });
       if (which === 'ledger') renderLedger();
+      if (which === 'tax') { taxYm = taxYm || store.currentMonth; renderTax(); }
       if (which === 'trend') renderTrend();
     }
     $('tabTeacher').addEventListener('click', () => showTab('teacher'));
     $('tabLedger').addEventListener('click', () => showTab('ledger'));
+    $('tabTax').addEventListener('click', () => showTab('tax'));
     $('tabTrend').addEventListener('click', () => showTab('trend'));
     $('trendTeacherSel').addEventListener('change', e => {
       trendSel = e.target.value;
@@ -3156,6 +3777,64 @@
         renderChips();
         if (id === 'tSubject') renderSubjChips();
         renderOutputs();
+      });
+    });
+
+    // 지급일 · 대장 교과 표기
+    $('tPayDate').addEventListener('change', e => {
+      const v = e.target.value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+      const t = getTeacher();
+      beginEdit(t);
+      t.payDate = v;
+      saveStore();
+      renderOutputs();
+      renderTax();
+      $('payDateNote').textContent = payLabel(store.currentMonth, v);
+    });
+    $('tBookSubj').addEventListener('input', e => {
+      const t = getTeacher();
+      beginEdit(t);
+      t.bookSubj = e.target.value;
+      saveStore();
+      renderLedger();
+      renderTax();
+    });
+
+    // 시급제 정액 수당
+    $('hExtraLabel').addEventListener('input', e => {
+      const t = getTeacher();
+      beginEdit(t);
+      t.extraLabel = e.target.value;
+      saveStore();
+      renderOutputs();
+    });
+    $('hExtraFlat').addEventListener('input', e => {
+      const t = getTeacher();
+      beginEdit(t);
+      t.extraFlat = Number(e.target.value) || 0;
+      saveStore();
+      renderOutputs();
+    });
+
+    // 정액제 공제 선택 (3.3% / 전액 지급)
+    $('fDeduct').addEventListener('change', e => {
+      const t = getTeacher();
+      beginEdit(t);
+      t.noTax = (e.target.value === 'none');
+      $('tNoTax').checked = !!t.noTax;
+      saveStore();
+      renderOutputs();
+    });
+    document.querySelectorAll('[data-fadd]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const t = getTeacher();
+        if (t.type !== 'fixed') { showToast('정액제에서만 쓸 수 있어요.'); return; }
+        t.fixedItems = t.fixedItems || [];
+        t.fixedItems.push({ title: btn.dataset.fadd, detail: '', amount: 0 });
+        beginEdit(t);
+        saveStore();
+        renderAll();
       });
     });
 
@@ -3314,6 +3993,36 @@
       exportElementAsPng($('ledgerPaper'), 'CLS_급여지급대장_' + store.currentMonth + '.png');
     });
 
+    // ── 세무사 전달용 ────────────────────────────────────────────
+    $('taxMonth').addEventListener('change', e => {
+      if (!e.target.value) return;
+      taxYm = e.target.value;
+      taxOpen = null;
+      renderTax();
+      $('taxMsg').textContent = '';
+    });
+    $('taxPayDate').addEventListener('change', e => {
+      const v = e.target.value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+      taxRowsOf(taxYm).forEach(t => { t.payDate = v; });
+      saveStore();
+      renderTax();
+      if (taxYm === store.currentMonth) renderOutputs();
+      $('taxMsg').textContent = monthLabel(taxYm, true) + ' 지급일을 ' + v + '로 바꿨습니다. (선생님 정산서에도 함께 표시됩니다)';
+    });
+    $('taxPngBtn').addEventListener('click', () => {
+      renderTax();
+      exportElementAsPng($('taxPaper'), 'CLS_세무사전달_급여지급대장_' + taxYm + '.png', 'taxMsg');
+    });
+    $('taxCsvBtn').addEventListener('click', () => {
+      downloadCsv('CLS_세무사전달_급여지급대장_' + taxYm + '.csv', taxCsvRows());
+      $('taxMsg').textContent = 'CSV 파일을 저장했어요. 엑셀에서 바로 열립니다(한글 깨짐 없음).';
+    });
+    $('taxCopyBtn').addEventListener('click', async () => {
+      const ok = await copyToClipboard(taxSummaryText());
+      $('taxMsg').textContent = ok ? '세무사 전달용 요약을 복사했어요. 메일·문자에 붙여넣으세요.' : '복사가 막혔어요. 잠시 뒤 다시 눌러 주세요.';
+    });
+
     $('rpCopyBtn').addEventListener('click', async () => {
       const txt = memoText(getTeacher());
       if (!txt) { showToast('특이사항 메모를 먼저 적어 주세요.'); return; }
@@ -3326,7 +4035,7 @@
     });
 
     // ── 전용 링크 이벤트 ─────────────────────────────────────────
-    ['linkLock', 'tPin'].forEach(id => {
+    ['linkLock', 'linkGz', 'tPin'].forEach(id => {
       $(id).addEventListener('change', () => {
         if (id === 'tPin') {
           const v = String($('tPin').value || '').replace(/\D/g, '').slice(0, 4);
@@ -3342,7 +4051,7 @@
     });
 
     $('linkCopyBtn').addEventListener('click', async () => {
-      renderLinkPanel();
+      await renderLinkPanel();
       const txt = $('linkBox').dataset.text || '';
       const ok = await copyToClipboard(txt);
       $('linkMsg').textContent = ok
@@ -3351,14 +4060,37 @@
     });
 
     $('linkOnlyBtn').addEventListener('click', async () => {
-      renderLinkPanel();
+      await renderLinkPanel();
       const url = $('linkBox').dataset.url || '';
       const ok = await copyToClipboard(url);
       $('linkMsg').textContent = ok ? '링크(URL)만 복사했어요.' : '복사가 막혔어요. 아래 회색 칸을 길게 눌러 직접 복사해 주세요.';
     });
 
-    $('linkPreviewBtn').addEventListener('click', () => {
-      renderLinkPanel();
+    $('linkAllBtn').addEventListener('click', async () => {
+      const list = getTeachers();
+      const useGz = !$('linkGz') || $('linkGz').checked;
+      const parts = [];
+      for (let k = 0; k < list.length; k++) {
+        const t = list[k];
+        const p = buildPayload(t, $('linkLock').checked);
+        let url = payloadUrl(p);
+        if (useGz && typeof CompressionStream === 'function') {
+          try { url = linkBase() + '#p=gz1.' + await gzipB64u(JSON.stringify(p)); } catch (e) {}
+        }
+        parts.push('[' + (t.name || '') + '] ' + monthLabel(store.currentMonth, true) + ' 급여 명세서 · PIN ' + (p.lk ? p.pn : '없음') + '\n' + url);
+      }
+      const txt = parts.join('\n\n');
+      const box = $('allLinkBox');
+      box.hidden = false;
+      box.textContent = txt;
+      const ok = await copyToClipboard(txt);
+      $('linkMsg').textContent = ok
+        ? list.length + '명 전용 링크를 한꺼번에 복사했어요. 선생님별로 [이름] 칸까지 함께 복사됩니다.'
+        : list.length + '명 링크를 만들었어요. 아래 칸을 길게 눌러 복사해 주세요.';
+    });
+
+    $('linkPreviewBtn').addEventListener('click', async () => {
+      await renderLinkPanel();
       const url = $('linkBox').dataset.url || '';
       if (!url) return;
       window.open(url, '_blank');
@@ -3388,6 +4120,12 @@
     });
 
     // ── 시작 ────────────────────────────────────────────────────
+    if (BATCH_RAW) {
+      const sb = document.querySelector('.lock-sub');
+      if (sb) sb.innerHTML = '보내 드린 <b>' + monthLabel(String(BATCH_RAW.ym || '').slice(0, 7), true) + ' 급여 자료</b>를 불러옵니다.<br>원장님 PIN을 입력하세요.';
+      const br = document.querySelector('.lock-brand');
+      if (br) br.textContent = '📥 급여 자료 도착';
+    }
     if (submission) {
       const sb = document.querySelector('.lock-sub');
       if (sb) sb.innerHTML = '선생님이 보낸 정산 자료를 불러옵니다.<br>원장님 PIN을 입력하세요.';
@@ -3403,8 +4141,29 @@
   /* ═══════════════════════════════════════════════════════════
      시작
   ═══════════════════════════════════════════════════════════ */
+  function showLinkError() {
+    const adm = $('adminApp');
+    if (adm && adm.parentNode) adm.parentNode.removeChild(adm);
+    const lk = $('lockScreen');
+    if (lk) lk.hidden = true;
+    document.body.classList.remove('locked');
+    const tv = $('teacherView');
+    if (tv) {
+      tv.hidden = false;
+      tv.innerHTML = '<div class="wrap"><div class="panel">' +
+        '<div class="sec-head"><h2>명세서를 열 수 없습니다</h2></div>' +
+        '<p class="hint" style="text-align:left;">이 브라우저에서는 <b>짧은 링크</b>를 풀 수 없습니다.<br>' +
+        '원장님께 <b>기본(긴) 링크</b>로 다시 보내 달라고 해 주세요.</p></div></div>';
+    }
+  }
+
   if (PAYLOAD) {
     initTeacherMode(PAYLOAD);
+  } else if (PAYLOAD_RAW && PAYLOAD_RAW.gz) {
+    inflateJson(PAYLOAD_RAW.data).then(obj => {
+      if (obj && obj.id && obj.ym && obj.nm) initTeacherMode(obj);
+      else showLinkError();
+    });
   } else {
     initAdminMode(SUBMISSION);
   }
