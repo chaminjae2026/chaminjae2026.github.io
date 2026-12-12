@@ -242,6 +242,73 @@
   .cheer-sample.active .s-no { background: var(--accent); }
   .cheer-step { margin: 0 0 8px; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
 
+  /* ── 📋 발송 현황 · 쏠림 방지 · 발송 이력 ───────────────────── */
+  .care-summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 12px; border-radius: 12px; background: var(--soft);
+    border: 1px solid var(--line); margin-bottom: 9px; flex-wrap: wrap;
+  }
+  .care-summary b { font-size: 14px; }
+  .care-summary span { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+  .care-summary .bar {
+    flex: 1 1 100%; height: 7px; border-radius: 999px; background: #ece7dc; overflow: hidden;
+  }
+  .care-summary .bar i { display: block; height: 100%; background: var(--ok); border-radius: 999px; }
+  .stu-care-row {
+    display: flex; flex-direction: column; gap: 7px;
+    padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px;
+    background: var(--bg); margin-bottom: 7px;
+  }
+  .stu-care-row.due { border-color: #f1c9c9; background: #fff8f8; }
+  @media (prefers-color-scheme: dark) { .stu-care-row.due { background: #241a1a; border-color: #5b2b2b; } }
+  .care-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .care-name { font-size: 14px; font-weight: 800; line-height: 1.3; }
+  .care-name .dept-tag {
+    font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+    background: #e0e7ff; color: #3730a3; margin-left: 5px; vertical-align: 1px;
+  }
+  .care-name .grade-tag { font-size: 11px; font-weight: 700; color: var(--muted); margin-left: 5px; }
+  .care-meta { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  .care-meta b { color: var(--ink); }
+  .care-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .care-actions button {
+    height: 32px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); font-size: 11.5px; font-weight: 800;
+    font-family: inherit; cursor: pointer;
+  }
+  .care-actions button.pri { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .care-actions button.hot { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .care-hist {
+    border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 1px;
+    font-size: 11.5px; color: var(--muted); line-height: 1.65;
+  }
+  .care-hist .h-line { display: flex; gap: 6px; }
+  .care-hist .h-date { flex: 0 0 46px; font-weight: 800; color: var(--ink); }
+  .care-hist .h-body { flex: 1 1 auto; min-width: 0; }
+  .stu-edit { display: grid; grid-template-columns: 1fr 86px; gap: 6px; margin: 9px 0 0; }
+  .stu-edit select, .stu-edit input { height: 34px; font-size: 12.5px; }
+  .stu-edit .row2 { grid-column: 1 / -1; display: flex; gap: 6px; }
+  .stu-edit .row2 button { flex: 1 1 auto; height: 32px; font-size: 12px; }
+  /* 💌 이미 보낸 샘플 */
+  .cheer-sample.sent { opacity: 0.7; border-style: dashed; }
+  .cheer-sample .s-sent {
+    display: inline-block; margin-left: 5px; font-size: 10px; font-weight: 800;
+    padding: 2px 7px; border-radius: 999px; background: #fee2e2; color: #b91c1c;
+  }
+  .cheer-note {
+    padding: 9px 11px; border: 1px dashed var(--line); border-radius: 11px;
+    background: var(--card); font-size: 12px; color: var(--muted); line-height: 1.6;
+    margin-bottom: 8px; display: flex; align-items: center; gap: 8px;
+    justify-content: space-between; flex-wrap: wrap;
+  }
+  .cheer-note button {
+    height: 32px; padding: 0 11px; border-radius: 9px; border: 1px solid var(--brand);
+    background: var(--brand); color: #fff; font-size: 11.5px; font-weight: 800;
+    font-family: inherit; cursor: pointer;
+  }
+  .stu-hint { margin: 6px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+  .stu-hint b { color: var(--ink); }
+
   .toast {
     display: none; text-align: center; margin-top: 8px;
     font-size: 12.5px; font-weight: 700; color: var(--ok);
@@ -288,6 +355,7 @@
           <input type="text" id="stuNameInput" placeholder="예: 김민준 (단체면 비우기)">
         </div>
       </div>
+      <p class="stu-hint" id="writeStuHint">학생을 고르면 그 학생에게 보낸 횟수와 마지막 날짜가 여기에 보여요.</p>
 
       <div class="grid-2" style="margin-bottom:10px;">
         <div>
@@ -439,7 +507,7 @@
   <div id="viewCare" style="display:none;">
     <div class="panel">
       <div class="sec-head">
-        <h2>📋 학생·학부모 안부 발송 현황 (오래된 순)</h2>
+        <h2>📋 안부 발송 현황 (쏠림 방지)</h2>
         <button type="button" class="btn-sub" id="addCareStuBtn">+ 학생 추가</button>
       </div>
       <div id="addStuBox" style="display:none; margin-bottom:10px; padding:10px; border:1px dashed var(--line); border-radius:10px;">
@@ -447,9 +515,21 @@
           <input type="text" id="newStuName" placeholder="학생 이름 (예: 김서연)">
           <input type="text" id="newStuGrade" placeholder="학년/반 (예: 중2)">
         </div>
-        <button type="button" class="btn-primary" id="saveNewStuBtn" style="height:38px; font-size:13px;">등록</button>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <select id="newStuDept">
+            <option value="">부서 선택 (미지정)</option>
+            <option value="elem">초등부</option>
+            <option value="mid">중등부</option>
+            <option value="high">고등부</option>
+          </select>
+          <button type="button" class="btn-primary" id="saveNewStuBtn" style="height:39px; font-size:13px;">등록</button>
+        </div>
       </div>
-      <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">안부를 보낸 지 오래된 학생이 맨 위에 떠서 특정 학생에게만 쏠리지 않게 관리할 수 있어요.</p>
+      <div class="care-summary" id="careSummary"></div>
+      <div class="chips sm" id="careFilter" style="margin-bottom:8px;"></div>
+      <p style="font-size:12px; color:var(--muted); margin:0 0 10px; line-height:1.6;">
+        <b>⚠️ 챙길 차례</b> 학생이 맨 위에 옵니다. 편지나 응원 문자를 <b>복사·이미지 저장</b>하면 이력이 자동으로 쌓여요.
+      </p>
       <div id="careList"></div>
     </div>
   </div>
@@ -462,14 +542,19 @@
       </div>
       <div class="grid-2" style="margin-bottom:8px;">
         <div>
-          <label class="lbl">학생 이름 <span class="lbl-sub">(비우면 '친구')</span></label>
-          <input type="text" id="cheerName" placeholder="예: 민준 (성은 빼고)">
+          <label class="lbl">학생 선택 (발송 기록 연동)</label>
+          <select id="cheerStuSelect"></select>
         </div>
         <div>
-          <label class="lbl">보내는 분 <span class="lbl-sub">— 칸을 눌러 바로 고치세요</span></label>
-          <input type="text" id="cheerFromInput" value="총무 선생님" placeholder="예: 총무 김선희">
+          <label class="lbl">학생 이름 <span class="lbl-sub">(직접 입력 · 비우면 '친구')</span></label>
+          <input type="text" id="cheerName" placeholder="예: 민준">
         </div>
       </div>
+      <div style="margin-bottom:8px;">
+        <label class="lbl">보내는 분 <span class="lbl-sub">— 칸을 눌러 바로 고치세요</span></label>
+        <input type="text" id="cheerFromInput" value="총무 선생님" placeholder="예: 총무 김선희">
+      </div>
+      <p class="stu-hint" id="cheerStuHint">학생을 고르면 그 학생에게 보낸 문구는 목록에서 빠지고, 새 문구만 먼저 보여요.</p>
       <div class="chips from-wrap sm" id="cheerFromPresets">
         <button type="button" class="chip sm" data-from="총무 선생님">총무 선생님</button>
         <button type="button" class="chip sm" data-from="부장 선생님">부장 선생님</button>
@@ -528,6 +613,7 @@
         <button type="button" class="cheer-cat" data-cat="weekend">🌿 주말·휴식</button>
       </div>
       <label class="lbl">샘플 <span class="lbl-sub">— 누르면 아래에 그대로 들어갑니다</span></label>
+      <div id="cheerNoteBox"></div>
       <div class="cheer-samples" id="cheerSampleList"></div>
     </div>
 
@@ -552,9 +638,11 @@
 
       <div class="actions">
         <button type="button" class="btn-primary" id="cheerCopyBtn" style="grid-column:1/-1;">📋 문자 복사하기</button>
-        <button type="button" class="btn-sub" id="cheerImgBtn" style="grid-column:1/-1;">🖼️ 레터지 이미지로 저장</button>
+        <button type="button" class="btn-sub" id="cheerImgBtn">🖼️ 레터지 이미지로 저장</button>
+        <button type="button" class="btn-ok" id="cheerMarkBtn" style="padding:0 8px;">✅ 발송 완료 체크</button>
         <button type="button" class="btn-sub" id="cheerCopyFallbackBtn" style="grid-column:1/-1; font-size:12px; color:var(--muted); background:transparent; border-style:dashed;">📝 복사가 안 될 때 — 직접 선택해 복사</button>
       </div>
+      <p class="field-hint" style="margin:8px 0 0; font-size:11px;">복사하거나 이미지를 저장하면 그 학생에게 보낸 기록이 자동으로 남고, 그 문구는 다시 추천되지 않아요.</p>
       <div id="cheerCopyWrap" style="display:none; margin-top:10px;">
         <label class="lbl">아래 글자를 길게 눌러 전체 선택 후 복사하세요</label>
         <textarea id="cheerCopyArea" readonly rows="6"></textarea>
@@ -564,8 +652,8 @@
   </div>
 </div>
 
-<script src="cheer-data.js?v=20261213b"></script>
-<script src="letter-quotes.js?v=20261213b"></script>
+<script src="cheer-data.js?v=20261213c"></script>
+<script src="letter-quotes.js?v=20261213c"></script>
 <script src="html2canvas.min.js"></script>
 <script>
 (function() {
@@ -580,10 +668,12 @@
     letterSubject: 'all',
     cheerSubject: 'all',
     cheerFrom: '총무 선생님',
-    students: []
+    students: [],
+    history: []          // { t, d, sid, nm, kind, code, title, sk, qh, bh }
   };
 
   let state = loadState();
+  saveState();   // 예전 기록(dept·history)을 새 형식으로 바로 정리해 둔다
   let selectedTones = ['cheer'];
   let seedCounter = Math.floor(Math.random() * 100);
   let activeSample = '';
@@ -591,6 +681,7 @@
   let letterSubject = normSubj(state.letterSubject);
   let lastGen = null;      // 마지막으로 만든 글의 이름·학습내용 (실시간 치환용)
   let bodyDirty = false;   // 본문을 직접 고친 뒤에는 새로 만들지 않고 치환만
+  let letterQuoteHash = ''; // 이번 레터지에 쓰인 명언 해시 (중복 방지 기록용)
 
   function loadState() {
     try {
@@ -600,6 +691,11 @@
         if (p && Array.isArray(p.students)) {
           // 예전 기본값 그대로면 반복되는 인사말이 겹치지 않게 비워 둠
           if (p.footFixed === '궁금한 점은 언제든 편하게 답장 주세요 :)') p.footFixed = '';
+          p.history = Array.isArray(p.history) ? p.history : [];
+          p.students.forEach(s => {
+            if (s.dept == null) s.dept = guessDept(s.grade || '');
+            if (s.count == null) s.count = 0;
+          });
           return p;
         }
       }
@@ -609,6 +705,140 @@
 
   function saveState() {
     try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch {}
+  }
+
+  /* ═══════════════════════════════════════════════════════════════
+     발송 이력 · 쏠림 방지 · 문구 중복 금지
+     ─  복사 / 이미지 저장 / 발송 완료 체크 때마다 이력을 쌓고
+        학생별 횟수·최근 날짜를 세어 '챙길 차례'를 맨 위에 올린다.
+     ═══════════════════════════════════════════════════════════════ */
+  const HIST_MAX = 1500;
+  const DEPTS = [{ k: 'elem', l: '초등부' }, { k: 'mid', l: '중등부' }, { k: 'high', l: '고등부' }, { k: '', l: '미지정' }];
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function h32(str) {
+    const s = String(str || '');
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(36);
+  }
+  function qHash(q) { return h32('q' + (q.P || '') + '|' + (q.S || '')); }
+  function ymdOf(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function todayYmd() { return ymdOf(new Date()); }
+  function parseYmd(s) { const a = String(s || '').split('-').map(Number); return new Date(a[0] || 1970, (a[1] || 1) - 1, a[2] || 1); }
+  // 월요일 시작 — 부장님들이 '주 1회'로 챙기시니 주 단위로 본다
+  function weekStartYmd(s) { const d = s ? parseYmd(s) : new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ymdOf(d); }
+  function isThisWeek(s) { return !!s && weekStartYmd(s) === weekStartYmd(todayYmd()); }
+  function daysAgo(s) { return Math.round((parseYmd(todayYmd()) - parseYmd(s)) / 86400000); }
+  function agoText(s) {
+    if (!s) return '아직 없음';
+    const d = daysAgo(s);
+    if (d <= 0) return '오늘';
+    if (d === 1) return '어제';
+    return d + '일 전';
+  }
+  function mdText(s) { if (!s) return ''; const a = String(s).split('-'); return (+a[1]) + '/' + (+a[2]); }
+  function deptLabel(k) { const d = DEPTS.find(x => x.k === (k || '')); return d ? d.l : '미지정'; }
+  function guessDept(g) { const s = String(g || ''); if (/초/.test(s)) return 'elem'; if (/중/.test(s)) return 'mid'; if (/고/.test(s)) return 'high'; return ''; }
+  function canonName(n) { const t = String(n || '').replace(/\s*\([^)]*\)\s*$/, '').replace(/\s+/g, ''); return shortNameOf(t) || t; }
+
+  // 이 학생에게 보낸 이력만 골라낸다 (선택 id 우선, 없으면 이름으로)
+  function histOf(sid, name) {
+    const cn = name ? canonName(name) : '';
+    const raw = String(name || '').replace(/\s+/g, '');
+    return (state.history || []).filter(h => {
+      if (sid && h.sid === sid) return true;
+      if (cn && (canonName(h.nm) === cn || String(h.nm || '').replace(/\s+/g, '') === raw)) return true;
+      return false;
+    });
+  }
+  function lastHistOf(sid, name) {
+    const arr = histOf(sid, name);
+    return arr.length ? arr[arr.length - 1] : null;
+  }
+  // 그 학생에게 이미 보낸 샘플 키(상황|대상|제목)
+  function sentSampleKeys(sid, name) {
+    const set = new Set();
+    histOf(sid, name).forEach(h => { if (h.sk) set.add(h.sk); });
+    return set;
+  }
+  // 그 학생에게 보낸 샘플 키별 가장 마지막 날짜
+  function sentSampleDates(sid, name) {
+    const map = {};
+    histOf(sid, name).forEach(h => { if (h.sk) map[h.sk] = h.d; });
+    return map;
+  }
+  // 피해야 할 명언 해시 = 이 학생에게 보낸 것 + 요즘 다른 학생에게 보낸 것
+  function quoteAvoidSet(sid, name) {
+    const avoid = new Set();
+    histOf(sid, name).forEach(h => { if (h.qh) avoid.add(h.qh); });
+    const since = Date.now() - 10 * 86400000;
+    (state.history || []).forEach(h => { if (h.qh && (h.t || 0) >= since) avoid.add(h.qh); });
+    return avoid;
+  }
+
+  function findStudent(sid, name) {
+    if (sid) { const a = state.students.find(s => s.id === sid); if (a) return a; }
+    if (name) { const cn = canonName(name); const b = state.students.find(s => canonName(s.name) === cn); if (b) return b; }
+    return null;
+  }
+
+  /* 발송 이력 한 건 저장 — 같은 학생에게 같은 글을 두 번 세지 않는다 */
+  function recordSend(o) {
+    const nm = String(o.name || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+    if (!nm) return { ok: false, reason: 'noname' };
+    if (!Array.isArray(state.history)) state.history = [];
+    const st = findStudent(o.sid, nm);
+    const sid = st ? st.id : (o.sid || '');
+    const bh = h32(String(o.body || '').replace(/\s+/g, ' ').trim());
+    const cn = canonName(nm);
+    const dup = state.history.some(h => {
+      const same = (sid && h.sid === sid) || canonName(h.nm) === cn;
+      return same && h.bh && h.bh === bh;
+    });
+    if (dup) return { ok: false, reason: 'dup', name: st ? st.name : nm };
+
+    const now = new Date();
+    const entry = {
+      t: now.getTime(), d: todayYmd(), sid: sid, nm: st ? st.name : nm,
+      kind: o.kind || 'cheer', code: o.code || '', title: o.title || '',
+      sk: o.sk || '', qh: o.qh || '', bh: bh
+    };
+    state.history.push(entry);
+    if (state.history.length > HIST_MAX) state.history = state.history.slice(-HIST_MAX);
+
+    if (st) {
+      st.lastSent = entry.d;
+      st.count = (st.count || 0) + 1;
+      st.lastTone = o.code || st.lastTone || '';
+      st.lastKind = o.kind || '';
+    }
+    saveState();
+    return { ok: true, name: st ? st.name : nm, count: st ? st.count : 0 };
+  }
+
+  /* 쏠림 방지 정렬 — 이번 주 안 보낸 학생 → 적게 보낸 학생 → 오래된 순 */
+  function careSorted(list) {
+    return list.slice().sort((a, b) => {
+      const aw = isThisWeek(a.lastSent) ? 1 : 0;
+      const bw = isThisWeek(b.lastSent) ? 1 : 0;
+      if (aw !== bw) return aw - bw;
+      const ac = a.count || 0, bc = b.count || 0;
+      if (ac !== bc) return ac - bc;
+      const al = a.lastSent || '0000-00-00', bl = b.lastSent || '0000-00-00';
+      if (al !== bl) return al < bl ? -1 : 1;
+      return String(a.name).localeCompare(String(b.name), 'ko');
+    });
+  }
+  // 상태 배지 — 이번 주 기준
+  function careState(s) {
+    if (!s.lastSent) return { cls: 'warn', txt: '⚠️ 챙길 차례', due: true };
+    if (!isThisWeek(s.lastSent)) return { cls: 'warn', txt: '⚠️ 이번 주 미발송', due: true };
+    return { cls: 'ok', txt: '✅ 이번 주 보냄', due: false };
   }
 
   const TONE_LABELS = {
@@ -1157,7 +1387,7 @@
   /* ── 명언 · 격언 · 사자성어 ────────────────────────────────────
      과목(subj)과 성격(moods)에 맞는 한 편을 골라
      명언 이야기 + 그 과목의 공부 흐름을 한 단락으로 잇는다. */
-  function pickQuote(subj, moods, seed, strictSubj) {
+  function pickQuote(subj, moods, seed, strictSubj, avoid) {
     const want = moods || [];
     const hit = bag => (bag || []).filter(q => (q.m || []).some(m => want.indexOf(m) >= 0));
     const subjBag = (subj && subj !== 'all' && LQ.quotes && LQ.quotes[subj]) || [];
@@ -1166,12 +1396,22 @@
     if (!pool.length && !(strictSubj && subjBag.length)) pool = hit(allBag);
     if (!pool.length) pool = subjBag.length ? subjBag : allBag;
     if (!pool.length) return null;
-    return pool[Math.abs(seed || 0) % pool.length];
+    const n = pool.length;
+    const base = Math.abs(seed || 0) % n;
+    // 이미 보낸 명언은 건너뛰고 다음 후보를 쓴다 (풀에 다 있으면 순서대로 돌아감)
+    if (avoid && avoid.size) {
+      for (let k = 0; k < n; k++) {
+        const q = pool[(base + k) % n];
+        if (!avoid.has(qHash(q))) return q;
+      }
+    }
+    return pool[base];
   }
 
-  function quoteParagraph(subj, role, moods, seed, strictSubj) {
-    const q = pickQuote(subj, moods, seed, strictSubj);
-    if (!q) return '';
+  // 명언 단락 + 쓴 명언의 해시(중복 방지 이력용)
+  function quoteParagraphEx(subj, role, moods, seed, strictSubj, avoid) {
+    const q = pickQuote(subj, moods, seed, strictSubj, avoid);
+    if (!q) return { text: '', qh: '' };
     const body = (role === 'P' ? q.P : q.S) || '';
     // 과목을 고르면 명언 문단 안에 그 과목의 공부 흐름이 들어 있으므로
     // '전체(공통)'일 때만 공통 한마디를 덧붙인다.
@@ -1181,7 +1421,11 @@
       const arr = bag[role] || bag.P || [];
       flow = arr.length ? arr[Math.abs(seed || 0) % arr.length] : '';
     }
-    return [body, flow].filter(Boolean).join(' ');
+    return { text: [body, flow].filter(Boolean).join(' '), qh: qHash(q) };
+  }
+
+  function quoteParagraph(subj, role, moods, seed, strictSubj, avoid) {
+    return quoteParagraphEx(subj, role, moods, seed, strictSubj, avoid).text;
   }
 
   function subjectLabel(subj) {
@@ -1447,8 +1691,10 @@
 
     const paras = [];
     if (greetTpl) paras.push(fillTokens(greetTpl, f.tk));
-    const qPara = quoteParagraph(letterSubject, which, tones, seedCounter, true);
-    if (qPara) paras.push(qPara);
+    const qEx = quoteParagraphEx(letterSubject, which, tones, seedCounter, true,
+      quoteAvoidSet($('stuSelect').value, f.rawInput));
+    if (qEx.text) paras.push(qEx.text);
+    letterQuoteHash = qEx.qh;
     if (lookTpl) paras.push(fillTokens(lookTpl, f.tk));
 
     // 성격을 2~3개 골랐으면 가운데 성격의 시선을 한 문단씩 자연스럽게 이어 붙임
@@ -1584,66 +1830,146 @@
     }
   }
 
+  let careFilterDept = 'all';
+  let careSortMode = 'care';      // 'care' = 쏠림 방지 순 · 'name' = 이름 순
+  const careOpenHist = {};        // 이력 펼친 학생 id
+
+  function stuOptionText(s) {
+    const n = s.count || 0;
+    const tail = n === 0 ? '아직 안 보냄' : n + '회 · ' + agoText(s.lastSent);
+    return s.name + ' (' + (s.grade || deptLabel(s.dept)) + ') · ' + tail;
+  }
+
+  // 학생 선택 칸은 쏠림 방지 순(챙길 차례 먼저)으로 채운다
+  function renderStuOptions() {
+    ['stuSelect', 'cheerStuSelect'].forEach(id => {
+      const sel = $(id);
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = '<option value="">-- 직접 입력 / 단체 --</option>';
+      careSorted(state.students).forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = stuOptionText(s);
+        sel.appendChild(opt);
+      });
+      if (prev && state.students.some(s => s.id === prev)) sel.value = prev;
+    });
+  }
+
+  function syncWriteHint() {
+    const el = $('writeStuHint');
+    if (!el) return;
+    const sid = $('stuSelect').value;
+    const nm = $('stuNameInput').value.trim();
+    const st = findStudent(sid, nm);
+    if (!st) {
+      el.innerHTML = (sid || nm)
+        ? '이 이름은 명단에 없어요. <b>📋 안부 발송 기록</b> 탭에서 학생을 먼저 등록하면 횟수가 쌓입니다.'
+        : '학생을 고르면 그 학생에게 보낸 횟수와 마지막 날짜가 여기에 보여요.';
+      return;
+    }
+    const cs = careState(st);
+    el.innerHTML = `<b>${esc(st.name)}</b> · 누적 <b>${st.count || 0}회</b> · 마지막 <b>${agoText(st.lastSent)}</b> · ${cs.txt}`;
+  }
+
+  function histPanel(s) {
+    const arr = histOf(s.id, s.name).slice().reverse();
+    const wrap = document.createElement('div');
+    wrap.className = 'care-hist';
+    if (!arr.length) {
+      wrap.innerHTML = '<div class="h-line"><span class="h-body">아직 보낸 기록이 없어요. 이번 주에 한 번 보내 보세요.</span></div>';
+    } else {
+      wrap.innerHTML = arr.slice(0, 6).map(h =>
+        `<div class="h-line"><span class="h-date">${mdText(h.d)}</span><span class="h-body">${h.kind === 'letter' ? '✍️' : '💌'} ${esc(h.code || '')}${h.title ? ' · ' + esc(h.title) : ''}</span></div>`
+      ).join('') + (arr.length > 6 ? `<div class="h-line"><span class="h-body">… 그 밖에 ${arr.length - 6}건</span></div>` : '');
+    }
+    const ed = document.createElement('div');
+    ed.className = 'stu-edit';
+    ed.innerHTML = `
+      <input type="text" data-ed="name" value="${esc(s.name)}" placeholder="이름">
+      <select data-ed="dept">${DEPTS.map(d => `<option value="${d.k}"${(s.dept || '') === d.k ? ' selected' : ''}>${d.l}</option>`).join('')}</select>
+      <input type="text" data-ed="grade" value="${esc(s.grade || '')}" placeholder="학년/반 (예: 중2)">
+      <div class="row2">
+        <button type="button" data-ed="save" style="background:var(--brand);color:#fff;border-color:var(--brand);">명단 저장</button>
+        <button type="button" data-ed="del">명단에서 삭제</button>
+      </div>`;
+    wrap.appendChild(ed);
+    return wrap;
+  }
+
   function renderStudents() {
-    const sel = $('stuSelect');
-    const prev = sel.value;
-    sel.innerHTML = '<option value="">-- 직접 입력 / 단체 --</option>';
-    state.students.forEach(s => {
-      const opt = document.createElement('option');
-      opt.value = s.id;
-      opt.textContent = `${s.name} (${s.grade || ''})`;
-      sel.appendChild(opt);
-    });
-    if (prev) sel.value = prev;
+    renderStuOptions();
+    const mine = state.students;
 
-    // 쏠림 방지: 안 보낸 학생 / 오래된 순으로 정렬
-    const sorted = [...state.students].sort((a, b) => {
-      if (!a.lastSent && b.lastSent) return -1;
-      if (a.lastSent && !b.lastSent) return 1;
-      return String(a.lastSent).localeCompare(String(b.lastSent));
-    });
+    // ── 이번 주 요약 ─────────────────────────────────────────────
+    const done = mine.filter(s => isThisWeek(s.lastSent)).length;
+    const never = mine.filter(s => !s.lastSent).length;
+    const left = mine.length - done;
+    const sums = $('careSummary');
+    if (sums) {
+      const pct = mine.length ? Math.round(done * 100 / mine.length) : 0;
+      sums.innerHTML = `<b>이번 주 ${done}/${mine.length}명 발송</b>` +
+        `<span>${left ? '아직 ' + left + '명' : (mine.length ? '이번 주 모두 챙겼어요 👏' : '')}` +
+        `${never ? ' · 한 번도 안 보낸 학생 ' + never + '명' : ''}</span>` +
+        `<div class="bar"><i style="width:${pct}%"></i></div>`;
+    }
 
-    const today = new Date();
+    // ── 부서 필터 + 정렬 ─────────────────────────────────────────
+    const filt = $('careFilter');
+    if (filt) {
+      const counts = { all: mine.length };
+      DEPTS.forEach(d => { counts[d.k] = mine.filter(s => (s.dept || '') === d.k).length; });
+      const deptBtns = [{ k: 'all', l: '전체' }].concat(DEPTS.filter(d => counts[d.k] > 0))
+        .map(d => `<button type="button" class="chip sm${careFilterDept === d.k ? ' active' : ''}" data-dept="${d.k}">${d.l} ${counts[d.k]}</button>`);
+      filt.innerHTML = deptBtns.join('') +
+        `<button type="button" class="chip sm${careSortMode === 'care' ? ' active' : ''}" data-sort="care">⚠️ 쏠림 방지 순</button>` +
+        `<button type="button" class="chip sm${careSortMode === 'name' ? ' active' : ''}" data-sort="name">🔤 이름 순</button>`;
+    }
+
+    // ── 명단 ────────────────────────────────────────────────────
     const box = $('careList');
     box.innerHTML = '';
-    if (!state.students.length) {
+    if (!mine.length) {
       const note = document.createElement('div');
       note.className = 'empty-note';
-      note.innerHTML = '아직 등록된 학생이 없어요.<br>위의 <b>＋ 학생 추가</b>로 우리 반 학생을 먼저 등록해 주세요.<br>(이름은 이 폰에만 저장되고 밖으로 나가지 않습니다.)';
+      note.innerHTML = '아직 등록된 학생이 없어요.<br>위의 <b>＋ 학생 추가</b>로 학생을 먼저 등록해 주세요.<br>(이름·이력은 이 폰에만 저장되고 밖으로 나가지 않습니다.)';
       box.appendChild(note);
       return;
     }
-    sorted.forEach(s => {
-      let badgeTxt = '미발송';
-      let pillCls = 'warn';
-      if (s.lastSent) {
-        const diff = Math.floor((today - new Date(s.lastSent + 'T00:00:00')) / 86400000);
-        badgeTxt = diff <= 0 ? '오늘 발송' : `${diff}일 경과`;
-        pillCls = diff >= 14 ? 'warn' : 'ok';
-      }
-      const div = document.createElement('div');
-      div.className = 'stu-care-row';
-      div.innerHTML = `
-        <div class="care-left">
-          <strong>${s.name} (${s.grade || '-'})</strong>
-          <span>누적 ${s.count || 0}회 · 최근: ${s.lastSent || '없음'} ${s.lastTone ? '· ' + s.lastTone : ''}</span>
-        </div>
-        <div class="care-right">
-          <span class="days-pill ${pillCls}">${badgeTxt}</span>
-          <button type="button" class="btn-sub" style="height:32px; font-size:12px; padding:0 9px;" data-pick="${s.id}">작성</button>
-        </div>
-      `;
-      box.appendChild(div);
-    });
 
-    box.querySelectorAll('[data-pick]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        $('stuSelect').value = btn.dataset.pick;
-        const st = state.students.find(x => x.id === btn.dataset.pick);
-        if (st) $('stuNameInput').value = st.name;
-        $('tabWrite').click();
-        generateLetter();
-      });
+    let list = mine.filter(s => careFilterDept === 'all' || (s.dept || '') === careFilterDept);
+    list = careSortMode === 'name'
+      ? list.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko'))
+      : careSorted(list);
+
+    if (!list.length) {
+      const note = document.createElement('div');
+      note.className = 'empty-note';
+      note.textContent = '이 부서에 등록된 학생이 없어요. 다른 부서를 골라 보세요.';
+      box.appendChild(note);
+      return;
+    }
+
+    list.forEach(s => {
+      const cs = careState(s);
+      const recent = lastHistOf(s.id, s.name);
+      const div = document.createElement('div');
+      div.className = 'stu-care-row' + (cs.due ? ' due' : '');
+      div.dataset.sid = s.id;
+      div.innerHTML = `
+        <div class="care-top">
+          <div class="care-name">${esc(s.name)}<span class="dept-tag">${deptLabel(s.dept)}</span>${s.grade ? `<span class="grade-tag">${esc(s.grade)}</span>` : ''}</div>
+          <span class="days-pill ${cs.cls}">${cs.txt}</span>
+        </div>
+        <div class="care-meta">누적 <b>${s.count || 0}회</b> · 마지막 <b>${agoText(s.lastSent)}</b>${s.lastSent ? ' (' + mdText(s.lastSent) + ')' : ''}${recent && recent.title ? ' · 최근 「' + esc(recent.title) + '」' : ''}</div>
+        <div class="care-actions">
+          <button type="button" class="pri" data-act="write">✍️ 편지</button>
+          <button type="button" class="hot" data-act="cheer">💌 응원 문자</button>
+          <button type="button" data-act="hist">🕘 이력${histOf(s.id, s.name).length ? ' ' + histOf(s.id, s.name).length : ''}</button>
+        </div>`;
+      if (careOpenHist[s.id]) div.appendChild(histPanel(s));
+      box.appendChild(div);
     });
   }
 
@@ -1663,6 +1989,7 @@
   let cheerPickTitle = '';
   let cheerDirty = false;
   let cheerLastTk = null;
+  let cheerQuoteHash = '';
 
   // 상생 카테고리 → 명언을 고를 때 쓸 성격
   const CAT_MOODS = {
@@ -1731,13 +2058,20 @@
   }
 
   // 본문 + 계절 첫줄(학생) / 끝줄(학부모) + 명언 단락
-  function cheerBodyOf(item, tk) {
+  function cheerBodyOf(item, tk, opts) {
+    opts = opts || {};
     const role = cheerTarget === 'parent' ? 'P' : 'S';
     const idx = Math.max(0, cheerList().indexOf(item));
     const bag = (LQ.cheerLines && LQ.cheerLines[cheerCat]) || {};
     const line = bag[role] || bag.S || {};
-    const open = line.open || '';
-    const close = line.close || '';
+    // 같은 상황의 샘플 3편이 첫인사·마무리까지 겹치지 않도록 대체 문구를 돌려 쓴다
+    const v = idx % 3;
+    let open = line.open || '';
+    let close = line.close || '';
+    if (v > 0 && Array.isArray(line.alt) && line.alt[v - 1]) {
+      open = line.alt[v - 1][0] || open;
+      close = line.alt[v - 1][1] || close;
+    }
     const parts = [];
 
     // ① 다정한 첫인사·계절 공감
@@ -1747,9 +2081,11 @@
     }
     if (open) parts.push(open);
 
-    // ② 과목·상황에 어울리는 명언·격언·사자성어와 짧은 이야기
-    const qp = quoteParagraph(STUDY_CATS[cheerCat] ? cheerSubject : 'all', role, CAT_MOODS[cheerCat] || ['cheer'], idx);
-    if (qp) parts.push(qp);
+    // ② 과목·상황에 어울리는 명언·격언·사자성어 (이미 보낸 것은 피해서)
+    const qEx = quoteParagraphEx(STUDY_CATS[cheerCat] ? cheerSubject : 'all', role,
+      CAT_MOODS[cheerCat] || ['cheer'], idx, false, opts.avoid);
+    if (qEx.text) parts.push(qEx.text);
+    if (opts.out) opts.out.qh = qEx.qh;
 
     // ③ 아이에게 건네는 구체적인 격려·조언
     let core = fillCheer(item.b, tk);
@@ -1768,6 +2104,80 @@
     // ④ 따뜻한 마무리 (서명은 withSign 에서)
     if (close) parts.push(close);
     return parts.filter(Boolean).join('\n\n');
+  }
+
+  function sampleKeyOf(it) {
+    return it ? (cheerCat + '|' + cheerTarget + '|' + (it.t || '')) : '';
+  }
+
+  // 모든 학생을 통틀어 마지막으로 보낸 날 (방금 다른 아이에게 보낸 문구는 뒤로)
+  function globalSampleDates() {
+    const map = {};
+    (state.history || []).forEach(h => { if (h.sk) map[h.sk] = h.d; });
+    return map;
+  }
+
+  // 새 문구 먼저 · 이미 보낸 문구는 뒤로 (각각 최근에 안 보낸 순)
+  function cheerRanked(stu) {
+    const list = cheerList();
+    const sentMap = sentSampleDates(stu && stu.sid, stu && stu.name);
+    const g = globalSampleDates();
+    const fresh = [], used = [];
+    list.forEach((it, i) => {
+      const key = sampleKeyOf(it);
+      (sentMap[key] ? used : fresh).push({ it: it, i: i, key: key });
+    });
+    fresh.sort((a, b) => String(g[a.key] || '').localeCompare(String(g[b.key] || '')));
+    used.sort((a, b) => String(sentMap[a.key] || '').localeCompare(String(sentMap[b.key] || '')));
+    return { list: list, fresh: fresh, used: used, sentMap: sentMap };
+  }
+
+  // 이 화면(상황·대상)의 샘플 전체를 한 번에 만들면서
+  // 이미 보낸 명언은 서로 겹치지 않게 차례로 피해 간다
+  function cheerBodies(tk, stu) {
+    const list = cheerList();
+    const avoid = quoteAvoidSet(stu && stu.sid, stu && stu.name);
+    const out = new Map();
+    list.forEach(it => {
+      const o = {};
+      const body = cheerBodyOf(it, tk, { avoid: avoid, out: o });
+      if (o.qh) avoid.add(o.qh);
+      out.set(it, { body: body, qh: o.qh || '' });
+    });
+    return out;
+  }
+
+  // 지금 문자를 받을 학생 (명단 선택 → 이름으로 찾기 → 직접 입력)
+  function currentCheerStudent() {
+    const sel = $('cheerStuSelect');
+    const sid = sel ? sel.value : '';
+    if (sid) {
+      const st = state.students.find(s => s.id === sid);
+      if (st) return { sid: st.id, name: st.name };
+    }
+    const raw = cheerNameRaw();
+    if (raw) {
+      const st = findStudent('', raw);
+      return st ? { sid: st.id, name: st.name } : { sid: '', name: raw };
+    }
+    return { sid: '', name: '' };
+  }
+
+  function syncCheerStuHint() {
+    const el = $('cheerStuHint');
+    if (!el) return;
+    const stu = currentCheerStudent();
+    if (!stu.name) {
+      el.innerHTML = '학생을 고르면 그 학생에게 보낸 문구는 목록에서 빠지고, 새 문구만 먼저 보여요.';
+      return;
+    }
+    const st = findStudent(stu.sid, stu.name);
+    if (!st) {
+      el.innerHTML = `「${esc(stu.name)}」은(는) 명단에 없어요. 보낸 문구는 이름으로 기억해 두고, <b>📋 안부 발송 기록</b>에 등록하면 횟수도 쌓입니다.`;
+      return;
+    }
+    const cs = careState(st);
+    el.innerHTML = `<b>${esc(st.name)}</b> · 누적 <b>${st.count || 0}회</b> · 마지막 <b>${agoText(st.lastSent)}</b> · ${cs.txt}`;
   }
 
   // 서명까지 포함한 최종 문자 (텍스트칸 = 카드 = 복사 내용)
@@ -1793,47 +2203,119 @@
       : '이름을 넣으면 \'민준아\', \'민준이는\'처럼 조사가 맞춰집니다.';
   }
 
+  function sampleButton(it, i, body, sentDate) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cheer-sample' + (it.t === cheerPickTitle ? ' active' : '') + (sentDate ? ' sent' : '');
+    const no = document.createElement('span');
+    no.className = 's-no';
+    no.textContent = '샘플 ' + (i + 1);
+    if (sentDate) {
+      const sp = document.createElement('span');
+      sp.className = 's-sent';
+      sp.textContent = '이미 보냄 ' + mdText(sentDate);
+      no.appendChild(sp);
+    }
+    const st = document.createElement('strong');
+    st.textContent = it.t;
+    const sm = document.createElement('small');
+    sm.textContent = body;
+    btn.appendChild(no);
+    btn.appendChild(st);
+    btn.appendChild(sm);
+    btn.addEventListener('click', () => pickCheer(it));
+    return btn;
+  }
+
   function renderCheerSamples() {
     const tk = cheerTokens();
+    const stu = currentCheerStudent();
+    const bodies = cheerBodies(tk, stu);
     const box = $('cheerSampleList');
+    const noteBox = $('cheerNoteBox');
     const list = cheerList();
     box.innerHTML = '';
-    $('cheerCount').textContent = list.length + '개';
+    if (noteBox) noteBox.innerHTML = '';
+
     if (!list.length) {
+      $('cheerCount').textContent = '0개';
       const note = document.createElement('div');
       note.className = 'empty-note';
       note.textContent = '이 조합은 아직 준비 중이에요. 다른 대상이나 상황을 골라 주세요.';
       box.appendChild(note);
       return;
     }
-    list.forEach((it, i) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'cheer-sample' + (it.t === cheerPickTitle ? ' active' : '');
-      const no = document.createElement('span');
-      no.className = 's-no';
-      no.textContent = '샘플 ' + (i + 1);
-      const st = document.createElement('strong');
-      st.textContent = it.t;
-      const sm = document.createElement('small');
-      sm.textContent = cheerBodyOf(it, tk);
-      btn.appendChild(no);
-      btn.appendChild(st);
-      btn.appendChild(sm);
-      btn.addEventListener('click', () => pickCheer(it));
-      box.appendChild(btn);
+
+    // 이 학생에게 이미 보낸 문구는 뒤로 보내고 '이미 보냄' 표시
+    const ranked = cheerRanked(stu);
+    const fresh = ranked.fresh, used = ranked.used, sentMap = ranked.sentMap;
+
+    $('cheerCount').textContent = fresh.length === list.length
+      ? list.length + '편 (모두 새 문구)'
+      : (fresh.length ? '새 문구 ' + fresh.length + '편 · 보낸 문구 ' + used.length + '편' : '이미 보낸 문구 ' + used.length + '편');
+
+    if (noteBox && !fresh.length) {
+      const n = document.createElement('div');
+      n.className = 'cheer-note';
+      const sp = document.createElement('span');
+      sp.textContent = '이 상황의 ' + list.length + '편은 모두 이 학생에게 보냈어요.';
+      const nb = document.createElement('button');
+      nb.type = 'button';
+      nb.id = 'cheerFreshBtn';
+      nb.textContent = '🔄 안 보낸 새 문구 찾기';
+      nb.addEventListener('click', () => {
+        if (!findFreshCombo()) cheerToast('모든 상황의 문구를 다 보냈어요. 몇 글자만 직접 고쳐 보셔도 좋아요.');
+      });
+      n.appendChild(sp);
+      n.appendChild(nb);
+      noteBox.appendChild(n);
+    }
+
+    fresh.concat(used).forEach(x => {
+      box.appendChild(sampleButton(x.it, x.i, ((bodies.get(x.it) || {}).body || ''), sentMap[x.key]));
     });
+  }
+
+  // 이 학생에게 새 문구가 남아 있는 다른 상황을 찾아 바로 띄운다
+  function findFreshCombo() {
+    const stu = currentCheerStudent();
+    const sentMap = sentSampleDates(stu.sid, stu.name);
+    const st = findStudent(stu.sid, stu.name);
+    const targets = [];
+    [(st && st.dept) || '', cheerTarget, 'all'].forEach(t => { if (t && targets.indexOf(t) < 0) targets.push(t); });
+    const cats = (CD.cats || []).map(c => c.key);
+    const start = Math.max(0, cats.indexOf(cheerCat));
+    for (let k = 1; k <= cats.length; k++) {
+      const cat = cats[(start + k) % cats.length];
+      for (let t = 0; t < targets.length; t++) {
+        const tg = targets[t];
+        const bag = ((CD.samples || {})[cat] || {})[tg] || [];
+        if (bag.some(it => !sentMap[cat + '|' + tg + '|' + it.t])) {
+          cheerCat = cat;
+          cheerTarget = tg;
+          cheerReset();
+          return true;
+        }
+      }
+    }
+    return false;
   }
 
   function pickCheer(item) {
     if (!item) return;
+    const tk = cheerTokens();
+    const stu = currentCheerStudent();
+    const bodies = cheerBodies(tk, stu);
+    const got = bodies.get(item);
     cheerPickTitle = item.t;
     cheerDirty = false;
-    cheerLastTk = cheerTokens();
-    $('cheerText').value = withSign(cheerBodyOf(item, cheerLastTk));
+    cheerLastTk = tk;
+    $('cheerText').value = withSign(got ? got.body : cheerBodyOf(item, tk, {}));
+    cheerQuoteHash = got ? got.qh : '';
     renderCheerSamples();
     syncCheerPreview();
     $('cheerCopyWrap').style.display = 'none';
+    syncCheerStuHint();
   }
 
   function syncCheerPreview() {
@@ -1863,18 +2345,30 @@
   }
 
   function onCheerNameChange() {
+    // 이름을 직접 고치면 명단 선택은 풀어 준다 (다른 학생에게 가는 글)
+    const sel = $('cheerStuSelect');
+    if (sel && sel.value) {
+      const picked = state.students.find(s => s.id === sel.value);
+      if (picked && canonName(picked.name) !== canonName(cheerNameRaw())) sel.value = '';
+    }
     const tk = cheerTokens();
+    const stu = currentCheerStudent();
     const item = currentCheerItem();
     const cur = $('cheerText').value;
     if (cheerDirty && cur.trim() && cheerLastTk) {
       $('cheerText').value = cheerNameSwap(cur, cheerLastTk, tk);
     } else if (item) {
-      $('cheerText').value = withSign(cheerBodyOf(item, tk));
+      const got = cheerBodies(tk, stu).get(item);
+      if (got) {
+        $('cheerText').value = withSign(got.body);
+        cheerQuoteHash = got.qh;
+      }
       cheerDirty = false;
     }
     cheerLastTk = tk;
     renderCheerSamples();
     syncCheerPreview();
+    syncCheerStuHint();
   }
 
   function onCheerFromChange() {
@@ -1898,10 +2392,14 @@
 
   function cheerReset() {
     renderCheerCats();
+    const stu = currentCheerStudent();
+    const ranked = cheerRanked(stu);
     cheerPickTitle = '';
-    const list = cheerList();
+    // 기본 추천은 무조건 안 보낸 문구 (다 보냈을 때만 가장 오래전 문구)
+    const pick = ranked.fresh.length ? ranked.fresh[0].it
+      : (ranked.used.length ? ranked.used[0].it : ranked.list[0]);
     renderCheerSamples();
-    pickCheer(list[0]);
+    pickCheer(pick);
   }
 
   function cheerToast(msg) {
@@ -1910,7 +2408,73 @@
     t.textContent = msg;
     t.classList.add('show');
     clearTimeout(cheerToast._t);
-    cheerToast._t = setTimeout(() => t.classList.remove('show'), 2500);
+    cheerToast._t = setTimeout(() => t.classList.remove('show'), 3200);
+  }
+
+  /* ── 발송 기록 남기기 (복사·이미지 저장·발송 완료 체크) ────────── */
+  const LETTER_SAMPLE_LABELS = { welcome: '첫 수업 환영·인사', care: '수업 안부·학습 안내', deep: '진심 위로·격려' };
+
+  function afterSendUpdate() {
+    saveState();
+    renderStudents();
+    syncWriteHint();
+    syncCheerStuHint();
+  }
+
+  function recordCheerSend(silent) {
+    const stu = currentCheerStudent();
+    const body = $('cheerText').value.trim();
+    if (!stu.name) {
+      if (!silent) cheerToast('학생을 선택하거나 이름을 넣으면 발송 기록이 자동으로 쌓여요.');
+      return null;
+    }
+    if (!body) return null;
+    const item = currentCheerItem();
+    const r = recordSend({
+      sid: stu.sid, name: stu.name, kind: 'cheer',
+      code: cheerCatLabel(), title: cheerPickTitle || '직접 쓴 문자',
+      sk: item ? sampleKeyOf(item) : '', qh: cheerQuoteHash, body: body
+    });
+    if (r.ok) {
+      if (!silent) cheerToast(r.name + ' 학생에게 보낸 기록을 남겼어요 (누적 ' + r.count + '회).');
+      afterSendUpdate();
+      renderCheerSamples();
+    } else if (r.reason === 'dup') {
+      if (!silent) cheerToast('같은 내용을 이미 보낸 기록이 있어 새로 세지 않았어요.');
+    } else if (r.reason === 'noname') {
+      if (!silent) cheerToast('학생을 선택하거나 이름을 넣어 주세요.');
+    }
+    return r;
+  }
+
+  function recordLetterSend() {
+    const body = $('letterText').value.trim();
+    if (!body) { showToast('먼저 레터지를 만들어 주세요.'); return null; }
+    const sid = $('stuSelect').value;
+    const nm = $('stuNameInput').value.trim();
+    let st = findStudent(sid, nm);
+    const scope = $('sendScope').value;
+    if (scope === 'group') { showToast('단체 문자는 학생별 기록에 넣지 않았어요. 개별 맞춤 문자로 보내 주세요.'); return null; }
+    if (!st && !nm) { showToast('학생을 선택하거나 이름을 입력해야 발송 기록이 쌓여요.'); return null; }
+    if (!st && nm) {
+      st = { id: 's_' + Date.now(), name: nm, grade: '', dept: '', lastSent: '', count: 0, lastTone: '' };
+      state.students.push(st);
+      saveState();
+      $('stuSelect').value = st.id;
+    }
+    const r = recordSend({
+      sid: st ? st.id : '', name: st ? st.name : nm, kind: 'letter',
+      code: toneLabelText(),
+      title: activeSample ? (LETTER_SAMPLE_LABELS[activeSample] || '레터지') : '맞춤 레터',
+      sk: 'letter|' + (activeSample || 'custom'), qh: letterQuoteHash, body: body
+    });
+    if (r.ok) {
+      showToast(r.name + ' 학생 안부 발송 기록 완료! (누적 ' + r.count + '회)');
+      afterSendUpdate();
+    } else if (r.reason === 'dup') {
+      showToast('같은 내용을 이미 보낸 기록이 있어 새로 세지 않았어요.');
+    }
+    return r;
   }
 
   function showTab(which) {
@@ -1938,6 +2502,15 @@
 
   $('cheerName').addEventListener('input', onCheerNameChange);
   $('cheerName').addEventListener('change', onCheerNameChange);
+  if ($('cheerStuSelect')) {
+    $('cheerStuSelect').addEventListener('change', () => {
+      const st = state.students.find(s => s.id === $('cheerStuSelect').value);
+      $('cheerName').value = st ? st.name : '';
+      cheerPickTitle = '';
+      cheerDirty = false;
+      cheerReset();
+    });
+  }
   $('cheerFromInput').addEventListener('input', onCheerFromChange);
   document.querySelectorAll('#cheerFromPresets .chip').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1986,7 +2559,10 @@
     if (!body) { cheerToast('먼저 샘플을 하나 골라 주세요.'); return; }
     const ok = await copyToClipboard(body);
     if (ok) {
-      cheerToast('복사했어요! 위 칸에서 고치면 카드·이미지도 같이 바뀝니다.');
+      const rec = recordCheerSend(true);
+      cheerToast(rec && rec.ok
+        ? '복사했어요! ' + rec.name + ' 학생 발송 기록도 남겼어요 (누적 ' + rec.count + '회).'
+        : '복사했어요! 위 칸에서 고치면 카드·이미지도 같이 바뀝니다.');
       try {
         const ta = $('cheerText');
         ta.focus();
@@ -1997,7 +2573,7 @@
       $('cheerCopyArea').value = body;
       $('cheerCopyArea').focus();
       $('cheerCopyArea').select();
-      cheerToast('아래 칸에서 길게 눌러 복사해 주세요.');
+      cheerToast('아래 칸에서 길게 눌러 복사해 주세요. 다 보내셨으면 ✅ 발송 완료 체크를 눌러 주세요.');
     }
   });
 
@@ -2037,10 +2613,17 @@
         a.download = 'CLS_응원문자_' + (cheerNameRaw() || '친구') + '.png';
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(pu), 5000);
-        cheerToast('레터지 이미지가 저장되었어요!');
+        const rec = recordCheerSend(true);
+        cheerToast(rec && rec.ok
+          ? '이미지 저장 완료! ' + rec.name + ' 학생 발송 기록도 남겼어요 (누적 ' + rec.count + '회).'
+          : '레터지 이미지가 저장되었어요!');
       }, 'image/png'))
       .catch(() => cheerToast('이미지 저장에 실패했어요. 화면을 캡처해 주세요.'));
   });
+
+  if ($('cheerMarkBtn')) {
+    $('cheerMarkBtn').addEventListener('click', () => { recordCheerSend(false); });
+  }
 
   document.querySelectorAll('#toneChips .chip').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -2080,7 +2663,77 @@
     const st = state.students.find(s => s.id === $('stuSelect').value);
     if (st) $('stuNameInput').value = st.name;
     liveUpdate();
+    syncWriteHint();
+    // 이 학생에게 이미 보낸 명언은 피해서 다시 만든다
+    if (!bodyDirty) generateLetter({ bump: false });
   });
+
+  $('stuNameInput').addEventListener('change', syncWriteHint);
+
+  /* ── 📋 안부 발송 기록 탭 ──────────────────────────────────── */
+  $('careList').addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const row = btn.closest('.stu-care-row');
+    const st = row ? state.students.find(s => s.id === row.dataset.sid) : null;
+    if (!st) return;
+
+    if (btn.dataset.act === 'write') {
+      $('stuSelect').value = st.id;
+      $('stuNameInput').value = st.name;
+      $('tabWrite').click();
+      generateLetter({ bump: true });
+      syncWriteHint();
+      return;
+    }
+    if (btn.dataset.act === 'cheer') {
+      $('cheerStuSelect').value = st.id;
+      $('cheerName').value = st.name;
+      $('tabCheer').click();
+      cheerPickTitle = '';
+      cheerDirty = false;
+      cheerReset();
+      return;
+    }
+    if (btn.dataset.act === 'hist') {
+      careOpenHist[st.id] = !careOpenHist[st.id];
+      renderStudents();
+      return;
+    }
+    if (btn.dataset.ed === 'save') {
+      const wrap = btn.closest('.stu-edit');
+      if (!wrap) return;
+      const nm = wrap.querySelector('[data-ed="name"]').value.trim();
+      if (!nm) { showToast('이름을 넣어 주세요.'); return; }
+      st.name = nm;
+      st.grade = wrap.querySelector('[data-ed="grade"]').value.trim();
+      st.dept = wrap.querySelector('[data-ed="dept"]').value;
+      saveState();
+      renderStudents();
+      syncWriteHint();
+      syncCheerStuHint();
+      showToast(st.name + ' 학생 명단을 저장했어요.');
+      return;
+    }
+    if (btn.dataset.ed === 'del') {
+      if (!window.confirm(st.name + ' 학생을 명단에서 지울까요?\n(보낸 기록은 남아 있어요)')) return;
+      state.students = state.students.filter(s => s.id !== st.id);
+      saveState();
+      renderStudents();
+      syncWriteHint();
+      syncCheerStuHint();
+    }
+  });
+
+  if ($('careFilter')) {
+    $('careFilter').addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      if (b.dataset.dept != null) careFilterDept = b.dataset.dept;
+      if (b.dataset.sort) careSortMode = b.dataset.sort;
+      renderStudents();
+    });
+  }
 
   // 본문을 직접 고치기 전에는 글자를 칠 때마다 다시 만들고,
   // 직접 고친 뒤에는 입력을 마치고(포커스 이동) 이름·내용만 조용히 치환한다.
@@ -2138,7 +2791,8 @@
     const full = sign ? `${body}\n\n- ${sign} -` : body;
     const ok = await copyToClipboard(full);
     if (ok) {
-      showToast('복사했어요! 카톡·문자에 붙여넣기 하세요.');
+      const rec = recordLetterSend();
+      if (!rec) showToast('복사했어요! 카톡·문자에 붙여넣기 하세요.');
     } else {
       $('copyWrap').style.display = 'block';
       $('copyArea').value = full;
@@ -2158,27 +2812,7 @@
     }
   });
 
-  $('markSentBtn').addEventListener('click', () => {
-    const sid = $('stuSelect').value;
-    const nm = $('stuNameInput').value.trim();
-    let st = state.students.find(s => s.id === sid || (nm && s.name === nm));
-    if (!st && nm) {
-      st = { id: 's_' + Date.now(), name: nm, grade: '', lastSent: '', count: 0, lastTone: '' };
-      state.students.push(st);
-    }
-    if (!st) {
-      showToast('발송 체크할 학생을 선택하거나 이름을 입력해 주세요.');
-      return;
-    }
-    const now = new Date();
-    const ymd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-    st.lastSent = ymd;
-    st.count = (st.count || 0) + 1;
-    st.lastTone = toneLabelText();
-    saveState();
-    renderStudents();
-    showToast(`${st.name} 학생 안부 발송 기록 완료! (${st.count}회)`);
-  });
+  $('markSentBtn').addEventListener('click', () => { recordLetterSend(); });
 
   $('addCareStuBtn').addEventListener('click', () => {
     const b = $('addStuBox');
@@ -2187,12 +2821,18 @@
   $('saveNewStuBtn').addEventListener('click', () => {
     const nm = $('newStuName').value.trim();
     if (!nm) return;
-    state.students.push({ id: 's_' + Date.now(), name: nm, grade: $('newStuGrade').value.trim(), lastSent: '', count: 0, lastTone: '' });
+    const grade = $('newStuGrade').value.trim();
+    const deptSel = $('newStuDept');
+    const dept = deptSel && deptSel.value ? deptSel.value : guessDept(grade);
+    state.students.push({ id: 's_' + Date.now(), name: nm, grade: grade, dept: dept, lastSent: '', count: 0, lastTone: '', lastKind: '' });
     $('newStuName').value = '';
     $('newStuGrade').value = '';
+    if (deptSel) deptSel.value = '';
     $('addStuBox').style.display = 'none';
     saveState();
     renderStudents();
+    syncWriteHint();
+    syncCheerStuHint();
   });
 
   $('saveImgBtn').addEventListener('click', () => {
@@ -2220,19 +2860,21 @@
         a.download = `CLS_레터지_${$('stuNameInput').value.trim() || '안내'}.png`;
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(pu), 5000);
-        showToast('레터지 이미지가 저장되었어요!');
+        const rec = recordLetterSend();
+        if (!rec) showToast('레터지 이미지가 저장되었어요!');
       }, 'image/png'))
       .catch(() => showToast('이미지 저장에 실패했어요. 화면을 캡처해 주세요.'));
   });
 
   $('cheerFromInput').value = state.cheerFrom || '총무 선생님';
   renderCheerCats();
-  renderCheerSamples();
-  pickCheer(cheerList()[0]);
+  cheerReset();
   syncSubjectChips();
   syncFromChips();
 
   renderStudents();
+  syncWriteHint();
+  syncCheerStuHint();
   activeSample = 'care';
   selectedTones = ['care'];
   activeMood = 'soft';
