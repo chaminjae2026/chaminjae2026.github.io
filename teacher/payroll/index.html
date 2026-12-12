@@ -995,14 +995,26 @@
   /* ═══════════════════════════════════════════════════════════
      월별 추이 SVG 그래프 (원장님 · 선생님 공용)
   ═══════════════════════════════════════════════════════════ */
+  function niceMax(v) {
+    if (!(v > 0)) return 1;
+    const raw = v / 4;
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const n = raw / mag;
+    const step = (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * mag;
+    return step * 4;
+  }
+
   function trendSvg(points, color) {
     if (!points || !points.length) {
       return '<div class="chart-empty">아직 표시할 월별 데이터가 없습니다.</div>';
     }
-    const W = 640, H = 220, padL = 62, padR = 16, padT = 22, padB = 36;
     const values = points.map(p => Math.max(0, Number(p.value) || 0));
-    const maxV = Math.max.apply(null, values.concat([1]));
-    const top = maxV * 1.12;
+    if (!values.some(v => v > 0)) {
+      return '<div class="chart-empty">아직 금액이 입력된 달이 없어 그래프를 그릴 수 없습니다.</div>';
+    }
+    const W = 640, H = 220, padL = 62, padR = 16, padT = 24, padB = 36;
+    const maxV = Math.max.apply(null, values);
+    const top = niceMax(maxV * 1.08);
     const innerW = W - padL - padR;
     const xAt = i => points.length === 1 ? padL + innerW / 2 : padL + (i * innerW / (points.length - 1));
     const yAt = v => padT + (H - padT - padB) * (1 - v / top);
@@ -1177,7 +1189,7 @@
       const asc = months.map(ym => ({ label: monthLabel(ym, months.length > 2 && String(months[0]).slice(0, 4) !== String(months[months.length - 1]).slice(0, 4)), value: Number((inbox[ym] || {}).net) || 0 }));
       $('tvChart').innerHTML = trendSvg(asc, '#0a2463');
       const tot = asc.reduce((a, b) => a + b.value, 0);
-      $('tvChartNote').textContent = months.length > 1
+      $('tvChartNote').textContent = tot > 0
         ? '보관된 ' + months.length + '개월 합계 ' + fmt(tot) + '원'
         : '다음 달 링크를 받으면 여기에 함께 그려집니다';
     }
@@ -2133,7 +2145,7 @@
           ? trendSvg(pts, '#e05d1a')
           : '<div class="chart-empty">이 선생님의 월별 데이터가 없습니다.</div>';
         const sum = pts.reduce((a, b) => a + b.value, 0);
-        $('trendOneNote').textContent = pts.length ? (pts.length + '개월 합계 ' + fmt(sum) + '원 · 월 평균 ' + fmt(sum / pts.length) + '원') : '';
+        $('trendOneNote').textContent = (pts.length && sum > 0) ? (pts.length + '개월 합계 ' + fmt(sum) + '원 · 월 평균 ' + fmt(sum / pts.length) + '원') : '';
       }
 
       // 월별 표
