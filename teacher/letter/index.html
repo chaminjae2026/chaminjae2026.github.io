@@ -98,6 +98,11 @@
     cursor: pointer; font-family: inherit;
   }
   .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .chip.sm { padding: 6px 10px; font-size: 11.5px; font-weight: 700; }
+  .chip.subj.active { background: var(--brand); border-color: var(--brand); }
+  .chips.sm { margin-bottom: 10px; }
+  .from-wrap { margin-top: 6px; }
+  .from-wrap .chip { margin: 0 4px 4px 0; }
 
   .btn-primary {
     width: 100%; height: 44px; border: none; border-radius: 11px;
@@ -249,7 +254,7 @@
   <div class="topbar">
     <div>
       <h1>✉️ CLS 선생님 레터지 · 안부 관리</h1>
-      <p>맞춤 편지 · 안부 쏠림 방지 체크 · 상황 12 × 대상 5 × 계절 응원 문자</p>
+      <p>맞춤 편지 · 안부 쏠림 방지 체크 · 상황 12 × 대상 5 × 계절 응원 문자 · 과목별 명언·사자성어</p>
     </div>
   </div>
 
@@ -301,6 +306,16 @@
         </div>
       </div>
 
+      <label class="lbl" style="margin-top:2px;">과목 <span class="lbl-sub">— 고르면 그 과목에 맞는 명언·사자성어와 공부 흐름이 한 단락 들어갑니다</span></label>
+      <div class="chips" id="subjChips">
+        <button type="button" class="chip subj active" data-subj="all">전체(공통)</button>
+        <button type="button" class="chip subj" data-subj="korean">국어</button>
+        <button type="button" class="chip subj" data-subj="english">영어</button>
+        <button type="button" class="chip subj" data-subj="math">수학</button>
+        <button type="button" class="chip subj" data-subj="science">과학</button>
+        <button type="button" class="chip subj" data-subj="social">사회·한국사</button>
+      </div>
+
       <label class="lbl" style="margin-top:2px;">완성형 샘플 레터 <span class="lbl-sub">— 하나만 누르면 전체 글이 완성됩니다</span></label>
       <div class="samples" id="sampleBtns">
         <button type="button" class="sample" data-sample="welcome">
@@ -344,9 +359,16 @@
           <input type="text" id="topicWord" placeholder="예: 오답 노트, 집중력, 성실함">
         </div>
         <div>
-          <label class="lbl">선생님 성함 (서명용)</label>
-          <input type="text" id="teacherSign" value="담임 선생님">
+          <label class="lbl">보내는 분 (서명) <span class="lbl-sub">— 칸을 눌러 바로 고치세요</span></label>
+          <input type="text" id="teacherSign" value="담임 선생님" placeholder="예: 총무 김선희">
         </div>
+      </div>
+      <div class="chips from-wrap sm" id="signPresets">
+        <button type="button" class="chip sm" data-sign="담임 선생님">담임 선생님</button>
+        <button type="button" class="chip sm" data-sign="총무 선생님">총무 선생님</button>
+        <button type="button" class="chip sm" data-sign="원장 선생님">원장 선생님</button>
+        <button type="button" class="chip sm" data-sign="부장 선생님">부장 선생님</button>
+        <button type="button" class="chip sm" data-sign="CLS에듀케이션학원">CLS에듀케이션학원</button>
       </div>
       <div style="margin-bottom:8px;">
         <label class="lbl">최근 상태 · 학습 모습</label>
@@ -442,19 +464,16 @@
           <input type="text" id="cheerName" placeholder="예: 민준 (성은 빼고)">
         </div>
         <div>
-          <label class="lbl">보내는 분</label>
-          <select id="cheerFrom">
-            <option value="총무 선생님" selected>총무 선생님</option>
-            <option value="부장 선생님">부장 선생님</option>
-            <option value="원장 선생님">원장 선생님</option>
-            <option value="담임 선생님">담임 선생님</option>
-            <option value="CLS에듀케이션학원">CLS에듀케이션학원</option>
-            <option value="__custom">직접 입력…</option>
-          </select>
+          <label class="lbl">보내는 분 <span class="lbl-sub">— 칸을 눌러 바로 고치세요</span></label>
+          <input type="text" id="cheerFromInput" value="총무 선생님" placeholder="예: 총무 김선희">
         </div>
       </div>
-      <div id="cheerFromCustomWrap" style="display:none;">
-        <input type="text" id="cheerFromCustom" placeholder="예: 총무 김선희">
+      <div class="chips from-wrap sm" id="cheerFromPresets">
+        <button type="button" class="chip sm" data-from="총무 선생님">총무 선생님</button>
+        <button type="button" class="chip sm" data-from="부장 선생님">부장 선생님</button>
+        <button type="button" class="chip sm" data-from="원장 선생님">원장 선생님</button>
+        <button type="button" class="chip sm" data-from="담임 선생님">담임 선생님</button>
+        <button type="button" class="chip sm" data-from="CLS에듀케이션학원">CLS에듀케이션학원</button>
       </div>
       <p class="field-hint" id="cheerNameHint" style="margin:8px 0 0;">이름을 넣으면 '민준아', '민준이는'처럼 조사가 맞춰집니다.</p>
     </div>
@@ -463,6 +482,15 @@
       <div class="sec-head">
         <h2>2. 대상 · 계절 · 상황 고르기</h2>
         <span class="lbl-sub" id="cheerCount">0개</span>
+      </div>
+      <label class="lbl">과목 <span class="lbl-sub">— 공부·시험 이야기에서 그 과목의 명언이 한 단락 들어갑니다</span></label>
+      <div class="chips" id="cheerSubjChips">
+        <button type="button" class="chip subj active" data-subj="all">전체(공통)</button>
+        <button type="button" class="chip subj" data-subj="korean">국어</button>
+        <button type="button" class="chip subj" data-subj="english">영어</button>
+        <button type="button" class="chip subj" data-subj="math">수학</button>
+        <button type="button" class="chip subj" data-subj="science">과학</button>
+        <button type="button" class="chip subj" data-subj="social">사회·한국사</button>
       </div>
       <label class="lbl">대상</label>
       <div class="chips" id="cheerTargetChips">
@@ -514,7 +542,7 @@
         <div class="lc-body" id="cheerCardBody"></div>
         <div class="lc-footer">
           <span id="cheerTarget">친구에게</span>
-          <span>CLS에듀케이션학원</span>
+          <span id="cheerSign">총무 선생님</span>
         </div>
       </div>
 
@@ -532,17 +560,22 @@
   </div>
 </div>
 
-<script src="cheer-data.js?v=20261213a"></script>
+<script src="cheer-data.js?v=20261213b"></script>
+<script src="letter-quotes.js?v=20261213a"></script>
 <script src="html2canvas.min.js"></script>
 <script>
 (function() {
   const LS_KEY = 'cls_teacher_letter_v1';
   const $ = id => document.getElementById(id);
+  const LQ = window.LETTER_QUOTES || { subjects: [], quotes: {}, subjectFlow: {}, cheerLines: {} };
 
   const DEFAULT_STATE = {
     teacherSign: '담임 선생님',
     headFixed: '[CLS에듀케이션학원]',
     footFixed: '',
+    letterSubject: 'all',
+    cheerSubject: 'all',
+    cheerFrom: '총무 선생님',
     students: []
   };
 
@@ -551,6 +584,7 @@
   let seedCounter = Math.floor(Math.random() * 100);
   let activeSample = '';
   let activeMood = 'soft';
+  let letterSubject = state.letterSubject || 'all';
   let lastGen = null;      // 마지막으로 만든 글의 이름·학습내용 (실시간 치환용)
   let bodyDirty = false;   // 본문을 직접 고친 뒤에는 새로 만들지 않고 치환만
 
@@ -1116,6 +1150,51 @@
     return currentTones().map(t => TONE_LABELS[t]).join(' · ');
   }
 
+  /* ── 명언 · 격언 · 사자성어 ────────────────────────────────────
+     과목(subj)과 성격(moods)에 맞는 한 편을 골라
+     명언 이야기 + 그 과목의 공부 흐름을 한 단락으로 잇는다. */
+  function pickQuote(subj, moods, seed) {
+    const want = moods || [];
+    const hit = bag => (bag || []).filter(q => (q.m || []).some(m => want.indexOf(m) >= 0));
+    const subjBag = (subj && subj !== 'all' && LQ.quotes && LQ.quotes[subj]) || [];
+    const allBag = (LQ.quotes && LQ.quotes.all) || [];
+    let pool = hit(subjBag);
+    if (!pool.length) pool = hit(allBag);
+    if (!pool.length) pool = subjBag.length ? subjBag : allBag;
+    if (!pool.length) return null;
+    return pool[Math.abs(seed || 0) % pool.length];
+  }
+
+  function quoteParagraph(subj, role, moods, seed) {
+    const q = pickQuote(subj, moods, seed);
+    if (!q) return '';
+    const body = (role === 'P' ? q.P : q.S) || '';
+    // 과목을 고르면 명언 문단 안에 그 과목의 공부 흐름이 들어 있으므로
+    // '전체(공통)'일 때만 공통 한마디를 덧붙인다.
+    let flow = '';
+    if (subj === 'all') {
+      const bag = (LQ.subjectFlow && LQ.subjectFlow.all) || {};
+      const arr = bag[role] || bag.P || [];
+      flow = arr.length ? arr[Math.abs(seed || 0) % arr.length] : '';
+    }
+    return [body, flow].filter(Boolean).join(' ');
+  }
+
+  function subjectLabel(subj) {
+    const s = (LQ.subjects || []).find(x => x.key === subj);
+    return s ? s.label : '';
+  }
+
+  function syncSubjectChips() {
+    document.querySelectorAll('#subjChips .chip').forEach(b => b.classList.toggle('active', b.dataset.subj === letterSubject));
+    document.querySelectorAll('#cheerSubjChips .chip').forEach(b => b.classList.toggle('active', b.dataset.subj === cheerSubject));
+  }
+
+  function signText() {
+    const s = $('teacherSign').value.trim() || '담임 선생님';
+    return /(학원|협회|센터)$/.test(s) ? s : s + ' 드림';
+  }
+
   function syncChips() {
     document.querySelectorAll('#toneChips .chip').forEach(b => {
       b.classList.toggle('active', selectedTones.includes(b.dataset.tone));
@@ -1357,6 +1436,8 @@
 
     const paras = [];
     if (greetTpl) paras.push(fillTokens(greetTpl, f.tk));
+    const qPara = quoteParagraph(letterSubject, which, tones, seedCounter);
+    if (qPara) paras.push(qPara);
     if (lookTpl) paras.push(fillTokens(lookTpl, f.tk));
 
     // 성격을 2~3개 골랐으면 가운데 성격의 시선을 한 문단씩 자연스럽게 이어 붙임
@@ -1486,7 +1567,7 @@
     $('cardBadge').textContent = `${toneLabelText()} 레터`;
     $('cardDate').textContent = `${now.getMonth() + 1}월 ${now.getDate()}일`;
     $('cardBody').textContent = $('letterText').value;
-    $('cardSign').textContent = `${$('teacherSign').value.trim() || '담임 선생님'} 드림`;
+    $('cardSign').textContent = signText();
     if ($('copyWrap').style.display === 'block') {
       $('copyArea').value = $('letterText').value;
     }
@@ -1567,18 +1648,35 @@
   let cheerCat = (CD.cats[0] && CD.cats[0].key) || 'cheer';
   let cheerTarget = 'all';
   let cheerSeason = 'all';
+  let cheerSubject = state.cheerSubject || 'all';
   let cheerPickTitle = '';
   let cheerDirty = false;
   let cheerLastTk = null;
+
+  // 상생 카테고리 → 명언을 고를 때 쓸 성격
+  const CAT_MOODS = {
+    cheer: ['cheer'], hwaiting: ['cheer'], console: ['deep'],
+    praise: ['cheer'], exam: ['firm', 'advice'], done: ['care'],
+    weather: ['care'], hello: ['care'], sick: ['care'],
+    welcome: ['welcome'], formal: ['advice', 'firm'], weekend: ['care']
+  };
+  // 공부 이야기가 중심인 상황에서만 고른 과목의 명언을 쓴다
+  const STUDY_CATS = { cheer: 1, hwaiting: 1, console: 1, praise: 1, exam: 1, formal: 1 };
 
   function cheerNameRaw() {
     return $('cheerName').value.trim().replace(/\s*\([^)]*\)\s*$/, '').trim();
   }
 
   function cheerFromTitle() {
-    const v = $('cheerFrom').value;
-    if (v === '__custom') return $('cheerFromCustom').value.trim() || '총무 선생님';
+    const v = ($('cheerFromInput') && $('cheerFromInput').value || '').trim();
     return v || '총무 선생님';
+  }
+
+  function syncFromChips() {
+    const v = cheerFromTitle();
+    document.querySelectorAll('#cheerFromPresets .chip').forEach(b => b.classList.toggle('active', b.dataset.from === v));
+    const t = $('teacherSign').value.trim();
+    document.querySelectorAll('#signPresets .chip').forEach(b => b.classList.toggle('active', b.dataset.sign === t));
   }
 
   function cheerTokens() {
@@ -1621,20 +1719,44 @@
     return c ? c.label : '💌 응원 문자';
   }
 
-  // 본문 + 계절 첫줄(학생) / 끝줄(학부모)
+  // 본문 + 계절 첫줄(학생) / 끝줄(학부모) + 명언 단락
   function cheerBodyOf(item, tk) {
-    let body = fillCheer(item.b, tk);
+    const role = cheerTarget === 'parent' ? 'P' : 'S';
     const idx = Math.max(0, cheerList().indexOf(item));
-    if (cheerSeason !== 'all' && !item.seasonal) {
-      if (cheerTarget === 'parent') {
-        const arr = (CD.seasonClose && CD.seasonClose[cheerSeason]) || [];
-        if (arr.length) body = body + '\n' + arr[idx % arr.length];
-      } else {
-        const arr = (CD.seasonOpen && CD.seasonOpen[cheerSeason]) || [];
-        if (arr.length) body = arr[idx % arr.length] + '\n' + body;
+    const bag = (LQ.cheerLines && LQ.cheerLines[cheerCat]) || {};
+    const line = bag[role] || bag.S || {};
+    const open = line.open || '';
+    const close = line.close || '';
+    const parts = [];
+
+    // ① 다정한 첫인사·계절 공감
+    if (cheerSeason !== 'all' && !item.seasonal && role !== 'P') {
+      const arr = (CD.seasonOpen && CD.seasonOpen[cheerSeason]) || [];
+      if (arr.length) parts.push(arr[idx % arr.length]);
+    }
+    if (open) parts.push(open);
+
+    // ② 과목·상황에 어울리는 명언·격언·사자성어와 짧은 이야기
+    const qp = quoteParagraph(STUDY_CATS[cheerCat] ? cheerSubject : 'all', role, CAT_MOODS[cheerCat] || ['cheer'], idx);
+    if (qp) parts.push(qp);
+
+    // ③ 아이에게 건네는 구체적인 격려·조언
+    let core = fillCheer(item.b, tk);
+    if (open) core = core.replace(/^(어머님[,\s]*)?안녕하세요[.…]?\s*/, '');
+    if (core) parts.push(core);
+
+    if (cheerSeason !== 'all' && !item.seasonal && role === 'P') {
+      const arr = (CD.seasonClose && CD.seasonClose[cheerSeason]) || [];
+      if (arr.length) {
+        parts.push(arr[idx % arr.length]);
+        // 계절 인사가 마지막 인사를 겸하면 두 번 인사하지 않는다
+        return parts.filter(Boolean).join('\n\n');
       }
     }
-    return body;
+
+    // ④ 따뜻한 마무리 (서명은 withSign 에서)
+    if (close) parts.push(close);
+    return parts.filter(Boolean).join('\n\n');
   }
 
   // 서명까지 포함한 최종 문자 (텍스트칸 = 카드 = 복사 내용)
@@ -1653,6 +1775,8 @@
     document.querySelectorAll('#cheerSeasonChips .chip').forEach(b => {
       b.classList.toggle('active', b.dataset.season === cheerSeason);
     });
+    syncSubjectChips();
+    syncFromChips();
     $('cheerNameHint').textContent = cheerTarget === 'parent'
       ? '학부모님께 드리는 문자라 학생 이름 없이 보냅니다.'
       : '이름을 넣으면 \'민준아\', \'민준이는\'처럼 조사가 맞춰집니다.';
@@ -1703,10 +1827,12 @@
 
   function syncCheerPreview() {
     const now = new Date();
-    $('cheerBadge').textContent = cheerCatLabel();
+    const sl = subjectLabel(cheerSubject);
+    $('cheerBadge').textContent = sl && sl !== '전체(공통)' ? cheerCatLabel() + ' · ' + sl : cheerCatLabel();
     $('cheerDate').textContent = (now.getMonth() + 1) + '월 ' + now.getDate() + '일';
     $('cheerCardBody').textContent = $('cheerText').value;
     $('cheerTarget').textContent = (cheerTarget === 'parent') ? '학부모님께' : (cheerTokens().call + '에게');
+    $('cheerSign').textContent = cheerFromTitle();
     if ($('cheerCopyWrap').style.display === 'block') {
       $('cheerCopyArea').value = $('cheerText').value;
     }
@@ -1741,6 +1867,8 @@
   }
 
   function onCheerFromChange() {
+    state.cheerFrom = cheerFromTitle();
+    saveState();
     const t = $('cheerText').value;
     if (t) {
       const lines = t.split('\n');
@@ -1753,6 +1881,7 @@
         $('cheerText').value = lines.join('\n');
       }
     }
+    syncFromChips();
     syncCheerPreview();
   }
 
@@ -1798,13 +1927,43 @@
 
   $('cheerName').addEventListener('input', onCheerNameChange);
   $('cheerName').addEventListener('change', onCheerNameChange);
-  $('cheerFrom').addEventListener('change', () => {
-    const custom = $('cheerFrom').value === '__custom';
-    $('cheerFromCustomWrap').style.display = custom ? 'block' : 'none';
-    if (custom) { $('cheerFromCustom').focus(); onCheerFromChange(); }
-    else onCheerFromChange();
+  $('cheerFromInput').addEventListener('input', onCheerFromChange);
+  document.querySelectorAll('#cheerFromPresets .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $('cheerFromInput').value = btn.dataset.from;
+      onCheerFromChange();
+    });
   });
-  $('cheerFromCustom').addEventListener('input', onCheerFromChange);
+
+  document.querySelectorAll('#cheerSubjChips .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      cheerSubject = btn.dataset.subj;
+      state.cheerSubject = cheerSubject;
+      saveState();
+      cheerReset();
+    });
+  });
+
+  document.querySelectorAll('#subjChips .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      letterSubject = btn.dataset.subj;
+      state.letterSubject = letterSubject;
+      saveState();
+      syncSubjectChips();
+      generateLetter({ bump: true });
+      showToast('과목을 바꿨어요. 그 과목에 맞는 명언과 공부 흐름으로 다시 만들었습니다.');
+    });
+  });
+
+  document.querySelectorAll('#signPresets .chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $('teacherSign').value = btn.dataset.sign;
+      state.teacherSign = btn.dataset.sign;
+      saveState();
+      syncFromChips();
+      syncPreview();
+    });
+  });
 
   $('cheerText').addEventListener('input', () => {
     cheerDirty = true;
@@ -1927,7 +2086,7 @@
     $(id).addEventListener('input', () => {
       state[id] = $(id).value;
       saveState();
-      if (id === 'teacherSign') { syncPreview(); return; }
+      if (id === 'teacherSign') { syncFromChips(); syncPreview(); return; }
       if (!bodyDirty) generateLetter({ bump: false }); else syncPreview();
     });
   });
@@ -2055,9 +2214,12 @@
       .catch(() => showToast('이미지 저장에 실패했어요. 화면을 캡처해 주세요.'));
   });
 
+  $('cheerFromInput').value = state.cheerFrom || '총무 선생님';
   renderCheerCats();
   renderCheerSamples();
   pickCheer(cheerList()[0]);
+  syncSubjectChips();
+  syncFromChips();
 
   renderStudents();
   activeSample = 'care';
