@@ -285,6 +285,16 @@
   }
   .ps-tag.t-new { background: #dcfce7; color: #166534; }
   .ps-tag.t-out { background: #fee2e2; color: #991b1b; }
+  .import-banner {
+    margin: 0 0 12px; padding: 11px 13px; border-radius: 12px;
+    background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;
+    font-size: 12.5px; font-weight: 800; line-height: 1.6;
+  }
+  .import-banner .imp-actions { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .import-banner button {
+    border: 1px solid #6ee7b7; background: #fff; color: #065f46; border-radius: 8px;
+    padding: 5px 10px; font-size: 12px; font-weight: 800; font-family: inherit; cursor: pointer;
+  }
   .stu-detail {
     border-top: 1px dashed var(--line);
     padding: 10px;
@@ -619,6 +629,8 @@
 
   <div class="rolebar" id="roleBar" hidden>...</div>
 
+  <div class="import-banner" id="importBanner" hidden></div>
+
   <div class="basis-note">※ <b>과목·종합반 할인·신규/퇴원</b>이 반영된 예상 금액입니다. 최종 지급액은 교무실 확인 후 확정됩니다.</div>
 
   <div class="tabs">
@@ -931,6 +943,11 @@
           <button type="button" class="btn-primary" id="tvImgBtn">🖼️ 정산서 이미지 저장</button>
           <button type="button" class="btn-sub" id="tvReloadBtn">🔄 새로고침</button>
         </div>
+        <div class="actions">
+          <button type="button" class="btn-sub" id="tvSubmitBtn">📤 원장님께 제출 링크 복사</button>
+        </div>
+        <div class="link-msg" id="tvSubmitMsg"></div>
+        <p class="hint" style="text-align:center;">이 링크를 원장님께 보내면, 원장님이 링크를 열고 PIN을 넣었을 때 이 달 명세서가 원장님 급여 앱에 그대로 들어갑니다.</p>
         <div class="toast" id="tvToast"></div>
       </div>
 
@@ -1079,6 +1096,30 @@
   }
 
   const PAYLOAD = readPayload();
+
+  // 선생님이 보낸 제출 링크(#s=…)를 읽습니다.
+  function readSubmit() {
+    let raw = '';
+    try {
+      const qs = new URLSearchParams(location.search || '');
+      if (qs.get('s')) raw = qs.get('s');
+    } catch (e) {}
+    if (!raw && location.hash) {
+      const hs = location.hash.replace(/^#/, '');
+      const qs = new URLSearchParams(hs);
+      raw = qs.get('s') || (/^s=/.test(hs) ? hs.slice(2) : '');
+    }
+    if (!raw) return null;
+    try {
+      const obj = JSON.parse(b64uDecode(decodeURIComponent(raw)));
+      if (!obj || !obj.ym) return null;
+      return obj;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  const SUBMISSION = readSubmit();
 
   /* ═══════════════════════════════════════════════════════════
      월별 추이 SVG 그래프 (원장님 · 선생님 공용)
@@ -1291,6 +1332,27 @@
     });
     $('tvReloadBtn').addEventListener('click', () => location.reload());
 
+    // 선택한 달의 내역을 원장님 앱(#s=…)으로 보낼 수 있게 링크를 만듭니다.
+    $('tvSubmitBtn').addEventListener('click', async () => {
+      const cur = inbox[selected] || p;
+      const sub = {
+        v: 2, k: 'sub', id: cur.id || p.id, cd: cur.cd || p.cd, nm: cur.nm || p.nm,
+        sb: cur.sb || p.sb, sc: cur.sc || p.sc || '', ym: cur.ym, tp: cur.tp || p.tp,
+        ep: (cur.ep == null ? p.ep : cur.ep), hp: (cur.hp == null ? p.hp : cur.hp),
+        memo: cur.mm || '',
+        rw: (cur.rw || []).map(r => ({
+          n: r.n || '', s: r.s || '', g: r.g || '', j: r.j || '', b: Number(r.b) || 0,
+          c: r.c || '', st: r.st || 'regular', o: r.o || ''
+        }))
+      };
+      const url = location.origin + location.pathname + '#s=' + b64uEncode(JSON.stringify(sub));
+      const ok = await copyToClipboard(url);
+      $('tvSubmitMsg').textContent = ok
+        ? '복사했어요! 카톡으로 원장님께 보내면 원장님 앱에 그대로 불러옵니다.'
+        : '복사가 막혔어요. 잠시 뒤 다시 눌러 주세요.';
+      showToast(ok ? '원장님께 보낼 제출 링크를 복사했어요.' : '복사에 실패했어요.', 'tvToast');
+    });
+
     renderSelected();
   }
 
@@ -1376,7 +1438,7 @@
   /* ═══════════════════════════════════════════════════════════
      원장님 화면
   ═══════════════════════════════════════════════════════════ */
-  function initAdminMode() {
+  function initAdminMode(submission) {
     const LS_KEY = 'cls_payroll_monthly_v2';
     const ADMIN_PIN_KEY = 'cls_payroll_admin_pin_v1';
     const PINS_KEY = 'cls_payroll_pins_v1';
@@ -1522,10 +1584,91 @@
         $('lockScreen').hidden = true;
         document.body.classList.remove('locked');
         openStudentIdx = null;
+        if (submission) importSubmission();
         renderAll();
         applyAdminUI();
+        if (submission) showImportBanner();
         window.scrollTo(0, 0);
       }, 250);
+    }
+
+    /* ── 선생님 제출본(#s=…) 불러오기 ────────────────────── */
+    let importedInfo = null;
+
+    function importSubmission() {
+      const p = submission;
+      const ym = String(p.ym || '').slice(0, 7);
+      if (!/^\d{4}-\d{2}$/.test(ym)) { importedInfo = { ok: false, err: true }; return; }
+      store.currentMonth = ym;
+      const list = getTeachers(ym);
+      let t = null;
+      if (p.id) t = list.find(x => x.id === p.id) || null;
+      if (!t && p.cd) t = list.find(x => String(x.code || '').replace(/\s/g, '') === String(p.cd).replace(/\s/g, '')) || null;
+      if (!t && p.nm) t = list.find(x => x.name === p.nm) || null;
+      if (!t) {
+        t = {
+          id: p.id || ('t_' + Date.now()), name: p.nm || '선생님', subject: p.sb || '', type: 'ratio',
+          code: p.cd || '', schedule: p.sc || '', noTax: false, memo: '', autoMemo: '',
+          bonusCfg: { enabled: false, minStudents: 0, perExtra: 0, flat: 0 },
+          elemPct: null, highPct: null, students: []
+        };
+        list.push(t);
+      }
+      const rows = Array.isArray(p.rw) ? p.rw : [];
+      const hasOld = Array.isArray(t.students) && t.students.some(s => String(s.name || '').trim());
+      let apply = true;
+      if (hasOld) {
+        apply = window.confirm(
+          monthLabel(ym, true) + ' ' + (t.name || p.nm || '') + ' 선생님 자료가 이미 있습니다.\n\n' +
+          '선생님이 보낸 제출본(' + rows.length + '명)으로 바꿀까요?\n(취소하면 지금 자료를 그대로 둡니다)'
+        );
+      }
+      if (apply) {
+        t.type = 'ratio';
+        if (p.nm) t.name = p.nm;
+        if (p.sb) t.subject = p.sb;
+        if (p.cd) t.code = p.cd;
+        if (p.sc) t.schedule = p.sc;
+        if (p.ep != null && p.ep !== '') t.elemPct = Number(p.ep);
+        if (p.hp != null && p.hp !== '') t.highPct = Number(p.hp);
+        t.students = rows.map(r => ({
+          name: r.n || '', school: r.s || '', grade: r.g || '', subj: r.j || '',
+          base: Number(r.b) || 0, prorate: (r.p == null ? 1 : Number(r.p)),
+          calcMode: 'full', status: (r.st || 'regular'), note: r.o || '',
+          cls: r.c || '', discOn: false, discType: 'pct', discVal: 10, outMode: null
+        }));
+        t.memo = String(p.memo || '');
+        t.autoMemo = '';
+        autoSync(t);
+      }
+      activeId = t.id;
+      openStudentIdx = null;
+      comboSel = {};
+      saveStore();
+      importedInfo = { ok: apply, name: t.name, ym: ym, count: apply ? rows.length : 0 };
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    }
+
+    function showImportBanner() {
+      const el = $('importBanner');
+      if (!el || !importedInfo) return;
+      el.hidden = false;
+      if (importedInfo.err) {
+        el.innerHTML = '⚠️ 제출 링크를 읽을 수 없습니다. 링크가 잘렸는지 확인해 주세요.';
+        return;
+      }
+      const t = getTeacher();
+      const res = calcTeacher(t);
+      el.innerHTML = (importedInfo.ok
+        ? '📥 <b>' + esc(importedInfo.name) + '</b> 선생님 <b>' + monthLabel(importedInfo.ym, true) + '</b> 제출본을 불러왔습니다 · 학생 <b>' + importedInfo.count + '명</b>' +
+          ' · 추출수강료 ' + fmt(res.tuitionSum) + '원 · 정산 ' + fmt(res.gross) + '원 · 실지급 <b>' + fmt(res.net) + '원</b>'
+        : '📥 제출본을 적용하지 않고 기존 자료를 그대로 두었습니다.') +
+        '<div class="imp-actions"><button type="button" id="impCloseBtn">확인</button>' +
+        '<button type="button" id="impImgBtn">🖼️ 이 정산서 이미지 저장</button></div>';
+      $('impCloseBtn').addEventListener('click', () => { el.hidden = true; });
+      $('impImgBtn').addEventListener('click', () => {
+        exportElementAsPng($('teacherPaper'), 'CLS_급여정산서_' + importedInfo.ym + '_' + importedInfo.name + '.png');
+      });
     }
 
     function showLock() {
@@ -2490,6 +2633,8 @@
         p.lk = 1;
         p.pn = teacherPin(t);
       }
+      p.ep = Number(t.elemPct) || 0;
+      p.hp = Number(t.highPct) || 0;
       return p;
     }
 
@@ -2997,6 +3142,12 @@
     });
 
     // ── 시작 ────────────────────────────────────────────────────
+    if (submission) {
+      const sb = document.querySelector('.lock-sub');
+      if (sb) sb.innerHTML = '선생님이 보낸 정산 자료를 불러옵니다.<br>원장님 PIN을 입력하세요.';
+      const br = document.querySelector('.lock-brand');
+      if (br) br.textContent = '📥 선생님 제출 자료 도착';
+    }
     buildPinPad();
     paintDots();
     $('lockScreen').hidden = false;
@@ -3009,7 +3160,7 @@
   if (PAYLOAD) {
     initTeacherMode(PAYLOAD);
   } else {
-    initAdminMode();
+    initAdminMode(SUBMISSION);
   }
 })();
 </script>
