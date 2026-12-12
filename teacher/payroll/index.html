@@ -2366,9 +2366,17 @@
     }
 
     // ── 월별 누적 그래프 ─────────────────────────────────────────
+    function monthHasData(list) {
+      return (list || []).some(t => {
+        if (t.type === 'ratio') return (t.students || []).some(s => String(s.name || '').trim() || Number(s.base) > 0);
+        if (t.type === 'hourly') return (t.shifts || []).some(s => Number(s.hours) > 0);
+        return (t.fixedItems || []).some(f => Number(f.amount) > 0);
+      });
+    }
+
     function trendMonths() {
       return Object.keys(store.months || {})
-        .filter(k => /^\d{4}-\d{2}$/.test(k) && Array.isArray(store.months[k]) && store.months[k].length)
+        .filter(k => /^\d{4}-\d{2}$/.test(k) && monthHasData(store.months[k]))
         .sort();
     }
 
