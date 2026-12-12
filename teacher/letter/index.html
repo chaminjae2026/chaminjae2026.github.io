@@ -1153,20 +1153,20 @@
   /* ── 명언 · 격언 · 사자성어 ────────────────────────────────────
      과목(subj)과 성격(moods)에 맞는 한 편을 골라
      명언 이야기 + 그 과목의 공부 흐름을 한 단락으로 잇는다. */
-  function pickQuote(subj, moods, seed) {
+  function pickQuote(subj, moods, seed, strictSubj) {
     const want = moods || [];
     const hit = bag => (bag || []).filter(q => (q.m || []).some(m => want.indexOf(m) >= 0));
     const subjBag = (subj && subj !== 'all' && LQ.quotes && LQ.quotes[subj]) || [];
     const allBag = (LQ.quotes && LQ.quotes.all) || [];
     let pool = hit(subjBag);
-    if (!pool.length) pool = hit(allBag);
+    if (!pool.length && !(strictSubj && subjBag.length)) pool = hit(allBag);
     if (!pool.length) pool = subjBag.length ? subjBag : allBag;
     if (!pool.length) return null;
     return pool[Math.abs(seed || 0) % pool.length];
   }
 
-  function quoteParagraph(subj, role, moods, seed) {
-    const q = pickQuote(subj, moods, seed);
+  function quoteParagraph(subj, role, moods, seed, strictSubj) {
+    const q = pickQuote(subj, moods, seed, strictSubj);
     if (!q) return '';
     const body = (role === 'P' ? q.P : q.S) || '';
     // 과목을 고르면 명언 문단 안에 그 과목의 공부 흐름이 들어 있으므로
@@ -1436,7 +1436,7 @@
 
     const paras = [];
     if (greetTpl) paras.push(fillTokens(greetTpl, f.tk));
-    const qPara = quoteParagraph(letterSubject, which, tones, seedCounter);
+    const qPara = quoteParagraph(letterSubject, which, tones, seedCounter, true);
     if (qPara) paras.push(qPara);
     if (lookTpl) paras.push(fillTokens(lookTpl, f.tk));
 
