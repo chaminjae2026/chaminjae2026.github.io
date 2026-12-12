@@ -245,6 +245,46 @@
   .b-prorate { background: #dbeafe; color: #1e40af; }
   .b-new { background: #dcfce7; color: #166534; }
   .b-out { background: #fee2e2; color: #991b1b; }
+  .b-disc { background: #ffedd5; color: #9a3412; }
+  .subj-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .subj-chips button {
+    padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--ink); font-family: inherit;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .subj-chips button.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .combo-box {
+    border: 1px solid #c7d2fe; background: #eef2ff; border-radius: 12px;
+    padding: 11px 12px; margin: 0 0 10px;
+  }
+  .combo-box h3 { margin: 0 0 3px; font-size: 13.5px; font-weight: 800; }
+  .combo-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .combo-list label {
+    display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px;
+    border-radius: 999px; background: #fff; border: 1px solid #c7d2fe;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .combo-list label input { width: 15px; height: 15px; accent-color: #4338ca; margin: 0; }
+  .combo-list label small { color: #4338ca; font-weight: 800; }
+  .combo-sum { margin-top: 8px; font-size: 12px; font-weight: 800; color: #3730a3; line-height: 1.6; }
+  .quick-disc { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .quick-disc button {
+    padding: 5px 11px; border-radius: 8px; border: 1px solid #c7d2fe; background: #fff;
+    color: #3730a3; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+  }
+  .quick-disc button.warn { border-color: #fecaca; color: #991b1b; background: #fff5f5; }
+  .bulk-box {
+    margin: 0 0 10px; border: 1px dashed var(--line); border-radius: 10px;
+    padding: 9px 11px; background: var(--card);
+  }
+  .bulk-box summary { cursor: pointer; font-size: 12.5px; font-weight: 800; }
+  .bulk-box textarea { margin-top: 8px; }
+  .ps-tag {
+    display: inline-block; margin-left: 4px; padding: 1px 5px; border-radius: 5px;
+    font-size: 10px; font-weight: 800; vertical-align: 1px;
+  }
+  .ps-tag.t-new { background: #dcfce7; color: #166534; }
+  .ps-tag.t-out { background: #fee2e2; color: #991b1b; }
   .stu-detail {
     border-top: 1px dashed var(--line);
     padding: 10px;
@@ -579,7 +619,7 @@
 
   <div class="rolebar" id="roleBar" hidden>...</div>
 
-  <div class="basis-note">※ 본 화면은 <b>단과 수강료 기준 예상 금액</b>이며, 종합반·할인 적용 여부는 교무실 최종 확인 시 반영됩니다.</div>
+  <div class="basis-note">※ <b>과목·종합반 할인·신규/퇴원</b>이 반영된 예상 금액입니다. 최종 지급액은 교무실 확인 후 확정됩니다.</div>
 
   <div class="tabs">
     <button type="button" id="tabTeacher" class="active">📋 강사별 정산서</button>
@@ -618,6 +658,8 @@
           <label class="check-inline"><input type="checkbox" id="tNoTax"> 세금 3.3% 미공제 (실수령 예외)</label>
         </div>
       </div>
+      <label class="lbl" style="margin-top:9px;">과목 빠른 선택</label>
+      <div class="subj-chips" id="subjChips"></div>
     </div>
 
     <!-- 비율제 입력 -->
@@ -630,7 +672,46 @@
         <div><label class="lbl">초등 비율 (%)</label><input type="number" id="rElemPct" step="0.5" placeholder="예: 30"></div>
         <div><label class="lbl">중·고등 비율 (%)</label><input type="number" id="rHighPct" step="0.5" placeholder="예: 40"></div>
       </div>
-      <div class="setup-note" id="ratioNote">내 계약 비율(초등 · 중·고등 %)을 입력하면 학생별 정산액이 자동 계산됩니다.</div>
+      <div class="setup-note" id="ratioNote">내 계약 비율(초등 · 중·고등 %)을 입력하면 학생별 정산액이 자동 계산됩니다. 학년별 <b>종합반1·2·3</b> 구분과 <b>신규/퇴원</b> 표시도 함께 관리됩니다.</div>
+
+      <!-- 종합반 구분 · 종합반 할인 일괄 적용 -->
+      <div class="combo-box" id="comboBox">
+        <h3>🏫 종합반 할인</h3>
+        <p class="muted-sm" style="margin:0;">종합반1·2·3으로 정한 학생을 골라 한 번에 할인합니다. 단과 학생은 그대로 둡니다.</p>
+        <div class="combo-list" id="comboList"></div>
+        <div class="grid-3">
+          <div>
+            <label class="lbl">할인 방식</label>
+            <select id="cdType">
+              <option value="pct">비율 (%)</option>
+              <option value="amt">정액 (원)</option>
+            </select>
+          </div>
+          <div><label class="lbl">할인 값</label><input type="number" id="cdVal" min="0" step="1000" value="10"></div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="button" class="btn-add" id="comboApplyBtn" style="width:100%; height:38px;">종합반 할인 적용</button>
+          </div>
+        </div>
+        <div class="quick-disc">
+          <button type="button" data-quick="10">10%</button>
+          <button type="button" data-quick="15">15%</button>
+          <button type="button" data-quick="20">20%</button>
+          <button type="button" class="warn" id="comboClearBtn">할인 해제</button>
+        </div>
+        <div class="combo-sum" id="comboSum"></div>
+      </div>
+
+      <details class="bulk-box">
+        <summary>📋 여러 명 한꺼번에 입력 (붙여넣기)</summary>
+        <textarea id="bulkTxt" rows="4" placeholder="김기군, 고1, 300000, 종합반1, 기존&#10;최가군, 고1, 300000, 종합반1, 신규"></textarea>
+        <div style="display:flex; align-items:center; gap:8px; margin-top:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-add" id="bulkApplyBtn">명단 추가</button>
+          <label class="check-inline"><input type="checkbox" id="bulkReplace"> 기존 명단 지우고 새로 입력</label>
+        </div>
+        <p class="hint">한 줄에 한 명씩 — <b>이름, 학년, 수강료, 종합반(1·2·3/공란), 상태(신규·기존·퇴원)</b> 순서. 뒤 항목은 비워도 됩니다.</p>
+        <div class="link-msg" id="bulkMsg"></div>
+      </details>
+
       <div id="studentList"></div>
     </div>
 
@@ -703,7 +784,7 @@
         <button type="button" class="btn-primary" id="rpCopyBtn">📋 메모 문구 복사</button>
         <button type="button" class="btn-sub" id="rpImgBtn">🖼️ 정산서 이미지 저장</button>
       </div>
-      <p class="hint">예시를 눌러 넣은 뒤 학생 이름·날짜만 고쳐 쓰세요. 이 메모는 정산서 하단과 선생님 전용 링크 화면에 함께 표시됩니다.</p>
+      <p class="hint">예시를 눌러 넣은 뒤 학생 이름·날짜만 고쳐 쓰세요. 이 메모는 정산서 하단과 선생님 전용 링크 화면에 함께 표시됩니다.<br>지난달 명단과 비교한 <b>[변동 자동기록]</b> 줄은 신규·퇴원을 고를 때마다 자동으로 갱신되고, 직접 쓴 메모는 그대로 남습니다.</p>
     </div>
 
     <!-- 정산서 실시간 미리보기 -->
@@ -879,6 +960,11 @@
   const esc = s => String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;')
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  // 과목 선택지 (과학은 통합과학·과학1·과학2로 나누어 고름) · 종합반 구분
+  const SUBJ_LIST = ['국어', '영어', '수학', '통합과학', '과학1', '과학2', '과학'];
+  const COMBO_LABEL = { c1: '종합반1', c2: '종합반2', c3: '종합반3' };
+  const AUTO_TAG = '[변동 자동기록]';
 
   function shortWon(v) {
     v = Math.round(Number(v) || 0);
@@ -1188,7 +1274,7 @@
           (prev ? (diff >= 0 ? '+' : '-') + fmt(Math.abs(diff)) + '원' : '-') + '</strong>' +
           (prev ? '<div class="sb-diff">' + monthLabel(prev.ym, true) + ' ' + fmt(prev.net) + '원</div>' : '') +
         '</div>' +
-        '<div class="sb-check sb-note">※ 단과 수강료 기준 예상 금액이며, 종합반·할인 적용 여부는 교무실 최종 확인 시 반영됩니다.</div>';
+        '<div class="sb-check sb-note">※ <b>과목·종합반 할인·신규/퇴원</b>이 반영된 금액입니다. 최종 지급액은 교무실 확인 후 확정됩니다.</div>';
 
       $('tvSheetWrap').innerHTML = '<div class="paper-sheet" id="tvPaper">' + sheetHtmlFromPayload(cur) + '</div>';
 
@@ -1213,12 +1299,20 @@
     const rows = Array.isArray(p.rw) ? p.rw : [];
     let body = '';
     if (p.tp === 'ratio') {
-      const trs = rows.map((r, i) =>
-        '<tr><td>' + (i + 1) + '</td><td>' + esc(r.n) + '</td><td>' + esc(r.s) + '</td><td>' + esc(r.g) +
-        '</td><td class="txt-l">' + esc(r.j) + '</td><td class="txt-r">' + fmt(r.b) + '</td><td></td>' +
-        '<td class="txt-r">' + fmt(r.b) + '</td><td class="txt-r">' + fmt(r.x) + '</td><td>' + (Number(r.p) || 0) + '%</td>' +
-        '<td class="txt-r txt-red">' + fmt(r.y) + '</td><td class="txt-l">' + esc(r.o) + '</td></tr>'
-      ).join('');
+      const trs = rows.map((r, i) => {
+        const tag = (r.st === 'new') ? '<span class="ps-tag t-new">신규</span>'
+          : (r.st === 'out') ? '<span class="ps-tag t-out">퇴원</span>' : '';
+        const comboName = r.c ? (COMBO_LABEL[r.c] || '종합반') : '';
+        const disc = Number(r.d) > 0
+          ? '<td class="txt-r">−' + fmt(r.d) + '<br><span style="font-size:9.5px;">' + (Number(r.dp) > 0 ? r.dp + '%' : '정액') + '</span></td>'
+          : '<td></td>';
+        const note = [r.o || '', r.ex ? '퇴원 — 이번 달 정산 제외' : '', (r.st === 'out' && !r.ex) ? '퇴원 — 일할 반영' : '', r.man ? '추출수강료 수동' : ''].filter(Boolean).join(' / ');
+        return '<tr><td>' + (i + 1) + '</td><td>' + esc(r.n) + tag + '</td><td>' + esc(r.s) + '</td><td>' + esc(r.g) +
+          '</td><td class="txt-l">' + esc(r.j) + '</td><td class="txt-r">' + fmt(r.b) + '</td>' +
+          '<td class="' + (comboName ? 'bg-combo' : '') + '">' + (comboName || '-') + '</td>' + disc +
+          '<td class="txt-r">' + fmt(r.x) + '</td><td>' + (Number(r.p) || 0) + '%</td>' +
+          '<td class="txt-r txt-red">' + fmt(r.y) + '</td><td class="txt-l">' + esc(note) + '</td></tr>';
+      }).join('');
       const bonusRow = Number(p.bn) > 0
         ? '<tr><td colspan="9" class="txt-r"><strong>성과급 / 특별수당</strong></td><td>-</td><td class="txt-r txt-red">' + fmt(p.bn) + '</td><td class="txt-l">' + esc(p.bd) + '</td></tr>'
         : '';
@@ -1275,7 +1369,7 @@
 
     const memo = String(p.mm || '').trim();
     const memoHtml = memo ? '<div class="ps-memo"><strong>특이사항:</strong> ' + esc(memo) + '</div>' : '';
-    const noteHtml = '<div class="ps-memo" style="border-top:1px dashed #e2d5be; color:#92400e;">※ 본 화면은 <b>단과 수강료 기준 예상 금액</b>이며, 종합반·할인 적용 여부는 교무실 최종 확인 시 반영됩니다.</div>';
+    const noteHtml = '<div class="ps-memo" style="border-top:1px dashed #e2d5be; color:#92400e;">※ <b>과목·종합반 할인·신규/퇴원</b>이 반영된 금액입니다. 최종 지급액은 교무실 확인 후 확정됩니다.</div>';
     return body + memoHtml + noteHtml;
   }
 
@@ -1327,6 +1421,7 @@
     let openStudentIdx = null;
     let pinBuf = '';
     let trendSel = null;
+    let comboSel = {}; // 종합반 일괄 선택 상태 {학생이름: true/false}
 
     function loadStore() {
       try {
@@ -1460,10 +1555,10 @@
 
     function applyMemoExample(text, pick) {
       const t = getTeacher();
-      t.memo = text;
+      t.memo = mergeAutoMemo(text, t.autoMemo || buildStatusMemo(t));
       saveStore();
       const ta = $('memoTxt');
-      ta.value = text;
+      ta.value = t.memo;
       renderOutputs();
       try {
         ta.focus();
@@ -1539,10 +1634,10 @@
       const cloned = JSON.parse(JSON.stringify(srcList));
       cloned.forEach(t => {
         if (t.type === 'ratio' && Array.isArray(t.students)) {
-          // 퇴원생은 다음 달 기본 목록에서 제외, 신입생은 정규(100%)로 전환
+          // 퇴원생은 다음 달 기본 목록에서 제외, 신입생은 정규로 전환 (종합반 구분·할인은 유지)
           t.students = t.students
             .filter(s => s.status !== 'out')
-            .map(s => Object.assign({}, s, { status: 'regular', calcMode: 'full', prorate: 1, note: s.status === 'new' ? '' : (s.note || '') }));
+            .map(s => Object.assign({}, s, { status: 'regular', calcMode: 'full', prorate: 1, outMode: null, note: s.status === 'new' ? '' : (s.note || '') }));
         }
         t.memo = '';
         t.autoMemo = '';
@@ -1569,24 +1664,51 @@
       return { bonusPay: total, desc: parts.length ? parts.join(' + ') : ('현재 ' + studentCount + '명 (기준 ' + cfg.minStudents + '명 이상 시 적용)') };
     }
 
+    /* 과목 · 종합반 · 할인 · 퇴원 처리 계산 */
+    function normSubj(v) { return String(v == null ? '' : v).trim(); }
+
+    function stuCalc(s, t) {
+      const base = Math.max(0, Number(s.base) || 0);
+      const status = s.status || 'regular';
+      const outMode = (s.outMode === 'prorate') ? 'prorate' : 'exclude';
+      let ratio = (s.prorate == null) ? 1 : Number(s.prorate);
+      if (!isFinite(ratio)) ratio = 1;
+      let discAmt = 0;
+      if (s.discOn) {
+        const dv = Math.max(0, Number(s.discVal) || 0);
+        discAmt = (s.discType === 'amt') ? Math.min(base, Math.round(dv)) : Math.round(base * dv / 100);
+      }
+      const afterDisc = Math.max(0, base - discAmt);
+      const excluded = (status === 'out' && outMode === 'exclude');
+      let extracted;
+      const manual = (s.xManual != null && s.xManual !== '');
+      if (manual && isFinite(Number(s.xManual))) extracted = Math.max(0, Math.round(Number(s.xManual)));
+      else extracted = Math.round(afterDisc * ratio);
+      if (excluded) extracted = 0;
+      const isElem = String(s.grade || '').includes('초');
+      const pct = isElem ? (Number(t.elemPct) || 0) : (Number(t.highPct) || 0);
+      const pay = Math.round(extracted * (pct / 100));
+      return {
+        base: base, discAmt: discAmt, afterDisc: afterDisc, ratio: ratio,
+        extracted: extracted, pct: pct, pay: pay,
+        excluded: excluded, counted: !excluded, outStatus: status, outMode: outMode
+      };
+    }
+
     function calcTeacher(t) {
       let gross = 0;
       let tuitionSum = 0;
       let totalHours = 0;
+      let countedStudents = 0;
       const rows = [];
 
       if (t.type === 'ratio') {
         (t.students || []).forEach(s => {
-          const base = Number(s.base) || 0;
-          const afterDisc = base;
-          const prorate = Number(s.prorate) || 1;
-          const extracted = Math.round(afterDisc * prorate);
-          const isElem = String(s.grade || '').includes('초');
-          const pct = isElem ? (Number(t.elemPct) || 0) : (Number(t.highPct) || 0);
-          const pay = Math.round(extracted * (pct / 100));
-          tuitionSum += extracted;
-          gross += pay;
-          rows.push(Object.assign({}, s, { afterDisc, extracted, pct, pay }));
+          const c = stuCalc(s, t);
+          tuitionSum += c.extracted;
+          gross += c.pay;
+          if (c.counted) countedStudents += 1;
+          rows.push(Object.assign({}, s, c));
         });
       } else if (t.type === 'hourly') {
         const rate = Number(t.rate) || 0;
@@ -1605,7 +1727,7 @@
         });
       }
 
-      const stuCnt = t.type === 'ratio' ? (t.students || []).length : 0;
+      const stuCnt = t.type === 'ratio' ? countedStudents : 0;
       const bonusInfo = calcBonus(t, stuCnt);
       gross += bonusInfo.bonusPay;
 
@@ -1616,14 +1738,64 @@
       return { gross, incTax, locTax, dedSum, net, tuitionSum, totalHours, rows, bonusInfo, stuCnt };
     }
 
+    function stripAutoMemo(txt) {
+      return String(txt || '').split('\n')
+        .filter(line => line.trim().indexOf(AUTO_TAG) !== 0)
+        .join('\n').replace(/\n{2,}/g, '\n').trim();
+    }
+
+    function mergeAutoMemo(txt, auto) {
+      const base = stripAutoMemo(txt);
+      if (!auto) return base;
+      return base ? base + '\n' + auto : auto;
+    }
+
+    function prevTeacherOf(t) {
+      const pk = prevMonthKey(store.currentMonth);
+      const list = store.months[pk];
+      if (!Array.isArray(list)) return null;
+      return list.find(x => x.id === t.id) || list.find(x => x.name === t.name) || null;
+    }
+
+    // 전월(YYYY-MM-1) 명단과 이번 달 명단·신규/퇴원 선택을 비교해 변동 요약 줄을 만듭니다.
     function buildStatusMemo(t) {
       if (t.type !== 'ratio') return '';
-      const news = (t.students || []).filter(s => s.status === 'new' && s.name).map(s => s.name);
-      const outs = (t.students || []).filter(s => s.status === 'out' && s.name).map(s => s.name);
+      const cur = (t.students || []).filter(s => String(s.name || '').trim());
+      const pt = prevTeacherOf(t);
+      const prevNames = (pt && Array.isArray(pt.students))
+        ? pt.students.map(s => String(s.name || '').trim()).filter(Boolean)
+        : [];
+      const curNames = cur.map(s => String(s.name || '').trim());
+      const news = [], outs = [];
+      cur.forEach(s => {
+        const nm = String(s.name || '').trim();
+        if (!nm) return;
+        const st = s.status || 'regular';
+        if (st === 'out') {
+          if (outs.indexOf(nm) < 0) outs.push(nm);
+          return;
+        }
+        if (st === 'new' || (prevNames.length && prevNames.indexOf(nm) < 0)) {
+          if (news.indexOf(nm) < 0) news.push(nm);
+        }
+      });
+      if (prevNames.length) {
+        prevNames.forEach(nm => {
+          if (curNames.indexOf(nm) < 0 && outs.indexOf(nm) < 0) outs.push(nm);
+        });
+      }
       const parts = [];
-      if (news.length) parts.push('신규생(' + news.join(', ') + ') 반영');
-      if (outs.length) parts.push('퇴원생(' + outs.join(', ') + ') 반영');
-      return parts.join(' · ');
+      if (news.length) parts.push('신규: ' + news.join(', ') + ' (총 ' + news.length + '명)');
+      if (outs.length) parts.push('퇴원: ' + outs.join(', ') + ' (총 ' + outs.length + '명)');
+      return parts.length ? AUTO_TAG + ' ' + parts.join(' / ') : '';
+    }
+
+    // 직접 쓴 메모는 그대로 두고, 자동 변동 줄만 지우고 새로 붙입니다.
+    function autoSync(t) {
+      if (!t) return;
+      const auto = buildStatusMemo(t);
+      t.autoMemo = auto;
+      t.memo = mergeAutoMemo(t.memo, auto);
     }
 
     // ── 화면 렌더 ────────────────────────────────────────────────
@@ -1639,6 +1811,7 @@
         b.addEventListener('click', () => {
           activeId = t.id;
           openStudentIdx = null;
+          comboSel = {};
           renderAll();
         });
         box.appendChild(b);
@@ -1673,16 +1846,17 @@
         const box = $('studentList');
         box.innerHTML = '';
         (t.students || []).forEach((s, idx) => {
-          const base = Number(s.base) || 0;
-          const afterDisc = base;
-          const prorate = Number(s.prorate) || 1;
-          const extracted = Math.round(afterDisc * prorate);
-          const isElem = String(s.grade || '').includes('초');
-          const pct = isElem ? (Number(t.elemPct) || 0) : (Number(t.highPct) || 0);
-          const pay = Math.round(extracted * (pct / 100));
-          const calcMode = s.calcMode || (prorate < 0.999 ? 'prorate' : 'full');
+          const c = stuCalc(s, t);
           const status = s.status || 'regular';
+          const calcMode = s.calcMode || (c.ratio < 0.999 ? 'prorate' : 'full');
           const isOpen = openStudentIdx === idx;
+          const subjVal = normSubj(s.subj);
+          const isStdSubj = SUBJ_LIST.indexOf(subjVal) >= 0;
+          const discTxt = s.discOn ? (s.discType === 'amt' ? '-' + fmt(c.discAmt) : '-' + (Number(s.discVal) || 0) + '%') : '';
+          const manual = (s.xManual != null && s.xManual !== '');
+          const calcLine = '기본 ' + fmt(c.base) + (c.discAmt ? ' − 할인 ' + fmt(c.discAmt) : '') + ' = ' + fmt(c.afterDisc) +
+            ' × ' + Math.round(c.ratio * 100) + '% = 추출 ' + fmt(c.extracted) + ' × ' + c.pct + '% = ' + fmt(c.pay) + '원' +
+            (c.excluded ? ' (퇴원 · 이번 달 제외)' : '');
 
           const div = document.createElement('div');
           div.className = 'item-card';
@@ -1690,20 +1864,24 @@
             '<div class="stu-row-head" data-stoggle="' + idx + '">' +
               '<div class="stu-row-left">' +
                 '<strong>' + (idx + 1) + '. ' + esc(s.name || '새 학생') + '</strong>' +
-                '<span style="color:var(--muted);">' + esc(s.school || '') + ' ' + esc(s.grade || '') + ' · ' + esc(s.subj || '') + '</span>' +
+                (subjVal ? '<span class="badge-mini" style="background:#e0e7ff;color:#3730a3;">' + esc(subjVal) + '</span>' : '') +
+                (s.cls ? '<span class="badge-mini b-combo">' + esc(COMBO_LABEL[s.cls] || '종합반') + '</span>' : '') +
                 (status === 'new' ? '<span class="badge-mini b-new">신규</span>' : '') +
-                (status === 'out' ? '<span class="badge-mini b-out">퇴원</span>' : '') +
+                (status === 'out' ? '<span class="badge-mini b-out">퇴원·' + (c.outMode === 'prorate' ? '일할' : '제외') + '</span>' : '') +
+                (discTxt ? '<span class="badge-mini b-disc">할인 ' + discTxt + '</span>' : '') +
+                (manual ? '<span class="badge-mini b-disc">수동추출</span>' : '') +
                 (calcMode === 'prorate' ? '<span class="badge-mini b-prorate">일할</span>' : '') +
                 (calcMode === 'sessions' ? '<span class="badge-mini b-prorate">횟수</span>' : '') +
+                '<span style="color:var(--muted);">' + esc(s.school || '') + ' ' + esc(s.grade || '') + '</span>' +
               '</div>' +
               '<div class="stu-row-right">' +
-                '<span>' + fmt(pay) + '원</span>' +
+                '<span>' + fmt(c.pay) + '원</span>' +
                 '<span style="color:var(--muted); font-size:11px;">' + (isOpen ? '▲' : '▼') + '</span>' +
               '</div>' +
             '</div>' +
             '<div class="stu-detail ' + (isOpen ? 'open' : '') + '">' +
               '<div class="item-top">' +
-                '<strong style="font-size:12.5px; color:var(--muted);">상세 수정 (추출 ' + fmt(extracted) + '원 × ' + pct + '% = ' + fmt(pay) + '원)</strong>' +
+                '<strong style="font-size:11.5px; color:var(--muted); line-height:1.5;">' + calcLine + '</strong>' +
                 '<button type="button" class="btn-del" data-sdel="' + idx + '">삭제</button>' +
               '</div>' +
               '<div class="grid-3">' +
@@ -1712,23 +1890,52 @@
                 '<div><label class="lbl">학년</label><input type="text" data-sf="grade" data-i="' + idx + '" value="' + esc(s.grade) + '"></div>' +
               '</div>' +
               '<div class="grid-3" style="margin-top:6px;">' +
-                '<div><label class="lbl">수강과목</label><input type="text" data-sf="subj" data-i="' + idx + '" value="' + esc(s.subj) + '"></div>' +
+                '<div><label class="lbl">수강과목</label>' +
+                  '<select data-ssubj="' + idx + '">' +
+                    SUBJ_LIST.map(x => '<option value="' + x + '"' + (subjVal === x ? ' selected' : '') + '>' + x + '</option>').join('') +
+                    '<option value="__etc"' + (!isStdSubj ? ' selected' : '') + '>기타 직접입력</option>' +
+                  '</select>' +
+                '</div>' +
                 '<div><label class="lbl">기본수강료 (원)</label><input type="number" data-sf="base" data-i="' + idx + '" value="' + (s.base || 0) + '" step="10000"></div>' +
-                '<div>' +
-                  '<label class="lbl">학생 상태</label>' +
+                '<div><label class="lbl">학생 상태</label>' +
                   '<select data-sf="status" data-i="' + idx + '">' +
-                    '<option value="regular" ' + (status === 'regular' ? 'selected' : '') + '>기존 정규</option>' +
-                    '<option value="new" ' + (status === 'new' ? 'selected' : '') + '>신규 합류</option>' +
-                    '<option value="out" ' + (status === 'out' ? 'selected' : '') + '>중간 퇴원</option>' +
+                    '<option value="regular"' + (status === 'regular' ? ' selected' : '') + '>기존</option>' +
+                    '<option value="new"' + (status === 'new' ? ' selected' : '') + '>신규</option>' +
+                    '<option value="out"' + (status === 'out' ? ' selected' : '') + '>퇴원</option>' +
                   '</select>' +
                 '</div>' +
               '</div>' +
-              '<div style="margin-top:6px;">' +
-                '<label class="lbl">정산 방식</label>' +
+              (!isStdSubj ? '<div style="margin-top:6px;"><label class="lbl">과목 직접입력</label><input type="text" data-sf="subj" data-i="' + idx + '" value="' + esc(subjVal) + '" placeholder="예: 한국사"></div>' : '') +
+              '<div class="grid-3" style="margin-top:6px;">' +
+                '<div><label class="lbl">종합반 구분</label>' +
+                  '<select data-sf="cls" data-i="' + idx + '">' +
+                    '<option value=""' + (!s.cls ? ' selected' : '') + '>단과</option>' +
+                    ['c1', 'c2', 'c3'].map(k => '<option value="' + k + '"' + (s.cls === k ? ' selected' : '') + '>' + COMBO_LABEL[k] + '</option>').join('') +
+                  '</select>' +
+                '</div>' +
+                '<div><label class="lbl">할인 방식</label>' +
+                  '<select data-sf="discType" data-i="' + idx + '">' +
+                    '<option value="pct"' + ((s.discType || 'pct') === 'pct' ? ' selected' : '') + '>비율 (%)</option>' +
+                    '<option value="amt"' + (s.discType === 'amt' ? ' selected' : '') + '>정액 (원)</option>' +
+                  '</select>' +
+                '</div>' +
+                '<div><label class="lbl">할인 값</label><input type="number" data-sf="discVal" data-i="' + idx + '" value="' + (s.discVal == null ? '' : s.discVal) + '" step="1000" placeholder="예: 10"></div>' +
+              '</div>' +
+              '<div style="margin-top:6px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">' +
+                '<label class="check-inline"><input type="checkbox" data-sfcb="discOn" data-i="' + idx + '"' + (s.discOn ? ' checked' : '') + '> 할인 적용</label>' +
+                '<label class="check-inline"><input type="checkbox" data-sfcb="xManualOn" data-i="' + idx + '"' + (manual ? ' checked' : '') + '> 추출수강료 직접 수정</label>' +
+                (manual ? '<input type="number" data-sf="xManual" data-i="' + idx + '" value="' + esc(s.xManual) + '" step="1000" style="max-width:150px;">' : '') +
+              '</div>' +
+              (status === 'out' ? '<div style="margin-top:6px;"><label class="lbl">퇴원 처리 (이번 달 정산)</label>' +
+                  '<select data-sf="outMode" data-i="' + idx + '">' +
+                    '<option value="exclude"' + (c.outMode === 'exclude' ? ' selected' : '') + '>정산 합계에서 제외</option>' +
+                    '<option value="prorate"' + (c.outMode === 'prorate' ? ' selected' : '') + '>수강한 만큼 일할 반영</option>' +
+                  '</select></div>' : '') +
+              '<div style="margin-top:6px;"><label class="lbl">정산 방식</label>' +
                 '<select data-scmode="' + idx + '">' +
-                  '<option value="full" ' + (calcMode === 'full' ? 'selected' : '') + '>정규 (1일~말일)</option>' +
-                  '<option value="prorate" ' + (calcMode === 'prorate' ? 'selected' : '') + '>일할 (날짜 계산)</option>' +
-                  '<option value="sessions" ' + (calcMode === 'sessions' ? 'selected' : '') + '>횟수별 계산</option>' +
+                  '<option value="full"' + (calcMode === 'full' ? ' selected' : '') + '>정규 (1일~말일)</option>' +
+                  '<option value="prorate"' + (calcMode === 'prorate' ? ' selected' : '') + '>일할 (날짜 계산)</option>' +
+                  '<option value="sessions"' + (calcMode === 'sessions' ? ' selected' : '') + '>횟수별 계산</option>' +
                 '</select>' +
               '</div>' +
               '<div class="grid-3" data-box-prorate="' + idx + '" style="margin-top:6px; display:' + (calcMode === 'prorate' ? 'grid' : 'none') + ';">' +
@@ -1757,6 +1964,17 @@
           });
         });
 
+        box.querySelectorAll('[data-ssubj]').forEach(sel => {
+          sel.addEventListener('change', e => {
+            const i = Number(e.target.dataset.ssubj);
+            const v = e.target.value;
+            t.students[i].subj = (v === '__etc') ? '' : v;
+            saveStore();
+            renderEditor();
+            renderOutputs();
+          });
+        });
+
         box.querySelectorAll('[data-scmode]').forEach(sel => {
           sel.addEventListener('change', e => {
             const i = Number(e.target.dataset.scmode);
@@ -1779,12 +1997,39 @@
           });
         });
 
+        box.querySelectorAll('[data-sfcb]').forEach(cb => {
+          cb.addEventListener('change', e => {
+            const i = Number(e.target.dataset.i);
+            const f = e.target.dataset.sfcb;
+            const st = t.students[i];
+            if (f === 'discOn') {
+              st.discOn = e.target.checked;
+              if (st.discOn) {
+                if (!st.discType) st.discType = 'pct';
+                if (st.discVal == null || st.discVal === '') st.discVal = (t.discCfg && t.discCfg.val) || 10;
+              }
+            } else if (f === 'xManualOn') {
+              if (e.target.checked) st.xManual = Number(st.base) || 0;
+              else delete st.xManual;
+            }
+            saveStore();
+            renderEditor();
+            renderOutputs();
+          });
+        });
+
         box.querySelectorAll('[data-sf]').forEach(el => {
           const evt = el.tagName === 'SELECT' ? 'change' : 'input';
           el.addEventListener(evt, e => {
             const i = Number(e.target.dataset.i);
             const f = e.target.dataset.sf;
             const st = t.students[i];
+            if (f === 'xManual') {
+              st.xManual = (e.target.value === '') ? null : Number(e.target.value);
+              saveStore();
+              renderOutputs();
+              return;
+            }
             st[f] = e.target.type === 'checkbox'
               ? e.target.checked
               : (e.target.type === 'number' ? Number(e.target.value) : e.target.value);
@@ -1794,12 +2039,39 @@
               st.prorate = Number(((Number(st.usedSess) || 0) / Math.max(1, Number(st.totSess) || 8)).toFixed(4));
             }
             if (f === 'status') {
-              const auto = buildStatusMemo(t);
-              const prevAuto = t.autoMemo || '';
-              // 원장님이 직접 쓴 메모는 자동 문구로 덮어쓰지 않습니다.
-              if (auto && (!memoText(t) || memoText(t) === prevAuto)) t.memo = auto;
-              t.autoMemo = auto;
+              if (st.status === 'out') {
+                if (!st.outMode) st.outMode = 'exclude';
+              } else {
+                st.outMode = null;
+              }
+              autoSync(t);
+              saveStore();
               renderEditor();
+              renderOutputs();
+              return;
+            }
+            if (f === 'outMode') {
+              if (st.outMode === 'prorate') {
+                st.calcMode = 'prorate';
+                st.monthDays = st.monthDays || 30;
+                st.usedDays = st.usedDays || 15;
+                st.prorate = Number((st.usedDays / st.monthDays).toFixed(4));
+              } else {
+                st.calcMode = 'full';
+                st.prorate = 1;
+              }
+              saveStore();
+              renderEditor();
+              renderOutputs();
+              return;
+            }
+            if (f === 'cls') {
+              comboSel = {};
+              saveStore();
+              renderEditor();
+              renderComboBox();
+              renderOutputs();
+              return;
             }
             saveStore();
             renderOutputs();
@@ -1811,6 +2083,7 @@
             e.stopPropagation();
             t.students.splice(Number(e.target.dataset.sdel), 1);
             openStudentIdx = null;
+            autoSync(t);
             saveStore();
             renderAll();
           });
@@ -1903,18 +2176,29 @@
         '<div class="sb-cell"><span>실지급액</span><strong>' + fmt(res.net) + '원</strong>' +
           (prevRes ? '<div class="sb-diff">전월 대비 ' + (netDiff >= 0 ? '+' : '') + fmt(netDiff) + '원' + (t.type === 'ratio' ? ' (' + (stuDiff >= 0 ? '+' : '') + stuDiff + '명)' : '') + '</div>' : '') +
         '</div>' +
-        '<div class="sb-check sb-note">※ 본 화면은 단과 수강료 기준 예상 금액이며, 종합반·할인 적용 여부는 교무실 최종 확인 시 반영됩니다.</div>';
+        '<div class="sb-check sb-note">※ <b>종합반 할인·신규/퇴원</b>이 반영된 금액입니다. 최종 지급액은 교무실 확인 후 확정됩니다.</div>';
 
       let bodyHtml = '';
       if (t.type === 'ratio') {
-        const trs = res.rows.map((r, i) =>
-          '<tr><td>' + (i + 1) + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.school) + '</td><td>' + esc(r.grade) + '</td>' +
-          '<td class="txt-l">' + esc(r.subj) + '</td><td class="txt-r">' + fmt(r.base) + '</td>' +
-          '<td></td>' +
-          '<td class="txt-r">' + fmt(r.afterDisc) + '</td><td class="txt-r">' + fmt(r.extracted) + '</td>' +
+        const trs = res.rows.map((r, i) => {
+          const tag = (r.outStatus === 'new') ? '<span class="ps-tag t-new">신규</span>'
+            : (r.outStatus === 'out') ? '<span class="ps-tag t-out">퇴원</span>' : '';
+          const comboName = r.cls ? (COMBO_LABEL[r.cls] || '종합반') : '';
+          const discCell = r.discAmt
+            ? '<td class="txt-r">−' + fmt(r.discAmt) + '<br><span style="font-size:9.5px;">' + (r.discType === 'amt' ? '정액' : (Number(r.discVal) || 0) + '%') + '</span></td>'
+            : '<td></td>';
+          const noteTxt = [r.note || '',
+            r.excluded ? '퇴원 — 이번 달 정산 제외' : '',
+            (r.outStatus === 'out' && !r.excluded) ? '퇴원 — 일할 반영' : '',
+            (r.xManual != null && r.xManual !== '') ? '추출수강료 수동' : ''].filter(Boolean).join(' / ');
+          return '<tr><td>' + (i + 1) + '</td><td>' + esc(r.name) + tag + '</td><td>' + esc(r.school) + '</td><td>' + esc(r.grade) + '</td>' +
+            '<td class="txt-l">' + esc(r.subj) + '</td><td class="txt-r">' + fmt(r.base) + '</td>' +
+            '<td class="' + (comboName ? 'bg-combo' : '') + '">' + (comboName || '-') + '</td>' +
+            discCell +
+            '<td class="txt-r">' + fmt(r.extracted) + '</td>' +
           '<td>' + r.pct + '%</td><td class="txt-r txt-red">' + fmt(r.pay) + '</td>' +
-          '<td class="txt-l">' + esc(r.note) + '</td></tr>'
-        ).join('');
+          '<td class="txt-l">' + esc(noteTxt) + '</td></tr>';
+        }).join('');
         const bonusRow = res.bonusInfo.bonusPay > 0
           ? '<tr><td colspan="9" class="txt-r"><strong>성과급 / 특별수당</strong></td><td>-</td><td class="txt-r txt-red">' + fmt(res.bonusInfo.bonusPay) + '</td><td class="txt-l">' + esc(res.bonusInfo.desc) + '</td></tr>'
           : '';
@@ -1988,7 +2272,7 @@
 
       const memo = memoText(t);
       const memoHtml = memo ? '<div class="ps-memo"><strong>특이사항:</strong> ' + esc(memo) + '</div>' : '';
-      const basisNoteHtml = '<div class="ps-memo" style="border-top:1px dashed #e2d5be; color:#92400e;">※ 본 화면은 <b>단과 수강료 기준 예상 금액</b>이며, 종합반·할인 적용 여부는 교무실 최종 확인 시 반영됩니다.</div>';
+      const basisNoteHtml = '<div class="ps-memo" style="border-top:1px dashed #e2d5be; color:#92400e;">※ <b>과목·종합반 할인·신규/퇴원</b>이 반영된 금액입니다. 최종 지급액은 교무실 확인 후 확정됩니다.</div>';
       $('teacherSheetWrap').innerHTML = '<div class="paper-sheet" id="teacherPaper">' + bodyHtml + memoHtml + basisNoteHtml + '</div>';
 
       renderLedger();
@@ -2188,7 +2472,8 @@
         st: res.stuCnt,
         mm: memoText(t),
         rw: res.rows.map(r => t.type === 'ratio'
-          ? { n: r.name || '', s: r.school || '', g: r.grade || '', j: r.subj || '', b: Number(r.base) || 0, x: Number(r.extracted) || 0, p: Number(r.pct) || 0, y: Number(r.pay) || 0, o: r.note || '' }
+          ? { n: r.name || '', s: r.school || '', g: r.grade || '', j: r.subj || '', b: Number(r.base) || 0, x: Number(r.extracted) || 0, p: Number(r.pct) || 0, y: Number(r.pay) || 0, o: r.note || '',
+              c: r.cls || '', d: Number(r.discAmt) || 0, dp: (r.discType === 'amt' ? 0 : (Number(r.discVal) || 0)), st: r.status || '', ex: r.excluded ? 1 : 0, om: r.outMode || '', man: (r.xManual != null && r.xManual !== '') ? 1 : 0 }
           : t.type === 'hourly'
             ? { d: r.date || '', i: r.inTime || '', h: Number(r.hours) || 0, y: Number(r.pay) || 0 }
             : { ti: r.title || '', de: r.detail || '', a: Number(r.amt) || 0 })
@@ -2234,11 +2519,183 @@
     }
 
     function renderAll() {
+      autoSync(getTeacher());
+      saveStore();
       renderChips();
+      renderSubjChips();
+      renderComboBox();
       renderEditor();
       renderOutputs();
       renderMemo();
       renderTrend();
+    }
+
+    /* ── 과목 빠른 선택 (선생님) ───────────────────────────── */
+    function defaultStuSubj(t) {
+      const s = String((t && t.subject) || '');
+      if (s.indexOf('통합과학') >= 0) return '통합과학';
+      if (/과학\s*1|과학Ⅰ/.test(s)) return '과학1';
+      if (/과학\s*2|과학Ⅱ/.test(s)) return '과학2';
+      if (SUBJ_LIST.indexOf(s) >= 0) return s;
+      if (s.indexOf('국어') >= 0) return '국어';
+      if (s.indexOf('영어') >= 0) return '영어';
+      if (s.indexOf('수학') >= 0) return '수학';
+      if (s.indexOf('과학') >= 0) return '과학';
+      return '';
+    }
+
+    function renderSubjChips() {
+      const t = getTeacher();
+      const box = $('subjChips');
+      if (!box) return;
+      const cur = String(t.subject || '');
+      box.innerHTML = '';
+      SUBJ_LIST.forEach(x => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = (cur === x || cur.indexOf(x) >= 0) ? 'on' : '';
+        b.textContent = x;
+        b.addEventListener('click', () => {
+          t.subject = x;
+          $('tSubject').value = x;
+          saveStore();
+          renderSubjChips();
+          renderChips();
+          renderOutputs();
+        });
+        box.appendChild(b);
+      });
+      const etc = document.createElement('button');
+      etc.type = 'button';
+      etc.className = SUBJ_LIST.some(x => cur.indexOf(x) >= 0) ? '' : 'on';
+      etc.textContent = '기타';
+      etc.addEventListener('click', () => {
+        $('tSubject').focus();
+        $('tSubject').select();
+      });
+      box.appendChild(etc);
+    }
+
+    /* ── 종합반 할인 일괄 적용 ────────────────────────────── */
+    function comboStudents(t) {
+      return (t.students || []).map((s, i) => ({ s: s, i: i }))
+        .filter(x => x.s.cls && String(x.s.name || '').trim());
+    }
+
+    function isComboSel(s) {
+      return comboSel[String(s.name || '')] !== false;
+    }
+
+    function renderComboBox() {
+      const t = getTeacher();
+      const list = $('comboList');
+      if (!list) return;
+      const cfg = t.discCfg || { type: 'pct', val: 10 };
+      $('cdType').value = (cfg.type === 'amt') ? 'amt' : 'pct';
+      if (document.activeElement !== $('cdVal')) $('cdVal').value = (cfg.val == null ? 10 : cfg.val);
+      const stus = comboStudents(t);
+      list.innerHTML = '';
+      if (!stus.length) {
+        list.innerHTML = '<span class="muted-sm">아직 종합반으로 정한 학생이 없습니다. 학생 상세에서 [종합반1·2·3]을 골라 주세요.</span>';
+      } else {
+        stus.forEach(({ s }) => {
+          const lbl = document.createElement('label');
+          lbl.innerHTML = '<input type="checkbox"' + (isComboSel(s) ? ' checked' : '') + '><span>' + esc(s.name) + '</span><small>' + esc(COMBO_LABEL[s.cls] || '') + '</small>';
+          lbl.querySelector('input').addEventListener('change', e => {
+            comboSel[String(s.name || '')] = e.target.checked;
+            renderComboSum();
+          });
+          list.appendChild(lbl);
+        });
+      }
+      renderComboSum();
+    }
+
+    function renderComboSum() {
+      const t = getTeacher();
+      const rows = comboStudents(t).filter(x => isComboSel(x.s));
+      let discSum = 0, beforeSum = 0, afterSum = 0;
+      rows.forEach(({ s }) => {
+        const c = stuCalc(s, t);
+        if (s.discOn) discSum += c.discAmt;
+        beforeSum += c.base;
+        afterSum += c.extracted;
+      });
+      const res = calcTeacher(t);
+      $('comboSum').innerHTML = rows.length
+        ? '선택한 종합반 <b>' + rows.length + '명</b> · 기본수강료 ' + fmt(beforeSum) + '원 → 추출수강료 합 ' + fmt(afterSum) + '원' +
+          (discSum ? ' (할인 ' + fmt(discSum) + '원 반영)' : '') +
+          '<br>이번 달 정산 합계 ' + fmt(res.gross) + '원 · 실지급액 ' + fmt(res.net) + '원'
+        : '종합반 학생을 먼저 지정해 주세요.';
+    }
+
+    function applyComboDiscount(mode) {
+      const t = getTeacher();
+      if (t.type !== 'ratio') { showToast('비율제 선생님에게만 적용할 수 있어요.'); return; }
+      const type = ($('cdType').value === 'amt') ? 'amt' : 'pct';
+      let val = Number($('cdVal').value);
+      if (!isFinite(val) || val < 0) val = 0;
+      if (mode !== 'clear') t.discCfg = { type: type, val: val };
+      const targets = comboStudents(t).filter(x => isComboSel(x.s));
+      if (!targets.length) { showToast('종합반으로 지정된 학생이 없습니다.'); return; }
+      let discSum = 0;
+      targets.forEach(({ s }) => {
+        if (mode === 'clear') { s.discOn = false; return; }
+        s.discOn = true;
+        s.discType = type;
+        s.discVal = val;
+        discSum += stuCalc(s, t).discAmt;
+      });
+      saveStore();
+      autoSync(t);
+      renderEditor();
+      renderOutputs();
+      renderComboBox();
+      renderMemo();
+      showToast(mode === 'clear'
+        ? '종합반 ' + targets.length + '명 할인을 해제했어요.'
+        : '종합반 ' + targets.length + '명에 ' + (type === 'amt' ? fmt(val) + '원' : val + '%') + ' 할인 적용 — 추출수강료가 ' + fmt(discSum) + '원 줄었어요.');
+    }
+
+    /* ── 명단 한꺼번에 붙여넣기 ───────────────────────────── */
+    function parseCombo(v) {
+      const s = String(v || '').trim();
+      if (!s) return '';
+      if (/1|일/.test(s)) return 'c1';
+      if (/2|이/.test(s)) return 'c2';
+      if (/3|삼/.test(s)) return 'c3';
+      return '';
+    }
+
+    function parseBulkLines(txt) {
+      const t = getTeacher();
+      const out = [];
+      String(txt || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach(line => {
+        let parts = line.split(/[,;\t]+/).map(x => x.trim()).filter(x => x !== '');
+        if (parts.length === 1) parts = line.split(/\s+/).filter(Boolean);
+        if (!parts.length || !parts[0]) return;
+        const st = {
+          name: parts[0],
+          school: '',
+          grade: parts[1] || '',
+          subj: defaultStuSubj(t),
+          base: Number(String(parts[2] || '').replace(/[^\d]/g, '')) || 0,
+          prorate: 1,
+          calcMode: 'full',
+          status: 'regular',
+          note: '',
+          cls: parseCombo(parts[3]),
+          discOn: false,
+          discType: (t.discCfg && t.discCfg.type) || 'pct',
+          discVal: (t.discCfg && t.discCfg.val == null) ? 10 : ((t.discCfg && t.discCfg.val) || 10),
+          outMode: null
+        };
+        const stat = String(parts[4] || '');
+        if (/신규|new/i.test(stat)) st.status = 'new';
+        else if (/퇴원|out/i.test(stat)) { st.status = 'out'; st.outMode = 'exclude'; }
+        out.push(st);
+      });
+      return out;
     }
 
     function applyAdminUI() {
@@ -2276,6 +2733,7 @@
       getTeachers(store.currentMonth);
       activeId = getTeachers()[0].id;
       openStudentIdx = null;
+      comboSel = {};
       saveStore();
       renderAll();
     });
@@ -2289,9 +2747,12 @@
       }
       store.months[store.currentMonth] = carryOverTeachers(prev);
       activeId = store.months[store.currentMonth][0].id;
+      openStudentIdx = null;
+      comboSel = {};
+      getTeachers().forEach(x => autoSync(x));
       saveStore();
       renderAll();
-      showToast(pk + ' 데이터를 불러와 퇴원생을 정리했어요!');
+      showToast(pk + ' 명단을 불러왔어요. 퇴원생은 정리하고 변동 기록을 메모에 담았습니다.');
     });
 
     ['tName', 'tSubject', 'tCode', 'tSchedule'].forEach(id => {
@@ -2301,6 +2762,7 @@
         t[map[id]] = $(id).value;
         saveStore();
         renderChips();
+        if (id === 'tSubject') renderSubjChips();
         renderOutputs();
       });
     });
@@ -2344,12 +2806,11 @@
 
     $('syncMemoBtn').addEventListener('click', () => {
       const t = getTeacher();
-      const auto = buildStatusMemo(t);
-      t.memo = auto || '신규/퇴원 변동 없음';
-      t.autoMemo = auto;
-      $('memoTxt').value = t.memo;
+      autoSync(t);
+      $('memoTxt').value = memoText(t);
       saveStore();
       renderOutputs();
+      showToast(t.autoMemo ? '신규/퇴원 변동을 메모에 다시 담았어요.' : '지난달과 비교해 신규·퇴원 변동이 없어요.');
     });
 
     $('memoTxt').addEventListener('input', e => {
@@ -2362,10 +2823,50 @@
     $('addStudentBtn').addEventListener('click', () => {
       const t = getTeacher();
       t.students = t.students || [];
-      t.students.push({ name: '', school: '', grade: '중1', subj: t.subject || '', base: 0, prorate: 1, status: 'regular', calcMode: 'full', note: '' });
+      t.students.push({
+        name: '', school: '', grade: '중1', subj: defaultStuSubj(t), base: 0, prorate: 1,
+        status: 'regular', calcMode: 'full', note: '', cls: '', discOn: false,
+        discType: (t.discCfg && t.discCfg.type) || 'pct', discVal: (t.discCfg && t.discCfg.val) || 10, outMode: null
+      });
       openStudentIdx = t.students.length - 1;
       saveStore();
       renderAll();
+    });
+
+    // ── 종합반 할인 ───────────────────────────────────────────
+    $('comboApplyBtn').addEventListener('click', () => applyComboDiscount('apply'));
+    $('comboClearBtn').addEventListener('click', () => applyComboDiscount('clear'));
+    document.querySelectorAll('.quick-disc [data-quick]').forEach(b => {
+      b.addEventListener('click', () => {
+        const v = Number(b.dataset.quick) || 10;
+        $('cdType').value = 'pct';
+        $('cdVal').value = v;
+        applyComboDiscount('apply');
+      });
+    });
+    $('cdType').addEventListener('change', () => {
+      const t = getTeacher();
+      t.discCfg = { type: $('cdType').value, val: Number($('cdVal').value) || 0 };
+      saveStore();
+    });
+
+    // ── 명단 붙여넣기 ─────────────────────────────────────────
+    $('bulkApplyBtn').addEventListener('click', () => {
+      const t = getTeacher();
+      if (t.type !== 'ratio') { showToast('비율제 선생님에게만 명단을 넣을 수 있어요.'); $('bulkMsg').textContent = '비율제 선생님에서만 됩니다.'; return; }
+      const rows = parseBulkLines($('bulkTxt').value);
+      if (!rows.length) { $('bulkMsg').textContent = '붙여넣은 내용이 없습니다.'; return; }
+      if ($('bulkReplace').checked) t.students = [];
+      t.students = t.students || [];
+      rows.forEach(r => t.students.push(r));
+      comboSel = {};
+      openStudentIdx = null;
+      autoSync(t);
+      saveStore();
+      renderAll();
+      $('bulkMsg').textContent = rows.length + '명을 명단에 넣었어요.';
+      $('bulkTxt').value = '';
+      showToast(rows.length + '명 추가 — 하단 메모에 변동 기록을 담았어요.');
     });
     $('addShiftBtn').addEventListener('click', () => {
       const t = getTeacher();
