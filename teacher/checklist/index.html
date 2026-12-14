@@ -212,7 +212,7 @@
 
   /* ── Today card view ────────────────────── */
   #cardView { padding: 0; }
-  .day-tabs { border-radius: 14px 14px 0 0; }
+  .day-tabs { border-radius: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .day-tabs {
     display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
     padding: 10px 10px 8px; background: #fbfaf6; border-bottom: 1px solid var(--line);
@@ -230,7 +230,7 @@
   .day-tab .dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); margin-left: 3px; vertical-align: 2px; }
   .day-tab.active .dot { background: #ffd9c0; }
 
-  .day-summary { padding: 12px 14px 4px; }
+  .day-summary { padding: 14px 14px 8px; border-radius: 14px 14px 0 0; background: #fff; }
   .ds-line { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
   .ds-line b { color: var(--navy); font-size: 15px; font-weight: 900; }
   .ds-counts { display: flex; gap: 10px; margin-top: 7px; font-size: 12px; font-weight: 700; }
@@ -460,7 +460,6 @@
 
   <!-- 오늘 요일 카드 뷰 (모바일 기본) -->
   <div class="card" id="cardView">
-    <div class="day-tabs" id="dayTabs"></div>
     <div class="day-summary">
       <div class="ds-line" id="daySummaryLine"></div>
       <div class="ds-counts">
@@ -469,6 +468,7 @@
       </div>
       <div class="progress"><i id="dayProgress"></i></div>
     </div>
+    <div class="day-tabs" id="dayTabs"></div>
     <div class="card-list" id="cardList"></div>
   </div>
 
