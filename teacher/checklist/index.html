@@ -1044,15 +1044,9 @@
       lines.push('▣ 남은 업무');
       lines.push('· 오늘 업무를 모두 마쳤습니다 🎉');
     } else {
-      lines.push('▣ 남은 업무 · 총무님 (' + gmLeft.length + '건)');
-      if (!gmLeft.length) lines.push('· 없음');
-      gmLeft.slice(0, 12).forEach(function (t) { lines.push('· ' + t.cat + ' · ' + t.name); });
-      if (gmLeft.length > 12) lines.push('· 외 ' + (gmLeft.length - 12) + '건');
-      lines.push('');
-      lines.push('▣ 남은 업무 · 부장님 (' + mgLeft.length + '건)');
-      if (!mgLeft.length) lines.push('· 없음');
-      mgLeft.slice(0, 12).forEach(function (t) { lines.push('· ' + t.cat + ' · ' + t.name); });
-      if (mgLeft.length > 12) lines.push('· 외 ' + (mgLeft.length - 12) + '건');
+      lines.push('▣ 남은 업무');
+      lines.push('· 총무님 ' + (gmLeft.length ? gmLeft.length + '건 — ' + gmLeft.slice(0, 5).map(function (t) { return t.name; }).join(', ') + (gmLeft.length > 5 ? ' 외 ' + (gmLeft.length - 5) + '건' : '') : '— 모두 마쳤습니다'));
+      lines.push('· 부장님 ' + (mgLeft.length ? mgLeft.length + '건 — ' + mgLeft.slice(0, 5).map(function (t) { return t.name; }).join(', ') + (mgLeft.length > 5 ? ' 외 ' + (mgLeft.length - 5) + '건' : '') : '— 모두 마쳤습니다'));
     }
     var todays = state.memos.filter(function (m) { return m.day === DAYS[idx]; });
     lines.push('');
