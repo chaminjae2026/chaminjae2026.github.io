@@ -1,0 +1,15 @@
+{
+  "name": "CLS에듀케이션 일일 업무 체크리스트",
+  "short_name": "CLS 업무체크",
+  "description": "월~일 총무님·부장님 2인 더블체크 · 특이사항 메모 · 실시간 로그",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f5f0",
+  "theme_color": "#0f3460",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
