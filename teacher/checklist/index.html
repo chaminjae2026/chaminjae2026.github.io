@@ -356,8 +356,9 @@
     #gotoThisWeek { align-self: flex-start; }
     .filter-tabs { width: 100%; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 2px; }
     .tab-btn { flex: 0 0 auto; }
-    .stats { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; margin-top: 10px; padding-bottom: 3px; }
-    .stat-box { flex: 0 0 auto; padding: 6px 12px; gap: 8px; border-radius: 999px; }
+    .stats { display: flex; flex-wrap: wrap; overflow: visible; gap: 6px; margin-top: 10px; padding-bottom: 0; }
+    .stat-box { flex: 0 1 auto; padding: 6px 12px; gap: 8px; border-radius: 999px; }
+    .stats .stat-box:first-child { display: none; }
     .stat-label { font-size: 11px; white-space: nowrap; }
     .stat-label .opt { display: none; }
     .stat-val { font-size: 14px; }
