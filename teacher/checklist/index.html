@@ -48,6 +48,7 @@
     --radius: 14px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
   html { -webkit-text-size-adjust: 100%; }
   body {
     font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
@@ -1036,21 +1037,21 @@
     lines.push('[CLS 일일 업무 체크리스트]');
     lines.push((state.weekLabel || '') + ' · ' + dateText);
     lines.push('');
-    lines.push('▣ 오늘 완료');
+    lines.push('■ 오늘 완료');
     lines.push('· 총무님 ' + gmDone + '/' + total + '건');
     lines.push('· 부장님 ' + mgDone + '/' + total + '건');
     lines.push('');
     if (!gmLeft.length && !mgLeft.length) {
-      lines.push('▣ 남은 업무');
+      lines.push('■ 남은 업무');
       lines.push('· 오늘 업무를 모두 마쳤습니다 🎉');
     } else {
-      lines.push('▣ 남은 업무');
+      lines.push('■ 남은 업무');
       lines.push('· 총무님 ' + (gmLeft.length ? gmLeft.length + '건 — ' + gmLeft.slice(0, 5).map(function (t) { return t.name; }).join(', ') + (gmLeft.length > 5 ? ' 외 ' + (gmLeft.length - 5) + '건' : '') : '— 모두 마쳤습니다'));
       lines.push('· 부장님 ' + (mgLeft.length ? mgLeft.length + '건 — ' + mgLeft.slice(0, 5).map(function (t) { return t.name; }).join(', ') + (mgLeft.length > 5 ? ' 외 ' + (mgLeft.length - 5) + '건' : '') : '— 모두 마쳤습니다'));
     }
     var todays = state.memos.filter(function (m) { return m.day === DAYS[idx]; });
     lines.push('');
-    lines.push('▣ 특이사항');
+    lines.push('■ 특이사항');
     if (!todays.length) lines.push('· 없음');
     todays.slice(0, 10).forEach(function (m) {
       lines.push('· [' + m.tag + '] ' + m.author + ' — ' + String(m.text).replace(/\n/g, ' '));
@@ -1065,7 +1066,7 @@
       });
     });
     lines.push('');
-    lines.push('▣ 이번 주 누적');
+    lines.push('■ 이번 주 누적');
     lines.push('· 총무님 ' + wgm + '건 · 부장님 ' + wmg + '건 · 특이사항 ' + state.memos.length + '건');
     lines.push('');
     lines.push('▶ ' + SITE_URL);
@@ -1257,6 +1258,8 @@
     $('shareTitle').textContent = mode === 'link' ? '🔗 카톡 공유 링크' : '💬 카톡 보고 문구';
     $('shareByRow').hidden = mode !== 'link';
     $('shareText').value = text;
+    var lineCount = String(text).split('\n').length;
+    $('shareText').style.height = Math.min(380, Math.max(120, lineCount * 18 + 22)) + 'px';
     if (mode === 'link') {
       shareLinkValue = text;
       var p = state.weekLabel ? state.weekLabel : '';
