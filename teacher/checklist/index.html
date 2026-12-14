@@ -626,12 +626,26 @@
     { id: 26, cat: '수납·행정', name: '교육비 결제선생' },
     { id: 27, cat: '수납·행정', name: '교육비 현금결제' },
     { id: 28, cat: '카톡·소통·홍보', name: '영수증 리뷰' },
-    { id: 29, cat: '카톡·소통·홍보', name: '주말 카톡 확인' }
+    { id: 29, cat: '카톡·소통·홍보', name: '주말 카톡 확인' },
+    { id: 30, cat: '카톡·소통·홍보', name: '생일문자 보내기' },
+    { id: 31, cat: '수납·행정', name: '교육비내역서 발송' },
+    { id: 32, cat: '카톡·소통·홍보', name: '안내문 및 블로그 발송' }
+  ];
+
+  /* 기본 항목 묶음 버전 — 기본 항목이 늘어나면 이 값을 올리고 아래 ADDED_DEFAULTS에 적는다.
+     이미 이 폰에 기록이 있는 사람에게도 새 기본 항목만 빠짐없이 더해지고,
+     그 사람이 일부러 지운 항목은 되살아나지 않는다. */
+  var DEFAULTS_VERSION = 2;
+  var ADDED_DEFAULTS = [
+    { since: 2, task: { id: 30, cat: '카톡·소통·홍보', name: '생일문자 보내기' } },
+    { since: 2, task: { id: 31, cat: '수납·행정', name: '교육비내역서 발송' } },
+    { since: 2, task: { id: 32, cat: '카톡·소통·홍보', name: '안내문 및 블로그 발송' } }
   ];
 
   var state = {
     weekLabel: '',
     weekStartDate: '',
+    defaultsVersion: DEFAULTS_VERSION,
     tasks: clone(DEFAULT_TASKS),
     checks: {},
     memos: [],
@@ -707,12 +721,22 @@
     if (saved && typeof saved === 'object') {
       if (saved.weekLabel) state.weekLabel = saved.weekLabel;
       if (saved.weekStartDate) state.weekStartDate = saved.weekStartDate;
-      if (Array.isArray(saved.tasks) && saved.tasks.length) state.tasks = saved.tasks;
+      if (Array.isArray(saved.tasks) && saved.tasks.length) {
+        state.tasks = saved.tasks;
+        state.defaultsVersion = Number(saved.defaultsVersion) || 1;
+      } else {
+        state.tasks = clone(DEFAULT_TASKS);
+        state.defaultsVersion = DEFAULTS_VERSION;
+      }
       if (saved.checks && typeof saved.checks === 'object') state.checks = saved.checks;
       if (Array.isArray(saved.memos)) state.memos = saved.memos;
       if (Array.isArray(saved.logs)) state.logs = saved.logs;
     }
-    if (!state.tasks || !state.tasks.length) state.tasks = clone(DEFAULT_TASKS);
+    if (!state.tasks || !state.tasks.length) {
+      state.tasks = clone(DEFAULT_TASKS);
+      state.defaultsVersion = DEFAULTS_VERSION;
+    }
+    if (mergeNewDefaults()) saveState();
     if (!state.weekStartDate) {
       state.weekStartDate = fmtDate(mondayOf(new Date()));
       state.weekLabel = weekLabelFor(parseDate(state.weekStartDate));
@@ -724,6 +748,34 @@
   }
   function saveState() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  /* 이미 저장된 기록(tasks)에 새 기본 항목을 더한다.
+     - 이름이 같으면 이미 있는 것으로 보고 건너뛴다.
+     - id가 이미 쓰이고 있으면 빈 번호로 바꿔 넣는다(사용자가 직접 추가한 항목과 부딪치지 않게). */
+  function mergeNewDefaults() {
+    if (!Array.isArray(state.tasks)) state.tasks = clone(DEFAULT_TASKS);
+    var seen = Number(state.defaultsVersion) || 1;
+    var changed = false;
+    ADDED_DEFAULTS.forEach(function (entry) {
+      if (entry.since <= seen) return;
+      var exists = state.tasks.some(function (t) {
+        return String(t.name).trim() === entry.task.name;
+      });
+      if (!exists) {
+        var used = {};
+        state.tasks.forEach(function (t) { used[Number(t.id)] = true; });
+        var id = Number(entry.task.id) || 1;
+        while (used[id]) id++;
+        state.tasks.push({ id: id, cat: entry.task.cat, name: entry.task.name });
+        changed = true;
+      }
+    });
+    if (Number(state.defaultsVersion) !== DEFAULTS_VERSION) {
+      state.defaultsVersion = DEFAULTS_VERSION;
+      changed = true;
+    }
+    return changed;
   }
   function log(text) {
     state.logs.unshift({ text: text, time: nowFull() });
@@ -1419,6 +1471,12 @@
     });
 
     window.addEventListener('hashchange', handleHashShare);
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      });
+    }
 
     if (/KAKAOTALK/i.test(navigator.userAgent)) {
       $('kakaoHelp').hidden = false;
