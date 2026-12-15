@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>CLS에듀케이션 일일 업무 체크리스트</title>
-<meta name="description" content="월~일 총무님·부장님 2인 더블체크 · 특이사항 메모 · 실시간 로그">
+<title>학원 일일 업무 체크리스트</title>
+<meta name="description" content="학원별 실시간 공유 · 역할별(2~4인) 더블체크 · 직원용/선생님용 목록 · 특이사항 메모 · 실시간 로그">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0f3460">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CLS에듀케이션">
-<meta property="og:title" content="CLS에듀케이션 일일 업무 체크리스트">
-<meta property="og:description" content="월~일 총무님·부장님 2인 더블체크 · 특이사항 메모 · 실시간 로그">
+<meta property="og:title" content="학원 일일 업무 체크리스트">
+<meta property="og:description" content="학원별 실시간 공유 · 역할별(2~4인) 더블체크 · 직원용/선생님용 목록 · 특이사항 메모">
 <meta property="og:image" content="https://chaminjae.or.kr/teacher/checklist/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -389,28 +389,203 @@
     .memo-list, .log-list { max-height: none; overflow: visible; }
   }
 </style>
+<style>
+  /* ══ v2: 학원 방 · 실시간 동기화 · 다인원 ═════════════ */
+  :root {
+    --r3: #7c3aed; --r3-soft: #f1e9fe;
+    --r4: #b45309; --r4-soft: #fdf1e2;
+  }
+
+  /* ── 학원 방 카드 ── */
+  .room-card { padding: 14px 16px; }
+  .room-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .room-title { font-size: 15px; font-weight: 900; color: var(--navy); letter-spacing: -.2px; }
+  .room-desc { font-size: 12.5px; color: #4b5563; line-height: 1.65; margin: 9px 0 11px; }
+  .room-desc b { color: var(--navy); }
+  .room-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+  .rf-field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 190px; min-width: 150px; }
+  .rf-field span { font-size: 11.5px; font-weight: 800; color: var(--navy); }
+  .rf-field input, .linker-row input, .field-line input, .field-line select, .role-name-input {
+    padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px;
+    font-size: 13px; background: #fff; color: var(--ink); width: 100%;
+  }
+  .rf-field input:focus, .linker-row input:focus, .field-line input:focus, .role-name-input:focus {
+    outline: 2px solid rgba(15, 52, 96, .13); border-color: var(--navy);
+  }
+  .btn-ghost2 { background: #f1efe9; color: #4b5563; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 12px; white-space: nowrap; }
+  .btn-ghost2:hover { background: #e7e4da; }
+  .btn-outline2 { background: #fff; color: var(--navy); border: 1px solid var(--navy); padding: 10px 14px; border-radius: 10px; font-size: 12.5px; }
+  .btn-outline2:hover { background: #f5f8fc; }
+  .room-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 11px; }
+  .room-actions .btn-primary { padding: 10px 16px; }
+  .room-recent { margin-top: 10px; font-size: 12.5px; color: var(--muted); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .room-recent button { background: var(--accent-soft); color: var(--accent); border: 1px solid #f7c8a8; padding: 7px 12px; border-radius: 999px; font-size: 12px; }
+
+  .room-live { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .room-chip { background: #eef3fb; color: var(--navy); border: 1px solid #d3e0f2; padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 800; }
+  .sync-pill { font-size: 12px; font-weight: 800; color: #15803d; background: #e8f7ee; border: 1px solid #c8ecd6; padding: 5px 11px; border-radius: 999px; white-space: nowrap; }
+  .sync-pill.warn { color: #b45309; background: #fef3c7; border-color: #f6dfa4; }
+  .sync-pill.err { color: #b91c1c; background: #fee2e2; border-color: #f6c9c9; }
+  .mini-btn { background: #f4f2ec; color: #42506b; border: 1px solid var(--line); padding: 7px 11px; border-radius: 9px; font-size: 12px; font-weight: 700; }
+  .mini-btn:hover { background: #e9e5db; }
+  .room-people { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); }
+  .room-people select { padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; font-size: 12.5px; background: #fff; color: var(--ink); }
+  .role-chip { border-radius: 999px; padding: 3px 10px; font-size: 11.5px; font-weight: 800; border: 1px solid; }
+  .role-chip.gm { color: var(--gm); background: var(--gm-soft); border-color: #c5d8ff; }
+  .role-chip.mg { color: var(--mg); background: var(--mg-soft); border-color: #bfe6df; }
+  .role-chip.r3 { color: var(--r3); background: var(--r3-soft); border-color: #ddc9fb; }
+  .role-chip.r4 { color: var(--r4); background: var(--r4-soft); border-color: #f2d7b3; }
+
+  /* ── 원장님 전용 링크 생성기 ── */
+  .linker-card { padding: 12px 16px; background: #fffdf8; border-color: #f0e4cc; }
+  .linker-head { font-size: 13px; color: var(--navy); margin-bottom: 9px; cursor: pointer; display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap; }
+  .linker-caret { margin-left: auto; color: var(--muted); font-size: 12px; }
+  .linker-card.collapsed .linker-body { display: none; }
+  .linker-card.collapsed .linker-head { margin-bottom: 0; }
+  .linker-sub { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-left: 4px; }
+  .linker-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .linker-row input { flex: 1 1 190px; min-width: 150px; }
+  .linker-out { margin-top: 9px; font-size: 12px; color: var(--muted); word-break: break-all; line-height: 1.6; }
+  .stat-box .stat-label { white-space: nowrap; }
+  .linker-out a { color: var(--navy); font-weight: 700; }
+
+  /* ── 대상(직원용/선생님용) 탭 ── */
+  .target-tabs { display: flex; gap: 6px; margin-top: 13px; flex-wrap: wrap; }
+  .tt-btn { background: #f1efe9; color: #4b5563; border-radius: 11px; padding: 9px 15px; font-size: 13px; font-weight: 800; }
+  .tt-btn small { font-size: 10.5px; font-weight: 700; opacity: .7; margin-left: 3px; }
+  .tt-btn.active { background: var(--navy); color: #fff; }
+  .target-badge { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 5px; font-weight: 800; margin-right: 5px; white-space: nowrap; }
+  .target-badge.staff { background: #e8efff; color: #2563eb; }
+  .target-badge.teacher { background: #e2f5f1; color: #0f766e; }
+  .target-badge.both { background: #f3f0e6; color: #7c6a45; }
+  .edit-btn { background: none; color: #b8bcc4; font-size: 12px; padding: 2px 5px; font-weight: 700; }
+  .edit-btn:hover { color: var(--navy); }
+
+  /* ── 역할별 색 ── */
+  .check-btn.gm.on { background: var(--gm-soft); border-color: var(--gm); color: #1d4ed8; }
+  .check-btn.mg.on { background: var(--mg-soft); border-color: var(--mg); color: #0f766e; }
+  .check-btn.r3.on { background: var(--r3-soft); border-color: var(--r3); color: #6d28d9; }
+  .check-btn.r4.on { background: var(--r4-soft); border-color: var(--r4); color: #b45309; }
+  thead th.sub-head.role-gm { box-shadow: inset 0 -3px 0 var(--gm); }
+  thead th.sub-head.role-mg { box-shadow: inset 0 -3px 0 var(--mg); }
+  thead th.sub-head.role-r3 { box-shadow: inset 0 -3px 0 var(--r3); }
+  thead th.sub-head.role-r4 { box-shadow: inset 0 -3px 0 var(--r4); }
+  .role-btn.gm.on { background: var(--gm-soft); border-color: var(--gm); color: #1d4ed8; }
+  .role-btn.mg.on { background: var(--mg-soft); border-color: var(--mg); color: #0f766e; }
+  .role-btn.r3.on { background: var(--r3-soft); border-color: var(--r3); color: #6d28d9; }
+  .role-btn.r4.on { background: var(--r4-soft); border-color: var(--r4); color: #b45309; }
+  .tc-roles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .role-btn { flex: none; min-width: 0; }
+  .role-btn .rb-role { font-size: 13.5px; }
+  .stat-val.role-gm { color: var(--gm); }
+  .stat-val.role-mg { color: var(--mg); }
+  .stat-val.role-r3 { color: var(--r3); }
+  .stat-val.role-r4 { color: var(--r4); }
+
+  /* ── 설정 · 수정 모달 ── */
+  .seg-row { display: flex; gap: 8px; margin-bottom: 14px; }
+  .seg { flex: 1; background: #f1efe9; color: #4b5563; border: 1px solid var(--line); border-radius: 10px; padding: 11px 6px; font-size: 13px; font-weight: 800; }
+  .seg.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .role-names { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .role-name-row { display: flex; align-items: center; gap: 9px; }
+  .role-name-row .rc { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .role-name-row .rc.gm { background: var(--gm); } .role-name-row .rc.mg { background: var(--mg); }
+  .role-name-row .rc.r3 { background: var(--r3); } .role-name-row .rc.r4 { background: var(--r4); }
+  .role-name-row .rn-label { font-size: 11.5px; color: var(--muted); flex: 0 0 46px; font-weight: 700; }
+  .field-line { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .field-line > span { flex: 0 0 74px; font-size: 12.5px; font-weight: 800; color: var(--navy); }
+  .warn-line { background: #fff8ed; border: 1px solid #f3ddbd; color: #7c4a12; border-radius: 10px; padding: 9px 12px; font-size: 12px; line-height: 1.6; margin-bottom: 12px; }
+
+  @media (max-width: 860px) {
+    .room-card { padding: 12px 13px; }
+    .room-form .btn-ghost2 { flex: 1 1 100%; }
+    .room-actions .btn-primary, .room-actions .btn-outline2 { flex: 1 1 auto; }
+    .linker-card { padding: 11px 13px; }
+    .linker-row input { flex: 1 1 100%; }
+    .linker-row .btn-primary, .linker-row .btn-outline2 { flex: 1 1 auto; }
+    .tt-btn { padding: 8px 12px; font-size: 12.5px; }
+    .target-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+    .tt-btn { flex: 0 0 auto; }
+  }
+
+</style>
 </head>
 <body>
 <div class="container">
 
   <div id="kakaoHelp" class="kakao-help" hidden>
-    💡 <b>카톡 안에서 열었어요.</b> 체크와 메모는 그대로 저장되지만, CSV 저장·인쇄가 막히면 오른쪽 위 <b>⋮ → 다른 브라우저로 열기</b>를 눌러 주세요. 카톡 공유는 위 버튼으로 그대로 됩니다.
+    💡 <b>카톡 안에서 열었어요.</b> 체크와 메모는 그대로 저장됩니다. CSV 저장·인쇄가 막히면 오른쪽 위 <b>⋮ → 다른 브라우저로 열기</b>를 눌러 주세요. 실시간 공유도 그대로 됩니다.
   </div>
 
   <header class="header">
     <div class="head-txt">
-      <h1>CLS에듀케이션 일일 업무 체크리스트</h1>
-      <p>월~일 총무님 · 부장님 2인 더블체크 · 완료 시각 자동 기록 · 특이사항 근거 보관</p>
+      <h1>학원 일일 업무 체크리스트</h1>
+      <p id="headerSub">학원별 실시간 공유 · 역할별 더블체크 · 완료 시각 자동 기록</p>
       <span class="week-chip" id="weekChip">주차 불러오는 중</span>
     </div>
     <div class="header-actions">
-      <button class="btn btn-share" data-act="share-link">🔗 카톡 공유 링크 복사</button>
+      <button class="btn btn-share" data-act="share-link">🔗 카톡 링크 복사</button>
       <button class="btn btn-share" data-act="report">💬 카톡 보고 문구 복사</button>
       <button class="btn" data-act="csv">엑셀(CSV) 저장</button>
       <button class="btn" data-act="print">인쇄 / PDF 저장</button>
+      <button class="btn" data-act="settings">⚙️ 역할 설정</button>
       <button class="btn" data-act="reset">이번 주 초기화</button>
     </div>
   </header>
+
+  <!-- ── 학원 방 ─────────────────────────────── -->
+  <div class="card room-card">
+    <div class="room-head">
+      <div class="room-title">🏫 <span id="roomTitle">우리 학원 실시간 방</span></div>
+    </div>
+
+    <!-- 방 없음: 만들기 / 들어가기 -->
+    <div id="roomSetup">
+      <p class="room-desc">
+        학원마다 <b>코드</b>를 하나 정하면, 같은 코드 링크로 들어온 <b>직원·선생님·원장님</b> 화면이
+        <b>실시간으로</b> 함께 바뀝니다. 로그인도 회원가입도 없습니다.
+      </p>
+      <div class="room-form">
+        <label class="rf-field"><span>학원 이름</span>
+          <input type="text" id="roomNameInput" placeholder="예: CLS에듀케이션" autocomplete="off">
+        </label>
+        <label class="rf-field"><span>학원 코드</span>
+          <input type="text" id="roomCodeInput" placeholder="예: cls2026" autocomplete="off" maxlength="24" autocapitalize="none" spellcheck="false">
+        </label>
+        <button class="btn-ghost2" data-act="room-gen">코드 자동 만들기</button>
+      </div>
+      <div class="room-actions">
+        <button class="btn-primary" data-act="room-create">＋ 이 코드로 방 만들기</button>
+        <button class="btn-outline2" data-act="room-enter">코드로 들어가기</button>
+      </div>
+      <div class="room-recent" id="roomRecent" hidden></div>
+    </div>
+
+    <!-- 방 있음 -->
+    <div id="roomInfo" hidden>
+      <div class="room-live">
+        <span class="room-chip" id="roomChip">학원</span>
+        <span class="sync-pill" id="syncPill">● 이 기기 저장</span>
+        <button class="mini-btn" data-act="sync-now">🔄 새로고침</button>
+        <button class="mini-btn" data-act="room-copy">🔗 링크 복사</button>
+        <button class="mini-btn" data-act="room-switch">방 바꾸기</button>
+      </div>
+      <div class="room-people" id="roomPeople"></div>
+    </div>
+  </div>
+
+  <!-- ── 원장님 전용 링크 만들기 ──────────────── -->
+  <div class="card linker-card" id="linkerCard">
+    <div class="linker-head" data-act="linker-toggle">🔗 <b>원장님 전용 링크 만들기</b><span class="linker-sub">학원 코드만 넣으면 그 학원 링크가 바로 복사됩니다</span><span class="linker-caret" aria-hidden="true">▾</span></div>
+    <div class="linker-body" id="linkerBody">
+      <div class="linker-row">
+        <input type="text" id="linkerCode" placeholder="학원 코드 (예: cls2026)" autocomplete="off" maxlength="24" autocapitalize="none" spellcheck="false">
+        <button class="btn-primary" data-act="linker-copy">링크 복사</button>
+        <button class="btn-outline2" data-act="linker-make">방 만들고 열기</button>
+      </div>
+      <div class="linker-out" id="linkerOut" hidden></div>
+    </div>
+  </div>
 
   <div class="mobile-bar" id="mobileBar">
     <div class="mb-left">
@@ -423,7 +598,7 @@
     </div>
   </div>
 
-  <!-- 주차 · 필터 · 통계 -->
+  <!-- 주차 · 대상 · 분류 · 통계 -->
   <div class="card controls">
     <div class="controls-row">
       <div class="week-selector">
@@ -443,7 +618,13 @@
       </div>
     </div>
 
-    <div class="filter-tabs" id="filterTabs" style="margin-top:12px;">
+    <div class="target-tabs" id="targetTabs">
+      <button class="tt-btn active" data-target="all">전체<small>원장님 확인용</small></button>
+      <button class="tt-btn" data-target="staff">직원용</button>
+      <button class="tt-btn" data-target="teacher">선생님용</button>
+    </div>
+
+    <div class="filter-tabs" id="filterTabs" style="margin-top:10px;">
       <button class="tab-btn active" data-cat="전체">전체</button>
       <button class="tab-btn" data-cat="시설·비품">시설·비품</button>
       <button class="tab-btn" data-cat="학생·출결">학생·출결</button>
@@ -451,23 +632,14 @@
       <button class="tab-btn" data-cat="수납·행정">수납·행정</button>
     </div>
 
-    <div class="stats">
-      <div class="stat-box"><span class="stat-label">등록 업무 항목</span><span class="stat-val" id="statTasks">0개</span></div>
-      <div class="stat-box"><span class="stat-label">총무님 완료<span class="opt"> (이번 주)</span></span><span class="stat-val" id="statGM">0건</span></div>
-      <div class="stat-box"><span class="stat-label">부장님 완료<span class="opt"> (이번 주)</span></span><span class="stat-val" id="statMG">0건</span></div>
-      <div class="stat-box"><span class="stat-label">오늘 완료</span><span class="stat-val" id="statToday">0 / 0</span></div>
-      <div class="stat-box"><span class="stat-label">특이사항 메모</span><span class="stat-val" id="statMemo">0건</span></div>
-    </div>
+    <div class="stats" id="stats"></div>
   </div>
 
   <!-- 오늘 요일 카드 뷰 (모바일 기본) -->
   <div class="card" id="cardView">
     <div class="day-summary">
       <div class="ds-line" id="daySummaryLine"></div>
-      <div class="ds-counts">
-        <span class="c-gm" id="dsGm">총무 0</span>
-        <span class="c-mg" id="dsMg">부장 0</span>
-      </div>
+      <div class="ds-counts" id="dsCounts"></div>
       <div class="progress"><i id="dayProgress"></i></div>
     </div>
     <div class="day-tabs" id="dayTabs"></div>
@@ -496,6 +668,11 @@
         <option value="카톡·소통·홍보">카톡·소통·홍보</option>
         <option value="수납·행정">수납·행정</option>
       </select>
+      <select id="newTaskTarget">
+        <option value="staff">직원용</option>
+        <option value="teacher">선생님용</option>
+        <option value="both">공통</option>
+      </select>
       <input type="text" id="newTaskName" placeholder="새 업무 항목을 입력하고 추가 버튼을 누르세요" autocomplete="off">
       <button class="btn-primary" data-act="add-task">+ 항목 추가</button>
     </div>
@@ -512,9 +689,7 @@
             <option value="목">목요일</option><option value="금">금요일</option><option value="토">토요일</option>
             <option value="일">일요일</option>
           </select>
-          <select id="memoAuthor">
-            <option value="총무님">총무님</option><option value="부장님">부장님</option><option value="원장님">원장님</option>
-          </select>
+          <select id="memoAuthor"></select>
           <select id="memoTag">
             <option value="학생·출결">학생·출결</option><option value="학부모 소통">학부모 소통</option>
             <option value="수납·결제">수납·결제</option><option value="시설·비품">시설·비품</option>
@@ -539,12 +714,76 @@
   </div>
 
   <footer>
-    체크 내역은 이 기기 브라우저에 저장됩니다 · 두 사람 기록은 <b>카톡 공유 링크</b>로 주고받으세요<br>
-    CSV 저장이 안 되면 <button class="linkbtn" data-act="copy-csv">CSV 내용 복사</button> · <a href="../">선생님 도구로 돌아가기</a>
+    <span id="footMode">체크 내역은 이 기기 브라우저에 저장됩니다</span> · <a href="../">선생님 도구로 돌아가기</a><br>
+    CSV 저장이 안 되면 <button class="linkbtn" data-act="copy-csv">CSV 내용 복사</button>
   </footer>
 </div>
 
-<!-- 공유 링크 받았을 때 -->
+<!-- ══ 항목 수정 ══ -->
+<div class="modal" id="editModal" hidden>
+  <div class="modal-card">
+    <h3>✏️ 업무 항목 수정</h3>
+    <p class="modal-sub" id="editSub">이름·분류·대상(직원용/선생님용)을 고칠 수 있어요. 고친 내용은 같은 방을 쓰는 모든 분께 함께 저장됩니다.</p>
+    <label class="field-line"><span>업무 내용</span><input type="text" id="editName" placeholder="업무 내용" autocomplete="off"></label>
+    <label class="field-line"><span>분류</span>
+      <select id="editCat">
+        <option value="시설·비품">시설·비품</option>
+        <option value="학생·출결">학생·출결</option>
+        <option value="카톡·소통·홍보">카톡·소통·홍보</option>
+        <option value="수납·행정">수납·행정</option>
+      </select>
+    </label>
+    <label class="field-line"><span>대상</span>
+      <select id="editTarget">
+        <option value="staff">직원용</option>
+        <option value="teacher">선생님용</option>
+        <option value="both">공통 (양쪽 모두)</option>
+      </select>
+    </label>
+    <div class="modal-actions">
+      <button class="btn-primary" data-act="save-task">저장</button>
+      <button class="btn-ghost" data-act="close-edit">취소</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 역할 설정 ══ -->
+<div class="modal" id="settingsModal" hidden>
+  <div class="modal-card">
+    <h3>⚙️ 역할 설정</h3>
+    <p class="modal-sub">우리 학원에서 함께 쓰는 인원 수를 고르고 역할 이름을 바꿀 수 있어요. 여기서 정한 내용은 같은 방을 쓰는 모든 분께 함께 저장됩니다.</p>
+    <div class="seg-row" id="roleCountRow">
+      <button class="seg" data-act="role-count" data-n="2">2명</button>
+      <button class="seg" data-act="role-count" data-n="3">3명</button>
+      <button class="seg" data-act="role-count" data-n="4">4명</button>
+    </div>
+    <div class="role-names" id="roleNames"></div>
+    <div class="modal-actions">
+      <button class="btn-primary" data-act="save-roles">저장</button>
+      <button class="btn-ghost" data-act="close-settings">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 공유 문구 시트 ══ -->
+<div class="modal" id="shareModal" hidden>
+  <div class="modal-card">
+    <h3 id="shareTitle">카톡 공유 링크</h3>
+    <p class="modal-sub" id="shareSub"></p>
+    <div class="by-row" id="shareByRow">
+      <label for="shareBy">보내는 사람</label>
+      <select id="shareBy"></select>
+    </div>
+    <textarea id="shareText" readonly spellcheck="false"></textarea>
+    <div class="modal-actions">
+      <button class="btn-primary" data-act="share-copy">복사</button>
+      <button class="btn-outline" data-act="share-native">카톡 앱으로 보내기</button>
+      <button class="btn-ghost" data-act="close-share">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 예전 방식 공유 링크를 받았을 때 ══ -->
 <div class="modal" id="mergeModal" hidden>
   <div class="modal-card">
     <h3>공유 받은 기록이 있어요</h3>
@@ -561,28 +800,6 @@
   </div>
 </div>
 
-<!-- 공유 문구 시트 -->
-<div class="modal" id="shareModal" hidden>
-  <div class="modal-card">
-    <h3 id="shareTitle">카톡 공유 링크</h3>
-    <p class="modal-sub" id="shareSub"></p>
-    <div class="by-row" id="shareByRow">
-      <label for="shareBy">보내는 사람</label>
-      <select id="shareBy">
-        <option value="총무님">총무님</option>
-        <option value="부장님">부장님</option>
-        <option value="원장님">원장님</option>
-      </select>
-    </div>
-    <textarea id="shareText" readonly spellcheck="false"></textarea>
-    <div class="modal-actions">
-      <button class="btn-primary" data-act="share-copy">복사</button>
-      <button class="btn-outline" data-act="share-native">카톡 앱으로 보내기</button>
-      <button class="btn-ghost" data-act="close-share">닫기</button>
-    </div>
-  </div>
-</div>
-
 <div class="toast" id="toast" hidden></div>
 
 <noscript><div class="card" style="text-align:center;">이 체크리스트는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 켜 주세요.</div></noscript>
@@ -591,74 +808,79 @@
 (function () {
   'use strict';
 
+  /* ══ 기본 설정 ══════════════════════════════════════════ */
   var DAYS = ['월', '화', '수', '목', '금', '토', '일'];
-  var STORAGE_KEY = 'cls_checklist_app_v1';
-  var VIEW_KEY = 'cls_checklist_view_v1';
-  var BY_KEY = 'cls_checklist_by_v1';
-  var SITE_URL = 'https://chaminjae.or.kr/teacher/checklist/';
+  var ROLE_KEYS = ['gm', 'mg', 'r3', 'r4'];
+  var ROLE_DEFAULTS = ['총무님', '부장님', '실장님', '원장님'];
+  var TARGET_LABEL = { staff: '직원용', teacher: '선생님용', both: '공통' };
+
+  /* 무인증 실시간 저장소 — 여기 한 줄만 바꾸면 다른 백엔드로 옮길 수 있습니다. */
+  var SYNC_BASE = 'https://textdb.dev/api/data/';
+  var ROOM_PREFIX = 'clsroom_';
+
+  var LS_LOCAL = 'cls_checklist_local_v2';
+  var LS_ROOM = 'cls_checklist_room_v2_';
+  var LS_LAST = 'cls_checklist_lastroom_v2';
+  var LS_V1 = 'cls_checklist_app_v1';
+  var LS_VIEW = 'cls_checklist_view_v1';
+  var LS_ME = 'cls_checklist_me_v2';
+  var LS_TARGET = 'cls_checklist_target_v1';
+
+  var PAGE_URL = location.origin + location.pathname;
+  var POLL_MS = 6000;
 
   var DEFAULT_TASKS = [
-    { id: 1, cat: '시설·비품', name: '퇴근 시 온냉방기 소등' },
-    { id: 2, cat: '시설·비품', name: '불필요한 방 전등 및 온냉방기 소등' },
-    { id: 3, cat: '학생·출결', name: '아이들 등·하원 인사' },
-    { id: 4, cat: '학생·출결', name: '결석자 체크' },
-    { id: 5, cat: '학생·출결', name: '지각자 문자 및 전화해보기' },
-    { id: 6, cat: '수납·행정', name: '신입생 인적사항 정리' },
-    { id: 7, cat: '수납·행정', name: '신규생 등록' },
-    { id: 8, cat: '시설·비품', name: '냉장고 관리' },
-    { id: 9, cat: '시설·비품', name: '데스크 정리' },
-    { id: 10, cat: '시설·비품', name: '복사지 체크' },
-    { id: 11, cat: '시설·비품', name: '식빵 및 아이스크림 체크' },
-    { id: 12, cat: '시설·비품', name: '선생님들 간식 체크' },
-    { id: 13, cat: '카톡·소통·홍보', name: '카톡 병문안' },
-    { id: 14, cat: '카톡·소통·홍보', name: '단체문자' },
-    { id: 15, cat: '카톡·소통·홍보', name: '밴드 및 블로그 체크' },
-    { id: 16, cat: '카톡·소통·홍보', name: '초등부 5명씩 카톡 인사' },
-    { id: 17, cat: '카톡·소통·홍보', name: '중등부 5명씩 카톡 인사' },
-    { id: 18, cat: '카톡·소통·홍보', name: '고등부 5명씩 카톡 인사' },
-    { id: 19, cat: '카톡·소통·홍보', name: '신입생(1차월) 카톡 인사' },
-    { id: 20, cat: '카톡·소통·홍보', name: '신입생(2차월) 카톡 인사' },
-    { id: 21, cat: '카톡·소통·홍보', name: '이벤트 준비' },
-    { id: 22, cat: '학생·출결', name: '관심학생 추천' },
-    { id: 23, cat: '학생·출결', name: '칭찬학생 추천' },
-    { id: 24, cat: '수납·행정', name: '전화문의 응대' },
-    { id: 25, cat: '수납·행정', name: '교육비 카드결제' },
-    { id: 26, cat: '수납·행정', name: '교육비 결제선생' },
-    { id: 27, cat: '수납·행정', name: '교육비 현금결제' },
-    { id: 28, cat: '카톡·소통·홍보', name: '영수증 리뷰' },
-    { id: 29, cat: '카톡·소통·홍보', name: '주말 카톡 확인' },
-    { id: 30, cat: '카톡·소통·홍보', name: '생일문자 보내기' },
-    { id: 31, cat: '수납·행정', name: '교육비내역서 발송' },
-    { id: 32, cat: '카톡·소통·홍보', name: '안내문 및 블로그 발송' }
+    { id: 1, cat: '시설·비품', name: '퇴근 시 온냉방기 소등', target: 'staff' },
+    { id: 2, cat: '시설·비품', name: '불필요한 방 전등 및 온냉방기 소등', target: 'staff' },
+    { id: 3, cat: '학생·출결', name: '아이들 등·하원 인사', target: 'teacher' },
+    { id: 4, cat: '학생·출결', name: '결석자 체크', target: 'teacher' },
+    { id: 5, cat: '학생·출결', name: '지각자 문자 및 전화해보기', target: 'teacher' },
+    { id: 6, cat: '수납·행정', name: '신입생 인적사항 정리', target: 'staff' },
+    { id: 7, cat: '수납·행정', name: '신규생 등록', target: 'staff' },
+    { id: 8, cat: '시설·비품', name: '냉장고 관리', target: 'staff' },
+    { id: 9, cat: '시설·비품', name: '데스크 정리', target: 'staff' },
+    { id: 10, cat: '시설·비품', name: '복사지 체크', target: 'staff' },
+    { id: 11, cat: '시설·비품', name: '식빵 및 아이스크림 체크', target: 'staff' },
+    { id: 12, cat: '시설·비품', name: '선생님들 간식 체크', target: 'staff' },
+    { id: 13, cat: '카톡·소통·홍보', name: '카톡 병문안', target: 'teacher' },
+    { id: 14, cat: '카톡·소통·홍보', name: '단체문자', target: 'staff' },
+    { id: 15, cat: '카톡·소통·홍보', name: '밴드 및 블로그 체크', target: 'staff' },
+    { id: 16, cat: '카톡·소통·홍보', name: '초등부 5명씩 카톡 인사', target: 'teacher' },
+    { id: 17, cat: '카톡·소통·홍보', name: '중등부 5명씩 카톡 인사', target: 'teacher' },
+    { id: 18, cat: '카톡·소통·홍보', name: '고등부 5명씩 카톡 인사', target: 'teacher' },
+    { id: 19, cat: '카톡·소통·홍보', name: '신입생(1차월) 카톡 인사', target: 'teacher' },
+    { id: 20, cat: '카톡·소통·홍보', name: '신입생(2차월) 카톡 인사', target: 'teacher' },
+    { id: 21, cat: '카톡·소통·홍보', name: '이벤트 준비', target: 'staff' },
+    { id: 22, cat: '학생·출결', name: '관심학생 추천', target: 'teacher' },
+    { id: 23, cat: '학생·출결', name: '칭찬학생 추천', target: 'teacher' },
+    { id: 24, cat: '수납·행정', name: '전화문의 응대', target: 'staff' },
+    { id: 25, cat: '수납·행정', name: '교육비 카드결제', target: 'staff' },
+    { id: 26, cat: '수납·행정', name: '교육비 결제선생', target: 'staff' },
+    { id: 27, cat: '수납·행정', name: '교육비 현금결제', target: 'staff' },
+    { id: 28, cat: '카톡·소통·홍보', name: '영수증 리뷰', target: 'staff' },
+    { id: 29, cat: '카톡·소통·홍보', name: '주말 카톡 확인', target: 'staff' },
+    { id: 30, cat: '카톡·소통·홍보', name: '생일문자 보내기', target: 'staff' },
+    { id: 31, cat: '수납·행정', name: '교육비내역서 발송', target: 'staff' },
+    { id: 32, cat: '카톡·소통·홍보', name: '안내문 및 블로그 발송', target: 'staff' }
   ];
 
-  /* 기본 항목 묶음 버전 — 기본 항목이 늘어나면 이 값을 올리고 아래 ADDED_DEFAULTS에 적는다.
-     이미 이 폰에 기록이 있는 사람에게도 새 기본 항목만 빠짐없이 더해지고,
-     그 사람이 일부러 지운 항목은 되살아나지 않는다. */
-  var DEFAULTS_VERSION = 2;
-  var ADDED_DEFAULTS = [
-    { since: 2, task: { id: 30, cat: '카톡·소통·홍보', name: '생일문자 보내기' } },
-    { since: 2, task: { id: 31, cat: '수납·행정', name: '교육비내역서 발송' } },
-    { since: 2, task: { id: 32, cat: '카톡·소통·홍보', name: '안내문 및 블로그 발송' } }
-  ];
-
-  var state = {
-    weekLabel: '',
-    weekStartDate: '',
-    defaultsVersion: DEFAULTS_VERSION,
-    tasks: clone(DEFAULT_TASKS),
-    checks: {},
-    memos: [],
-    logs: []
-  };
+  var state = null;
   var currentFilter = '전체';
+  var currentTarget = 'all';
   var currentDay = 0;
   var view = 'table';
+  var meKey = 'gm';
+  var dirty = { cells: {}, wipeChecks: false };
+  var pushTimer = null;
+  var pushAgain = false;
+  var editId = null;
   var pendingShare = null;
   var shareMode = 'link';
   var shareLinkValue = '';
+  var lineCache = {};
+  var roleCountDraft = 2;
 
-  /* ── 작은 도구들 ───────────────────────── */
+  /* ══ 작은 도구들 ═══════════════════════════════════════ */
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function pad2(n) { return String(n).padStart(2, '0'); }
   function fmtDate(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
@@ -676,6 +898,7 @@
     return d;
   }
   function weekLabelFor(mon) {
+    if (!mon) return '';
     var thu = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 3);
     var y = thu.getFullYear(), m = thu.getMonth();
     var firstMonday = mondayOf(new Date(y, m, 1));
@@ -683,13 +906,8 @@
     if (idx < 1) idx = 1;
     return (m + 1) + '월 ' + idx + '주차';
   }
-  function isCurrentWeek() {
-    return state.weekStartDate === fmtDate(mondayOf(new Date()));
-  }
-  function todayIdx() {
-    var wd = new Date().getDay();
-    return wd === 0 ? 6 : wd - 1;
-  }
+  function isCurrentWeek() { return state.weekStartDate === fmtDate(mondayOf(new Date())); }
+  function todayIdx() { var wd = new Date().getDay(); return wd === 0 ? 6 : wd - 1; }
   function getDayDate(idx) {
     var base = parseDate(state.weekStartDate);
     if (!base) return null;
@@ -700,93 +918,562 @@
     return d ? '(' + (d.getMonth() + 1) + '/' + d.getDate() + ')' : '';
   }
   function esc(str) {
-    return String(str)
+    return String(str == null ? '' : str)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
   }
-  function nowTimeShort() {
-    var n = new Date();
-    return pad2(n.getHours()) + ':' + pad2(n.getMinutes());
-  }
+  function nowTimeShort() { var n = new Date(); return pad2(n.getHours()) + ':' + pad2(n.getMinutes()); }
   function nowFull() {
     var n = new Date();
     return fmtDate(n) + ' ' + pad2(n.getHours()) + ':' + pad2(n.getMinutes()) + ':' + pad2(n.getSeconds());
   }
+  function hms(ms) {
+    var n = new Date(ms);
+    return pad2(n.getHours()) + ':' + pad2(n.getMinutes()) + ':' + pad2(n.getSeconds());
+  }
   function $(id) { return document.getElementById(id); }
-
-  /* ── 저장 ──────────────────────────────── */
-  function loadState() {
-    var saved = null;
-    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (e) { saved = null; }
-    if (saved && typeof saved === 'object') {
-      if (saved.weekLabel) state.weekLabel = saved.weekLabel;
-      if (saved.weekStartDate) state.weekStartDate = saved.weekStartDate;
-      if (Array.isArray(saved.tasks) && saved.tasks.length) {
-        state.tasks = saved.tasks;
-        state.defaultsVersion = Number(saved.defaultsVersion) || 1;
-      } else {
-        state.tasks = clone(DEFAULT_TASKS);
-        state.defaultsVersion = DEFAULTS_VERSION;
-      }
-      if (saved.checks && typeof saved.checks === 'object') state.checks = saved.checks;
-      if (Array.isArray(saved.memos)) state.memos = saved.memos;
-      if (Array.isArray(saved.logs)) state.logs = saved.logs;
-    }
-    if (!state.tasks || !state.tasks.length) {
-      state.tasks = clone(DEFAULT_TASKS);
-      state.defaultsVersion = DEFAULTS_VERSION;
-    }
-    if (mergeNewDefaults()) saveState();
-    if (!state.weekStartDate) {
-      state.weekStartDate = fmtDate(mondayOf(new Date()));
-      state.weekLabel = weekLabelFor(parseDate(state.weekStartDate));
-    }
-    if (!state.weekLabel) {
-      var base = parseDate(state.weekStartDate);
-      state.weekLabel = base ? weekLabelFor(base) : '';
-    }
+  function shortRole(n) { return String(n || '').replace(/\s*님$/, ''); }
+  function roleByKey(k) {
+    for (var i = 0; i < state.roles.length; i++) if (state.roles[i].k === k) return state.roles[i];
+    return null;
   }
-  function saveState() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  function roleNameOf(k) { var r = roleByKey(k); return r ? r.n : k; }
+
+  /* ══ 상태 ═════════════════════════════════════════════ */
+  function blankState() {
+    var mon = mondayOf(new Date());
+    return {
+      schema: 2,
+      room: { code: '', name: '', nameU: 0 },
+      roles: ROLE_DEFAULTS.slice(0, 2).map(function (n, i) { return { k: ROLE_KEYS[i], n: n }; }),
+      rolesU: 0,
+      weekLabel: weekLabelFor(mon),
+      weekStartDate: fmtDate(mon),
+      weekU: 0,
+      tasks: clone(DEFAULT_TASKS).map(function (t) { t.u = 0; return t; }),
+      tomb: {},
+      checks: {},
+      memos: [],
+      memoTomb: {},
+      logs: []
+    };
   }
 
-  /* 이미 저장된 기록(tasks)에 새 기본 항목을 더한다.
-     - 이름이 같으면 이미 있는 것으로 보고 건너뛴다.
-     - id가 이미 쓰이고 있으면 빈 번호로 바꿔 넣는다(사용자가 직접 추가한 항목과 부딪치지 않게). */
-  function mergeNewDefaults() {
-    if (!Array.isArray(state.tasks)) state.tasks = clone(DEFAULT_TASKS);
-    var seen = Number(state.defaultsVersion) || 1;
-    var changed = false;
-    ADDED_DEFAULTS.forEach(function (entry) {
-      if (entry.since <= seen) return;
-      var exists = state.tasks.some(function (t) {
-        return String(t.name).trim() === entry.task.name;
-      });
-      if (!exists) {
-        var used = {};
-        state.tasks.forEach(function (t) { used[Number(t.id)] = true; });
-        var id = Number(entry.task.id) || 1;
-        while (used[id]) id++;
-        state.tasks.push({ id: id, cat: entry.task.cat, name: entry.task.name });
-        changed = true;
-      }
+  function normTask(t) {
+    return {
+      id: Number(t.id) || 0,
+      cat: String(t.cat || '기타'),
+      name: String(t.name || ''),
+      target: (t.target === 'staff' || t.target === 'teacher') ? t.target : 'both',
+      u: Number(t.u) || 0
+    };
+  }
+  function normMemo(m) {
+    var time = String(m.time || '');
+    var t = Number(m.t) || (Date.parse(time.replace(' ', 'T')) || 0);
+    return { id: m.id, day: m.day, author: m.author, tag: m.tag, text: m.text, time: time, t: t };
+  }
+  function revive(s) {
+    var st = blankState();
+    if (!s || typeof s !== 'object') return st;
+    if (s.room && typeof s.room === 'object') {
+      st.room = { code: s.room.code || '', name: s.room.name || '', nameU: Number(s.room.nameU) || 0 };
+    }
+    if (Array.isArray(s.roles) && s.roles.length >= 2) {
+      var rl = s.roles.filter(function (r) { return r && ROLE_KEYS.indexOf(r.k) >= 0; })
+        .map(function (r) { return { k: r.k, n: String(r.n || '') || r.k }; });
+      if (rl.length >= 2) st.roles = rl;
+    }
+    st.rolesU = Number(s.rolesU) || 0;
+    if (s.weekStartDate) {
+      st.weekStartDate = s.weekStartDate;
+      st.weekLabel = s.weekLabel || weekLabelFor(parseDate(s.weekStartDate));
+    }
+    st.weekU = Number(s.weekU) || 0;
+    if (Array.isArray(s.tasks) && s.tasks.length) st.tasks = s.tasks.map(normTask);
+    st.tomb = s.tomb && typeof s.tomb === 'object' ? s.tomb : {};
+    if (s.checks && typeof s.checks === 'object') st.checks = s.checks;
+    st.memos = Array.isArray(s.memos) ? s.memos.map(normMemo) : [];
+    st.memoTomb = s.memoTomb && typeof s.memoTomb === 'object' ? s.memoTomb : {};
+    st.logs = Array.isArray(s.logs) ? s.logs : [];
+    return st;
+  }
+  function cacheKey() { return state.room.code ? LS_ROOM + state.room.code : LS_LOCAL; }
+  function saveLocal() {
+    try { localStorage.setItem(cacheKey(), JSON.stringify(state)); } catch (e) {}
+  }
+  function readCache(k) {
+    try {
+      var s = JSON.parse(localStorage.getItem(k) || 'null');
+      return (s && typeof s === 'object') ? s : null;
+    } catch (e) { return null; }
+  }
+  function loadLocalState(code) {
+    var s = readCache(code ? LS_ROOM + code : LS_LOCAL);
+    return s ? revive(s) : null;
+  }
+  /* 예전(v1) 버전 기록이 있으면 항목·체크를 그대로 가져온다 */
+  function importV1() {
+    var s = readCache(LS_V1);
+    if (!s) return null;
+    if (!Array.isArray(s.tasks) || !s.tasks.length) return null;
+    var st = blankState();
+    var tmap = {};
+    DEFAULT_TASKS.forEach(function (t) { tmap[t.name] = t; });
+    st.tasks = s.tasks.map(function (t, i) {
+      var base = tmap[t.name];
+      return normTask({ id: Number(t.id) || (i + 1), cat: t.cat, name: t.name, target: base ? base.target : 'both', u: 0 });
     });
-    if (Number(state.defaultsVersion) !== DEFAULTS_VERSION) {
-      state.defaultsVersion = DEFAULTS_VERSION;
-      changed = true;
+    if (s.weekStartDate) {
+      st.weekStartDate = s.weekStartDate;
+      st.weekLabel = s.weekLabel || weekLabelFor(parseDate(s.weekStartDate));
     }
-    return changed;
+    if (s.checks && typeof s.checks === 'object') st.checks = s.checks;
+    if (Array.isArray(s.memos)) st.memos = s.memos.map(normMemo);
+    if (Array.isArray(s.logs)) st.logs = s.logs;
+    return st;
   }
+
   function log(text) {
     state.logs.unshift({ text: text, time: nowFull() });
     if (state.logs.length > 200) state.logs.length = 200;
   }
 
-  /* ── 렌더 ──────────────────────────────── */
+  /* ══ 동기화 ═══════════════════════════════════════════ */
+  var sync = { timer: null, pushing: false, lastAt: 0, status: 'local' };
+
+  function roomKeyOf(code) { return ROOM_PREFIX + code; }
+  function roomLinkOf(code) { return PAGE_URL + '?room=' + encodeURIComponent(code); }
+  function cleanCode(v) {
+    return String(v || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24);
+  }
+  function genCode() {
+    var s = 'abcdefghijkmnpqrstuvwxyz23456789', out = '';
+    for (var i = 0; i < 6; i++) out += s.charAt(Math.floor(Math.random() * s.length));
+    return out;
+  }
+
+  async function roomFetch(code) {
+    var res = await fetch(SYNC_BASE + roomKeyOf(code), { cache: 'no-store' });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    var text = await res.text();
+    if (!text || !text.trim()) return null;
+    var doc;
+    try { doc = JSON.parse(text); } catch (e) { return null; }
+    /* 저장소가 값을 한 번 더 감싸 돌려주는 경우가 있어 두 번까지 풀어 본다 */
+    if (typeof doc === 'string') {
+      try { doc = JSON.parse(doc); } catch (e) { return null; }
+    }
+    if (!doc || typeof doc !== 'object' || doc.app !== 'cls-checklist') return null;
+    return doc;
+  }
+  async function roomWrite(doc) {
+    var res = await fetch(SYNC_BASE + roomKeyOf(doc.room.code), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(doc),
+      cache: 'no-store'
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return true;
+  }
+
+  function toDoc() {
+    return {
+      schema: 2,
+      app: 'cls-checklist',
+      room: { code: state.room.code, name: state.room.name, nameU: state.room.nameU || 0 },
+      roles: state.roles.map(function (r) { return [r.k, r.n]; }),
+      rolesU: state.rolesU || 0,
+      weekLabel: state.weekLabel,
+      weekStartDate: state.weekStartDate,
+      weekU: state.weekU || 0,
+      tasks: state.tasks.map(function (t) { return [t.id, t.cat, t.name, t.target || 'both', t.u || 0]; }),
+      tomb: state.tomb || {},
+      checks: state.checks,
+      memos: state.memos.map(function (m) { return [m.id, m.day, m.author, m.tag, m.text, m.time, m.t || 0]; }),
+      memoTomb: state.memoTomb || {},
+      logs: state.logs.slice(0, 120),
+      updated: Date.now(),
+      writer: roleNameOf(meKey)
+    };
+  }
+
+  function sameCheck(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+
+  /* 서버 문서를 이 기기 상태에 병합 — 칸(taskId_day_role) 단위로 합친다 */
+  function mergeDoc(doc) {
+    if (!doc) return false;
+    var changed = false;
+
+    if (doc.room && doc.room.name && (Number(doc.room.nameU) || 0) >= (Number(state.room.nameU) || 0)
+      && doc.room.name !== state.room.name) {
+      state.room.name = doc.room.name;
+      state.room.nameU = Number(doc.room.nameU) || 0;
+      changed = true;
+    }
+
+    if (Array.isArray(doc.roles) && (Number(doc.rolesU) || 0) >= (Number(state.rolesU) || 0)) {
+      var nr = doc.roles
+        .filter(function (a) { return a && ROLE_KEYS.indexOf(a[0]) >= 0; })
+        .map(function (a) { return { k: a[0], n: String(a[1] || '') || a[0] }; });
+      if (nr.length >= 2) {
+        if (JSON.stringify(nr) !== JSON.stringify(state.roles)) { state.roles = nr; changed = true; }
+        state.rolesU = Number(doc.rolesU) || 0;
+      }
+    }
+
+    if (doc.weekStartDate && (Number(doc.weekU) || 0) > (Number(state.weekU) || 0)
+      && doc.weekStartDate !== state.weekStartDate) {
+      state.weekStartDate = doc.weekStartDate;
+      state.weekLabel = doc.weekLabel || weekLabelFor(parseDate(doc.weekStartDate));
+      state.weekU = Number(doc.weekU) || 0;
+      changed = true;
+    }
+
+    /* 항목 — 항목별로 더 최근에 고친 쪽이 이긴다 */
+    var srvTasks = (doc.tasks || []).map(function (a) {
+      return normTask({ id: a[0], cat: a[1], name: a[2], target: a[3], u: a[4] });
+    });
+    var tomb = doc.tomb || {};
+    var localById = {}; state.tasks.forEach(function (t) { localById[t.id] = t; });
+    var srvById = {}; srvTasks.forEach(function (t) { srvById[t.id] = t; });
+    var ids = {};
+    Object.keys(localById).forEach(function (k) { ids[k] = 1; });
+    Object.keys(srvById).forEach(function (k) { ids[k] = 1; });
+    var out = [];
+    Object.keys(ids).forEach(function (idStr) {
+      var id = Number(idStr);
+      var L = localById[id], S = srvById[id];
+      var pick = null;
+      if (L && S) pick = (Number(S.u) || 0) > (Number(L.u) || 0) ? S : L;
+      else pick = S || L;
+      if (!pick) return;
+      var dead = Math.max(Number(tomb[idStr]) || 0, Number((state.tomb || {})[idStr]) || 0);
+      if (dead && dead >= (Number(pick.u) || 0)) return;
+      out.push(pick);
+    });
+    out.sort(function (a, b) { return a.id - b.id; });
+    if (JSON.stringify(out) !== JSON.stringify(state.tasks)) { state.tasks = out; changed = true; }
+
+    var nt = Object.assign({}, state.tomb || {});
+    var tombChanged = false;
+    Object.keys(tomb).forEach(function (k) {
+      var v = Number(tomb[k]) || 0;
+      if ((Number(nt[k]) || 0) < v) { nt[k] = v; tombChanged = true; }
+    });
+    if (tombChanged) { state.tomb = nt; changed = true; }
+
+    /* 체크 — 이 기기에서 방금 누른 칸(dirty)은 지키고, 나머지는 서버를 따른다 */
+    var nc = {};
+    if (!dirty.wipeChecks) {
+      var srvChecks = doc.checks || {};
+      Object.keys(srvChecks).forEach(function (k) { nc[k] = srvChecks[k]; });
+    }
+    Object.keys(dirty.cells).forEach(function (k) {
+      if (state.checks[k]) nc[k] = state.checks[k];
+    });
+    if (!sameCheck(nc, state.checks)) { state.checks = nc; changed = true; }
+
+    /* 메모 */
+    var srvMemos = (doc.memos || []).map(function (a) {
+      return normMemo({ id: a[0], day: a[1], author: a[2], tag: a[3], text: a[4], time: a[5], t: a[6] });
+    });
+    var mtomb = doc.memoTomb || {};
+    var mm = {};
+    state.memos.forEach(function (m) { mm[m.id] = m; });
+    srvMemos.forEach(function (m) { if (!mm[m.id]) mm[m.id] = m; });
+    var mnt = Object.assign({}, state.memoTomb || {});
+    Object.keys(mtomb).forEach(function (k) {
+      mnt[k] = Math.max(Number(mnt[k]) || 0, Number(mtomb[k]) || 0);
+    });
+    var memos = Object.keys(mm).map(function (k) { return mm[k]; }).filter(function (m) {
+      var dead = Math.max(Number(mnt[m.id]) || 0, Number((state.memoTomb || {})[m.id]) || 0);
+      return !(dead && dead >= (m.t || 0));
+    });
+    memos.sort(function (x, y) { return (y.t || 0) - (x.t || 0); });
+    if (JSON.stringify(memos) !== JSON.stringify(state.memos) || JSON.stringify(mnt) !== JSON.stringify(state.memoTomb || {})) {
+      state.memos = memos; state.memoTomb = mnt; changed = true;
+    }
+
+    /* 로그 */
+    var seen = {}, logs = [];
+    (doc.logs || []).concat(state.logs || []).forEach(function (l) {
+      if (!l || !l.text) return;
+      var k = String(l.time) + '|' + String(l.text);
+      if (seen[k]) return;
+      seen[k] = 1; logs.push(l);
+    });
+    logs.sort(function (a, b) { return String(b.time).localeCompare(String(a.time)); });
+    logs = logs.slice(0, 200);
+    if (JSON.stringify(logs) !== JSON.stringify(state.logs)) { state.logs = logs; changed = true; }
+
+    return changed;
+  }
+
+  function setSyncStatus(kind, msg) {
+    var el = $('syncPill');
+    if (!el) return;
+    el.className = 'sync-pill';
+    if (!state.room.code) { el.textContent = '● 이 기기 저장'; sync.status = 'local'; return; }
+    if (kind === 'saving') {
+      el.textContent = '↻ 저장 중…'; el.classList.add('warn'); sync.status = 'saving';
+    } else if (kind === 'err') {
+      el.textContent = '⚠ 연결 끊김 · 이 기기 저장' + (sync.lastAt ? ' (마지막 ' + hms(sync.lastAt) + ')' : '');
+      el.classList.add('err'); sync.status = 'err';
+    } else {
+      el.textContent = '● 실시간 연결' + (sync.lastAt ? ' · 마지막 ' + hms(sync.lastAt) : '');
+      sync.status = 'ok';
+    }
+    if (msg) el.textContent = msg;
+  }
+
+  function schedulePush() {
+    saveLocal();
+    if (!state.room.code) { setSyncStatus('local'); return; }
+    setSyncStatus('saving');
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(function () { pushNow(); }, 320);
+  }
+
+  async function pushNow() {
+    if (!state.room.code) return;
+    if (sync.pushing) { pushAgain = true; return; }
+    sync.pushing = true;
+    try {
+      /* 1) 최신 서버 상태를 먼저 받아 합친다 (내가 방금 누른 칸은 dirty로 지킨다) */
+      var srv = null;
+      try { srv = await roomFetch(state.room.code); } catch (e) { srv = null; }
+      if (srv) mergeDoc(srv);
+
+      /* 2) 이번에 실제로 보내는 값 기록 */
+      var sentChecks = Object.assign({}, state.checks);
+      var sentKeys = Object.keys(dirty.cells);
+      var sentWipe = dirty.wipeChecks;
+      await roomWrite(toDoc());
+
+      /* 3) 저장 확인 — 그 사이 다른 사람이 덮어썼으면 다시 보낸다 */
+      var back = null;
+      try { back = await roomFetch(state.room.code); } catch (e) { back = null; }
+      var lost = [];
+      if (back) {
+        lost = sentWipe ? [] : sentKeys.filter(function (k) {
+          return ((back.checks || {})[k] || '') !== (sentChecks[k] || '');
+        });
+        mergeDoc(back);
+      }
+
+      /* 4) 보낸 값과 지금 값이 같은 칸만 dirty 해제 (보내는 사이 새로 누른 칸은 남긴다) */
+      Object.keys(dirty.cells).forEach(function (k) {
+        if ((state.checks[k] || '') === (sentChecks[k] || '')) delete dirty.cells[k];
+      });
+      if (!sentWipe || !Object.keys(dirty.cells).length) dirty.wipeChecks = false;
+      else dirty.wipeChecks = sentWipe;
+
+      lost.forEach(function (k) { dirty.cells[k] = true; });
+      if (lost.length || Object.keys(dirty.cells).length) pushAgain = true;
+
+      sync.lastAt = Date.now();
+      setSyncStatus('ok');
+      saveLocal();
+      renderAll();
+    } catch (e) {
+      setSyncStatus('err');
+      saveLocal();
+    }
+    sync.pushing = false;
+    if (pushAgain) { pushAgain = false; setTimeout(function () { pushNow(); }, 500); }
+  }
+
+  async function pollNow(showToast) {
+    if (!state.room.code) return;
+    try {
+      var doc = await roomFetch(state.room.code);
+      if (!doc) { setSyncStatus('err', '⚠ 방을 찾을 수 없어요'); return; }
+      var changed = mergeDoc(doc);
+      sync.lastAt = Date.now();
+      setSyncStatus('ok');
+      if (changed) { saveLocal(); renderAll(); }
+      if (showToast) toast('최신 상태로 맞췄어요 · ' + hms(sync.lastAt));
+    } catch (e) {
+      setSyncStatus('err');
+      if (showToast) toast('지금은 서버에 연결하지 못했어요. 이 기기에 저장된 기록으로 계속 쓸 수 있습니다.');
+    }
+  }
+
+  function startSync() {
+    stopSync();
+    if (!state.room.code) { setSyncStatus('local'); return; }
+    sync.timer = setInterval(function () {
+      if (document.hidden) return;
+      pollNow(false);
+    }, POLL_MS);
+    pollNow(false);
+  }
+  function stopSync() {
+    if (sync.timer) { clearInterval(sync.timer); sync.timer = null; }
+  }
+
+  /* ══ 방 만들기 / 들어가기 ═════════════════════════════ */
+  async function createRoom(name, code, opts) {
+    opts = opts || {};
+    code = cleanCode(code);
+    if (!code) { toast('학원 코드를 입력해 주세요.'); return false; }
+    if (code.length < 3) { toast('코드는 3자 이상으로 정해 주세요.'); return false; }
+    if (!name) name = code;
+
+    var exists = null;
+    try { exists = await roomFetch(code); } catch (e) {
+      toast('서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+      return false;
+    }
+    if (exists && !opts.force) {
+      var go = confirm('"' + code + '" 코드 방이 이미 있습니다.\n그 방으로 들어갈까요?\n(다른 학원이 쓰는 코드라면 취소를 누르고 다른 코드를 정해 주세요.)');
+      if (go) return enterRoom(code);
+      return false;
+    }
+
+    var st = blankState();
+    st.room = { code: code, name: name, nameU: Date.now() };
+    st.rolesU = Date.now();
+    st.weekU = Date.now();
+    if (opts.importV1) {
+      var v1 = importV1();
+      if (v1) {
+        st.tasks = v1.tasks;
+        st.checks = v1.checks;
+        st.memos = v1.memos;
+        st.logs = v1.logs;
+        st.weekStartDate = v1.weekStartDate;
+        st.weekLabel = v1.weekLabel;
+      }
+    }
+    state = st;
+    dirty = { cells: {}, wipeChecks: false };
+    try {
+      await roomWrite(toDoc());
+    } catch (e) {
+      toast('방을 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+      saveLocal();
+      return false;
+    }
+    state.logs.unshift({ text: '[방만들기] ' + name + ' (' + code + ')', time: nowFull() });
+    markLastRoom(code, name);
+    saveLocal();
+    history.replaceState(null, '', roomLinkOf(code));
+    renderAll();
+    startSync();
+    toast('실시간 방을 만들었어요. 이제 링크를 카톡방에 보내면 함께 씁니다.');
+    return true;
+  }
+
+  async function enterRoom(code, silent) {
+    code = cleanCode(code);
+    if (!code) { if (!silent) toast('학원 코드를 입력해 주세요.'); return 'missing'; }
+    var doc = null;
+    try { doc = await roomFetch(code); } catch (e) {
+      if (!silent) toast('서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+      return 'offline';
+    }
+    if (!doc) {
+      if (!silent) {
+        var make = confirm('"' + code + '" 코드의 방이 아직 없습니다.\n이 코드로 새 방을 만들까요?');
+        if (make) {
+          var nm = prompt('학원 이름을 적어 주세요. (예: CLS에듀케이션)', $('roomNameInput') ? $('roomNameInput').value : '') || code;
+          return (await createRoom(nm, code)) ? 'ok' : 'missing';
+        }
+      }
+      return 'missing';
+    }
+    var cached = loadLocalState(code);
+    state = cached || blankState();
+    state.room.code = code;
+    dirty = { cells: {}, wipeChecks: false };
+    mergeDoc(doc);
+    if (!state.room.name && doc.room) state.room.name = doc.room.name || code;
+    markLastRoom(code, state.room.name);
+    saveLocal();
+    history.replaceState(null, '', roomLinkOf(code));
+    renderAll();
+    startSync();
+    if (!silent) toast('"' + state.room.name + '" 방에 들어왔어요 · 실시간으로 함께 바뀝니다.');
+    return 'ok';
+  }
+
+  function leaveRoom() {
+    if (!confirm('이 방에서 나갈까요?\n(체크 기록은 방에 그대로 남아 있고, 나중에 같은 코드로 다시 들어올 수 있습니다)')) return false;
+    stopSync();
+    state.room = { code: '', name: '', nameU: 0 };
+    dirty = { cells: {}, wipeChecks: false };
+    history.replaceState(null, '', PAGE_URL);
+    renderAll();
+    return true;
+  }
+
+  function markLastRoom(code, name) {
+    try { localStorage.setItem(LS_LAST, JSON.stringify({ code: code, name: name || code, at: Date.now() })); } catch (e) {}
+  }
+
+  /* ══ 렌더 ═════════════════════════════════════════════ */
   function filteredTasks() {
-    return currentFilter === '전체' ? state.tasks : state.tasks.filter(function (t) { return t.cat === currentFilter; });
+    return state.tasks.filter(function (t) {
+      if (currentTarget !== 'all') {
+        var tg = t.target || 'both';
+        if (tg !== 'both' && tg !== currentTarget) return false;
+      }
+      return currentFilter === '전체' || t.cat === currentFilter;
+    });
   }
   function checkKey(taskId, dayIdx, role) { return taskId + '_' + dayIdx + '_' + role; }
+
+  function renderRoomCard() {
+    var hasRoom = !!state.room.code;
+    $('roomSetup').hidden = hasRoom;
+    $('roomInfo').hidden = !hasRoom;
+    $('roomTitle').textContent = hasRoom ? (state.room.name || '우리 학원') + ' 실시간 방' : '우리 학원 실시간 방';
+    $('headerSub').textContent = hasRoom
+      ? (state.room.name || '학원') + ' · ' + state.roles.length + '인 역할별 더블체크 · 실시간 공유'
+      : '학원별 실시간 공유 · 역할별 더블체크 · 완료 시각 자동 기록';
+    $('footMode').textContent = hasRoom
+      ? '같은 방(코드 ' + state.room.code + ')으로 들어온 사람들과 실시간으로 함께 저장됩니다'
+      : '체크 내역은 이 기기 브라우저에 저장됩니다';
+
+    if (hasRoom) {
+      $('roomChip').textContent = '🏫 ' + (state.room.name || '학원') + ' · 코드 ' + state.room.code;
+      var chips = state.roles.map(function (r) {
+        return '<span class="role-chip ' + r.k + '">' + esc(r.n) + '</span>';
+      }).join('');
+      var opts = state.roles.map(function (r) {
+        return '<option value="' + r.k + '"' + (meKey === r.k ? ' selected' : '') + '>' + esc(r.n) + '</option>';
+      }).join('');
+      $('roomPeople').innerHTML = chips +
+        '<span style="margin-left:4px;">· 내가 체크하는 역할</span>' +
+        '<select id="meSelect" aria-label="내 역할">' + opts + '</select>';
+      if (sync.status === 'err') setSyncStatus('err');
+      else if (sync.lastAt) setSyncStatus('ok');
+      else {
+        var pill = $('syncPill');
+        pill.className = 'sync-pill warn';
+        pill.textContent = '● 연결 중…';
+      }
+    } else {
+      var last = readCache(LS_LAST);
+      var box = $('roomRecent');
+      if (last && last.code) {
+        box.hidden = false;
+        box.innerHTML = '<span>최근에 쓰던 방:</span><button data-act="room-recent" data-code="' + esc(last.code) + '">🏫 ' + esc(last.name || last.code) + ' (코드 ' + esc(last.code) + ')</button>';
+      } else {
+        box.hidden = true;
+        box.innerHTML = '';
+      }
+      setSyncStatus('local');
+    }
+    var lc = $('linkerCode');
+    if (lc && hasRoom) lc.value = state.room.code;
+    var lcard = $('linkerCard');
+    if (lcard) lcard.classList.toggle('collapsed', hasRoom);
+  }
 
   function renderWeekChip() {
     var s = parseDate(state.weekStartDate), e = getDayDate(6);
@@ -795,43 +1482,58 @@
     $('gotoThisWeek').hidden = isCurrentWeek();
   }
 
+  function taskNameCellHtml(task) {
+    return '<span class="cat-badge">' + esc(task.cat) + '</span>' +
+      '<span class="target-badge ' + (task.target || 'both') + '">' + TARGET_LABEL[task.target || 'both'] + '</span>' +
+      esc(task.name) +
+      ' <button class="edit-btn" data-act="edit-task" data-task="' + task.id + '" title="수정" aria-label="수정">✏️</button>' +
+      ' <button class="delete-btn" data-act="del-task" data-task="' + task.id + '" title="삭제" aria-label="삭제">✕</button>';
+  }
+
   function renderTable() {
     var headDays = $('tableHeadDays'), headRoles = $('tableHeadRoles'), body = $('tableBody');
     var tIdx = todayIdx(), cur = isCurrentWeek();
-    headDays.innerHTML = '<th rowspan="2" class="sticky-l no-col" style="width:42px;">No</th><th rowspan="2" class="sticky-l name-col" style="min-width:230px;">업무 내용</th>';
-    headRoles.innerHTML = '';
+    var h1 = '<th rowspan="2" class="sticky-l no-col" style="width:42px;">No</th><th rowspan="2" class="sticky-l name-col" style="min-width:230px;">업무 내용</th>';
+    var h2 = '';
     DAYS.forEach(function (d, idx) {
-      var cls = (idx === tIdx && cur) ? ' class="today-col"' : '';
-      headDays.innerHTML += '<th colspan="2"' + cls + '>' + d + ' ' + dayDateLabel(idx) + '</th>';
-      headRoles.innerHTML += '<th class="sub-head' + (cls ? ' today-col' : '') + '">총무</th><th class="sub-head' + (cls ? ' today-col' : '') + '">부장</th>';
+      var today = (idx === tIdx && cur);
+      h1 += '<th colspan="' + state.roles.length + '"' + (today ? ' class="today-col"' : '') + '>' + d + ' ' + dayDateLabel(idx) + '</th>';
+      state.roles.forEach(function (r) {
+        h2 += '<th class="sub-head role-' + r.k + (today ? ' today-col' : '') + '">' + esc(shortRole(r.n)) + '</th>';
+      });
     });
+    headDays.innerHTML = h1;
+    headRoles.innerHTML = h2;
 
     var list = filteredTasks();
     body.innerHTML = '';
     if (!list.length) {
-      body.innerHTML = '<tr><td colspan="16" class="empty-cell">표시할 업무 항목이 없습니다.</td></tr>';
+      body.innerHTML = '<tr><td colspan="' + (2 + DAYS.length * state.roles.length) + '" class="empty-cell">표시할 업무 항목이 없습니다.</td></tr>';
       return;
     }
+    var frag = document.createDocumentFragment();
     list.forEach(function (task, i) {
       var tr = document.createElement('tr');
       var html = '<td class="no-col sticky-l">' + (i + 1) + '</td>';
-      html += '<td class="task-name sticky-l"><span class="cat-badge">' + esc(task.cat) + '</span>' + esc(task.name) +
-        ' <button class="delete-btn" data-act="del-task" data-task="' + task.id + '" title="삭제" aria-label="삭제">✕</button></td>';
+      html += '<td class="task-name sticky-l">' + taskNameCellHtml(task) + '</td>';
       DAYS.forEach(function (_, dayIdx) {
         var todayCls = (dayIdx === tIdx && cur) ? ' today-col' : '';
-        html += checkCellHtml(task.id, dayIdx, 'gm', '총무', todayCls);
-        html += checkCellHtml(task.id, dayIdx, 'mg', '부장', todayCls);
+        state.roles.forEach(function (r) {
+          html += checkCellHtml(task.id, dayIdx, r.k, r.n, todayCls);
+        });
       });
       tr.innerHTML = html;
-      body.appendChild(tr);
+      frag.appendChild(tr);
     });
+    body.appendChild(frag);
   }
 
   function checkCellHtml(taskId, dayIdx, role, roleName, todayCls) {
     var time = state.checks[checkKey(taskId, dayIdx, role)] || '';
-    var cls = role === 'gm' ? 'checked-gm' : 'checked-mg';
-    var inner = time ? '✔<span class="time-stamp">' + esc(time) + '</span>' : roleName;
-    return '<td class="check-cell' + (todayCls || '') + '"><button class="check-btn ' + (time ? cls : '') + '"' +
+    var inner = time
+      ? '✔<span class="time-stamp">' + esc(time) + '</span>'
+      : esc(shortRole(roleName));
+    return '<td class="check-cell' + (todayCls || '') + '"><button class="check-btn ' + role + (time ? ' on' : '') + '"' +
       ' data-act="check" data-task="' + taskId + '" data-day="' + dayIdx + '" data-role="' + role + '"' +
       ' aria-pressed="' + (time ? 'true' : 'false') + '">' + inner + '</button></td>';
   }
@@ -849,18 +1551,21 @@
     }).join('');
 
     var list = filteredTasks();
-    var gm = 0, mg = 0, total = list.length;
-    list.forEach(function (t) {
-      if (state.checks[checkKey(t.id, currentDay, 'gm')]) gm++;
-      if (state.checks[checkKey(t.id, currentDay, 'mg')]) mg++;
+    var total = list.length;
+    var per = state.roles.map(function (r) {
+      var n = 0;
+      list.forEach(function (t) { if (state.checks[checkKey(t.id, currentDay, r.k)]) n++; });
+      return { k: r.k, n: r.n, done: n };
     });
-    var dt = getDayDate(currentDay);
-    var dateText = dt ? (dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate())) : '';
+    var dt2 = getDayDate(currentDay);
+    var dateText = dt2 ? (dt2.getFullYear() + '-' + pad2(dt2.getMonth() + 1) + '-' + pad2(dt2.getDate())) : '';
     $('daySummaryLine').innerHTML = '<b>' + DAYS[currentDay] + '요일</b><span>' + dateText + '</span>' +
-      (dt && currentDay === tIdx && cur ? '<span class="chip-btn" style="font-size:11px;padding:2px 8px;">오늘</span>' : '');
-    $('dsGm').textContent = '총무 ' + gm + '/' + total;
-    $('dsMg').textContent = '부장 ' + mg + '/' + total;
-    var pct = total ? Math.round(((gm + mg) / (total * 2)) * 100) : 0;
+      (dt2 && currentDay === tIdx && cur ? '<span class="chip-btn" style="font-size:11px;padding:2px 8px;">오늘</span>' : '');
+    $('dsCounts').innerHTML = per.map(function (p) {
+      return '<span class="role-chip ' + p.k + '">' + esc(shortRole(p.n)) + ' ' + p.done + '/' + total + '</span>';
+    }).join('');
+    var sum = per.reduce(function (a, p) { return a + p.done; }, 0);
+    var pct = total && state.roles.length ? Math.round((sum / (total * state.roles.length)) * 100) : 0;
     $('dayProgress').style.width = pct + '%';
 
     var wrap = $('cardList');
@@ -868,25 +1573,29 @@
       wrap.innerHTML = '<div class="card-empty">표시할 업무 항목이 없습니다.</div>';
       return;
     }
-    wrap.innerHTML = '<div class="card-hint">버튼을 누르면 완료 시각이 자동 기록됩니다 · 총무님과 부장님이 각각 눌러 더블체크</div>' + list.map(function (t) {
-      var gmT = state.checks[checkKey(t.id, currentDay, 'gm')] || '';
-      var mgT = state.checks[checkKey(t.id, currentDay, 'mg')] || '';
-      var both = gmT && mgT;
-      return '<div class="task-card' + (both ? ' done' : '') + '">' +
-        '<div class="tc-head"><span class="cat-badge">' + esc(t.cat) + '</span>' +
-        '<span class="tc-name">' + esc(t.name) + '</span>' +
-        '<button class="delete-btn" data-act="del-task" data-task="' + t.id + '" aria-label="삭제" title="삭제">✕</button></div>' +
-        '<div class="tc-roles">' +
-        roleBtnHtml(t.id, currentDay, 'gm', '총무님', gmT) +
-        roleBtnHtml(t.id, currentDay, 'mg', '부장님', mgT) +
-        '</div></div>';
-    }).join('') + '<button class="memo-day-btn" data-act="memo-day">＋ ' + DAYS[currentDay] + '요일 특이사항 쓰기</button>';
+    wrap.innerHTML = '<div class="card-hint">버튼을 누르면 완료 시각이 자동 기록되고, 같은 방을 쓰는 모든 화면에 바로 저장됩니다</div>' +
+      list.map(function (t) {
+        var times = state.roles.map(function (r) { return state.checks[checkKey(t.id, currentDay, r.k)] || ''; });
+        var allDone = times.every(function (x) { return !!x; });
+        return '<div class="task-card' + (allDone ? ' done' : '') + '">' +
+          '<div class="tc-head"><span class="cat-badge">' + esc(t.cat) + '</span>' +
+          '<span class="target-badge ' + (t.target || 'both') + '">' + TARGET_LABEL[t.target || 'both'] + '</span>' +
+          '<span class="tc-name">' + esc(t.name) + '</span>' +
+          '<button class="edit-btn" data-act="edit-task" data-task="' + t.id + '" aria-label="수정" title="수정">✏️</button>' +
+          '<button class="delete-btn" data-act="del-task" data-task="' + t.id + '" aria-label="삭제" title="삭제">✕</button></div>' +
+          '<div class="tc-roles">' +
+          state.roles.map(function (r, ri) {
+            return roleBtnHtml(t.id, currentDay, r.k, r.n, times[ri]);
+          }).join('') +
+          '</div></div>';
+      }).join('') +
+      '<button class="memo-day-btn" data-act="memo-day">＋ ' + DAYS[currentDay] + '요일 특이사항 쓰기</button>';
   }
 
   function roleBtnHtml(taskId, dayIdx, role, roleName, time) {
     var inner = time
-      ? '<span class="rb-role">' + roleName + '</span><span class="rb-val">✔ ' + esc(time) + '</span>'
-      : '<span class="rb-role">' + roleName + '</span>';
+      ? '<span class="rb-role">' + esc(shortRole(roleName)) + '</span><span class="rb-val">✔ ' + esc(time) + '</span>'
+      : '<span class="rb-role">' + esc(shortRole(roleName)) + '</span>';
     return '<button class="role-btn ' + role + (time ? ' on' : '') + '" data-act="check" data-task="' + taskId +
       '" data-day="' + dayIdx + '" data-role="' + role + '" aria-pressed="' + (time ? 'true' : 'false') + '">' + inner + '</button>';
   }
@@ -916,76 +1625,145 @@
     }).join('');
   }
 
+  function statBox(label, val, cls) {
+    return '<div class="stat-box"><span class="stat-label">' + label + '</span>' +
+      '<span class="stat-val' + (cls ? ' ' + cls : '') + '">' + val + '</span></div>';
+  }
+
   function updateStats() {
-    var gm = 0, mg = 0, tIdx = todayIdx(), tgm = 0, tmg = 0;
-    state.tasks.forEach(function (t) {
-      DAYS.forEach(function (_, di) {
-        if (state.checks[checkKey(t.id, di, 'gm')]) gm++;
-        if (state.checks[checkKey(t.id, di, 'mg')]) mg++;
+    var html = statBox('등록 업무 항목', state.tasks.length + '개');
+    var tIdx = todayIdx();
+    state.roles.forEach(function (r) {
+      var week = 0, today = 0;
+      state.tasks.forEach(function (t) {
+        DAYS.forEach(function (_, di) { if (state.checks[checkKey(t.id, di, r.k)]) week++; });
+        if (state.checks[checkKey(t.id, tIdx, r.k)]) today++;
       });
-      if (state.checks[checkKey(t.id, tIdx, 'gm')]) tgm++;
-      if (state.checks[checkKey(t.id, tIdx, 'mg')]) tmg++;
+      html += statBox(esc(shortRole(r.n)) + ' 완료<span class="opt"> (이번 주)</span>', week + '건', 'role-' + r.k);
+      html += statBox(esc(shortRole(r.n)) + ' 오늘', today + '건', 'role-' + r.k);
     });
-    $('statTasks').textContent = state.tasks.length + '개';
-    $('statGM').textContent = gm + '건';
-    $('statMG').textContent = mg + '건';
-    $('statToday').textContent = tgm + ' / ' + tmg;
-    $('statMemo').textContent = state.memos.length + '건';
+    html += statBox('특이사항 메모', state.memos.length + '건');
+    $('stats').innerHTML = html;
   }
 
   function renderAll() {
     $('weekLabel').value = state.weekLabel || '';
     $('weekStartDate').value = state.weekStartDate || '';
+    renderRoomCard();
     renderWeekChip();
     renderTable();
     renderCards();
     renderMemos();
     renderLogs();
     updateStats();
+    syncMemoAuthor();
+    syncShareBy();
+    if (document.documentElement.className === 'view-cards') { /* keep */ }
   }
 
-  /* ── 동작 ──────────────────────────────── */
+  function syncShareBy() {
+    var sel = $('shareBy');
+    if (!sel) return;
+    var cur = sel.value;
+    sel.innerHTML = state.roles.map(function (r) {
+      return '<option value="' + esc(r.n) + '">' + esc(r.n) + '</option>';
+    }).join('');
+    if (cur && state.roles.some(function (r) { return r.n === cur; })) sel.value = cur;
+    else sel.value = roleNameOf(meKey);
+  }
+
+  function syncMemoAuthor() {
+    var sel = $('memoAuthor');
+    if (!sel) return;
+    var cur = sel.value;
+    var opts = state.roles.map(function (r) {
+      return '<option value="' + esc(r.n) + '">' + esc(r.n) + '</option>';
+    }).join('');
+    sel.innerHTML = opts;
+    if (cur && state.roles.some(function (r) { return r.n === cur; })) sel.value = cur;
+    else sel.value = roleNameOf(meKey);
+  }
+
+  /* ══ 동작 ═════════════════════════════════════════════ */
   function toggleCheck(taskId, dayIdx, role) {
     var key = checkKey(taskId, dayIdx, role);
     var task = state.tasks.find(function (t) { return t.id === taskId; });
-    var roleName = role === 'gm' ? '총무님' : '부장님';
+    var rn = roleNameOf(role);
     if (state.checks[key]) {
       delete state.checks[key];
-      log('[취소] ' + roleName + ' · ' + DAYS[dayIdx] + '요일 · ' + (task ? task.name : ''));
+      dirty.cells[key] = true;
+      log('[취소] ' + rn + ' · ' + DAYS[dayIdx] + '요일 · ' + (task ? task.name : ''));
     } else {
       state.checks[key] = nowTimeShort();
-      log('[완료] ' + roleName + ' · ' + DAYS[dayIdx] + '요일 · ' + (task ? task.name : ''));
+      delete dirty.cells[key];
+      dirty.cells[key] = true;
+      log('[완료] ' + rn + ' · ' + DAYS[dayIdx] + '요일 · ' + (task ? task.name : ''));
     }
-    saveState();
-    renderTable();
-    renderCards();
-    renderLogs();
-    updateStats();
+    schedulePush();
+    renderTable(); renderCards(); renderLogs(); updateStats();
+  }
+
+  function nextTaskId() {
+    return state.tasks.reduce(function (a, t) { return Math.max(a, Number(t.id) || 0); }, 0) + 1;
   }
 
   function addTask() {
     var cat = $('newTaskCat').value;
+    var target = $('newTaskTarget').value;
     var name = $('newTaskName').value.trim();
     if (!name) { $('newTaskName').focus(); toast('업무 내용을 입력해 주세요.'); return; }
-    var maxId = state.tasks.reduce(function (a, t) { return Math.max(a, Number(t.id) || 0); }, 0);
-    state.tasks.push({ id: maxId + 1, cat: cat, name: name });
-    log('[항목추가] (' + cat + ') ' + name);
+    var id = nextTaskId();
+    state.tasks.push({ id: id, cat: cat, name: name, target: target, u: Date.now() });
+    delete (state.tomb || {})[id];
+    log('[항목추가] (' + cat + ' · ' + TARGET_LABEL[target] + ') ' + name);
     $('newTaskName').value = '';
-    saveState();
+    schedulePush();
     renderTable(); renderCards(); renderLogs(); updateStats();
     toast('항목을 추가했어요: ' + name);
+  }
+
+  function openEdit(taskId) {
+    var t = state.tasks.find(function (x) { return x.id === taskId; });
+    if (!t) return;
+    editId = taskId;
+    $('editName').value = t.name;
+    $('editCat').value = t.cat;
+    $('editTarget').value = t.target || 'both';
+    $('editSub').textContent = '이름·분류·대상(직원용/선생님용)을 고칠 수 있어요. 고친 내용은 같은 방을 쓰는 모든 분께 함께 저장됩니다.';
+    setModal('editModal', true);
+    setTimeout(function () { try { $('editName').focus(); } catch (e) {} }, 120);
+  }
+
+  function saveEdit() {
+    var t = state.tasks.find(function (x) { return x.id === editId; });
+    if (!t) { setModal('editModal', false); return; }
+    var name = $('editName').value.trim();
+    if (!name) { $('editName').focus(); toast('업무 내용을 입력해 주세요.'); return; }
+    var before = t.name + ' / ' + t.cat + ' / ' + TARGET_LABEL[t.target || 'both'];
+    t.name = name;
+    t.cat = $('editCat').value;
+    t.target = $('editTarget').value;
+    t.u = Date.now();
+    log('[항목수정] ' + t.name + ' (' + t.cat + ' · ' + TARGET_LABEL[t.target] + ')');
+    setModal('editModal', false);
+    schedulePush();
+    renderTable(); renderCards(); renderLogs(); updateStats();
+    toast('항목을 고쳤어요: ' + t.name);
   }
 
   function deleteTask(taskId) {
     var task = state.tasks.find(function (t) { return t.id === taskId; });
     if (!task) return;
     if (!confirm('"' + task.name + '" 항목을 삭제할까요? (이 항목의 체크 기록도 함께 사라집니다)')) return;
+    var now = Date.now();
     state.tasks = state.tasks.filter(function (t) { return t.id !== taskId; });
+    state.tomb = state.tomb || {};
+    state.tomb[taskId] = now;
     Object.keys(state.checks).forEach(function (k) {
       if (k.indexOf(taskId + '_') === 0) delete state.checks[k];
     });
     log('[항목삭제] ' + task.name);
-    saveState();
+    schedulePush();
     renderTable(); renderCards(); renderLogs(); updateStats();
   }
 
@@ -995,10 +1773,10 @@
     var tag = $('memoTag').value;
     var text = $('memoText').value.trim();
     if (!text) { alert('메모 내용을 입력해 주세요.'); $('memoText').focus(); return; }
-    state.memos.unshift({ id: Date.now(), day: day, author: author, tag: tag, text: text, time: nowFull() });
+    state.memos.unshift({ id: Date.now(), day: day, author: author, tag: tag, text: text, time: nowFull(), t: Date.now() });
     log('[메모] ' + author + ' · ' + day + '요일 (' + tag + ')');
     $('memoText').value = '';
-    saveState();
+    schedulePush();
     renderMemos(); renderLogs(); updateStats();
     toast('특이사항을 저장했어요.');
   }
@@ -1006,14 +1784,19 @@
   function deleteMemo(id) {
     if (!confirm('이 메모를 삭제할까요?')) return;
     state.memos = state.memos.filter(function (m) { return m.id !== id; });
-    saveState(); renderMemos(); updateStats();
+    state.memoTomb = state.memoTomb || {};
+    state.memoTomb[id] = Date.now();
+    schedulePush();
+    renderMemos(); updateStats();
   }
 
   function resetWeek() {
-    if (!confirm('이번 주 체크 내역을 모두 초기화할까요? (업무 항목과 메모는 유지됩니다)')) return;
+    if (!confirm('이번 주 체크 내역을 모두 초기화할까요?\n(업무 항목과 메모는 유지됩니다.)')) return;
     state.checks = {};
+    dirty.cells = {};
+    dirty.wipeChecks = true;
     log('[초기화] 이번 주 체크 내역 초기화');
-    saveState();
+    schedulePush();
     renderTable(); renderCards(); renderLogs(); updateStats();
     toast('이번 주 체크를 초기화했어요.');
   }
@@ -1021,29 +1804,91 @@
   function gotoThisWeek() {
     state.weekStartDate = fmtDate(mondayOf(new Date()));
     state.weekLabel = weekLabelFor(parseDate(state.weekStartDate));
+    state.weekU = Date.now();
     currentDay = todayIdx();
-    saveState();
+    schedulePush();
     renderAll();
     toast('이번 주(' + state.weekLabel + ')로 이동했어요.');
   }
 
-  /* ── CSV ───────────────────────────────── */
+  /* ══ 역할 설정 ═════════════════════════════════════════ */
+  function openSettings() {
+    roleCountDraft = state.roles.length;
+    renderRoleSettings();
+    setModal('settingsModal', true);
+  }
+  function renderRoleSettings() {
+    var row = $('roleCountRow');
+    Array.prototype.forEach.call(row.querySelectorAll('button'), function (b) {
+      b.classList.toggle('active', Number(b.getAttribute('data-n')) === roleCountDraft);
+    });
+    var html = '';
+    for (var i = 0; i < roleCountDraft; i++) {
+      var k = ROLE_KEYS[i];
+      var cur = state.roles[i] ? state.roles[i].n : ROLE_DEFAULTS[i];
+      html += '<div class="role-name-row"><span class="rc ' + k + '"></span>' +
+        '<span class="rn-label">' + (i + 1) + '번째</span>' +
+        '<input type="text" class="role-name-input" id="roleName_' + k + '" value="' + esc(cur) + '" placeholder="' + ROLE_DEFAULTS[i] + '" maxlength="12"></div>';
+    }
+    $('roleNames').innerHTML = html;
+  }
+  function setRoleCount(n) {
+    var old = {};
+    for (var i = 0; i < roleCountDraft; i++) {
+      var el = $('roleName_' + ROLE_KEYS[i]);
+      if (el) old[ROLE_KEYS[i]] = el.value;
+    }
+    roleCountDraft = n;
+    var html = '';
+    for (var j = 0; j < roleCountDraft; j++) {
+      var k = ROLE_KEYS[j];
+      var cur = old[k] || (state.roles[j] ? state.roles[j].n : ROLE_DEFAULTS[j]);
+      html += '<div class="role-name-row"><span class="rc ' + k + '"></span>' +
+        '<span class="rn-label">' + (j + 1) + '번째</span>' +
+        '<input type="text" class="role-name-input" id="roleName_' + k + '" value="' + esc(cur) + '" placeholder="' + ROLE_DEFAULTS[j] + '" maxlength="12"></div>';
+    }
+    $('roleNames').innerHTML = html;
+    Array.prototype.forEach.call($('roleCountRow').querySelectorAll('button'), function (b) {
+      b.classList.toggle('active', Number(b.getAttribute('data-n')) === roleCountDraft);
+    });
+  }
+  function saveRoles() {
+    var roles = [];
+    for (var i = 0; i < roleCountDraft; i++) {
+      var k = ROLE_KEYS[i];
+      var el = $('roleName_' + k);
+      var n = (el ? el.value : '').trim() || ROLE_DEFAULTS[i];
+      roles.push({ k: k, n: n });
+    }
+    state.roles = roles;
+    state.rolesU = Date.now();
+    if (!state.roles.some(function (r) { return r.k === meKey; })) { meKey = 'gm'; try { localStorage.setItem(LS_ME, meKey); } catch (e) {} }
+    log('[역할설정] ' + roles.length + '인 — ' + roles.map(function (r) { return r.n; }).join(', '));
+    setModal('settingsModal', false);
+    schedulePush();
+    renderAll();
+    toast(roles.length + '인 역할로 저장했어요: ' + roles.map(function (r) { return r.n; }).join(' · '));
+  }
+
+  /* ══ CSV ═══════════════════════════════════════════════ */
   function buildCSV() {
     var rows = [];
-    var title = state.weekLabel || '주간업무체크리스트';
-    rows.push(['CLS에듀케이션 일일 업무 체크리스트 (' + title + ')']);
+    var title = (state.room.name ? state.room.name + ' · ' : '') + (state.weekLabel || '주간업무체크리스트');
+    rows.push(['일일 업무 체크리스트 (' + title + ')']);
     rows.push(['시작일(월)', state.weekStartDate || '']);
-    var header = ['No', '카테고리', '업무내용'];
+    var header = ['No', '분류', '대상', '업무내용'];
     DAYS.forEach(function (d, idx) {
-      header.push(d + dayDateLabel(idx) + '_총무');
-      header.push(d + dayDateLabel(idx) + '_부장');
+      state.roles.forEach(function (r) {
+        header.push(d + dayDateLabel(idx) + '_' + shortRole(r.n));
+      });
     });
     rows.push(header);
     state.tasks.forEach(function (t, i) {
-      var row = [i + 1, t.cat, t.name];
+      var row = [i + 1, t.cat, TARGET_LABEL[t.target || 'both'], t.name];
       DAYS.forEach(function (_, dayIdx) {
-        row.push(state.checks[checkKey(t.id, dayIdx, 'gm')] || '');
-        row.push(state.checks[checkKey(t.id, dayIdx, 'mg')] || '');
+        state.roles.forEach(function (r) {
+          row.push(state.checks[checkKey(t.id, dayIdx, r.k)] || '');
+        });
       });
       rows.push(row);
     });
@@ -1060,7 +1905,7 @@
 
   function downloadCSV() {
     var csv = buildCSV();
-    var name = 'CLS_업무체크리스트_' + (state.weekLabel || '주간').replace(/\s+/g, '_') + '.csv';
+    var name = '업무체크리스트_' + (state.weekLabel || '주간').replace(/\s+/g, '_') + '.csv';
     try {
       var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       var url = URL.createObjectURL(blob);
@@ -1075,33 +1920,30 @@
     }
   }
 
-  /* ── 보고 문구 ─────────────────────────── */
+  /* ══ 보고 문구 ═════════════════════════════════════════ */
   function buildReport() {
     var idx = todayIdx();
     var dt = getDayDate(idx);
     var dateText = dt ? (fmtDate(dt) + ' (' + DAYS[idx] + ')') : DAYS[idx] + '요일';
-    var gmDone = 0, mgDone = 0, gmLeft = [], mgLeft = [];
-    state.tasks.forEach(function (t) {
-      if (state.checks[checkKey(t.id, idx, 'gm')]) gmDone++; else gmLeft.push(t);
-      if (state.checks[checkKey(t.id, idx, 'mg')]) mgDone++; else mgLeft.push(t);
-    });
     var total = state.tasks.length;
     var lines = [];
-    lines.push('[CLS 일일 업무 체크리스트]');
+    lines.push('[학원 일일 업무 체크리스트]' + (state.room.name ? ' · ' + state.room.name : ''));
     lines.push((state.weekLabel || '') + ' · ' + dateText);
     lines.push('');
     lines.push('■ 오늘 완료');
-    lines.push('· 총무님 ' + gmDone + '/' + total + '건');
-    lines.push('· 부장님 ' + mgDone + '/' + total + '건');
+    state.roles.forEach(function (r) {
+      var done = 0;
+      state.tasks.forEach(function (t) { if (state.checks[checkKey(t.id, idx, r.k)]) done++; });
+      lines.push('· ' + r.n + ' ' + done + '/' + total + '건');
+    });
     lines.push('');
-    if (!gmLeft.length && !mgLeft.length) {
-      lines.push('■ 남은 업무');
-      lines.push('· 오늘 업무를 모두 마쳤습니다 🎉');
-    } else {
-      lines.push('■ 남은 업무');
-      lines.push('· 총무님 ' + (gmLeft.length ? gmLeft.length + '건 — ' + gmLeft.slice(0, 5).map(function (t) { return t.name; }).join(', ') + (gmLeft.length > 5 ? ' 외 ' + (gmLeft.length - 5) + '건' : '') : '— 모두 마쳤습니다'));
-      lines.push('· 부장님 ' + (mgLeft.length ? mgLeft.length + '건 — ' + mgLeft.slice(0, 5).map(function (t) { return t.name; }).join(', ') + (mgLeft.length > 5 ? ' 외 ' + (mgLeft.length - 5) + '건' : '') : '— 모두 마쳤습니다'));
-    }
+    lines.push('■ 남은 업무');
+    state.roles.forEach(function (r) {
+      var left = state.tasks.filter(function (t) { return !state.checks[checkKey(t.id, idx, r.k)]; });
+      if (!left.length) { lines.push('· ' + r.n + ' — 모두 마쳤습니다'); return; }
+      var names = left.slice(0, 5).map(function (t) { return t.name; }).join(', ');
+      lines.push('· ' + r.n + ' ' + left.length + '건 — ' + names + (left.length > 5 ? ' 외 ' + (left.length - 5) + '건' : ''));
+    });
     var todays = state.memos.filter(function (m) { return m.day === DAYS[idx]; });
     lines.push('');
     lines.push('■ 특이사항');
@@ -1111,22 +1953,21 @@
     });
     if (todays.length > 10) lines.push('· 외 ' + (todays.length - 10) + '건');
 
-    var wgm = 0, wmg = 0;
-    state.tasks.forEach(function (t) {
-      DAYS.forEach(function (_, di) {
-        if (state.checks[checkKey(t.id, di, 'gm')]) wgm++;
-        if (state.checks[checkKey(t.id, di, 'mg')]) wmg++;
-      });
-    });
     lines.push('');
     lines.push('■ 이번 주 누적');
-    lines.push('· 총무님 ' + wgm + '건 · 부장님 ' + wmg + '건 · 특이사항 ' + state.memos.length + '건');
+    lines.push(state.roles.map(function (r) {
+      var n = 0;
+      state.tasks.forEach(function (t) {
+        DAYS.forEach(function (_, di) { if (state.checks[checkKey(t.id, di, r.k)]) n++; });
+      });
+      return shortRole(r.n) + ' ' + n + '건';
+    }).join(' · ') + ' · 특이사항 ' + state.memos.length + '건');
     lines.push('');
-    lines.push('▶ ' + SITE_URL);
+    lines.push('▶ ' + (state.room.code ? roomLinkOf(state.room.code) : PAGE_URL));
     return lines.join('\n');
   }
 
-  /* ── 공유 링크 인코딩 ──────────────────── */
+  /* ══ 공유 링크(예전 방식) ══════════════════════════════ */
   function bytesToB64url(bytes) {
     var s = '', chunk = 0x8000;
     for (var i = 0; i < bytes.length; i += chunk) {
@@ -1144,10 +1985,7 @@
   }
   async function encodeShare(by) {
     var payload = {
-      v: 1,
-      by: by || '',
-      w: state.weekLabel || '',
-      d: state.weekStartDate || '',
+      v: 1, by: by || '', w: state.weekLabel || '', d: state.weekStartDate || '',
       t: state.tasks.map(function (t) { return [t.id, t.cat, t.name]; }),
       c: state.checks,
       m: state.memos.map(function (m) { return [m.id, m.day, m.author, m.tag, m.text, m.time]; })
@@ -1164,7 +2002,7 @@
       } catch (e) { code = ''; }
     }
     if (!code) code = 'p' + bytesToB64url(bytes);
-    return SITE_URL + '#s=' + code;
+    return PAGE_URL + '#s=' + code;
   }
   async function decodeShare(code) {
     var kind = code.charAt(0), body = code.slice(1);
@@ -1176,17 +2014,12 @@
       json = new TextDecoder().decode(new Uint8Array(await new Response(stream).arrayBuffer()));
     } else if (kind === 'p') {
       json = new TextDecoder().decode(bytes);
-    } else {
-      throw new Error('unknown');
-    }
+    } else { throw new Error('unknown'); }
     return JSON.parse(json);
   }
-
-  /* ── 주고받기 ──────────────────────────── */
   function clearHash() {
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
   }
-
   async function handleHashShare() {
     var h = location.hash || '';
     if (h.indexOf('#s=') !== 0) return;
@@ -1201,37 +2034,19 @@
       clearHash();
     }
   }
-
-  function shareCounts(p) {
-    return {
-      checks: p.c ? Object.keys(p.c).length : 0,
-      memos: Array.isArray(p.m) ? p.m.length : 0,
-      tasks: Array.isArray(p.t) ? p.t.length : 0
-    };
-  }
-
-  function setModal(id, open) {
-    $(id).hidden = !open;
-    var any = !$('shareModal').hidden || !$('mergeModal').hidden;
-    document.body.classList.toggle('modal-open', any);
-  }
-
   function openMerge(p) {
-    var c = shareCounts(p);
+    var c = { checks: p.c ? Object.keys(p.c).length : 0, memos: Array.isArray(p.m) ? p.m.length : 0, tasks: Array.isArray(p.t) ? p.t.length : 0 };
     var who = p.by ? p.by + '이 보낸 기록' : '공유 링크로 받은 기록';
     $('mergeMeta').textContent = who + ' · ' + (p.w || '주차 미지정') + ' · 체크 ' + c.checks + '건 · 메모 ' + c.memos + '건 · 항목 ' + c.tasks + '개';
     setModal('mergeModal', true);
   }
-
   function applyShare(p, mode) {
-    var c = shareCounts(p);
     if (mode === 'overwrite') {
       if (p.w) state.weekLabel = p.w;
       if (p.d) state.weekStartDate = p.d;
-      state.tasks = (p.t || []).map(function (a) { return { id: Number(a[0]), cat: a[1], name: a[2] }; });
+      state.tasks = (p.t || []).map(function (a, i) { return normTask({ id: a[0], cat: a[1], name: a[2], u: 0 }); });
       state.checks = Object.assign({}, p.c || {});
-      state.memos = (p.m || []).map(function (a) { return { id: a[0], day: a[1], author: a[2], tag: a[3], text: a[4], time: a[5] }; });
-      log('[공유] 받은 기록으로 덮어쓰기 (체크 ' + c.checks + '건)');
+      state.memos = (p.m || []).map(function (a) { return normMemo({ id: a[0], day: a[1], author: a[2], tag: a[3], text: a[4], time: a[5] }); });
       toast('받은 기록으로 바꿨어요.');
     } else {
       var idMap = {};
@@ -1243,7 +2058,7 @@
         var nid = tid;
         if (state.tasks.some(function (t) { return Number(t.id) === nid; })) { maxId += 1; nid = maxId; }
         else { maxId = Math.max(maxId, nid); }
-        state.tasks.push({ id: nid, cat: cat, name: name });
+        state.tasks.push(normTask({ id: nid, cat: cat, name: name, u: 0 }));
         idMap[tid] = nid;
       });
       Object.keys(p.c || {}).forEach(function (k) {
@@ -1257,14 +2072,13 @@
       state.memos.forEach(function (m) { memoIds[m.id] = true; });
       (p.m || []).forEach(function (a) {
         if (memoIds[a[0]]) return;
-        state.memos.push({ id: a[0], day: a[1], author: a[2], tag: a[3], text: a[4], time: a[5] });
+        state.memos.push(normMemo({ id: a[0], day: a[1], author: a[2], tag: a[3], text: a[4], time: a[5] }));
         memoIds[a[0]] = true;
       });
-      state.memos.sort(function (x, y) { return String(y.time).localeCompare(String(x.time)); });
-      log('[공유] ' + (p.by || '공유') + ' 기록 합치기 (체크 ' + c.checks + '건 · 메모 ' + c.memos + '건)');
-      toast((p.by ? p.by + ' ' : '') + '기록을 합쳤어요. 체크 ' + c.checks + '건 · 메모 ' + c.memos + '건');
+      state.memos.sort(function (x, y) { return (y.t || 0) - (x.t || 0); });
+      toast((p.by ? p.by + ' ' : '') + '기록을 합쳤어요.');
     }
-    saveState();
+    saveLocal();
     pendingShare = null;
     setModal('mergeModal', false);
     clearHash();
@@ -1272,14 +2086,14 @@
     renderAll();
   }
 
-  /* ── 클립보드 · 시트 · 토스트 ──────────── */
+  /* ══ 클립보드 · 시트 · 토스트 ══════════════════════════ */
   var toastTimer = null;
   function toast(msg) {
     var el = $('toast');
     el.textContent = msg;
     el.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.hidden = true; }, 3200);
+    toastTimer = setTimeout(function () { el.hidden = true; }, 3600);
   }
   async function copyText(text) {
     try {
@@ -1293,19 +2107,20 @@
       ta.value = text;
       ta.setAttribute('readonly', '');
       ta.style.position = 'fixed';
-      ta.style.top = '0';
-      ta.style.left = '0';
-      ta.style.opacity = '0';
+      ta.style.top = '0'; ta.style.left = '0'; ta.style.opacity = '0';
       document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
+      ta.focus(); ta.select();
       ta.setSelectionRange(0, text.length);
       var ok = document.execCommand('copy');
       ta.remove();
       return ok;
     } catch (e) { return false; }
   }
-
+  function setModal(id, open) {
+    $(id).hidden = !open;
+    var any = ['shareModal', 'mergeModal', 'editModal', 'settingsModal'].some(function (m) { return !$(m).hidden; });
+    document.body.classList.toggle('modal-open', any);
+  }
   function openShareSheet(mode, text) {
     shareMode = mode;
     $('shareTitle').textContent = mode === 'link' ? '🔗 카톡 공유 링크' : '💬 카톡 보고 문구';
@@ -1315,40 +2130,40 @@
     $('shareText').style.height = Math.min(380, Math.max(120, lineCount * 18 + 22)) + 'px';
     if (mode === 'link') {
       shareLinkValue = text;
-      var p = state.weekLabel ? state.weekLabel : '';
-      $('shareSub').textContent = '아래 링크를 카톡 대화창에 붙여넣어 보내세요. 받은 사람이 링크를 열면 이 기록을 그대로 불러와 합치거나 덮어쓸 수 있어요.';
-      if (text.length > 7000) {
-        $('shareSub').textContent += ' (링크가 길어 일부 앱에서 잘릴 수 있어요. 그때는 보고 문구를 보내 주세요.)';
-      }
+      $('shareSub').textContent = state.room.code
+        ? '아래 링크를 카톡 대화창에 붙여넣어 보내세요. 받은 분은 이 학원 방으로 들어와 같은 체크리스트를 함께 씁니다.'
+        : '지금은 방이 없어 이 기기 기록을 담은 링크를 만듭니다. 실시간 공유는 위에서 학원 방을 먼저 만들어 주세요.';
     } else {
-      $('shareSub').textContent = '오늘 날짜 · 완료 건수 · 남은 업무 · 특이사항을 카톡에 붙여넣기 좋게 정리했어요.';
+      $('shareSub').textContent = '오늘 날짜 · 역할별 완료 건수 · 남은 업무 · 특이사항을 카톡에 붙여넣기 좋게 정리했어요.';
     }
     setModal('shareModal', true);
   }
-
   async function doShareLink(showSheet) {
-    var by = localStorage.getItem(BY_KEY) || '총무님';
+    var by = roleNameOf(meKey);
     $('shareBy').value = by;
-    var link = await encodeShare(by);
+    var link;
+    if (state.room.code) {
+      link = roomLinkOf(state.room.code);
+    } else {
+      link = await encodeShare(by);
+    }
     shareLinkValue = link;
     var ok = await copyText(link);
     if (showSheet !== false) openShareSheet('link', link);
-    toast(ok ? '공유 링크를 복사했어요. 카톡에 붙여넣기 하세요.' : '링크를 만들었어요. 아래 칸의 링크를 길게 눌러 복사해 주세요.');
+    toast(ok ? '링크를 복사했어요. 카톡방에 붙여넣기 하세요.' : '링크를 만들었어요. 아래 칸의 링크를 길게 눌러 복사해 주세요.');
   }
-
   async function doReport(showSheet) {
     var text = buildReport();
     var ok = await copyText(text);
     if (showSheet !== false) openShareSheet('report', text);
     toast(ok ? '보고 문구를 복사했어요. 카톡에 붙여넣기 하세요.' : '보고 문구를 만들었어요. 아래 칸에서 길게 눌러 복사해 주세요.');
   }
-
   async function nativeShare() {
     var data;
     if (shareMode === 'link') {
-      data = { title: 'CLS에듀케이션 일일 업무 체크리스트', text: '오늘 업무 체크 현황이에요.', url: shareLinkValue };
+      data = { title: '학원 일일 업무 체크리스트', text: '오늘 업무 체크 현황이에요.', url: shareLinkValue };
     } else {
-      data = { title: 'CLS 일일 업무 체크리스트', text: $('shareText').value };
+      data = { title: '학원 일일 업무 체크리스트', text: $('shareText').value };
     }
     if (navigator.share) {
       try { await navigator.share(data); return; } catch (e) { if (e && e.name === 'AbortError') return; }
@@ -1357,26 +2172,37 @@
     toast(ok ? '이 브라우저에서는 바로 보내기가 안 돼요. 복사해 두었으니 카톡에 붙여넣어 주세요.' : '이 브라우저에서는 바로 보내기가 안 됩니다.');
   }
 
-  /* ── 보기 전환 ─────────────────────────── */
+  /* ══ 보기 전환 ═════════════════════════════════════════ */
   function setView(v) {
     view = v;
     document.documentElement.className = 'view-' + v;
-    try { localStorage.setItem(VIEW_KEY, v); } catch (e) {}
-    document.querySelectorAll('[data-toggle-group] button').forEach(function (b) {
+    try { localStorage.setItem(LS_VIEW, v); } catch (e) {}
+    Array.prototype.forEach.call(document.querySelectorAll('[data-toggle-group] button'), function (b) {
       b.classList.toggle('active', b.getAttribute('data-view') === v);
     });
     if (v === 'cards') renderCards(); else renderTable();
   }
 
-  /* ── 이벤트 ────────────────────────────── */
+  /* ══ 이벤트 ═══════════════════════════════════════════ */
   function bind() {
     document.addEventListener('click', function (e) {
-      var el = e.target.closest('[data-act],[data-view],[data-cat]');
+      var el = e.target.closest('[data-act],[data-view],[data-cat],[data-target]');
       if (!el) return;
       if (el.hasAttribute('data-view')) { setView(el.getAttribute('data-view')); return; }
+      if (el.hasAttribute('data-target')) {
+        currentTarget = el.getAttribute('data-target');
+        Array.prototype.forEach.call(document.querySelectorAll('#targetTabs .tt-btn'), function (b) {
+          b.classList.toggle('active', b === el);
+        });
+        var nt = $('newTaskTarget');
+        if (nt && currentTarget !== 'all') nt.value = currentTarget;
+        try { localStorage.setItem(LS_TARGET, currentTarget); } catch (err) {}
+        renderTable(); renderCards();
+        return;
+      }
       if (el.hasAttribute('data-cat')) {
         currentFilter = el.getAttribute('data-cat');
-        document.querySelectorAll('#filterTabs .tab-btn').forEach(function (b) {
+        Array.prototype.forEach.call(document.querySelectorAll('#filterTabs .tab-btn'), function (b) {
           b.classList.toggle('active', b === el);
         });
         renderTable(); renderCards();
@@ -1384,19 +2210,17 @@
       }
       var act = el.getAttribute('data-act');
       switch (act) {
-        case 'check':
-          toggleCheck(Number(el.getAttribute('data-task')), Number(el.getAttribute('data-day')), el.getAttribute('data-role'));
-          break;
-        case 'day':
-          currentDay = Number(el.getAttribute('data-day'));
-          renderCards();
-          break;
+        case 'check': toggleCheck(Number(el.getAttribute('data-task')), Number(el.getAttribute('data-day')), el.getAttribute('data-role')); break;
+        case 'day': currentDay = Number(el.getAttribute('data-day')); renderCards(); break;
         case 'del-task': deleteTask(Number(el.getAttribute('data-task'))); break;
+        case 'edit-task': openEdit(Number(el.getAttribute('data-task'))); break;
+        case 'save-task': saveEdit(); break;
+        case 'close-edit': setModal('editModal', false); break;
         case 'del-memo': deleteMemo(Number(el.getAttribute('data-memo'))); break;
         case 'add-task': addTask(); break;
         case 'add-memo': addMemo(); break;
         case 'clear-logs':
-          if (confirm('실시간 근거 로그를 모두 비울까요?')) { state.logs = []; saveState(); renderLogs(); }
+          if (confirm('실시간 근거 로그를 모두 비울까요?')) { state.logs = []; schedulePush(); renderLogs(); }
           break;
         case 'reset': resetWeek(); break;
         case 'goto-week': gotoThisWeek(); break;
@@ -1412,29 +2236,91 @@
         case 'share-native': nativeShare(); break;
         case 'close-share': setModal('shareModal', false); break;
         case 'merge': if (pendingShare) applyShare(pendingShare, 'merge'); break;
-        case 'overwrite':
-          if (pendingShare && confirm('이 폰의 기록을 받은 기록으로 바꿀까요? 지금 기록은 사라집니다.')) applyShare(pendingShare, 'overwrite');
-          break;
+        case 'overwrite': if (pendingShare && confirm('이 폰의 기록을 받은 기록으로 바꿀까요? 지금 기록은 사라집니다.')) applyShare(pendingShare, 'overwrite'); break;
         case 'cancel-merge':
-          pendingShare = null;
-          setModal('mergeModal', false);
-          clearHash();
+          pendingShare = null; setModal('mergeModal', false); clearHash();
           toast('공유 기록을 불러오지 않았어요. 지금 기록 그대로 씁니다.');
           break;
         case 'memo-day':
           $('memoDay').value = DAYS[currentDay];
           $('memoText').scrollIntoView({ behavior: 'smooth', block: 'center' });
-          setTimeout(function () {
-            try { $('memoText').focus({ preventScroll: true }); } catch (err) { $('memoText').focus(); }
-          }, 320);
+          setTimeout(function () { try { $('memoText').focus({ preventScroll: true }); } catch (err) { $('memoText').focus(); } }, 320);
           break;
         case 'copy-csv': copyText(buildCSV()); toast('CSV 내용을 복사했어요. 엑셀에 붙여넣어 주세요.'); break;
+
+        case 'room-gen':
+          var g = genCode();
+          $('roomCodeInput').value = g;
+          if (!$('roomNameInput').value) $('roomNameInput').value = '';
+          toast('코드 "' + g + '" 를 만들었어요. 학원 이름을 넣고 방 만들기를 눌러 주세요.');
+          break;
+        case 'room-create':
+          createRoom($('roomNameInput').value.trim(), $('roomCodeInput').value, { importV1: true });
+          break;
+        case 'room-enter':
+          enterRoom($('roomCodeInput').value || $('linkerCode').value);
+          break;
+        case 'room-recent':
+          enterRoom(el.getAttribute('data-code'));
+          break;
+        case 'room-copy':
+          if (!state.room.code) { toast('먼저 학원 방을 만들어 주세요.'); break; }
+          copyText(roomLinkOf(state.room.code)).then(function (ok) {
+            toast(ok ? '학원 링크를 복사했어요: ' + roomLinkOf(state.room.code) : '링크: ' + roomLinkOf(state.room.code));
+          });
+          break;
+        case 'room-switch':
+          leaveRoom();
+          break;
+        case 'sync-now':
+          if (!state.room.code) { toast('먼저 학원 방을 만들어 주세요.'); break; }
+          pushNow().then(function () { pollNow(true); });
+          break;
+        case 'linker-copy':
+          var lc = cleanCode($('linkerCode').value);
+          if (!lc) { $('linkerCode').focus(); toast('학원 코드를 넣어 주세요.'); break; }
+          var link = roomLinkOf(lc);
+          $('linkerOut').hidden = false;
+          $('linkerOut').innerHTML = '원장님께 보낼 링크: <a href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(link) + '</a>';
+          copyText(link).then(function (ok) {
+            toast(ok ? '링크를 복사했어요: ' + link : '링크: ' + link);
+          });
+          break;
+        case 'linker-make':
+          var mc = cleanCode($('linkerCode').value);
+          if (!mc) { $('linkerCode').focus(); toast('학원 코드를 넣어 주세요.'); break; }
+          var nm = prompt('"' + mc + '" 방의 학원 이름을 적어 주세요. (이미 있는 방이면 그 방으로 들어갑니다)', '');
+          if (nm === null) break;
+          createRoom(nm.trim() || mc, mc, { importV1: false });
+          break;
+
+        case 'settings': openSettings(); break;
+        case 'close-settings': setModal('settingsModal', false); break;
+        case 'linker-toggle':
+          var lcard = $('linkerCard');
+          if (lcard) {
+            lcard.classList.toggle('collapsed');
+            if (!lcard.classList.contains('collapsed')) setTimeout(function () { try { $('linkerCode').focus(); } catch (e) {} }, 120);
+          }
+          break;
+        case 'role-count': setRoleCount(Number(el.getAttribute('data-n'))); break;
+        case 'save-roles': saveRoles(); break;
+      }
+    });
+
+    document.addEventListener('change', function (e) {
+      if (e.target && e.target.id === 'meSelect') {
+        meKey = e.target.value;
+        try { localStorage.setItem(LS_ME, meKey); } catch (err) {}
+        syncMemoAuthor();
+        toast('이제 "' + roleNameOf(meKey) + '"로 체크합니다.');
       }
     });
 
     $('weekLabel').addEventListener('input', function () {
       state.weekLabel = this.value.trim();
-      saveState();
+      state.weekU = Date.now();
+      schedulePush();
       renderWeekChip();
     });
 
@@ -1447,58 +2333,112 @@
         state.weekLabel = weekLabelFor(d);
         $('weekLabel').value = state.weekLabel;
       }
-      saveState();
+      state.weekU = Date.now();
+      schedulePush();
       renderAll();
     });
 
     $('shareBy').addEventListener('change', function () {
       var by = this.value;
-      try { localStorage.setItem(BY_KEY, by); } catch (e) {}
-      encodeShare(by).then(function (link) {
-        shareLinkValue = link;
-        $('shareText').value = link;
-      });
+      if (!state.room.code) {
+        encodeShare(by).then(function (link) {
+          shareLinkValue = link;
+          $('shareText').value = link;
+        });
+      }
     });
 
     $('newTaskName').addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); addTask(); }
     });
+    $('roomCodeInput').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); enterRoom(this.value); }
+    });
+    $('linkerCode').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); $('linkerCode').blur(); }
+    });
+    $('editName').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); saveEdit(); }
+    });
 
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         setModal('shareModal', false);
+        setModal('editModal', false);
+        setModal('settingsModal', false);
+        setModal('mergeModal', false);
       }
     });
 
     window.addEventListener('hashchange', handleHashShare);
+    window.addEventListener('online', function () { pollNow(false); });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && state.room.code) pollNow(false);
+    });
 
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('sw.js').catch(function () {});
-      });
-    }
-
-    if (/KAKAOTALK/i.test(navigator.userAgent)) {
-      $('kakaoHelp').hidden = false;
-    }
+    if (/KAKAOTALK/i.test(navigator.userAgent)) $('kakaoHelp').hidden = false;
   }
 
-  /* ── 시작 ──────────────────────────────── */
-  function init() {
-    loadState();
-    currentDay = todayIdx();
+  /* ══ 시작 ═════════════════════════════════════════════ */
+  function currentRoomParam() {
+    try { return cleanCode(new URLSearchParams(location.search).get('room') || ''); } catch (e) { return ''; }
+  }
+
+  async function init() {
     var savedView = null;
-    try { savedView = localStorage.getItem(VIEW_KEY); } catch (e) {}
+    try { savedView = localStorage.getItem(LS_VIEW); } catch (e) {}
     view = savedView || (window.matchMedia('(max-width: 860px)').matches ? 'cards' : 'table');
+    try { meKey = localStorage.getItem(LS_ME) || 'gm'; } catch (e) {}
+    try {
+      var tg = localStorage.getItem(LS_TARGET);
+      if (tg === 'staff' || tg === 'teacher' || tg === 'all') currentTarget = tg;
+    } catch (e) {}
+
+    var code = currentRoomParam();
+    if (code) {
+      var cached = loadLocalState(code);
+      state = cached || blankState();
+      state.room.code = code;
+      if (!state.room.name) state.room.name = '';
+    } else {
+      state = loadLocalState('') || importV1() || blankState();
+    }
+
     bind();
+    currentDay = todayIdx();
     renderAll();
     setView(view);
     $('memoDay').value = DAYS[todayIdx()];
+
+    Array.prototype.forEach.call(document.querySelectorAll('#targetTabs .tt-btn'), function (b) {
+      b.classList.toggle('active', b.getAttribute('data-target') === currentTarget);
+    });
+    if (currentTarget !== 'all') { renderTable(); renderCards(); }
+
+    if (code) {
+      var res = await enterRoom(code, true);
+      if (res !== 'ok') {
+        state = blankState();
+        renderAll();
+        $('roomCodeInput').value = code;
+        if (res === 'missing') toast('"' + code + '" 방을 찾지 못했어요. 학원 이름을 넣고 방 만들기를 눌러 주세요.');
+        else toast('지금은 서버에 연결하지 못했어요. 연결되면 다시 눌러 주세요.');
+      }
+    } else {
+      startSync();
+    }
     handleHashShare();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+
+  /* 오프라인에서도 화면이 열리도록 (네트워크 우선, 실패 시 캐시) */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
 })();
 </script>
 </body>
