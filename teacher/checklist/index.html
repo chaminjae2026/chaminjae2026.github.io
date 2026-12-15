@@ -2081,6 +2081,9 @@
       toast((p.by ? p.by + ' ' : '') + '기록을 합쳤어요.');
     }
     saveLocal();
+    /* 방에 들어와 있으면 받은 기록도 서버에 올린다 */
+    Object.keys(state.checks).forEach(function (k) { dirty.cells[k] = true; });
+    if (state.room.code) schedulePush();
     pendingShare = null;
     setModal('mergeModal', false);
     clearHash();
