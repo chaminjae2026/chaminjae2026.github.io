@@ -878,6 +878,7 @@
   var shareMode = 'link';
   var shareLinkValue = '';
   var lineCache = {};
+  var linkerLast = '';
   var roleCountDraft = 2;
 
   /* ══ 작은 도구들 ═══════════════════════════════════════ */
@@ -1470,7 +1471,8 @@
       setSyncStatus('local');
     }
     var lc = $('linkerCode');
-    if (lc && hasRoom) lc.value = state.room.code;
+    if (lc && hasRoom && (!lc.value || lc.value === linkerLast)) lc.value = state.room.code;
+    linkerLast = hasRoom ? state.room.code : '';
     var lcard = $('linkerCard');
     if (lcard) lcard.classList.toggle('collapsed', hasRoom);
   }
@@ -2417,12 +2419,17 @@
 
     if (code) {
       var res = await enterRoom(code, true);
-      if (res !== 'ok') {
+      if (res === 'offline') {
+        /* 서버에 못 붙어도 이 기기에 있던 기록으로 계속 쓸 수 있게 한다 */
+        state.room.code = code;
+        renderAll();
+        startSync();
+        toast('지금은 서버에 연결하지 못했어요. 연결되면 자동으로 맞춰집니다. 체크는 이 기기에 저장됩니다.');
+      } else if (res !== 'ok') {
         state = blankState();
         renderAll();
         $('roomCodeInput').value = code;
-        if (res === 'missing') toast('"' + code + '" 방을 찾지 못했어요. 학원 이름을 넣고 방 만들기를 눌러 주세요.');
-        else toast('지금은 서버에 연결하지 못했어요. 연결되면 다시 눌러 주세요.');
+        toast('"' + code + '" 방을 찾지 못했어요. 학원 이름을 넣고 방 만들기를 눌러 주세요.');
       }
     } else {
       startSync();
