@@ -187,6 +187,7 @@
     text-shadow:0 12px 34px rgba(0,0,0,.35);
   }
   .mast h1 em{font-style:normal;color:var(--gold-2)}
+  .mast h1 .tree{font-size:.78em;vertical-align:.08em;margin-left:.1em}
   .mast-lead{
     margin:16px auto 0;max-width:560px;font-size:clamp(14px,1.7vw,16px);
     line-height:1.86;color:rgba(247,243,232,.84);
@@ -264,11 +265,12 @@
     background:linear-gradient(90deg,var(--berry),var(--gold),#2E6B52);
   }
   .letter-meta{
-    display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;
-    font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#A08A5E;
+    display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;justify-content:space-between;
+    font-size:10.5px;font-weight:700;letter-spacing:.02em;color:#A08A5E;
     padding-bottom:16px;border-bottom:1px dashed #E9DFCC;
   }
   .letter-meta span{white-space:nowrap}
+  .letter-meta .mt-date{margin-left:auto;font-variant-numeric:tabular-nums;letter-spacing:.08em}
   .letter-meta .mm{display:none}
   .letter p{margin-top:16px;font-size:15px;line-height:1.95;color:#33413B}
   .letter p.hello{font-family:var(--serif);font-size:17px;font-weight:600;color:#152A22}
@@ -384,7 +386,7 @@
   <header class="mast">
     <div class="wrap">
       <p class="mast-eyebrow">CLS Education · Christmas 2026</p>
-      <h1>메리 크리스마스! <em>🎄</em></h1>
+      <h1>메리 크리스마스!<span class="tree">🎄</span></h1>
       <p class="mast-lead">
         올 한 해도 CLS와 함께해 주셔서 <b>감사합니다</b>.<br />
         선생님 열한 분이 아이들과 학부모님께<br class="m" /> 짧은 인사를 준비했습니다.
@@ -424,7 +426,7 @@
 
       <article class="letter">
         <p class="letter-meta">
-          <span>CLS에듀케이션학원</span><span class="sep">·</span><span>크리스마스 편지</span><span class="sep">·</span><span>2026. 12.</span>
+          <span>CLS에듀케이션학원 · 크리스마스 편지</span><span class="mt-date">2026. 12.</span>
         </p>
         <p class="hello">안녕하세요, 학부모님. CLS에듀케이션학원입니다.</p>
         <p>
