@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>메리 크리스마스! · CLS에듀케이션학원</title>
+<link rel="canonical" href="https://chaminjae.or.kr/cls-christmas/" />
+<meta name="description" content="선생님 열한 분이 준비한 크리스마스 인사. 올 한 해도 CLS에듀케이션학원과 함께해 주셔서 감사합니다. 🎄" />
+<meta name="theme-color" content="#0B2A22" />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="CLS에듀케이션학원" />
+<meta property="og:title" content="메리 크리스마스! 🎄 CLS에듀케이션학원 선생님 일동" />
+<meta property="og:description" content="올 한 해도 CLS와 함께해 주셔서 감사합니다. 선생님 열한 분이 준비한 짧은 크리스마스 인사를 카드로 전합니다." />
+<meta property="og:image" content="https://chaminjae.or.kr/cls-christmas/assets/cls-christmas-og.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:url" content="https://chaminjae.or.kr/cls-christmas/" />
+<meta property="og:locale" content="ko_KR" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="메리 크리스마스! 🎄 CLS에듀케이션학원 선생님 일동" />
+<meta name="twitter:description" content="올 한 해도 CLS와 함께해 주셔서 감사합니다." />
+<meta name="twitter:image" content="https://chaminjae.or.kr/cls-christmas/assets/cls-christmas-og.jpg" />
+
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&display=swap" />
+
+<style>
+  :root{
+    --green:#0B2A22;
+    --green-2:#103A2E;
+    --green-3:#16483A;
+    --gold:#D9B25F;
+    --gold-2:#F0D79B;
+    --cream:#FBF6EC;
+    --cream-2:#F3EAD8;
+    --berry:#9E2B33;
+    --ink:#182420;
+    --ink-2:#3C4A44;
+    --muted:#6F7C74;
+    --line:#E4D8C2;
+    --white:#fff;
+    --sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+    --serif:'Noto Serif KR','Nanum Myeongjo',Georgia,'Times New Roman',serif;
+    --shadow:0 26px 60px -34px rgba(6,24,18,.6);
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;overflow-x:hidden}
+  html:not(.is-open){overflow:hidden}
+  body{
+    margin:0;font-family:var(--sans);color:var(--ink);background:var(--green);
+    line-height:1.74;letter-spacing:-.012em;word-break:keep-all;overflow-wrap:break-word;
+    -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow-x:hidden;
+  }
+  img,video{max-width:100%;display:block}
+  a{color:inherit;text-decoration:none}
+  h1,h2,h3,p,figure,blockquote{margin:0}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  :where(a,button):focus-visible{outline:2px solid var(--gold-2);outline-offset:4px;border-radius:8px}
+  .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+  /* ===================== 봉투(카드) 인트로 ===================== */
+  .intro{
+    position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:30px;padding:24px;
+    background:
+      radial-gradient(ellipse 68% 52% at 50% 36%,rgba(217,178,95,.20),transparent 70%),
+      radial-gradient(ellipse 70% 50% at 50% 104%,rgba(158,43,51,.18),transparent 72%),
+      linear-gradient(165deg,#071A14 0%,#0B2A22 44%,#123A2D 100%);
+    transition:opacity .7s ease,visibility .7s ease;
+  }
+  .intro.is-gone{opacity:0;visibility:hidden;pointer-events:none}
+  .intro-hint{
+    font-size:11px;font-weight:700;letter-spacing:.26em;text-transform:uppercase;
+    color:rgba(240,215,155,.72);text-align:center;line-height:1.9;
+  }
+  .intro-hint b{display:block;font-size:12.5px;letter-spacing:.16em;color:var(--gold-2);margin-bottom:4px}
+
+  .card{
+    position:relative;width:min(86vw,360px);aspect-ratio:360/250;border-radius:10px;
+    cursor:pointer;perspective:1100px;animation:cardIn 1s cubic-bezier(.2,.8,.25,1) both;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .card:active{transform:scale(.985)}
+  .card-shadow{
+    position:absolute;left:7%;right:7%;bottom:-24px;height:26px;border-radius:50%;
+    background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.62),transparent 70%);
+    filter:blur(7px);opacity:.75;
+  }
+  .card-face{
+    position:absolute;inset:0;border-radius:10px;overflow:hidden;
+    background:linear-gradient(152deg,#123A2D 0%,#0E3126 60%,#0A2620 100%);
+    border:1px solid rgba(217,178,95,.45);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 20px 44px -24px rgba(0,0,0,.85);
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+    padding:0 22px 26px;text-align:center;
+  }
+  .card-face::before{
+    content:"";position:absolute;inset:0;
+    background:
+      linear-gradient(115deg,rgba(217,178,95,.16),transparent 44%),
+      repeating-linear-gradient(45deg,rgba(255,255,255,.022) 0 1px,transparent 1px 7px);
+    pointer-events:none;
+  }
+  .card-ribbon{
+    position:absolute;left:9%;top:0;bottom:0;width:22px;transform:translateX(-50%);
+    background:linear-gradient(90deg,rgba(158,43,51,.92),rgba(196,66,74,.96),rgba(158,43,51,.92));
+    box-shadow:0 0 22px rgba(158,43,51,.35);z-index:1;
+  }
+  .card-ribbon.h{
+    left:0;right:0;top:27%;bottom:auto;width:auto;height:22px;transform:translateY(-50%);
+    background:linear-gradient(180deg,rgba(158,43,51,.92),rgba(196,66,74,.96),rgba(158,43,51,.92));
+  }
+  .card-knot{
+    position:absolute;left:9%;top:27%;width:44px;height:44px;transform:translate(-50%,-50%);
+    border-radius:50%;background:radial-gradient(circle at 34% 30%,#C4424A,#8A2027 72%);
+    box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 -2px 6px rgba(0,0,0,.3);z-index:2;
+  }
+  .card-knot::before,.card-knot::after{
+    content:"";position:absolute;top:10px;width:22px;height:28px;border-radius:60% 60% 40% 40%;
+    background:linear-gradient(180deg,#B8333B,#8A2027);
+  }
+  .card-knot::before{left:-19px;transform:rotate(-16deg)}
+  .card-knot::after{right:-19px;transform:rotate(16deg)}
+  .card-copy{
+    position:relative;z-index:4;padding:10px 6px 0;
+  }
+  .card-eyebrow{
+    font-size:8.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;
+    color:rgba(240,215,155,.86);white-space:nowrap;
+  }
+  .card-title{
+    margin-top:10px;font-family:var(--serif);font-size:20px;font-weight:600;line-height:1.5;
+    color:#FCF7EC;text-shadow:0 2px 12px rgba(0,0,0,.35);
+  }
+  .card-sub{margin-top:8px;font-size:11px;letter-spacing:.24em;color:rgba(217,178,95,.9)}
+  .card-tag{
+    position:absolute;right:12px;top:12px;z-index:4;
+    font-size:9px;font-weight:800;letter-spacing:.2em;color:rgba(240,215,155,.75);
+    border:1px solid rgba(217,178,95,.4);border-radius:3px;padding:4px 7px;
+  }
+  .card-glow{
+    position:absolute;inset:-30px;border-radius:50%;z-index:-1;
+    background:radial-gradient(circle,rgba(217,178,95,.32),transparent 66%);
+    animation:pulseGlow 3.4s ease-in-out infinite;
+  }
+  @keyframes cardIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+  @keyframes pulseGlow{0%,100%{opacity:.5;transform:scale(.96)}50%{opacity:.95;transform:scale(1.04)}}
+  @keyframes hintPulse{0%,100%{opacity:.55}50%{opacity:1}}
+
+  /* ===================== 페이지 ===================== */
+  .page{position:relative;z-index:1}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  .narrow{max-width:720px;margin:0 auto;padding:0 24px}
+
+  /* 눈 */
+  .snow{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+  .snow i{
+    position:absolute;top:-8vh;border-radius:50%;background:rgba(255,255,255,.85);
+    filter:blur(.3px);animation:fall linear infinite;
+  }
+  @keyframes fall{
+    0%{transform:translate3d(0,-10vh,0) rotate(0)}
+    100%{transform:translate3d(var(--drift,12px),112vh,0) rotate(220deg)}
+  }
+
+  /* ===================== 히어로 ===================== */
+  .mast{
+    position:relative;padding:clamp(46px,7vw,86px) 0 clamp(40px,5vw,64px);
+    background:
+      radial-gradient(ellipse 60% 48% at 50% -6%,rgba(217,178,95,.22),transparent 68%),
+      linear-gradient(180deg,#0B2A22 0%,#103A2E 58%,#0C2C24 100%);
+    color:#F7F3E8;text-align:center;
+  }
+  .mast-eyebrow{
+    display:inline-flex;align-items:center;gap:10px;
+    font-size:9.5px;font-weight:800;letter-spacing:.30em;text-transform:uppercase;
+    color:rgba(240,215,155,.82);
+  }
+  .mast-eyebrow::before,.mast-eyebrow::after{content:"";width:22px;height:1px;background:rgba(217,178,95,.5)}
+  .mast h1{
+    margin-top:18px;font-family:var(--serif);font-weight:700;
+    font-size:clamp(30px,5.4vw,54px);line-height:1.34;letter-spacing:-.02em;color:#FFFDF7;
+    text-shadow:0 12px 34px rgba(0,0,0,.35);
+  }
+  .mast h1 em{font-style:normal;color:var(--gold-2)}
+  .mast-lead{
+    margin:16px auto 0;max-width:560px;font-size:clamp(14px,1.7vw,16px);
+    line-height:1.86;color:rgba(247,243,232,.84);
+  }
+  .mast-lead b{color:#fff;font-weight:700}
+
+  .stage{position:relative;margin:clamp(24px,3.4vw,38px) auto 0;max-width:860px}
+  .frame{
+    position:relative;border-radius:16px;overflow:hidden;
+    border:1px solid rgba(217,178,95,.34);
+    box-shadow:0 40px 80px -46px rgba(0,0,0,.9),0 0 0 6px rgba(217,178,95,.07);
+    background:#0A2420;line-height:0;
+  }
+  .frame video{width:100%;aspect-ratio:16/9;object-fit:cover;background:#0A2420}
+  .frame::after{
+    content:"";position:absolute;inset:0;border-radius:16px;pointer-events:none;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),inset 0 -60px 70px -60px rgba(0,0,0,.6);
+  }
+  .stage-tools{
+    position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;
+    align-items:center;justify-content:flex-end;z-index:3;line-height:1;
+  }
+  .pill{
+    display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border-radius:999px;
+    font-size:11.5px;font-weight:700;letter-spacing:.02em;color:#FDF8EC;
+    background:rgba(8,26,21,.72);border:1px solid rgba(217,178,95,.38);
+    -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
+    box-shadow:0 10px 24px -18px rgba(0,0,0,.9);transition:background .25s,border-color .25s,transform .2s;
+  }
+  .pill:active{transform:scale(.97)}
+  .pill svg{width:15px;height:15px;flex:none}
+  .pill.is-off{color:rgba(253,248,236,.72);border-color:rgba(255,255,255,.2)}
+  .stage-cap{
+    margin-top:16px;font-size:12.5px;line-height:1.8;color:rgba(240,235,222,.62);text-align:center;
+  }
+  .stage-cap b{color:rgba(240,215,155,.92);font-weight:700}
+  .playmask{
+    position:absolute;inset:0;display:grid;place-items:center;z-index:2;
+    background:linear-gradient(180deg,rgba(6,20,16,.05),rgba(6,20,16,.42));
+    transition:opacity .35s ease;border-radius:16px;
+  }
+  .playmask[hidden]{display:none}
+  .playmask span{
+    width:74px;height:74px;border-radius:50%;display:grid;place-items:center;
+    background:rgba(251,246,236,.94);box-shadow:0 16px 36px -16px rgba(0,0,0,.8);
+  }
+  .playmask svg{width:26px;height:26px;margin-left:3px;fill:#123A2D}
+
+  /* ===================== 편지 ===================== */
+  .sec-paper{
+    position:relative;
+    background:
+      radial-gradient(ellipse 70% 50% at 100% 0%,rgba(217,178,95,.16),transparent 62%),
+      radial-gradient(ellipse 60% 44% at 0% 100%,rgba(158,43,51,.07),transparent 66%),
+      var(--cream);
+    padding:clamp(46px,6vw,84px) 0;
+  }
+  .label{
+    display:inline-flex;align-items:center;gap:9px;
+    font-size:10px;font-weight:800;letter-spacing:.26em;text-transform:uppercase;color:#9A6C2A;
+  }
+  .label::before{content:"";width:20px;height:1px;background:#C8A35C}
+  .sec-title{
+    margin-top:14px;font-family:var(--serif);font-weight:700;
+    font-size:clamp(21px,3.1vw,30px);line-height:1.5;letter-spacing:-.02em;color:#152A22;
+  }
+  .sec-title em{font-style:normal;color:var(--berry)}
+  .letter{
+    position:relative;margin-top:26px;padding:clamp(24px,3.6vw,40px);
+    background:#fff;border:1px solid var(--line);border-radius:6px;
+    box-shadow:0 30px 60px -48px rgba(20,40,32,.5);
+  }
+  .letter::before{
+    content:"";position:absolute;left:0;top:0;right:0;height:3px;border-radius:6px 6px 0 0;
+    background:linear-gradient(90deg,var(--berry),var(--gold),#2E6B52);
+  }
+  .letter-meta{
+    display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;
+    font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#A08A5E;
+    padding-bottom:16px;border-bottom:1px dashed #E9DFCC;
+  }
+  .letter-meta span{white-space:nowrap}
+  .letter-meta .mm{display:none}
+  .letter p{margin-top:16px;font-size:15px;line-height:1.95;color:#33413B}
+  .letter p.hello{font-family:var(--serif);font-size:17px;font-weight:600;color:#152A22}
+  .letter p b{font-weight:700;color:#122A22}
+  .letter .sig{
+    margin-top:30px;padding-top:20px;border-top:1px solid #EFE6D4;
+    display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;
+  }
+  .letter .sig-name{font-family:var(--serif);font-size:16px;font-weight:600;color:#152A22;line-height:1.7}
+  .letter .sig-name span{display:block;font-family:var(--sans);font-size:11.5px;font-weight:700;letter-spacing:.14em;color:#9A8A63;margin-top:5px}
+  .letter .sig-date{font-size:11.5px;letter-spacing:.16em;color:#A08A5E;font-variant-numeric:tabular-nums}
+
+  .thanks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
+  .thanks div{
+    background:var(--cream-2);border:1px solid #EBDFC8;border-radius:8px;
+    padding:16px 14px;text-align:center;
+  }
+  .thanks b{display:block;font-size:12.5px;font-weight:800;color:#2C4438;letter-spacing:.02em}
+  .thanks span{display:block;margin-top:5px;font-size:11.5px;line-height:1.6;color:#7A8375}
+
+  /* ===================== 나누기 ===================== */
+  .share{
+    background:linear-gradient(180deg,#0C2C24,#0B2A22 60%,#07201A);
+    color:#F4EFE2;padding:clamp(42px,5.4vw,68px) 0;text-align:center;
+  }
+  .share h2{font-family:var(--serif);font-size:clamp(19px,2.6vw,26px);font-weight:700;line-height:1.5;color:#FFFCF4}
+  .share p{margin:12px auto 0;max-width:460px;font-size:13px;line-height:1.8;color:rgba(244,239,226,.66)}
+  .share-actions{margin-top:24px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border-radius:999px;
+    font-size:13.5px;font-weight:700;letter-spacing:-.01em;transition:transform .2s,background .25s,border-color .25s;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn svg{width:16px;height:16px}
+  .btn-gold{background:linear-gradient(180deg,#E8C67D,#D3A64E);color:#231B08;box-shadow:0 18px 34px -22px rgba(217,178,95,.9)}
+  .btn-line{border:1px solid rgba(240,215,155,.42);color:#F0D79B;background:rgba(255,255,255,.03)}
+
+  /* ===================== 꼬리 ===================== */
+  .foot{background:#071B16;color:rgba(226,235,226,.66);padding:30px 0 38px;text-align:center}
+  .foot .brand{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:var(--serif);font-size:14px;font-weight:700;color:rgba(240,215,155,.9);letter-spacing:.02em;
+  }
+  .foot .brand i{width:7px;height:7px;border-radius:50%;background:var(--berry);display:inline-block}
+  .foot p{margin-top:10px;font-size:11.5px;line-height:1.9;letter-spacing:.01em}
+  .foot a{color:rgba(240,215,155,.86);border-bottom:1px solid rgba(240,215,155,.3);white-space:nowrap}
+  .foot .sep{opacity:.45;margin:0 6px}
+
+  /* 토스트 */
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);z-index:95;
+    padding:11px 18px;border-radius:999px;background:rgba(8,30,24,.94);color:#FDF8EC;
+    font-size:12.5px;font-weight:700;border:1px solid rgba(217,178,95,.36);
+    opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  /* ===================== 반응형 ===================== */
+  @media (min-width:901px) and (max-height:900px){
+    .mast{padding-top:44px;padding-bottom:44px}
+    .mast h1{font-size:clamp(30px,4vw,44px)}
+    .stage{max-width:800px;margin-top:24px}
+  }
+  @media (max-width:720px){
+    .thanks{grid-template-columns:1fr;gap:8px}
+    .thanks div{padding:13px 14px;text-align:left;display:flex;gap:10px;align-items:baseline}
+    .thanks b{flex:none}
+    .thanks span{margin-top:0}
+    .stage-tools{left:10px;right:10px;bottom:10px}
+    .pill{padding:8px 11px;font-size:11px}
+    .letter .sig{flex-direction:column;align-items:flex-start;gap:10px}
+  }
+  @media (max-width:420px){
+    .wrap,.narrow{padding:0 18px}
+    .card-title{font-size:18px}
+    .mast h1{font-size:29px}
+    .playmask span{width:62px;height:62px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    .snow{display:none}
+    .intro{display:none}
+    html:not(.is-open){overflow:auto}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== 카드 인트로 ===================== -->
+<div class="intro" id="intro">
+  <div class="card" id="card" role="button" tabindex="0" aria-label="크리스마스 카드 열기">
+    <span class="card-glow" aria-hidden="true"></span>
+    <span class="card-shadow" aria-hidden="true"></span>
+    <div class="card-face">
+      <span class="card-ribbon" aria-hidden="true"></span>
+      <span class="card-ribbon h" aria-hidden="true"></span>
+      <span class="card-knot" aria-hidden="true"></span>
+      <div class="card-copy">
+        <p class="card-eyebrow">CLS Education · Christmas 2026</p>        <p class="card-title">선생님들의<br />크리스마스 카드</p>
+        <p class="card-sub">2026. 12</p>
+      </div>
+      <span class="card-tag" aria-hidden="true">FOR YOU</span>
+    </div>
+  </div>
+  <p class="intro-hint"><b>카드를 눌러 열어 보세요 🎄</b>소리와 함께 인사드립니다</p>
+</div>
+
+<div class="snow" id="snow" aria-hidden="true"></div>
+
+<div class="page" id="page">
+
+  <!-- ===================== 히어로 ===================== -->
+  <header class="mast">
+    <div class="wrap">
+      <p class="mast-eyebrow">CLS Education · Christmas 2026</p>
+      <h1>메리 크리스마스! <em>🎄</em></h1>
+      <p class="mast-lead">
+        올 한 해도 CLS와 함께해 주셔서 <b>감사합니다</b>.<br />
+        선생님 열한 분이 아이들과 학부모님께<br class="m" /> 짧은 인사를 준비했습니다.
+      </p>
+
+      <div class="stage">
+        <div class="frame" id="frame">
+          <video id="video"
+                 src="assets/cls-christmas-2026.mp4"
+                 poster="assets/cls-christmas-poster.jpg"
+                 playsinline webkit-playsinline preload="metadata" loop muted
+                 disablepictureinpicture aria-label="선생님 열한 분이 산타모자와 루돌프 머리띠를 쓰고 크리스마스 캐롤에 맞춰 춤추며 메리 크리스마스를 외치는 10초 영상"></video>
+          <div class="playmask" id="playmask" hidden>
+            <span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+          </div>
+          <div class="stage-tools">
+            <button class="pill" id="sndBtn" type="button" aria-pressed="false" aria-label="영상 소리 켜기">
+              <svg id="sndIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="M16.5 8.5a5 5 0 0 1 0 7" />
+              </svg>
+              <span id="sndLabel">소리 켜기</span>
+            </button>
+          </div>
+        </div>
+        <p class="stage-cap">
+          <b>소리를 켜고 봐 주세요</b> · 10초
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== 편지 ===================== -->
+  <section class="sec-paper">
+    <div class="narrow">
+      <p class="label">Christmas Letter</p>
+      <h2 class="sec-title">우리 아이들과 학부모님께,<br /><em>고맙습니다</em></h2>
+
+      <article class="letter">
+        <p class="letter-meta">
+          <span>CLS에듀케이션학원</span><span class="sep">·</span><span>크리스마스 편지</span><span class="sep">·</span><span>2026. 12.</span>
+        </p>
+        <p class="hello">안녕하세요, 학부모님. CLS에듀케이션학원입니다.</p>
+        <p>
+          2026년 한 해도 우리 교실은 아이들의 웃음소리로 가득했습니다.
+          어려운 문제 앞에서도 포기하지 않고 다시 연필을 든 아이,
+          조금 늦더라도 제 속도로 한 걸음씩 나아간 아이.
+          그 아이를 믿고 기다려 주신 학부모님 덕분에 선생님들도 마음을 다해 가르칠 수 있었습니다.
+        </p>
+        <p>
+          크리스마스에는 잠깐 책상에서 벗어나 <b>가족과 따뜻한 시간</b> 보내시길 바랍니다.
+          오늘만큼은 선생님들이 조금 <b>우스꽝스러운 모습</b>으로 인사드렸습니다. 웃으시라고요. 😄
+        </p>
+        <p>
+          내년에도 변함없이 아이들 곁에서 함께 걷겠습니다.
+          <b>메리 크리스마스!</b>
+        </p>
+        <div class="sig">
+          <p class="sig-name">CLS에듀케이션학원 선생님 일동<span>정성껏 인사드립니다</span></p>
+          <p class="sig-date">2026. 12.</p>
+        </div>
+      </article>
+
+      <div class="thanks">
+        <div><b>한 해 동안</b><span>아이를 믿고 맡겨 주셔서</span></div>
+        <div><b>함께해 주셔서</b><span>학부모님의 응원이 힘이 됐습니다</span></div>
+        <div><b>내년에도</b><span>같은 자리에서 함께하겠습니다</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 나누기 ===================== -->
+  <section class="share">
+    <div class="wrap">
+      <h2>이 카드, 함께 나눠 주세요</h2>
+      <p>학부모님·학생 단톡방에 그대로 보내셔도 좋습니다.</p>
+      <div class="share-actions">
+        <button class="btn btn-gold" id="shareBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7" /><path d="M12 3v13" /><path d="m7 8 5-5 5 5" />
+          </svg>
+          카드 공유하기
+        </button>
+        <button class="btn btn-line" id="copyBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a1 1 0 0 1 1-1h9" />
+          </svg>
+          링크 복사
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 꼬리 ===================== -->
+  <footer class="foot">
+    <div class="wrap">
+      <p class="brand"><i aria-hidden="true"></i>CLS에듀케이션학원</p>
+      <p>
+        서울특별시 중랑구 봉화산로 218, 7층 (신내동, 영창빌딩)<span class="sep">·</span><a href="tel:024938899">02-493-8899</a><br />
+        <a href="https://clsedu.co.kr/" target="_blank" rel="noopener">clsedu.co.kr</a><span class="sep">·</span><a href="https://blog.naver.com/clsjn" target="_blank" rel="noopener">네이버 블로그</a>
+      </p>
+    </div>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+  var docEl = document.documentElement;
+  var intro = document.getElementById('intro');
+  var card = document.getElementById('card');
+  var video = document.getElementById('video');
+  var sndBtn = document.getElementById('sndBtn');
+  var sndLabel = document.getElementById('sndLabel');
+  var sndIcon = document.getElementById('sndIcon');
+  var playmask = document.getElementById('playmask');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var ICON_ON = '<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19.5 5.5a9 9 0 0 1 0 13"/>';
+  var ICON_OFF = '<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m17 9 4 6"/><path d="m21 9-4 6"/>';
+
+  function syncSound(){
+    var muted = video.muted || video.volume === 0;
+    sndBtn.classList.toggle('is-off', muted);
+    sndBtn.setAttribute('aria-pressed', muted ? 'false' : 'true');
+    sndBtn.setAttribute('aria-label', muted ? '영상 소리 켜기' : '영상 소리 끄기');
+    sndLabel.textContent = muted ? '소리 켜기' : '소리 켜짐';
+    sndIcon.innerHTML = muted ? ICON_OFF : ICON_ON;
+  }
+
+  function tryPlay(withSound){
+    if(!video) return;
+    video.muted = !withSound;
+    var p = video.play();
+    if(p && p.catch){
+      p.catch(function(){
+        if(withSound){
+          // 브라우저가 소리 있는 재생을 막으면 무음으로 먼저 재생하고 안내
+          video.muted = true;
+          var q = video.play();
+          if(q && q.catch){ q.catch(function(){}); }
+          showToast('소리 버튼(🔊)을 누르면 소리가 켜져요');
+        }
+      });
+    }
+    syncSound();
+  }
+
+  video.addEventListener('play', function(){ playmask.hidden = true; });
+  video.addEventListener('pause', function(){
+    if(video.ended) return;
+    playmask.hidden = false;
+  });
+  video.addEventListener('volumechange', syncSound);
+
+  // 영상 누르면 재생/일시정지
+  video.addEventListener('click', function(){
+    if(video.paused){ tryPlay(true); } else { video.pause(); }
+  });
+
+  sndBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    if(video.muted || video.volume === 0){
+      video.muted = false;
+      if(video.paused){ tryPlay(true); }
+    } else {
+      video.muted = true;
+    }
+    syncSound();
+  });
+
+  // ---------- 카드 열기 ----------
+  var opened = false;
+  function openCard(){
+    if(opened) return;
+    opened = true;
+    docEl.classList.add('is-open');
+    intro.classList.add('is-gone');
+    setTimeout(function(){ intro.setAttribute('aria-hidden','true'); }, 750);
+    tryPlay(!reduce);         // 카드를 누른 터치가 곧 사용자 제스처이므로 소리와 함께 재생
+  }
+  card.addEventListener('click', openCard);
+  card.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openCard(); }
+  });
+  intro.addEventListener('click', function(e){ if(e.target === intro) openCard(); });
+  window.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' || e.key === 'Enter') openCard();
+  });
+
+  // 영상이 첫 화면에 한 번 보이면 poster만으로도 충분하므로, 화면 밖으로 나가면 잠시 멈춘다
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden){ try{ video.pause(); }catch(e){} }
+    else if(opened && !reduce){ tryPlay(!video.muted); }
+  });
+
+  syncSound();
+
+  // ---------- 눈 ----------
+  (function snow(){
+    if(reduce) return;
+    var box = document.getElementById('snow');
+    if(!box) return;
+    var n = window.innerWidth < 640 ? 16 : 26;
+    var frag = document.createDocumentFragment();
+    for(var i=0;i<n;i++){
+      var s = document.createElement('i');
+      var size = (Math.random()*3.4+1.8).toFixed(1);
+      s.style.cssText =
+        'left:'+(Math.random()*100).toFixed(2)+'%;'+
+        'width:'+size+'px;height:'+size+'px;'+
+        'opacity:'+(Math.random()*0.5+0.28).toFixed(2)+';'+
+        'animation-duration:'+(Math.random()*9+11).toFixed(1)+'s;'+
+        'animation-delay:-'+(Math.random()*16).toFixed(1)+'s;'+
+        '--drift:'+(Math.random()*90-45).toFixed(0)+'px';
+      frag.appendChild(s);
+    }
+    box.appendChild(frag);
+  })();
+
+  // ---------- 공유 ----------
+  var toast = document.getElementById('toast');
+  var toastTimer;
+  function showToast(msg){
+    if(!toast) return;
+    toast.textContent = msg;
+    toast.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('on'); }, 2400);
+  }
+  var SHARE_TEXT = '메리 크리스마스! 🎄 올 한 해도 CLS와 함께해 주셔서 감사합니다. 선생님들의 인사 카드 → ';
+  var shareBtn = document.getElementById('shareBtn');
+  var copyBtn = document.getElementById('copyBtn');
+  var URL_SELF = location.href.split('#')[0];
+
+  if(shareBtn){
+    shareBtn.addEventListener('click', function(){
+      if(navigator.share){
+        navigator.share({ title:'메리 크리스마스! · CLS에듀케이션학원', text:SHARE_TEXT, url:URL_SELF })
+          .catch(function(){});
+      } else {
+        copyLink();
+      }
+    });
+  }
+  if(copyBtn){ copyBtn.addEventListener('click', copyLink); }
+
+  function copyLink(){
+    var text = SHARE_TEXT + URL_SELF;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ showToast('링크를 복사했어요'); }, fallback);
+    } else { fallback(); }
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); showToast('링크를 복사했어요'); }
+      catch(e){ showToast('주소창의 주소를 복사해 주세요'); }
+      document.body.removeChild(ta);
+    }
+  }
+})();
+</script>
+</body>
+</html>
