@@ -542,7 +542,7 @@
   var DOC_PREFIX = 'clsstu_';
   var PHOTO_PREFIX = 'clsstu_ph_';
   var DEFAULT_ROOM = 'cls2027';
-  var POLL_MS = 5000;
+  var POLL_MS = 6000;
   var LS_CACHE = 'clsstu_cache_v1_';
   var SS_SESSION = 'clsstu_session_v1_';
   var LEVELS = ['초등', '중등', '고등'];
@@ -583,6 +583,7 @@
   var sync = { timer: null, pushing: false, lastAt: 0, status: 'local' };
   var pushTimer = null;
   var pushAgain = false;
+  var pendingPush = false;
   var toastTimer = null;
 
   /* ══════════ 기본 도우미 ══════════ */
@@ -933,12 +934,27 @@
       }
       if (err) setSync('err'); else setSync('ok');
       startSync();
+      if (err) setTimeout(function () { if (unlocked) pollNow(false); }, 1500);
     })();
   }
 
   /* ══════════ 네트워크 · 실시간 동기화 ══════════ */
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  /* TextDB는 가끔(약 60번에 1번) 500 빈 응답을 돌려줍니다(CORS 헤더도 빠짐). 서버 오류·연결 실패는 잠깐 쉬었다가 최대 3번까지 다시 시도한다. */
+  async function fetchRetry(url, opts) {
+    var lastErr = null;
+    for (var attempt = 0; attempt < 3; attempt++) {
+      try {
+        var res = await fetch(url, opts);
+        if (res.ok || res.status === 404 || (res.status >= 400 && res.status < 500 && res.status !== 429)) return res;
+        lastErr = new Error('HTTP ' + res.status);
+      } catch (e) { lastErr = e; }
+      if (attempt < 2) await sleep(attempt === 0 ? 350 : 800);
+    }
+    throw lastErr || new Error('fetch failed');
+  }
   async function roomFetch(code) {
-    var res = await fetch(SYNC_BASE + DOC_PREFIX + code, { cache: 'no-store' });
+    var res = await fetchRetry(SYNC_BASE + DOC_PREFIX + code, { cache: 'no-store' });
     if (res.status === 404) return null;
     if (!res.ok) throw new Error('HTTP ' + res.status);
     var text = await res.text();
@@ -950,7 +966,7 @@
     return doc;
   }
   async function roomWrite(doc) {
-    var res = await fetch(SYNC_BASE + DOC_PREFIX + doc.room.code, {
+    var res = await fetchRetry(SYNC_BASE + DOC_PREFIX + doc.room.code, {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(doc), cache: 'no-store'
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -958,7 +974,7 @@
   }
   function photoKey(room, pid) { return PHOTO_PREFIX + room + '_' + pid; }
   async function photoPut(room, pid, dataUrl) {
-    var res = await fetch(SYNC_BASE + photoKey(room, pid), {
+    var res = await fetchRetry(SYNC_BASE + photoKey(room, pid), {
       method: 'POST', headers: { 'content-type': 'text/plain' }, body: dataUrl, cache: 'no-store'
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -966,7 +982,7 @@
   }
   async function photoGet(room, pid) {
     if (photoCache[pid]) return photoCache[pid];
-    var res = await fetch(SYNC_BASE + photoKey(room, pid), { cache: 'no-store' });
+    var res = await fetchRetry(SYNC_BASE + photoKey(room, pid), { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     var text = await res.text();
     if (!/^data:image\//.test(text)) throw new Error('bad photo');
@@ -1042,6 +1058,7 @@
   function commitChange() {
     state.meta.updated = Date.now();
     state.meta.writer = writer;
+    pendingPush = true;
     renderAll();
     schedulePush();
   }
@@ -1050,19 +1067,19 @@
     if (!state.room.code || !unlocked) return;
     if (sync.pushing) { pushAgain = true; return; }
     sync.pushing = true;
+    var stamp = Number(state.meta.updated) || 0;
     try {
       var srv = null;
       try { srv = await roomFetch(state.room.code); } catch (e) { srv = null; }
       if (srv) mergeDoc(srv);
       await roomWrite(toDoc());
-      var back = null;
-      try { back = await roomFetch(state.room.code); } catch (e) { back = null; }
-      if (back) mergeDoc(back);
       sync.lastAt = Date.now();
       setSync('ok');
+      if ((Number(state.meta.updated) || 0) === stamp) pendingPush = false;
       saveLocal();
       renderAll();
     } catch (e) {
+      /* 저장 실패 — 다음 poll에서 다시 올린다 (pendingPush 유지) */
       setSync('err');
       saveLocal();
     }
@@ -1073,12 +1090,17 @@
     if (!state.room.code || !unlocked) return;
     try {
       var doc = await roomFetch(state.room.code);
-      if (!doc) { setSync('err', '⚠ 방을 찾을 수 없어요'); return; }
+      if (!doc) {
+        /* 빈 방이면 이 기기 상태로 방을 만든다 */
+        try { await roomWrite(toDoc()); sync.lastAt = Date.now(); pendingPush = false; setSync('ok'); } catch (e) { setSync('err'); }
+        return;
+      }
       var changed = mergeDoc(doc);
       sync.lastAt = Date.now();
       setSync('ok');
       if (changed) { saveLocal(); renderAll(); }
       if (showToast) toast('최신 상태로 맞췄어요 · ' + hms(sync.lastAt));
+      if (pendingPush) pushNow();
     } catch (e) {
       setSync('err');
     }
