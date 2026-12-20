@@ -10,7 +10,7 @@ Disallow: /academy.html
 # [테스트용] 전화 동행 상담 시안 — 비교용 화면이라 검색에 올리지 않습니다.
 Disallow: /call-test.html
 
-# 선생님 전용 도구(레터지·급여 확인) — 검색에 올리지 않습니다.
+# 선생님 전용 도구(원생 통합관리·레터지·급여 확인) — 검색에 올리지 않습니다.
 # 단, 업무 체크리스트는 카톡 미리보기(OG)를 위해 크롤러가 읽을 수 있게 열어 둡니다.
 Allow: /teacher/checklist/
 Disallow: /teacher/

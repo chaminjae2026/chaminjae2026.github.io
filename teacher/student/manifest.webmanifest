@@ -1,0 +1,15 @@
+{
+  "name": "CLS 원생 통합관리 · 시간표 · 상담 · 사진",
+  "short_name": "CLS 원생관리",
+  "description": "원생 통합 관리 · 시간표 · 상담 기록 · 사진 첨부 (원장님·데스크 실시간 공유)",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f5f0",
+  "theme_color": "#0f3460",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
