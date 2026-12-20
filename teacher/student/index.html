@@ -1451,7 +1451,7 @@
         '<label>소속<select name="level">' + LEVELS.map(function (l) { return '<option value="' + l + '"' + (s.level === l ? ' selected' : '') + '>' + levelLabel(l) + '</option>'; }).join('') + '</select></label>' +
         '<label>구분(상태)<select name="status">' + STATUSES.map(function (x) { return '<option' + (s.status === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label>' +
         '<label>학교<input name="school" value="' + esc(s.school) + '" placeholder="예: 한빛초"></label>' +
-        '<label>학년<input name="grade" value="' + esc(s.grade) + '" placeholder="예: 한빛중 · 한빛고"></label>' +
+        '<label>학년<input name="grade" value="' + esc(s.grade) + '" placeholder="예: 초3 · 중2 · 고1"></label>' +
         '<label>연락처<input name="phone" inputmode="tel" value="' + esc(s.phone || '') + '" placeholder="010-0000-0000"></label>' +
         '<label>수강기간<input name="period" value="' + esc(s.period) + '" placeholder="예: 01.01~01.31"></label>' +
         '<label class="span2">수강과목<input name="subjects" value="' + esc(s.subjects) + '" placeholder="예: 국어, 영어, 수학"></label>' +
