@@ -128,6 +128,13 @@
   .tbtn.share-btn { background: rgba(255, 190, 120, .24); color: #ffe4c7; }
 
   /* ── 탭 ─────────────────────────────── */
+  /* ── 방 상태 바 (최근 반영) ─────────────────────────────── */
+  .room-status { background: #fffdf8; border-bottom: 1px solid var(--line); }
+  .room-status-in { max-width: 1360px; margin: 0 auto; padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; font-size: 12px; color: #4b5563; }
+  .rs-main { font-weight: 800; color: var(--navy); }
+  .rs-main b { font-weight: 900; color: var(--accent); }
+  .rs-sub { font-size: 11.5px; color: var(--muted); }
+
   .main-tabs { display: flex; gap: 5px; max-width: 1360px; margin: 0 auto; padding: 12px 16px 0; }
   .mtab {
     flex: 1 1 auto; padding: 10px 8px; border-radius: 12px 12px 0 0; font-size: 13px; font-weight: 800;
@@ -179,6 +186,7 @@
   .si-subj { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
   .mini-subj { font-size: 10.5px; font-weight: 700; background: #f4f1ea; color: #57534e; padding: 2px 6px; border-radius: 6px; }
   .si-stat { display: block; font-size: 11px; color: #9aa3af; margin-top: 5px; }
+  .si-upd { display: block; font-size: 10.5px; color: #9aa3af; margin-top: 3px; }
 
   .empty-state { text-align: center; padding: 24px 10px 18px; }
   .es-ico { font-size: 40px; margin-bottom: 6px; }
@@ -205,6 +213,9 @@
   .dh-seq { font-size: 11px; color: #9aa3af; font-weight: 700; }
   .dh-sub { font-size: 12.5px; color: #4b5563; margin-top: 3px; }
   .dh-meta { font-size: 11.5px; color: #9aa3af; margin-top: 4px; }
+  .dh-upd { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; color: #4b5563; background: #f4f1ea; border: 1px solid #e6e1d6; border-radius: 999px; padding: 3px 9px; margin-top: 5px; line-height: 1.45; }
+  .dh-upd b { color: var(--navy); font-weight: 900; }
+  .dh-upd.none { color: #9aa3af; font-weight: 700; background: #f8fafc; border-color: #e2e8f0; }
   .detail-nav { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
   .detail-nav::-webkit-scrollbar { display: none; }
   .detail-nav button { padding: 8px 11px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-size: 12px; font-weight: 800; color: #4b5563; white-space: nowrap; }
@@ -407,6 +418,7 @@
     .main-tabs { padding: 10px 12px 0; }
     .main { padding: 10px 12px calc(36px + env(safe-area-inset-bottom)); }
     .topbar { padding: 12px 13px; }
+    .room-status-in { padding: 8px 13px; }
     .tt-grid { grid-template-columns: 1fr; }
     .tt-col { padding: 9px 10px; }
     .photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -481,6 +493,8 @@
       <button type="button" class="tbtn" id="btnLock">🔒 잠금</button>
     </div>
   </header>
+
+  <div class="room-status" id="roomStatus" role="status" aria-live="polite"><div class="room-status-in" id="roomStatusIn">불러오는 중…</div></div>
 
   <nav class="main-tabs" role="tablist">
     <button type="button" class="mtab active" id="tabStudents" role="tab">👥 원생 관리</button>
@@ -605,6 +619,15 @@
     if (!ts) return '—';
     var d = new Date(ts);
     return pad2(d.getMonth() + 1) + '/' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function fmtFull(ts) {
+    if (!ts) return '';
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function fmtFullSec(ts) { return ts ? fmtFull(ts) + ':' + pad2(new Date(ts).getSeconds()) : ''; }
+  function savedToastText(prefix, ts) {
+    return prefix + ' · 최종 수정 ' + fmtDT(ts) + (writer ? ' · ' + writer : '');
   }
   function hms(ts) { var d = new Date(ts); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()); }
   function todayStr() { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
@@ -1061,27 +1084,38 @@
     clearTimeout(pushTimer);
     pushTimer = setTimeout(pushNow, 350);
   }
-  function commitChange() {
-    state.meta.updated = Date.now();
+  /* 저장할 때 학생의 최종 수정 시각·작성자와 방 전체의 최근 반영 시각·작성자를 같은 순간 값으로 기록한다. */
+  function commitChange(targets) {
+    var now = Date.now();
+    var list = Array.isArray(targets) ? targets : (targets ? [targets] : []);
+    list.forEach(function (s) { if (s) { s.updatedAt = now; s.updatedBy = writer; } });
+    state.meta.updated = now;
     state.meta.writer = writer;
     pendingPush = true;
     renderAll();
     schedulePush();
+    return now;
   }
-  function touchStudent(stu) { stu.updatedAt = Date.now(); stu.updatedBy = writer; }
+  function touchStudent(stu) { if (!stu) return 0; var now = Date.now(); stu.updatedAt = now; stu.updatedBy = writer; return now; }
   async function pushNow() {
     if (!state.room.code || !unlocked) return;
     if (sync.pushing) { pushAgain = true; return; }
     sync.pushing = true;
     var stamp = Number(state.meta.updated) || 0;
+    var stampWriter = state.meta.writer || writer;
     try {
       var srv = null;
       try { srv = await roomFetch(state.room.code); } catch (e) { srv = null; }
       if (srv) mergeDoc(srv);
+      /* 아직 올리지 못한 내 저장이 서버의 더 이른 기록에 덮이지 않게 내 반영 시각·작성자를 유지 */
+      if (pendingPush && (Number(state.meta.updated) || 0) < stamp) {
+        state.meta.updated = stamp; state.meta.writer = stampWriter;
+      }
+      var wroteStamp = Number(state.meta.updated) || 0;
       await roomWrite(toDoc());
       sync.lastAt = Date.now();
       setSync('ok');
-      if ((Number(state.meta.updated) || 0) === stamp) pendingPush = false;
+      if ((Number(state.meta.updated) || 0) === wroteStamp) pendingPush = false;
       saveLocal();
       renderAll();
     } catch (e) {
@@ -1144,11 +1178,15 @@
     var r = session ? ROLES[session.role] : null;
     $('roleChip').textContent = r ? (r.emoji + ' ' + r.label + '으로 접속') : '';
     $('roleChip').hidden = !r;
-    var sub = '원생 ' + state.students.length + '명 · 방 ' + state.room.code;
-    if (state.meta.updated) sub += ' · 최근 수정 ' + fmtDT(state.meta.updated) + (state.meta.writer ? ' · ' + state.meta.writer : '');
-    else sub += ' · 아직 기록 없음';
-    sub += ' · 작성자 ' + writer;
+    var sub = '원생 ' + state.students.length + '명 · 방 ' + state.room.code + ' · 작성자 ' + writer;
     $('topSub').textContent = sub;
+    var rs = $('roomStatusIn');
+    if (rs) {
+      var latest = state.meta.updated
+        ? '<span class="rs-main">🕒 최근 반영 <b>' + esc(fmtFull(state.meta.updated)) + '</b>' + (state.meta.writer ? ' · ' + esc(state.meta.writer) : '') + '</span>'
+        : '<span class="rs-main">🕒 최근 반영 기록 없음</span>';
+      rs.innerHTML = latest + '<span class="rs-sub">원생 ' + state.students.length + '명 · 방 ' + esc(state.room.code) + ' · 내 작성자 ' + esc(writer) + '</span>';
+    }
     $('btnBackup').hidden = !can('admin');
     $('btnSettings').hidden = !isDirector();
     $('btnAddStudent').hidden = !can('edit');
@@ -1216,6 +1254,7 @@
         '<span class="si-sub">' + esc([s.grade, s.school].filter(Boolean).join(' · ') || '학교·학년 미입력') + '</span>' +
         (subj ? '<span class="si-subj">' + subj + '</span>' : '') +
         '<span class="si-stat">' + stat + '</span>' +
+        (s.updatedAt ? '<span class="si-upd">🕒 최종 수정 ' + esc(fmtDT(s.updatedAt)) + (s.updatedBy ? ' · ' + esc(s.updatedBy) : '') + '</span>' : '') +
       '</button>';
     }).join('');
   }
@@ -1342,6 +1381,9 @@
       '<button type="button" data-jump="sec-photos">④ 사진 <i>' + photos.length + '</i></button>' +
       '</div>';
 
+    var updHtml = s.updatedAt
+      ? '<div class="dh-meta"><span class="dh-upd" title="' + esc(fmtFullSec(s.updatedAt)) + '">🕒 최종 수정 <b>' + esc(fmtFull(s.updatedAt)) + '</b>' + (s.updatedBy ? ' · ' + esc(s.updatedBy) : '') + '</span></div></div>'
+      : '<div class="dh-meta"><span class="dh-upd none">🕒 최종 수정 기록 없음</span></div></div>';
     var headHtml = '<div class="detail-head">' +
       '<button type="button" class="detail-back" data-act="back" aria-label="목록으로">‹ 목록</button>' +
       '<div class="dh-main"><div class="dh-name"><h2>' + esc(s.name || '(이름 없음)') + '</h2>' +
@@ -1349,7 +1391,7 @@
         '<span class="st-badge ' + statusClass(s.status) + '">' + esc(s.status) + '</span>' +
         (s.seq ? '<span class="dh-seq">No.' + esc(s.seq) + '</span>' : '') + '</div>' +
         '<div class="dh-sub">' + esc([s.school, s.grade, s.subjects].filter(Boolean).join(' · ') || '기본 정보 미입력') + '</div>' +
-        '<div class="dh-meta">최근 수정 ' + fmtDT(s.updatedAt) + (s.updatedBy ? ' · ' + esc(s.updatedBy) : '') + '</div></div>' +
+        updHtml +
       '</div>';
 
     $('detailCard').innerHTML = headHtml + navHtml + basicHtml + scheduleHtml + notesHtml + photosHtml;
@@ -1527,11 +1569,10 @@
             };
           }
           if (isNew) { state.students.push(target); delete state.tomb[target.id]; }
-          touchStudent(target);
           if (isNew) selectedId = target.id;
           closeModal();
-          commitChange();
-          toast(isNew ? target.name + ' 원생을 추가했어요' : '정보를 저장했어요');
+          var savedAt = commitChange(target);
+          toast(savedToastText(isNew ? target.name + ' 원생을 추가했어요' : '정보를 저장했어요', savedAt));
           if (window.innerWidth <= 900) $('viewStudents').classList.add('detail-open');
         });
       }
@@ -1548,8 +1589,8 @@
     });
     if (selectedId === stu.id) { selectedId = null; $('viewStudents').classList.remove('detail-open'); }
     closeModal();
-    commitChange();
-    toast('원생을 삭제했어요');
+    var savedAt = commitChange();
+    toast('원생을 삭제했어요 · 최종 반영 ' + fmtDT(savedAt) + (writer ? ' · ' + writer : ''));
   }
 
   /* ══════════ 시간표 ══════════ */
@@ -1583,10 +1624,9 @@
           item.subject = subject; item.teacher = e.teacher.value.trim(); item.room = e.room.value.trim(); item.memo = e.memo.value.trim();
           item.at = Date.now(); item.by = writer;
           if (isNew) cur.schedules.push(item);
-          touchStudent(cur);
           closeModal();
-          commitChange();
-          toast(isNew ? '수업을 추가했어요' : '수업을 수정했어요');
+          var savedAt = commitChange(cur);
+          toast(savedToastText(isNew ? '수업을 추가했어요' : '수업을 수정했어요', savedAt));
         });
       }
     });
@@ -1598,9 +1638,8 @@
     if (!item) return;
     if (!confirm('「' + item.day + ' ' + timeRange(item) + ' ' + (item.subject || '') + '」 수업을 삭제할까요?')) return;
     cur.schedules = cur.schedules.filter(function (x) { return x.id !== scId; });
-    touchStudent(cur);
-    commitChange();
-    toast('수업을 삭제했어요');
+    var savedAt = commitChange(cur);
+    toast(savedToastText('수업을 삭제했어요', savedAt));
   }
 
   /* ══════════ 상담 기록 ══════════ */
@@ -1630,10 +1669,9 @@
           item.at = Date.now();
           if (!isNew) item.editedAt = Date.now();
           if (isNew) cur.notes.push(item);
-          touchStudent(cur);
           closeModal();
-          commitChange();
-          toast(isNew ? '기록을 추가했어요' : '기록을 수정했어요');
+          var savedAt = commitChange(cur);
+          toast(savedToastText(isNew ? '기록을 추가했어요' : '기록을 수정했어요', savedAt));
         });
       }
     });
@@ -1643,9 +1681,8 @@
     if (!confirm('이 기록을 삭제할까요? 되돌릴 수 없어요.')) return;
     var cur = freshStudent(stu);
     cur.notes = cur.notes.filter(function (x) { return x.id !== noteId; });
-    touchStudent(cur);
-    commitChange();
-    toast('기록을 삭제했어요');
+    var savedAt = commitChange(cur);
+    toast(savedToastText('기록을 삭제했어요', savedAt));
   }
 
   /* ══════════ 사진 ══════════ */
@@ -1698,9 +1735,13 @@
       } catch (e) { fail++; console.warn('photo upload', e); }
     }
     var cur2 = studentById(stu0.id);
-    if (ok && cur2) { touchStudent(cur2); photoBusy = false; commitChange(); }
+    var savedAt = 0;
+    if (ok && cur2) { photoBusy = false; savedAt = commitChange(cur2); }
     else { photoBusy = false; renderDetail(); }
-    if (ok || fail) toast(ok ? ('사진 ' + ok + '장을 추가했어요' + (fail ? ' (' + fail + '장 실패)' : '')) : '사진을 올리지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+    if (ok || fail) {
+      var msg = ok ? ('사진 ' + ok + '장을 추가했어요' + (fail ? ' (' + fail + '장 실패)' : '')) : '사진을 올리지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+      toast(savedAt ? savedToastText(msg, savedAt) : msg);
+    }
     $('photoFile').value = '';
   }
   function openPhotoModal(stu, photo) {
@@ -1726,10 +1767,9 @@
           var p = (cur.photos || []).filter(function (x) { return x.id === photo.id; })[0];
           if (!p) return;
           p.caption = String(box.querySelector('#lbCaption').value || '').trim();
-          touchStudent(cur);
-          commitChange();
           closeModal();
-          toast('사진 설명을 저장했어요');
+          var savedAt = commitChange(cur);
+          toast(savedToastText('사진 설명을 저장했어요', savedAt));
         });
         box.querySelector('#lbDel').addEventListener('click', function () {
           if (!confirm('이 사진을 삭제할까요? 되돌릴 수 없어요.')) return;
@@ -1737,10 +1777,9 @@
           cur.photos = (cur.photos || []).filter(function (x) { return x.id !== photo.id; });
           delete photoCache[photo.id];
           photoPut(state.room.code, photo.id, 'deleted').catch(function () {});
-          touchStudent(cur);
-          commitChange();
           closeModal();
-          toast('사진을 삭제했어요');
+          var savedAt = commitChange(cur);
+          toast(savedToastText('사진을 삭제했어요', savedAt));
         });
       }
     });
@@ -1769,6 +1808,7 @@
           { day: '토', start: '10:00', end: '12:00', subject: '국어', teacher: '최선생 쌤', room: '4강의실' }],
         notes: [{ kind: '출결·납부', author: '원장', text: '(샘플) 1월 신규 등록 — 수강료 안내 문자 발송 완료.' }] }
     ];
+    var addedList = [];
     demos.forEach(function (dm) {
       var stu = normStudent({
         id: uid('s'), seq: nextSeq(dm.level), level: dm.level, name: dm.name, school: dm.school, grade: dm.grade, status: dm.status,
@@ -1779,10 +1819,11 @@
       });
       state.students.push(stu);
       delete state.tomb[stu.id];
+      addedList.push(stu);
     });
     state.students = sortStudents(state.students);
-    commitChange();
-    toast('가상 샘플 3명을 넣었어요. 실제 데이터를 불러오기 전 화면 체험용이에요.');
+    var savedAt = commitChange(addedList);
+    toast(savedToastText('가상 샘플 3명을 넣었어요. 실제 데이터를 불러오기 전 화면 체험용이에요.', savedAt));
   }
 
   /* ══════════ 명단 불러오기 · 백업 ══════════ */
@@ -1814,7 +1855,7 @@
       if (!confirm(msg + '\n\n계속할까요?')) return;
     }
     toast('명단을 불러오는 중…');
-    var added = 0, updated = 0, photoOk = 0, photoFail = 0;
+    var added = 0, updated = 0, photoOk = 0, photoFail = 0, touched = [];
     for (var i = 0; i < incoming.length; i++) {
       var r = incoming[i];
       if (!r || !String(r.name || '').trim()) continue;
@@ -1842,7 +1883,7 @@
       }
       delete state.tomb[target.id];
       existingByKey['id:' + target.id] = target; existingByKey['k:' + key2] = target;
-      touchStudent(target);
+      touched.push(target);
       var rawPhotos = Array.isArray(r.photos) ? r.photos : [];
       for (var j = 0; j < rawPhotos.length; j++) {
         var rp = rawPhotos[j];
@@ -1858,8 +1899,8 @@
     }
     state.students = sortStudents(state.students);
     searchQ = ''; $('searchInput').value = ''; currentLevel = '전체';
-    commitChange();
-    toast('원생 ' + (added + updated) + '명을 불러왔어요' + (updated ? ' (새로 ' + added + ' · 갱신 ' + updated + ')' : '') + (photoOk ? ' · 사진 ' + photoOk + '장' : '') + (photoFail ? ' · 사진 ' + photoFail + '장 실패' : ''));
+    var savedAt = commitChange(touched);
+    toast(savedToastText('원생 ' + (added + updated) + '명을 불러왔어요' + (updated ? ' (새로 ' + added + ' · 갱신 ' + updated + ')' : '') + (photoOk ? ' · 사진 ' + photoOk + '장' : '') + (photoFail ? ' · 사진 ' + photoFail + '장 실패' : ''), savedAt));
     $('importFile').value = '';
   }
   async function exportBackup() {
@@ -1956,7 +1997,7 @@
         '<div class="set-row"><span>방 옮기기</span><input type="text" id="setRoomCode" placeholder="다른 방 코드" maxlength="24" autocapitalize="none"><button type="button" class="btn-sm" id="setGoRoom">이동</button></div>' +
         '<p class="set-note">URL 끝에 <b>?room=방코드</b>를 붙이면 그 방으로 바로 연결됩니다. 기본 방은 <b>' + DEFAULT_ROOM + '</b>이며, 같은 방 코드를 쓰는 기기끼리 실시간으로 함께 봅니다.</p></div>' +
 
-      '<div class="set-block"><h4>📦 저장된 기록</h4><p class="set-note" style="margin-top:0">원생 ' + state.students.length + '명 · 상담 ' + nNotes + '건 · 사진 ' + nPhotos + '장 · 최근 수정 ' + fmtDT(state.meta.updated) + (state.meta.writer ? ' · ' + esc(state.meta.writer) : '') + '</p></div>' +
+      '<div class="set-block"><h4>📦 저장된 기록</h4><p class="set-note" style="margin-top:0">원생 ' + state.students.length + '명 · 상담 ' + nNotes + '건 · 사진 ' + nPhotos + '장 · 최근 반영 ' + (state.meta.updated ? fmtFull(state.meta.updated) : '기록 없음') + (state.meta.writer ? ' · ' + esc(state.meta.writer) : '') + '</p></div>' +
 
       '<div class="modal-foot"><button type="button" class="btn-outline" data-close>닫기</button></div>';
 
@@ -1970,9 +2011,9 @@
             if (!/^\d{4}$/.test(v)) { toast('PIN은 숫자 4자리로 정해 주세요.'); inp.focus(); return; }
             state.pins[k] = await hashPin(v);
             state.settingsAt = Date.now();
-            commitChange();
+            var savedAt = commitChange();
             inp.value = '';
-            toast(ROLES[k].emoji + ' ' + ROLES[k].label + ' PIN을 바꿨어요.');
+            toast(ROLES[k].emoji + ' ' + ROLES[k].label + ' PIN을 바꿨어요 · 최종 반영 ' + fmtDT(savedAt) + (writer ? ' · ' + writer : ''));
           });
         });
         box.querySelectorAll('[data-pin-reset]').forEach(function (btn) {
@@ -1981,8 +2022,8 @@
             if (!confirm(ROLES[k].label + ' PIN을 기본값 ' + ROLES[k].defPin + '으로 되돌릴까요?')) return;
             state.pins[k] = '';
             state.settingsAt = Date.now();
-            commitChange();
-            toast(ROLES[k].emoji + ' ' + ROLES[k].label + ' PIN을 기본값(' + ROLES[k].defPin + ')으로 되돌렸어요.');
+            var savedAt = commitChange();
+            toast(ROLES[k].emoji + ' ' + ROLES[k].label + ' PIN을 기본값(' + ROLES[k].defPin + ')으로 되돌렸어요 · 최종 반영 ' + fmtDT(savedAt) + (writer ? ' · ' + writer : ''));
           });
         });
         box.querySelector('#setPermSave').addEventListener('click', function () {
@@ -1994,15 +2035,15 @@
           });
           state.settings = ns;
           state.settingsAt = Date.now();
-          commitChange();
-          toast('기기 제한·허용 범위를 저장했어요. 같은 방 기기에 바로 적용됩니다.');
+          var savedAt = commitChange();
+          toast('기기 제한·허용 범위를 저장했어요. 같은 방 기기에 바로 적용됩니다 · 최종 반영 ' + fmtDT(savedAt) + (writer ? ' · ' + writer : ''));
         });
         box.querySelector('#setCopyLink').addEventListener('click', doShareCopy);
         box.querySelector('#setSaveName').addEventListener('click', function () {
           var v = String(box.querySelector('#setRoomName').value || '').trim() || 'CLS에듀케이션';
           state.room.name = v;
-          commitChange();
-          toast('방 이름을 저장했어요');
+          var savedAt = commitChange();
+          toast('방 이름을 저장했어요 · 최종 반영 ' + fmtDT(savedAt) + (writer ? ' · ' + writer : ''));
         });
         box.querySelector('#setGoRoom').addEventListener('click', function () {
           var code = cleanCode(box.querySelector('#setRoomCode').value);
