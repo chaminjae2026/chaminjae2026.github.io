@@ -6279,6 +6279,19 @@ body::before{display:none}
 .footer-info{color:rgba(255,255,255,.6)}
 .footer-inner{border-bottom-color:rgba(255,255,255,.12)}
 .footer-bottom{color:rgba(255,255,255,.42)}
+.footer-info .footer-partner{margin-top:9px;letter-spacing:-.01em}
+.footer-partner a{
+  display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;
+  font-size:.88em;line-height:1.6;
+  color:rgba(255,255,255,.6);text-decoration:none;
+  border-bottom:1px solid rgba(255,255,255,.16);padding-bottom:2px;
+  transition:color .25s,border-color .25s;
+}
+.footer-partner-name{font-weight:700;color:rgba(255,255,255,.8);transition:color .25s}
+.footer-partner-sep{opacity:.45}
+.footer-partner svg{width:11px;height:11px;flex:none;opacity:.65}
+.footer-partner a:hover{color:#fff;border-bottom-color:var(--gold)}
+.footer-partner a:hover .footer-partner-name{color:#fff}
 
 /* ── 반응형 ────────────────────────────────────────────── */
 @media (max-width:1080px){
