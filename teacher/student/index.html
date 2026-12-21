@@ -218,6 +218,11 @@
   .kv > span { display: block; font-size: 11px; color: var(--muted); font-weight: 700; }
   .kv > b { display: block; font-size: 13.5px; font-weight: 800; color: var(--ink); margin-top: 2px; word-break: break-word; }
   .kv > b a { color: var(--navy); text-decoration: none; }
+  .kv.kv-wide { grid-column: 1 / -1; }
+  .kv-phone > b { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+  .kv-empty { font-size: 12.5px; font-weight: 700; color: #9aa3af; }
+  .copy-btn { font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 7px; background: #fff; border: 1px solid #c7d4e5; color: var(--navy2); line-height: 1.5; flex-shrink: 0; }
+  .copy-btn:active { background: var(--blue-soft); }
   .chips { display: flex; flex-wrap: wrap; gap: 4px; }
   .chip { font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #f4f1ea; color: #57534e; }
   .fee-box { margin-top: 12px; border: 1.5px solid #f0e0cf; background: #fffbf6; border-radius: 13px; padding: 12px 13px; }
@@ -488,7 +493,7 @@
       <aside class="list-pane">
         <div class="search-box">
           <span aria-hidden="true">🔍</span>
-          <input id="searchInput" type="search" placeholder="초성·이름·학교·학년 검색 (예: ㅎㄱㄷ, 홍길동)" autocomplete="off" aria-label="원생 검색">
+          <input id="searchInput" type="search" placeholder="초성·이름·학교·학년·연락처 검색 (예: ㅎㄱㄷ, 홍길동, 5678)" autocomplete="off" aria-label="원생 검색">
         </div>
         <div class="level-tabs" id="levelTabs"></div>
         <div class="list-actions">
@@ -693,7 +698,8 @@
       id: String(raw.id || uid('s')), seq: Number(raw.seq) || 0, level: lv,
       name: String(raw.name || '').trim(), school: String(raw.school || '').trim(), grade: String(raw.grade || '').trim(),
       status: STATUSES.indexOf(raw.status) >= 0 ? raw.status : '재원',
-      phone: String(raw.phone || ''), period: String(raw.period || ''), subjects: String(raw.subjects || ''),
+      phone: String(raw.phone || ''), studentPhone: String(raw.studentPhone || '').trim(),
+      period: String(raw.period || ''), subjects: String(raw.subjects || ''),
       fee: normFee(raw.fee),
       schedules: Array.isArray(raw.schedules) ? raw.schedules.map(normSchedule) : [],
       notes: Array.isArray(raw.notes) ? raw.notes.map(normNote) : [],
@@ -711,7 +717,7 @@
   function blankStudent(level) {
     return {
       id: uid('s'), seq: nextSeq(level || '초등'), level: level || '초등', name: '', school: '', grade: '',
-      status: '재원', phone: '', period: '', subjects: '',
+      status: '재원', phone: '', studentPhone: '', period: '', subjects: '',
       fee: normFee({}), schedules: [], notes: [], photos: [], updatedAt: 0, updatedBy: ''
     };
   }
@@ -1161,8 +1167,17 @@
     return state.students.filter(function (s) {
       if (currentLevel !== '전체' && s.level !== currentLevel) return false;
       if (!q) return true;
-      var hay = [s.name, s.school, s.grade, s.subjects, s.phone || ''].join(' ').toLowerCase();
+      var hay = [s.name, s.school, s.grade, s.subjects, s.phone || '', s.studentPhone || ''].join(' ').toLowerCase();
       if (hay.replace(/\s+/g, '').indexOf(q) >= 0) return true;
+      /* 연락처는 하이픈·기호를 빼고 숫자만으로도 검색 (예: 뒷 4자리 5678) */
+      var qd = q.replace(/[^0-9]/g, '');
+      if (qd.length >= 2) {
+        var phones = [s.studentPhone || '', s.phone || ''];
+        for (var i = 0; i < phones.length; i++) {
+          var pd = phones[i].replace(/[^0-9]/g, '');
+          if (pd && pd.indexOf(qd) >= 0) return true;
+        }
+      }
       var cho = chosung([s.name, s.school, s.grade].join(' ')).toLowerCase();
       if (cho.indexOf(q) >= 0) return true;
       return false;
@@ -1186,7 +1201,7 @@
     $('listMeta').textContent = (currentLevel === '전체' ? '전체' : levelLabel(currentLevel)) + ' ' + list.length + '명' +
       (searchQ.trim() ? ' · 검색 "' + searchQ.trim() + '"' : '') + ' · 학년·번호 순';
     if (!list.length) {
-      $('studentList').innerHTML = state.students.length ? '<div class="list-empty">🔍 검색 결과가 없어요.<br><span>다른 이름·학교·학년이나 초성(예: ㅇㅈ)으로 찾아보세요.</span></div>' : emptyStateHtml();
+      $('studentList').innerHTML = state.students.length ? '<div class="list-empty">🔍 검색 결과가 없어요.<br><span>다른 이름·학교·학년·연락처(뒷 4자리)나 초성(예: ㅇㅈ)으로 찾아보세요.</span></div>' : emptyStateHtml();
       return;
     }
     $('studentList').innerHTML = list.map(function (s) {
@@ -1227,6 +1242,15 @@
         '<button type="button" class="mini-btn danger" data-act="del-note" data-id="' + esc(n.id) + '" aria-label="기록 삭제">🗑</button></span>' : '') +
       '</div><p class="ni-text">' + esc(n.text) + '</p></div>';
   }
+  function phoneKvHtml(label, value) {
+    var v = String(value || '').trim();
+    return '<div class="kv kv-phone"><span>' + esc(label) + '</span><b>' +
+      (v
+        ? '<a href="tel:' + esc(v.replace(/[^0-9+]/g, '')) + '">' + esc(v) + '</a>' +
+          '<button type="button" class="copy-btn" data-act="copy-phone" data-phone="' + esc(v) + '" aria-label="' + esc(label) + ' 복사">복사</button>'
+        : '<span class="kv-empty">미입력</span>') +
+      '</b></div>';
+  }
   function renderDetail() {
     var stu = selectedStudent();
     var card = $('detailCard'), empty = $('detailEmpty');
@@ -1263,9 +1287,10 @@
         '<div class="kv"><span>소속 · 학년</span><b>' + levelLabel(s.level) + ' · ' + esc(s.grade || '—') + '</b></div>' +
         '<div class="kv"><span>학교</span><b>' + esc(s.school || '—') + '</b></div>' +
         '<div class="kv"><span>구분(상태)</span><b><span class="st-badge ' + statusClass(s.status) + '">' + esc(s.status) + '</span></b></div>' +
-        '<div class="kv"><span>연락처</span><b>' + (s.phone ? '<a href="tel:' + esc(s.phone.replace(/[^0-9+]/g, '')) + '">' + esc(s.phone) + '</a>' : '—') + '</b></div>' +
         '<div class="kv"><span>수강기간</span><b>' + esc(s.period || '—') + '</b></div>' +
-        '<div class="kv"><span>수강과목</span><b class="chips">' + subjChips + '</b></div>' +
+        phoneKvHtml('학생 연락처', s.studentPhone) +
+        phoneKvHtml('학부모 연락처', s.phone) +
+        '<div class="kv kv-wide"><span>수강과목</span><b class="chips">' + subjChips + '</b></div>' +
       '</div>' + feeHtml + '</section>';
 
     var scheduleHtml = '<section class="dcard" id="sec-schedule">' +
@@ -1442,7 +1467,7 @@
   function openStudentModal(stu) {
     if (!can('edit')) { toast('수강·시간표를 수정할 권한이 없어요.'); return; }
     var isNew = !stu;
-    var s = stu || { name: '', level: currentLevel === '전체' ? '초등' : currentLevel, status: '재원', school: '', grade: '', phone: '', period: '', subjects: '', fee: normFee({}) };
+    var s = stu || { name: '', level: currentLevel === '전체' ? '초등' : currentLevel, status: '재원', school: '', grade: '', phone: '', studentPhone: '', period: '', subjects: '', fee: normFee({}) };
     var f = normFee(s.fee);
     var hasFee = can('fee');
     var html = '<div class="modal-head"><h3>' + (isNew ? '＋ 원생 추가' : '✏️ 원생 정보 수정') + '</h3><button type="button" class="modal-x" data-close aria-label="닫기">✕</button></div>' +
@@ -1452,9 +1477,10 @@
         '<label>구분(상태)<select name="status">' + STATUSES.map(function (x) { return '<option' + (s.status === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label>' +
         '<label>학교<input name="school" value="' + esc(s.school) + '" placeholder="예: 한빛초"></label>' +
         '<label>학년<input name="grade" value="' + esc(s.grade) + '" placeholder="예: 초3 · 중2 · 고1"></label>' +
-        '<label>연락처<input name="phone" inputmode="tel" value="' + esc(s.phone || '') + '" placeholder="010-0000-0000"></label>' +
+        '<label>학부모 연락처<input name="phone" inputmode="tel" value="' + esc(s.phone || '') + '" placeholder="010-0000-0000"></label>' +
+        '<label>학생 연락처<input name="studentPhone" type="tel" inputmode="tel" value="' + esc(s.studentPhone || '') + '" placeholder="010-0000-0000"></label>' +
         '<label>수강기간<input name="period" value="' + esc(s.period) + '" placeholder="예: 01.01~01.31"></label>' +
-        '<label class="span2">수강과목<input name="subjects" value="' + esc(s.subjects) + '" placeholder="예: 국어, 영어, 수학"></label>' +
+        '<label>수강과목<input name="subjects" value="' + esc(s.subjects) + '" placeholder="예: 국어, 영어, 수학"></label>' +
       '</div>' +
       (hasFee ? '<div class="fsec-title">💳 1월분 수강료 <small>교육비 내역서 기준 · 직접 고치거나 추가할 수 있어요</small></div><div class="fgrid">' +
         '<label>1월 정규 수강료<input name="regular" type="number" inputmode="numeric" min="0" step="10" value="' + num(f.regular) + '"></label>' +
@@ -1490,7 +1516,7 @@
           if (!name) { toast('성함을 입력해 주세요.'); e.name.focus(); return; }
           var target = isNew ? blankStudent(e.level.value) : freshStudent(stu);
           target.name = name; target.level = e.level.value; target.status = e.status.value;
-          target.school = e.school.value.trim(); target.grade = e.grade.value.trim(); target.phone = e.phone.value.trim();
+          target.school = e.school.value.trim(); target.grade = e.grade.value.trim(); target.phone = e.phone.value.trim(); target.studentPhone = e.studentPhone.value.trim();
           target.period = e.period.value.trim(); target.subjects = e.subjects.value.trim();
           if (hasFee) {
             var regular = num(e.regular.value), special = num(e.special.value), materials = num(e.materials.value);
@@ -1802,6 +1828,7 @@
         target.level = base.level; target.period = base.period; target.subjects = base.subjects;
         if (!target.status) target.status = base.status;
         if (base.phone && !target.phone) target.phone = base.phone;
+        if (base.studentPhone && !target.studentPhone) target.studentPhone = base.studentPhone;
         target.fee = base.fee;
         if (!target.seq) target.seq = base.seq;
         updated++;
@@ -2078,6 +2105,9 @@
         renderList(); renderDetail();
       } else if (act === 'edit-student') {
         openStudentModal(freshStudent(stu));
+      } else if (act === 'copy-phone') {
+        var pnum = b.getAttribute('data-phone') || '';
+        if (pnum) copyText(pnum).then(function (ok) { toast(ok ? '연락처를 복사했어요 · ' + pnum : '복사하지 못했어요. 번호를 길게 눌러 복사해 주세요.'); });
       } else if (act === 'add-schedule') {
         openScheduleModal(freshStudent(stu), null);
       } else if (act === 'edit-schedule') {
