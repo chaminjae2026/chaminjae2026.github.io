@@ -70,8 +70,9 @@
     5: ['14:30', '15:00']
   };
 
-  /* 학원 휴무일(종일 마감) — 겨울방학 휴강 (2026-12-31 ~ 2027-01-03) */
+  /* 학원 휴무일(종일 마감) — 성탄절 휴무 (2026-12-25), 겨울방학 휴강 (2026-12-31 ~ 2027-01-03) */
   var CLOSED_DATES = {
+    '2026-12-25': '성탄절 휴무',
     '2026-12-31': '겨울방학 휴강',
     '2027-01-01': '겨울방학 휴강',
     '2027-01-02': '겨울방학 휴강',
@@ -182,16 +183,16 @@
     for (var d = new Date(today); d < horizon; d.setDate(d.getDate() + 1)) {
       var day = new Date(d.getFullYear(), d.getMonth(), d.getDate());
       if (!CLOSED_DATES[dateKey(day)]) continue;
-      if (cur && Math.round((day - cur.end) / 86400000) === 1) cur.end = day;
+      if (cur && cur.reason === CLOSED_DATES[dateKey(day)] && Math.round((day - cur.end) / 86400000) === 1) cur.end = day;
       else { cur = { start: day, end: day, reason: CLOSED_DATES[dateKey(day)] }; runs.push(cur); }
     }
     if (!runs.length) return '';
     var labels = runs.map(function (run) {
       var s = (run.start.getMonth() + 1) + '/' + run.start.getDate() + '(' + WEEKDAY_NAMES[run.start.getDay()] + ')';
-      if (run.end.getTime() === run.start.getTime()) return s;
-      return s + '~' + (run.end.getMonth() + 1) + '/' + run.end.getDate() + '(' + WEEKDAY_NAMES[run.end.getDay()] + ')';
+      if (run.end.getTime() === run.start.getTime()) return s + ' ' + run.reason;
+      return s + '~' + (run.end.getMonth() + 1) + '/' + run.end.getDate() + '(' + WEEKDAY_NAMES[run.end.getDay()] + ') ' + run.reason;
     });
-    return labels.join(', ') + ' ' + runs[0].reason + '으로 이 기간에는 상담을 받지 않습니다.';
+    return labels.join(', ') + '. 이 기간에는 상담을 받지 않습니다.';
   }
 
   /* ── 사전 설문 주소 ────────────────────────────────────
@@ -784,7 +785,7 @@
     if (closedNotice()) {
       var notice = document.createElement('p');
       notice.className = 'sos-widget-note sos-widget-note--alert sos-widget-note--closed';
-      notice.textContent = '학원 휴강 안내 — ' + closedNotice();
+      notice.textContent = '학원 휴무 안내 — ' + closedNotice();
       if (datesEl && datesEl.parentNode) datesEl.parentNode.insertBefore(notice, datesEl);
     }
 
