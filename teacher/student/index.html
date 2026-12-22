@@ -402,6 +402,89 @@
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+  /* ── 수강과목 빠른 선택 칩 ─────────────────────────────── */
+  .subj-picks { grid-column: 1 / -1; border: 1px solid #e8dfcd; background: #fbf8f1; border-radius: 12px; padding: 9px 10px 10px; }
+  .mform > .subj-picks { margin-top: 9px; }
+  .sp-title { font-size: 11.5px; font-weight: 900; color: var(--navy); margin-bottom: 4px; }
+  .sp-title small { font-weight: 700; font-size: 10.5px; color: var(--muted); margin-left: 4px; }
+  .sp-group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; margin-top: 5px; }
+  .sp-cat { font-size: 10.5px; font-weight: 900; color: var(--navy); background: #e7edf6; border-radius: 6px; padding: 2px 6px; flex-shrink: 0; }
+  .sp-chip { font-size: 11.5px; font-weight: 800; padding: 5px 9px; border-radius: 999px; border: 1.5px solid #c7d4e5; background: #fff; color: #37506e; line-height: 1.3; }
+  .sp-chip:active { transform: scale(.97); }
+  .sp-chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .chip.preset, .mini-subj.preset { background: #e3edff; color: #1d4ed8; }
+
+  /* ── 개인별 캘린더 ─────────────────────────────── */
+  .notes-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+  .cal-views { display: inline-flex; gap: 2px; background: #f1eee6; border-radius: 10px; padding: 3px; }
+  .cv-btn { font-size: 11.5px; font-weight: 800; padding: 5px 9px; border-radius: 8px; color: #6b7280; white-space: nowrap; }
+  .cv-btn.active { background: #fff; color: var(--navy); box-shadow: 0 1px 4px rgba(15, 23, 42, .12); }
+  .cal-upcoming { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; background: #fffbf2; border: 1px solid #f0e0c2; border-radius: 11px; padding: 7px 9px; margin-bottom: 9px; }
+  .cu-title { font-size: 11.5px; font-weight: 900; color: #9a5b06; }
+  .cu-title small { font-size: 10.5px; font-weight: 700; color: #b08850; margin-left: 3px; }
+  .cu-none { font-size: 11.5px; color: #9aa3af; }
+  .cu-item { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 3px 8px; font-size: 11px; font-weight: 800; color: #374151; max-width: 100%; }
+  .cu-item b { color: var(--navy); font-weight: 900; white-space: nowrap; }
+  .cu-item .cu-txt { font-weight: 700; color: #4b5563; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
+  .cu-item.ck-absent { border-color: #fecaca; background: #fff5f5; }
+  .cu-item.ck-event { border-color: #bfdbfe; background: #f5f9ff; }
+  .cu-item.ck-consult { border-color: #bbf7d0; background: #f4fdf7; }
+  .cu-item.ck-memo { border-color: #ddd6fe; background: #faf8ff; }
+  .cal-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+  .cal-nav { display: flex; align-items: center; gap: 4px; }
+  .cal-month { font-size: 15px; font-weight: 900; color: var(--navy); min-width: 96px; text-align: center; }
+  .cal-nav-btn { min-width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--line); background: #fff; font-size: 15px; font-weight: 900; color: var(--navy); padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; }
+  .cal-nav-btn.today { font-size: 11.5px; font-weight: 800; padding: 0 10px; }
+  .cal-nav-btn:active { background: var(--blue-soft); }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .cal-wd { text-align: center; font-size: 11px; font-weight: 900; color: #6b7280; padding: 3px 0 4px; }
+  .cal-wd.sun { color: #b91c1c; }
+  .cal-wd.sat { color: #2563eb; }
+  .cal-cell { min-height: 54px; border: 1px solid #efe9dc; border-radius: 9px; background: #fffdf9; padding: 4px 3px 3px; display: flex; flex-direction: column; align-items: stretch; gap: 2px; text-align: left; min-width: 0; }
+  .cal-cell.empty { border: none; background: transparent; min-height: 0; }
+  .cal-cell .cal-day { font-size: 11.5px; font-weight: 900; color: #374151; line-height: 1.1; }
+  .cal-cell.sun .cal-day { color: #b91c1c; }
+  .cal-cell.sat .cal-day { color: #2563eb; }
+  .cal-cell.today { border-color: var(--accent); background: var(--accent-soft); }
+  .cal-cell.today .cal-day { color: var(--accent); }
+  .cal-cell.selected { box-shadow: inset 0 0 0 2px var(--navy); border-color: var(--navy); }
+  .cal-dots { display: flex; flex-wrap: wrap; gap: 2px; min-height: 6px; }
+  .cal-dots i { width: 6px; height: 6px; border-radius: 50%; display: block; }
+  .cal-mini { font-size: 8.5px; font-weight: 800; color: #fff; border-radius: 4px; padding: 1px 2px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+  .cal-panel { margin-top: 10px; border: 1.5px solid #dbe3ee; border-radius: 13px; background: #fbfdff; padding: 11px 12px; }
+  .cal-panel.empty-day { background: #fbf9f4; border: 1.5px dashed #ddd6c9; color: var(--muted); }
+  .cdp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .cdp-date { font-size: 14px; font-weight: 900; color: var(--navy); }
+  .cdp-rel { font-size: 10.5px; font-weight: 900; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 2px 8px; }
+  .cdp-rel.past { color: #64748b; background: #f1f5f9; }
+  .cdp-rel.today { color: #fff; background: var(--accent); }
+  .cal-quick { margin-top: 9px; display: flex; flex-direction: column; gap: 7px; border-top: 1px dashed #dbe3ee; padding-top: 9px; }
+  .cq-kinds { display: flex; flex-wrap: wrap; gap: 5px; }
+  .cq-kind { font-size: 11.5px; font-weight: 800; padding: 6px 10px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; color: #4b5563; white-space: nowrap; }
+  .cq-kind.on.ck-consult { background: #15803d; border-color: #15803d; color: #fff; }
+  .cq-kind.on.ck-absent { background: #dc2626; border-color: #dc2626; color: #fff; }
+  .cq-kind.on.ck-event { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .cq-kind.on.ck-memo { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+  .cal-quick textarea { border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 13.5px; min-height: 54px; resize: vertical; outline: none; background: #fff; width: 100%; line-height: 1.55; }
+  .cal-quick textarea:focus { border-color: var(--navy2); box-shadow: 0 0 0 3px rgba(30, 74, 122, .1); }
+  .cq-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+  .kind-badge.ck-consult { background: #dcfce7; color: #15803d; }
+  .kind-badge.ck-absent { background: #fee2e2; color: #b91c1c; }
+  .kind-badge.ck-event { background: #dbeafe; color: #1d4ed8; }
+  .kind-badge.ck-memo { background: #ede9fe; color: #6d28d9; }
+  .note-item.ck-consult { border-left-color: #15803d; }
+  .note-item.ck-absent { border-left-color: #dc2626; }
+  .note-item.ck-event { border-left-color: #2563eb; }
+  .note-item.ck-memo { border-left-color: #7c3aed; }
+  .cal-dots i.ck-consult, .cal-mini.ck-consult { background: #15803d; }
+  .cal-dots i.ck-absent, .cal-mini.ck-absent { background: #dc2626; }
+  .cal-dots i.ck-event, .cal-mini.ck-event { background: #2563eb; }
+  .cal-dots i.ck-memo, .cal-mini.ck-memo { background: #7c3aed; }
+  .legacy-kind { font-size: 10.5px; font-weight: 800; color: #6b7280; background: #f1f5f9; border-radius: 999px; padding: 2px 7px; }
+  .sp-more { margin-top: 6px; border-top: 1px dashed #e0d6c2; padding-top: 4px; }
+  .sp-more > summary { font-size: 11.5px; font-weight: 900; color: var(--navy); cursor: pointer; padding: 3px 0; }
+  .sp-more > summary small { font-weight: 700; font-size: 10.5px; color: var(--muted); margin-left: 4px; }
+
   /* ── 반응형 ─────────────────────────────── */
   @media (max-width: 1180px) and (min-width: 901px) {
     .tt-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -438,6 +521,15 @@
     .kv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
     .kv { padding: 7px 9px; }
     .dcard { padding: 12px 12px; }
+    .cal-grid { gap: 3px; }
+    .cal-cell { min-height: 48px; padding: 3px 2px 2px; }
+    .cal-cell .cal-day { font-size: 11px; }
+    .cal-mini { font-size: 8px; }
+    .cu-item .cu-txt { max-width: 110px; }
+    .cal-month { min-width: 86px; font-size: 14px; }
+    .sp-chip { font-size: 11px; padding: 4px 8px; }
+    .sp-group { gap: 3px 4px; }
+    .subj-picks { padding: 8px 8px 9px; }
   }
 </style>
 </head>
@@ -521,7 +613,7 @@
         <div class="detail-empty" id="detailEmpty">
           <div class="de-ico" aria-hidden="true">🗂️</div>
           <h3>원생을 선택해 주세요</h3>
-          <p>왼쪽 목록에서 이름을 누르면<br>① 기본·수강 내역 ② 시간표 ③ 상담 기록 ④ 사진을<br>한 카드에서 볼 수 있어요.</p>
+          <p>왼쪽 목록에서 이름을 누르면<br>① 기본·수강 내역 ② 시간표 ③ 상담·일정 캘린더 ④ 사진을<br>한 카드에서 볼 수 있어요.</p>
         </div>
         <div class="detail-card" id="detailCard" hidden></div>
       </section>
@@ -568,6 +660,31 @@
   var DAYS = ['월', '화', '수', '목', '금', '토', '일'];
   var STATUSES = ['재원', '예비', '퇴원'];
   var NOTE_KINDS = ['학부모 상담', '학생 학습', '특이사항', '출결·납부'];
+  /* 개인별 캘린더 기록 유형 — 예전 상담 기록(구분 없음·NOTE_KINDS)은 모두 '상담'으로 표시 */
+  var CAL_KINDS = [
+    { key: '상담', emo: '💬', cls: 'ck-consult', short: '상담' },
+    { key: '결석예정', emo: '🚫', cls: 'ck-absent', short: '결석' },
+    { key: '일정·보강', emo: '📌', cls: 'ck-event', short: '일정' },
+    { key: '일반메모', emo: '📝', cls: 'ck-memo', short: '메모' }
+  ];
+  var CAL_KEYS = CAL_KINDS.map(function (k) { return k.key; });
+  var CAL_MAP = {};
+  CAL_KINDS.forEach(function (k) { CAL_MAP[k.key] = k; });
+  var WDAYS_KO = ['일', '월', '화', '수', '목', '금', '토'];
+  /* 수강과목 빠른 선택 — 기존 자유 입력·기존 과목 문자열과 100% 호환 */
+  var SUBJECT_GROUPS = [
+    { label: '초등', items: ['초등 국과사 통합과정'] },
+    { label: '국어/영어', items: ['주1회 고등영어'] },
+    { label: '고등 수학', items: ['고1 공통수학', '고2 대수', '고2 기하(선택)', '고3 확통', '고3 미적(선택)'] },
+    { label: '고등 과학', items: ['고1 통합과학', '생명(선택)', '화학(선택)', '물리(선택)'] },
+    { label: '❄️ 겨울특강', special: true, items: ['고등국어겨울', '고등영어겨울', '고등수학겨울', '중등국어겨울', '중등영어겨울', '중등수학겨울'] },
+    { label: '☀️ 여름특강', special: true, items: ['고등국어여름', '고등영어여름', '고등수학여름', '중등국어여름', '중등영어여름', '중등수학여름'] }
+  ];
+  var SUBJECT_PRESETS = [];
+  var SUBJECT_PRESETS_SPECIAL = [];
+  SUBJECT_GROUPS.forEach(function (g) {
+    g.items.forEach(function (it) { SUBJECT_PRESETS.push(it); if (g.special) SUBJECT_PRESETS_SPECIAL.push(it); });
+  });
   var WRITERS = ['원장', '김연재 팀장', '데스크', '담당쌤'];
   var PERM_DEFS = [
     { key: 'fee', label: '수강료·금액 보기' },
@@ -604,6 +721,11 @@
   var pushAgain = false;
   var pendingPush = false;
   var toastTimer = null;
+  var notesViewMode = 'calendar';       // 'calendar' | 'list'
+  var calYear = 0, calMonth = 0;        // 0-based month
+  var calSelected = '';                 // 'YYYY-MM-DD'
+  var calStuId = '';                    // 어느 원생 캘린더인지 (원생 바뀌면 오늘로 초기화)
+  var calDraft = { text: '', cat: '상담' };
 
   /* ══════════ 기본 도우미 ══════════ */
   function $(id) { return document.getElementById(id); }
@@ -631,6 +753,53 @@
   }
   function hms(ts) { var d = new Date(ts); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()); }
   function todayStr() { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function dateStrOf(ts) { var d = new Date(Number(ts) || Date.now()); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function parseYMD(ds) { var p = String(ds || '').split('-'); return { y: Number(p[0]) || 0, m: Number(p[1]) || 0, d: Number(p[2]) || 0 }; }
+  function dateFromYMD(ds) { var p = parseYMD(ds); return new Date(p.y, p.m - 1, p.d); }
+  function addDaysStr(ds, n) { var d = dateFromYMD(ds); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function diffDaysFromToday(ds) { return Math.round((dateFromYMD(ds).getTime() - dateFromYMD(todayStr()).getTime()) / 86400000); }
+  function prettyDate(ds) { var p = parseYMD(ds); if (!p.y) return ds; return p.m + '월 ' + p.d + '일 (' + WDAYS_KO[dateFromYMD(ds).getDay()] + ')'; }
+  function shortDate(ds) { var p = parseYMD(ds); return p.m + '/' + p.d; }
+  function relBadge(ds) {
+    var diff = diffDaysFromToday(ds);
+    if (diff === 0) return { text: '오늘', cls: ' today' };
+    if (diff > 0) return { text: 'D-' + diff, cls: '' };
+    return { text: Math.abs(diff) + '일 전', cls: ' past' };
+  }
+  function calClass(cat) { return (CAL_MAP[cat] || CAL_MAP['상담']).cls; }
+  function calEmo(cat) { return (CAL_MAP[cat] || CAL_MAP['상담']).emo; }
+  function calShort(cat) { return (CAL_MAP[cat] || CAL_MAP['상담']).short; }
+  function noteDate(n) {
+    var d = String((n && n.date) || '').trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) return d;
+    if (n && n.at) return dateStrOf(n.at);
+    return todayStr();
+  }
+  function parseSubjects(v) {
+    return String(v || '').split(/[,，]/).map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+  function toggleSubjectToken(cur, token) {
+    var list = parseSubjects(cur);
+    var i = list.indexOf(token);
+    if (i >= 0) list.splice(i, 1); else list.push(token);
+    return list.join(', ');
+  }
+  function subjectGroupRowsHtml(groups, attr) {
+    return groups.map(function (g) {
+      return '<div class="sp-group"><span class="sp-cat">' + esc(g.label) + '</span>' +
+        g.items.map(function (it) { return '<button type="button" class="sp-chip" data-' + attr + '="' + esc(it) + '" aria-pressed="false">' + esc(it) + '</button>'; }).join('') + '</div>';
+    }).join('');
+  }
+  /* 기본 과목은 항상 보이고, 방학특강(겨울·여름)은 <details>로 접어 두어 폼이 길어지지 않게 한다. */
+  function subjectPicksInnerHtml(attr, selectedTokens) {
+    var toks = selectedTokens || [];
+    var basic = SUBJECT_GROUPS.filter(function (g) { return !g.special; });
+    var special = SUBJECT_GROUPS.filter(function (g) { return g.special; });
+    var anySpecial = SUBJECT_PRESETS_SPECIAL.some(function (t) { return toks.indexOf(t) >= 0; });
+    return subjectGroupRowsHtml(basic, attr) +
+      '<details class="sp-more" id="spSpecial"' + (anySpecial ? ' open' : '') + '><summary>❄️ 겨울특강 · ☀️ 여름특강 <small>방학 특강 과목 고르기</small></summary>' +
+      subjectGroupRowsHtml(special, attr) + '</details>';
+  }
   function uid(p) { return p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function cleanCode(v) { return String(v || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24); }
   function chosung(str) {
@@ -703,11 +872,18 @@
   }
   function normNote(n) {
     n = n || {};
+    var at = Number(n.at) || Date.now();
+    var dstr = String(n.date || '').trim();
+    /* date가 없거나 형식이 다르면 저장 시각(at)에서 날짜를 가져온다 (예전 기록 호환) */
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dstr)) dstr = (n.at ? dateStrOf(at) : todayStr());
+    var kind = String(n.kind || '').trim();
+    var cat = String(n.cat || '').trim();
+    if (CAL_KEYS.indexOf(cat) < 0) cat = (CAL_KEYS.indexOf(kind) >= 0) ? kind : '상담';
+    if (NOTE_KINDS.indexOf(kind) < 0) kind = (CAL_KEYS.indexOf(kind) >= 0) ? kind : cat;
     return {
-      id: String(n.id || uid('nt')), date: String(n.date || todayStr()),
-      kind: NOTE_KINDS.indexOf(n.kind) >= 0 ? n.kind : '특이사항',
+      id: String(n.id || uid('nt')), date: dstr, cat: cat, kind: kind,
       author: WRITERS.indexOf(n.author) >= 0 ? n.author : '데스크',
-      text: String(n.text || ''), at: Number(n.at) || Date.now(), editedAt: Number(n.editedAt) || 0
+      text: String(n.text || ''), at: at, editedAt: Number(n.editedAt) || 0
     };
   }
   function normPhoto(p) { p = p || {}; return { id: String(p.id || ''), caption: String(p.caption || ''), at: Number(p.at) || Date.now(), by: String(p.by || '') }; }
@@ -1245,8 +1421,8 @@
     $('studentList').innerHTML = list.map(function (s) {
       var nSch = (s.schedules || []).length, nNotes = (s.notes || []).length, nPho = (s.photos || []).length;
       var subj = String(s.subjects || '').split(/[,，]/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 3)
-        .map(function (x) { return '<span class="mini-subj">' + esc(x) + '</span>'; }).join('');
-      var stat = [nSch ? '📅 시간표 ' + nSch : '', nNotes ? '💬 상담 ' + nNotes : '', nPho ? '📷 사진 ' + nPho : ''].filter(Boolean).join(' · ') || '기록 없음';
+        .map(function (x) { return '<span class="mini-subj' + (SUBJECT_PRESETS.indexOf(x) >= 0 ? ' preset' : '') + '">' + esc(x) + '</span>'; }).join('');
+      var stat = [nSch ? '📅 시간표 ' + nSch : '', nNotes ? '💬 기록 ' + nNotes : '', nPho ? '📷 사진 ' + nPho : ''].filter(Boolean).join(' · ') || '기록 없음';
       return '<button type="button" class="stu-item' + (s.id === selectedId ? ' active' : '') + '" data-sid="' + esc(s.id) + '">' +
         '<span class="si-top"><b class="si-name">' + esc(s.name || '(이름 없음)') + '</b>' +
           '<span class="lv-badge ' + levelClass(s.level) + '">' + levelLabel(s.level) + '</span>' +
@@ -1272,14 +1448,162 @@
   }
   function noteItemHtml(n, canWrite) {
     var authorCls = (n.author === '원장' || n.author === '김연재 팀장') ? ' director' : '';
-    return '<div class="note-item ' + kindClass(n.kind) + '">' +
-      '<div class="ni-head"><span class="kind-badge ' + kindClass(n.kind) + '">' + esc(n.kind) + '</span>' +
+    var cat = n.cat || '상담';
+    var legacyKind = (n.kind && n.kind !== cat && NOTE_KINDS.indexOf(n.kind) >= 0) ? '<span class="legacy-kind">' + esc(n.kind) + '</span>' : '';
+    return '<div class="note-item ' + calClass(cat) + '">' +
+      '<div class="ni-head"><span class="kind-badge ' + calClass(cat) + '">' + calEmo(cat) + ' ' + esc(cat) + '</span>' +
+      legacyKind +
       '<b class="ni-date">' + esc(n.date) + '</b>' +
       '<span class="author-chip' + authorCls + '">' + esc(n.author) + '</span>' +
       (n.editedAt ? '<span class="muted-xs">수정됨</span>' : '') +
       (canWrite ? '<span class="ni-actions"><button type="button" class="mini-btn" data-act="edit-note" data-id="' + esc(n.id) + '" aria-label="기록 수정">✏️</button>' +
         '<button type="button" class="mini-btn danger" data-act="del-note" data-id="' + esc(n.id) + '" aria-label="기록 삭제">🗑</button></span>' : '') +
       '</div><p class="ni-text">' + esc(n.text) + '</p></div>';
+  }
+  function visibleNotesOf(s) {
+    var canNotesView = can('notesView');
+    var hiddenCount = 0;
+    var list = (s.notes || []).filter(function (n) {
+      if (!canNotesView && (n.author === '원장' || n.author === '김연재 팀장')) { hiddenCount++; return false; }
+      return true;
+    });
+    return { list: list, hiddenCount: hiddenCount };
+  }
+  function notesSortedOf(list) {
+    return list.slice().sort(function (a, b) {
+      return String(b.date).localeCompare(String(a.date)) || ((Number(b.at) || 0) - (Number(a.at) || 0));
+    });
+  }
+  function upcomingOf(list) {
+    var today = todayStr();
+    var limit = addDaysStr(today, 14);
+    return list.filter(function (n) {
+      var d = noteDate(n);
+      if (d < today || d > limit) return false;
+      if (d === today) return n.cat === '결석예정' || n.cat === '일정·보강';
+      return true;
+    }).sort(function (a, b) {
+      return noteDate(a).localeCompare(noteDate(b)) || ((Number(a.at) || 0) - (Number(b.at) || 0));
+    });
+  }
+  function upcomingHtml(list) {
+    var ups = upcomingOf(list);
+    var items = ups.map(function (n) {
+      var d = noteDate(n);
+      var txt = String(n.text || '').replace(/\s+/g, ' ').trim();
+      if (txt.length > 22) txt = txt.slice(0, 22) + '…';
+      return '<button type="button" class="cu-item ' + calClass(n.cat) + '" data-cal-day="' + esc(d) + '" title="' + esc(n.text || '') + '">' +
+        '<b>' + shortDate(d) + '(' + WDAYS_KO[dateFromYMD(d).getDay()] + ')</b>' +
+        '<span class="cu-cat">' + calEmo(n.cat) + ' ' + esc(n.cat) + '</span>' +
+        (txt ? '<span class="cu-txt">' + esc(txt) + '</span>' : '') +
+        '</button>';
+    }).join('');
+    return '<div class="cal-upcoming" id="calUpcoming" aria-label="다가오는 일정·결석 예정">' +
+      '<span class="cu-title">📌 다가오는 일정·결석 예정<small>오늘부터 14일 안</small></span>' +
+      (ups.length ? items : '<span class="cu-none">앞으로 14일 안에 예정된 일정·결석 기록이 없어요.</span>') +
+      '</div>';
+  }
+  function calCellsHtml(y, m, byDate) {
+    var first = new Date(y, m, 1).getDay();
+    var dim = new Date(y, m + 1, 0).getDate();
+    var total = Math.ceil((first + dim) / 7) * 7;
+    var today = todayStr();
+    var out = '';
+    for (var i = 0; i < total; i++) {
+      var dnum = i - first + 1;
+      if (dnum < 1 || dnum > dim) { out += '<span class="cal-cell empty" aria-hidden="true"></span>'; continue; }
+      var ds = y + '-' + pad2(m + 1) + '-' + pad2(dnum);
+      var list = byDate[ds] || [];
+      var wd = i % 7;
+      var cls = 'cal-cell' + (wd === 0 ? ' sun' : wd === 6 ? ' sat' : '') + (ds === today ? ' today' : '') + (ds === calSelected ? ' selected' : '');
+      var dots = '', mini = '';
+      if (list.length) {
+        var seen = {};
+        list.forEach(function (n) {
+          var c = n.cat || '상담';
+          if (!seen[c]) { seen[c] = true; dots += '<i class="' + calClass(c) + '"></i>'; }
+        });
+        var firstCat = list[0].cat || '상담';
+        mini = '<span class="cal-mini ' + calClass(firstCat) + '">' + esc(calShort(firstCat)) + (list.length > 1 ? ' +' + (list.length - 1) : '') + '</span>';
+      }
+      out += '<button type="button" class="' + cls + '" data-cal-day="' + ds + '" aria-label="' + ds + ' 기록 ' + list.length + '건' + (ds === calSelected ? ' 선택됨' : '') + '">' +
+        '<span class="cal-day">' + dnum + '</span><span class="cal-dots">' + dots + '</span>' + mini + '</button>';
+    }
+    return out;
+  }
+  function calDayPanelHtml(list, canWrite) {
+    if (!calSelected) {
+      return '<div class="cal-panel empty-day" id="calDayPanel"><span class="muted-xs">📅 날짜를 누르면 그 날의 상담·결석 예정·일정을 보고 바로 기록을 적을 수 있어요.</span></div>';
+    }
+    var ds = calSelected;
+    var rel = relBadge(ds);
+    var dayNotes = list.filter(function (n) { return noteDate(n) === ds; }).sort(function (a, b) { return (Number(a.at) || 0) - (Number(b.at) || 0); });
+    var draftCat = (CAL_KEYS.indexOf(calDraft.cat) >= 0) ? calDraft.cat : '상담';
+    var html = '<div class="cal-panel" id="calDayPanel">' +
+      '<div class="cdp-head"><b class="cdp-date">' + esc(prettyDate(ds)) + '</b>' +
+      '<span class="cdp-rel' + rel.cls + '">' + esc(rel.text) + '</span>' +
+      '<span class="muted-xs">' + esc(ds) + ' · ' + dayNotes.length + '건</span></div>' +
+      (dayNotes.length
+        ? '<div class="note-list">' + dayNotes.map(function (n) { return noteItemHtml(n, canWrite); }).join('') + '</div>'
+        : '<div class="card-empty">이 날짜에는 아직 기록이 없어요.' + (canWrite ? ' 아래에서 바로 적어 보세요.' : '') + '</div>');
+    if (canWrite) {
+      html += '<form id="calQuickForm" class="cal-quick" autocomplete="off">' +
+        '<div class="cq-kinds" id="calQuickKinds" role="group" aria-label="기록 유형">' +
+        CAL_KINDS.map(function (k) {
+          return '<button type="button" class="cq-kind ' + k.cls + (k.key === draftCat ? ' on' : '') + '" data-qcat="' + esc(k.key) + '" aria-pressed="' + (k.key === draftCat) + '">' + k.emo + ' ' + esc(k.key) + '</button>';
+        }).join('') + '</div>' +
+        '<textarea id="calQuickText" name="text" rows="2" placeholder="예: 학부모님 전화 상담 · 1/5(월) 5시 보강 예정">' + esc(calDraft.text || '') + '</textarea>' +
+        '<div class="cq-foot"><span class="muted-xs">저장하면 이 학생의 최종 수정 시간·작성자가 함께 갱신돼요</span>' +
+        '<button type="submit" class="btn-sm btn-primary-soft">이 날짜에 저장</button></div>' +
+        '</form>';
+    }
+    return html + '</div>';
+  }
+  function notesSectionInner(s) {
+    var canWrite = can('write');
+    var vis = visibleNotesOf(s);
+    var list = vis.list;
+    var sorted = notesSortedOf(list);
+    var html = '<div class="dc-head"><h3>③ 상담 &amp; 일정 캘린더 <span class="cnt">' + sorted.length + '</span></h3>' +
+      '<div class="notes-tools">' +
+        '<div class="cal-views" role="group" aria-label="기록 보기 방식">' +
+          '<button type="button" class="cv-btn' + (notesViewMode === 'calendar' ? ' active' : '') + '" data-notes-view="calendar" aria-pressed="' + (notesViewMode === 'calendar') + '">📅 달력</button>' +
+          '<button type="button" class="cv-btn' + (notesViewMode === 'list' ? ' active' : '') + '" data-notes-view="list" aria-pressed="' + (notesViewMode === 'list') + '">📋 전체 목록</button>' +
+        '</div>' +
+        (canWrite ? '<button type="button" class="btn-sm btn-primary-soft" data-act="add-note">＋ 기록 추가</button>' : '') +
+      '</div></div>' +
+      (vis.hiddenCount ? '<div class="hidden-note">🔒 원장·팀장 상담내용 ' + vis.hiddenCount + '건은 지금 역할의 허용 범위에 포함되지 않아 숨겨져 있습니다.</div>' : '') +
+      upcomingHtml(list);
+    if (notesViewMode === 'list') {
+      html += (sorted.length ? '<div class="note-list">' + sorted.map(function (n) { return noteItemHtml(n, canWrite); }).join('') + '</div>'
+        : (vis.hiddenCount ? '' : '<div class="card-empty">아직 기록이 없어요. 상담·결석 예정·일정·메모를 남겨 보세요.</div>'));
+      return html;
+    }
+    var y = calYear, m = calMonth;
+    var byDate = {};
+    list.forEach(function (n) { var d = noteDate(n); (byDate[d] = byDate[d] || []).push(n); });
+    Object.keys(byDate).forEach(function (d) { byDate[d].sort(function (a, b) { return (Number(a.at) || 0) - (Number(b.at) || 0); }); });
+    html += '<div class="cal-top"><div class="cal-nav">' +
+        '<button type="button" class="cal-nav-btn" data-cal-nav="prev" aria-label="이전 달">‹</button>' +
+        '<b class="cal-month">' + y + '년 ' + (m + 1) + '월</b>' +
+        '<button type="button" class="cal-nav-btn" data-cal-nav="next" aria-label="다음 달">›</button>' +
+        '<button type="button" class="cal-nav-btn today" data-cal-nav="today">오늘</button>' +
+      '</div><span class="muted-xs">날짜를 누르면 그 날의 일정·결석·메모를 바로 적을 수 있어요</span></div>' +
+      '<div class="cal-grid" role="grid" aria-label="' + y + '년 ' + (m + 1) + '월 캘린더">' +
+        WDAYS_KO.map(function (w, i) { return '<span class="cal-wd' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + w + '</span>'; }).join('') +
+        calCellsHtml(y, m, byDate) +
+      '</div>' +
+      calDayPanelHtml(list, canWrite);
+    return html;
+  }
+  function refreshNotesSection() {
+    var stu = selectedStudent();
+    if (!stu) return;
+    var sec = $('sec-notes');
+    if (!sec) return;
+    sec.innerHTML = notesSectionInner(stu);
+    var cnt = document.querySelector('#detailCard .detail-nav [data-jump="sec-notes"] i');
+    if (cnt) cnt.textContent = String(visibleNotesOf(stu).list.length);
   }
   function phoneKvHtml(label, value) {
     var v = String(value || '').trim();
@@ -1301,8 +1625,15 @@
     empty.hidden = true; card.hidden = false;
     var s = stu, fee = s.fee || normFee({});
     var canFee = can('fee'), canEdit = can('edit'), canNotesView = can('notesView'), canWrite = can('write');
+    if (calStuId !== s.id) {
+      calStuId = s.id;
+      var nowD = new Date();
+      calYear = nowD.getFullYear(); calMonth = nowD.getMonth();
+      calSelected = todayStr();
+      calDraft = { text: '', cat: '상담' };
+    }
     var subjChips = String(s.subjects || '').split(/[,，]/).map(function (x) { return x.trim(); }).filter(Boolean)
-      .map(function (x) { return '<span class="chip">' + esc(x) + '</span>'; }).join(' ') || '<span class="muted-xs">미입력</span>';
+      .map(function (x) { return '<span class="chip' + (SUBJECT_PRESETS.indexOf(x) >= 0 ? ' preset' : '') + '">' + esc(x) + '</span>'; }).join(' ') || '<span class="muted-xs">미입력</span>';
 
     var feeHtml;
     if (canFee) {
@@ -1342,22 +1673,9 @@
         '</div></div>';
       }).join('') + '</div></section>';
 
-    var allNotes = s.notes || [];
-    var hiddenCount = 0;
-    var visibleNotes = allNotes.filter(function (n) {
-      if (!canNotesView && (n.author === '원장' || n.author === '김연재 팀장')) { hiddenCount++; return false; }
-      return true;
-    });
-    var notesSorted = visibleNotes.slice().sort(function (a, b) {
-      return String(b.date).localeCompare(String(a.date)) || ((Number(b.at) || 0) - (Number(a.at) || 0));
-    });
-    var notesHtml = '<section class="dcard" id="sec-notes">' +
-      '<div class="dc-head"><h3>③ 상담 & 세부사항 기록 <span class="cnt">' + notesSorted.length + '</span></h3>' +
-        (canWrite ? '<button type="button" class="btn-sm btn-primary-soft" data-act="add-note">＋ 기록 추가</button>' : '') + '</div>' +
-      (hiddenCount ? '<div class="hidden-note">🔒 원장·팀장 상담내용 ' + hiddenCount + '건은 지금 역할의 허용 범위에 포함되지 않아 숨겨져 있습니다.</div>' : '') +
-      (notesSorted.length ? '<div class="note-list"' + (hiddenCount ? ' style="margin-top:8px"' : '') + '>' + notesSorted.map(function (n) { return noteItemHtml(n, canWrite); }).join('') + '</div>'
-        : (hiddenCount ? '' : '<div class="card-empty">아직 기록이 없어요. 학부모 상담·학생 학습·특이사항·출결/납부 내용을 남겨 보세요.</div>')) +
-      '</section>';
+    var visibleNotes = visibleNotesOf(s);
+    var notesSorted = notesSortedOf(visibleNotes.list);
+    var notesHtml = '<section class="dcard" id="sec-notes">' + notesSectionInner(s) + '</section>';
 
     var photos = (s.photos || []).slice().sort(function (a, b) { return (Number(b.at) || 0) - (Number(a.at) || 0); });
     var photosHtml = '<section class="dcard" id="sec-photos">' +
@@ -1377,7 +1695,7 @@
     var navHtml = '<div class="detail-nav">' +
       '<button type="button" data-jump="sec-basic">① 기본·수강</button>' +
       '<button type="button" data-jump="sec-schedule">② 시간표 <i>' + (s.schedules || []).length + '</i></button>' +
-      '<button type="button" data-jump="sec-notes">③ 상담 기록 <i>' + notesSorted.length + '</i></button>' +
+      '<button type="button" data-jump="sec-notes">③ 상담·일정 <i>' + notesSorted.length + '</i></button>' +
       '<button type="button" data-jump="sec-photos">④ 사진 <i>' + photos.length + '</i></button>' +
       '</div>';
 
@@ -1522,7 +1840,10 @@
         '<label>학부모 연락처<input name="phone" inputmode="tel" value="' + esc(s.phone || '') + '" placeholder="010-0000-0000"></label>' +
         '<label>학생 연락처<input name="studentPhone" type="tel" inputmode="tel" value="' + esc(s.studentPhone || '') + '" placeholder="010-0000-0000"></label>' +
         '<label>수강기간<input name="period" value="' + esc(s.period) + '" placeholder="예: 01.01~01.31"></label>' +
-        '<label>수강과목<input name="subjects" value="' + esc(s.subjects) + '" placeholder="예: 국어, 영어, 수학"></label>' +
+        '<label>수강과목<input name="subjects" value="' + esc(s.subjects) + '" placeholder="예: 국어, 영어, 수학 · 아래에서 눌러 선택"></label>' +
+        '<div class="subj-picks" id="subjPicks"><div class="sp-title">과목 빠른 선택 <small>누르면 수강과목에 추가/제거 · 여러 개 선택 · 직접 입력도 그대로</small></div>' +
+          subjectPicksInnerHtml('subj-token', parseSubjects(s.subjects)) +
+        '</div>' +
       '</div>' +
       (hasFee ? '<div class="fsec-title">💳 1월분 수강료 <small>교육비 내역서 기준 · 직접 고치거나 추가할 수 있어요</small></div><div class="fgrid">' +
         '<label>1월 정규 수강료<input name="regular" type="number" inputmode="numeric" min="0" step="10" value="' + num(f.regular) + '"></label>' +
@@ -1544,6 +1865,27 @@
     openModal(html, {
       onMount: function (box) {
         var form = box.querySelector('#stuForm');
+        var subjInp = form.elements.subjects;
+        var pickBox = box.querySelector('#subjPicks');
+        if (subjInp && pickBox) {
+          var syncSubjPicks = function () {
+            var toks = parseSubjects(subjInp.value);
+            pickBox.querySelectorAll('[data-subj-token]').forEach(function (b) {
+              var on = toks.indexOf(b.getAttribute('data-subj-token')) >= 0;
+              b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+            var sp = box.querySelector('#spSpecial');
+            if (sp && !sp.open && SUBJECT_PRESETS_SPECIAL.some(function (t) { return toks.indexOf(t) >= 0; })) sp.open = true;
+          };
+          pickBox.addEventListener('click', function (ev) {
+            var b = ev.target.closest('[data-subj-token]');
+            if (!b) return;
+            subjInp.value = toggleSubjectToken(subjInp.value, b.getAttribute('data-subj-token'));
+            syncSubjPicks();
+          });
+          subjInp.addEventListener('input', syncSubjPicks);
+          syncSubjPicks();
+        }
         if (hasFee) {
           var prev = box.querySelector('#feeTotalPreview');
           function upd() { var e = form.elements; prev.textContent = won(num(e.regular.value) + num(e.special.value) + num(e.materials.value)); }
@@ -1608,11 +1950,33 @@
         '<label>강의실<input name="room" value="' + esc(m.room) + '" placeholder="예: 2강의실"></label>' +
         '<label class="span2">메모 (선택)<input name="memo" value="' + esc(m.memo || '') + '" placeholder="예: 주 1회 보충"></label>' +
       '</div>' +
-      '<datalist id="subjList"><option>국어</option><option>영어</option><option>수학</option><option>과학</option><option>국과사</option><option>사회</option><option>한국사</option><option>초등종합</option></datalist>' +
+      '<div class="subj-picks" id="scSubjPicks"><div class="sp-title">과목 추천 <small>누르면 과목 칸에 들어가요 · 직접 입력도 그대로</small></div>' +
+        subjectPicksInnerHtml('sc-subj', m.subject ? [String(m.subject)] : []) +
+      '</div>' +
+      '<datalist id="subjList">' + ['국어', '영어', '수학', '과학', '국과사', '사회', '한국사', '초등종합'].concat(SUBJECT_PRESETS).map(function (o) { return '<option value="' + esc(o) + '"></option>'; }).join('') + '</datalist>' +
       '<div class="modal-foot"><button type="button" class="btn-outline" data-close>취소</button><button type="submit" class="btn-primary">' + (isNew ? '추가하기' : '저장하기') + '</button></div></form>';
     openModal(html, {
       onMount: function (box) {
         var form = box.querySelector('#scForm');
+        var subjInp = form.elements.subject;
+        var scPicks = box.querySelector('#scSubjPicks');
+        if (subjInp && scPicks) {
+          var syncScPicks = function () {
+            var v = String(subjInp.value || '').trim();
+            scPicks.querySelectorAll('[data-sc-subj]').forEach(function (b) {
+              var on = b.getAttribute('data-sc-subj') === v;
+              b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+          };
+          scPicks.addEventListener('click', function (ev) {
+            var b = ev.target.closest('[data-sc-subj]');
+            if (!b) return;
+            subjInp.value = b.getAttribute('data-sc-subj');
+            syncScPicks();
+          });
+          subjInp.addEventListener('input', syncScPicks);
+          syncScPicks();
+        }
         form.addEventListener('submit', function (ev) {
           ev.preventDefault();
           var e = form.elements;
@@ -1642,17 +2006,23 @@
     toast(savedToastText('수업을 삭제했어요', savedAt));
   }
 
-  /* ══════════ 상담 기록 ══════════ */
-  function openNoteModal(stu, note) {
+  /* ══════════ 상담 · 일정 캘린더 기록 ══════════ */
+  function openNoteModal(stu, note, presetDate, presetCat) {
     if (!can('write')) { toast('상담·사진 기록을 작성할 권한이 없어요.'); return; }
     var isNew = !note;
-    var n = note || { date: todayStr(), kind: '학부모 상담', author: (WRITERS.indexOf(writer) >= 0 ? writer : '데스크'), text: '' };
-    var html = '<div class="modal-head"><h3>' + (isNew ? '＋ 상담·세부 기록 추가' : '✏️ 기록 수정') + ' — ' + esc(stu.name) + '</h3><button type="button" class="modal-x" data-close aria-label="닫기">✕</button></div>' +
+    var defCat = (CAL_KEYS.indexOf(presetCat) >= 0) ? presetCat : '상담';
+    var n = note ? normNote(note) : {
+      date: (presetDate && /^\d{4}-\d{2}-\d{2}$/.test(presetDate)) ? presetDate : (calSelected || todayStr()),
+      cat: defCat, kind: defCat, author: (WRITERS.indexOf(writer) >= 0 ? writer : '데스크'), text: ''
+    };
+    var legacyNote = note && n.kind !== n.cat && NOTE_KINDS.indexOf(n.kind) >= 0;
+    var html = '<div class="modal-head"><h3>' + (isNew ? '＋ 상담·일정 기록 추가' : '✏️ 기록 수정') + ' — ' + esc(stu.name) + '</h3><button type="button" class="modal-x" data-close aria-label="닫기">✕</button></div>' +
       '<form id="ntForm" class="mform" autocomplete="off"><div class="fgrid">' +
         '<label>날짜<input type="date" name="date" value="' + esc(n.date) + '"></label>' +
-        '<label>구분<select name="kind">' + NOTE_KINDS.map(function (k) { return '<option' + (n.kind === k ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></label>' +
+        '<label>유형<select name="cat">' + CAL_KINDS.map(function (k) { return '<option value="' + esc(k.key) + '"' + (n.cat === k.key ? ' selected' : '') + '>' + k.emo + ' ' + esc(k.key) + '</option>'; }).join('') + '</select></label>' +
         '<label class="span2">작성자<select name="author">' + WRITERS.map(function (a) { return '<option' + (n.author === a ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select></label>' +
-        '<label class="span2">내용 <i>*</i><textarea name="text" rows="5" required placeholder="상담·학습·특이사항·출결/납부 내용을 적어 주세요">' + esc(n.text) + '</textarea></label>' +
+        (legacyNote ? '<p class="set-note span2">예전 구분: <b>' + esc(n.kind) + '</b> — 유형을 「💬 상담」 그대로 두면 예전 구분이 보존돼요.</p>' : '') +
+        '<label class="span2">내용 <i>*</i><textarea name="text" rows="5" required placeholder="상담·결석 예정·일정·보강·메모 내용을 적어 주세요">' + esc(n.text) + '</textarea></label>' +
       '</div>' +
       '<div class="modal-foot"><button type="button" class="btn-outline" data-close>취소</button><button type="submit" class="btn-primary">' + (isNew ? '기록 추가' : '저장하기') + '</button></div></form>';
     openModal(html, {
@@ -1665,16 +2035,37 @@
           if (!text) { toast('내용을 입력해 주세요.'); e.text.focus(); return; }
           var cur = freshStudent(stu);
           var item = isNew ? { id: uid('nt'), at: 0, editedAt: 0 } : cur.notes.filter(function (x) { return x.id === note.id; })[0] || note;
-          item.date = e.date.value || todayStr(); item.kind = e.kind.value; item.author = e.author.value; item.text = text;
+          var newCat = CAL_KEYS.indexOf(e.cat.value) >= 0 ? e.cat.value : '상담';
+          item.date = e.date.value || todayStr();
+          item.cat = newCat;
+          if (isNew) { item.kind = newCat; }
+          else if (NOTE_KINDS.indexOf(item.kind) >= 0) { if (newCat !== '상담') item.kind = newCat; }
+          else { item.kind = newCat; }
+          item.author = e.author.value; item.text = text;
           item.at = Date.now();
           if (!isNew) item.editedAt = Date.now();
           if (isNew) cur.notes.push(item);
+          calSelected = item.date;
+          var ymd = parseYMD(item.date); if (ymd.y) { calYear = ymd.y; calMonth = ymd.m - 1; }
+          calDraft = { text: '', cat: '상담' };
           closeModal();
           var savedAt = commitChange(cur);
           toast(savedToastText(isNew ? '기록을 추가했어요' : '기록을 수정했어요', savedAt));
         });
       }
     });
+  }
+  /* 캘린더 날짜 패널의 바로 입력 폼 — 선택한 날짜에 바로 기록 추가 */
+  function saveQuickNote(dateStr, cat, text) {
+    if (!can('write')) { toast('상담·일정 기록을 작성할 권한이 없어요.'); return; }
+    var stu = selectedStudent();
+    if (!stu) return;
+    var cur = freshStudent(stu);
+    var c = CAL_KEYS.indexOf(cat) >= 0 ? cat : '상담';
+    cur.notes.push({ id: uid('nt'), date: dateStr, cat: c, kind: c, author: (WRITERS.indexOf(writer) >= 0 ? writer : '데스크'), text: text, at: Date.now(), editedAt: 0 });
+    calDraft = { text: '', cat: '상담' };
+    var savedAt = commitChange(cur);
+    toast(savedToastText('기록을 추가했어요', savedAt));
   }
   function deleteNote(stu, noteId) {
     if (!can('write')) return;
@@ -2135,6 +2526,50 @@
         if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
         return;
       }
+      /* 개인별 캘린더: 날짜 선택 · 달 이동 · 보기 전환 · 유형 선택 */
+      var calDay = ev.target.closest('[data-cal-day]');
+      if (calDay) {
+        var ds = calDay.getAttribute('data-cal-day');
+        if (/^\d{4}-\d{2}-\d{2}$/.test(ds)) {
+          var ymd = parseYMD(ds);
+          if (ds !== calSelected) calDraft = { text: '', cat: '상담' };
+          calYear = ymd.y; calMonth = ymd.m - 1; calSelected = ds;
+          notesViewMode = 'calendar';
+          refreshNotesSection();
+        }
+        return;
+      }
+      var calNav = ev.target.closest('[data-cal-nav]');
+      if (calNav) {
+        var dir = calNav.getAttribute('data-cal-nav');
+        if (dir === 'today') {
+          var t0 = new Date(); calYear = t0.getFullYear(); calMonth = t0.getMonth(); calSelected = todayStr();
+        } else {
+          var nd = new Date(calYear, calMonth + (dir === 'next' ? 1 : -1), 1);
+          calYear = nd.getFullYear(); calMonth = nd.getMonth(); calSelected = '';
+        }
+        calDraft = { text: '', cat: '상담' };
+        notesViewMode = 'calendar';
+        refreshNotesSection();
+        return;
+      }
+      var viewBtn = ev.target.closest('[data-notes-view]');
+      if (viewBtn) {
+        notesViewMode = viewBtn.getAttribute('data-notes-view') === 'list' ? 'list' : 'calendar';
+        refreshNotesSection();
+        return;
+      }
+      var qcat = ev.target.closest('[data-qcat]');
+      if (qcat) {
+        var qc = qcat.getAttribute('data-qcat');
+        calDraft.cat = CAL_KEYS.indexOf(qc) >= 0 ? qc : '상담';
+        var kbox = $('calQuickKinds');
+        if (kbox) kbox.querySelectorAll('[data-qcat]').forEach(function (b) {
+          var on = b.getAttribute('data-qcat') === calDraft.cat;
+          b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        return;
+      }
       var b = ev.target.closest('[data-act]');
       if (!b) return;
       var act = b.getAttribute('data-act');
@@ -2157,7 +2592,7 @@
       } else if (act === 'del-schedule') {
         deleteSchedule(freshStudent(stu), b.getAttribute('data-id'));
       } else if (act === 'add-note') {
-        openNoteModal(freshStudent(stu), null);
+        openNoteModal(freshStudent(stu), null, (notesViewMode === 'calendar' && calSelected) ? calSelected : todayStr(), '상담');
       } else if (act === 'edit-note') {
         var nt = (stu.notes || []).filter(function (x) { return x.id === b.getAttribute('data-id'); })[0];
         if (nt) openNoteModal(freshStudent(stu), nt);
@@ -2172,6 +2607,19 @@
         var ph = (stu.photos || []).filter(function (x) { return x.id === b.getAttribute('data-id'); })[0];
         if (ph) openPhotoModal(freshStudent(stu), ph);
       }
+    });
+    /* 캘린더 날짜 패널 바로 입력 폼 */
+    $('detailCard').addEventListener('submit', function (ev) {
+      if (!ev.target || ev.target.id !== 'calQuickForm') return;
+      ev.preventDefault();
+      var ta = $('calQuickText');
+      var qtxt = String(ta ? ta.value : '').trim();
+      if (!qtxt) { toast('내용을 입력해 주세요.'); if (ta) ta.focus(); return; }
+      if (!calSelected) { toast('날짜를 먼저 골라 주세요.'); return; }
+      saveQuickNote(calSelected, (CAL_KEYS.indexOf(calDraft.cat) >= 0 ? calDraft.cat : '상담'), qtxt);
+    });
+    $('detailCard').addEventListener('input', function (ev) {
+      if (ev.target && ev.target.id === 'calQuickText') calDraft.text = ev.target.value;
     });
     $('photoFile').addEventListener('change', function () { handlePhotoFiles(this.files); });
 
