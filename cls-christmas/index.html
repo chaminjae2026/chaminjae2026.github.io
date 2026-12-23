@@ -78,6 +78,22 @@
     color:rgba(240,215,155,.72);text-align:center;line-height:1.9;
   }
   .intro-hint b{display:block;font-size:12.5px;letter-spacing:.16em;color:var(--gold-2);margin-bottom:4px}
+  .intro-foot{display:flex;flex-direction:column;align-items:center;gap:18px}
+
+  /* CLS 홈페이지로 가기 버튼 (인트로 카드 아래 · 영상 아래 · 하단 나누기 영역) */
+  .home-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:14px 26px;border-radius:999px;line-height:1;
+    font-size:14.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;
+    color:#231B08;background:linear-gradient(180deg,#F3D896 0%,#D9B25F 100%);
+    border:1px solid rgba(255,255,255,.55);
+    box-shadow:0 16px 34px -18px rgba(0,0,0,.7),0 0 0 4px rgba(217,178,95,.16);
+    transition:transform .2s,filter .2s,box-shadow .25s;
+  }
+  .home-btn:hover{filter:brightness(1.05)}
+  .home-btn:active{transform:scale(.97)}
+  .home-btn svg{width:17px;height:17px;flex:none}
+  .stage-home{margin-top:18px;display:flex;justify-content:center;line-height:1}
 
   .card{
     position:relative;width:min(86vw,360px);aspect-ratio:360/250;border-radius:10px;
@@ -330,9 +346,11 @@
 
   /* ===================== 반응형 ===================== */
   @media (min-width:901px) and (max-height:900px){
-    .mast{padding-top:44px;padding-bottom:44px}
+    .mast{padding-top:34px;padding-bottom:36px}
     .mast h1{font-size:clamp(30px,4vw,44px)}
-    .stage{max-width:800px;margin-top:24px}
+    .stage{max-width:780px;margin-top:16px}
+    .stage-cap{margin-top:11px}
+    .stage-home{margin-top:11px}
   }
   @media (max-width:720px){
     .thanks{grid-template-columns:1fr;gap:8px}
@@ -348,6 +366,11 @@
     .card-title{font-size:18px}
     .mast h1{font-size:29px}
     .playmask span{width:62px;height:62px}
+  }
+  @media (max-height:520px){
+    .intro{gap:14px;padding:12px;overflow-y:auto;justify-content:safe center}
+    .card{width:min(60vw,260px)}
+    .intro-foot{gap:8px}
   }
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;transition:none!important}
@@ -375,7 +398,13 @@
       <span class="card-tag" aria-hidden="true">FOR YOU</span>
     </div>
   </div>
-  <p class="intro-hint"><b>카드를 눌러 열어 보세요 🎄</b>소리와 함께 인사드립니다</p>
+  <div class="intro-foot">
+    <p class="intro-hint"><b>카드를 눌러 열어 보세요 🎄</b>소리와 함께 인사드립니다</p>
+    <a class="home-btn" id="introHome" href="https://www.clsedu.co.kr/" target="_self" aria-label="CLS에듀케이션학원 홈페이지로 가기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5" /><path d="m11 18-6-6 6-6" /></svg>
+      CLS 홈페이지로 가기
+    </a>
+  </div>
 </div>
 
 <div class="snow" id="snow" aria-hidden="true"></div>
@@ -414,6 +443,12 @@
         <p class="stage-cap">
           <b>소리를 켜고 봐 주세요</b> · 20초 · 얼굴은 실제 사진 그대로, 몸은 신나게
         </p>
+        <div class="stage-home">
+          <a class="home-btn" id="stageHome" href="https://www.clsedu.co.kr/" target="_self" aria-label="CLS에듀케이션학원 홈페이지로 가기">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5" /><path d="m11 18-6-6 6-6" /></svg>
+            CLS 홈페이지로 가기
+          </a>
+        </div>
       </div>
     </div>
   </header>
@@ -475,6 +510,10 @@
           </svg>
           링크 복사
         </button>
+        <a class="btn btn-line" id="shareHome" href="https://www.clsedu.co.kr/" target="_self" aria-label="CLS에듀케이션학원 홈페이지로 가기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5" /><path d="m11 18-6-6 6-6" /></svg>
+          CLS 홈페이지로 가기
+        </a>
       </div>
     </div>
   </section>
@@ -575,6 +614,7 @@
   });
   intro.addEventListener('click', function(e){ if(e.target === intro) openCard(); });
   window.addEventListener('keydown', function(e){
+    if(e.target && e.target.closest && e.target.closest('a')) return; // 링크 위에서 누른 Enter는 링크 이동을 그대로
     if(e.key === 'Escape' || e.key === 'Enter') openCard();
   });
 
