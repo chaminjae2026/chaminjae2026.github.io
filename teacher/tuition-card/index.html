@@ -1197,7 +1197,7 @@ function renderSubjectRows(){
       var titleSmall = basis + ' 합계에 ' + (rule.rate || 10) + '% 할인 · 별도 표시 과목은 제외';
       if (rule.freqStrict){
         titleSmall = freqExcluded
-          ? '영어 주2회·주1회는 종합할인 미적용 · ' + basis + ' ' + (rule.rate || 10) + '%는 10% 버튼을 직접 눌렀을 때만'
+          ? '영어 주2회·주1회는 종합할인 미적용 · 할인은 10%·15% 버튼 직접 선택 시에만 (' + basis + ' 기준)'
           : '국어 + 영어(정규) + 수학(확통) 3과목 모두 선택 시 ' + (rule.rate || 10) + '% 자동 할인 · 별도 표시 과목은 제외';
       }
       html.push('<div class="grp-title">종합반 과목 <small>' + titleSmall + '</small></div>');
