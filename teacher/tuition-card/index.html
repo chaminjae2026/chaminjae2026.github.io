@@ -154,20 +154,21 @@ textarea{resize:vertical;line-height:1.55;font-size:14px;}
 
 /* ---- 캡처 전용 전체화면 ---- */
 .shoot-float{display:none;}
-body.shoot-mode{background:#eef1f6;}
+body.shoot-mode{background:#eef1f6;padding-top:calc(24px + env(safe-area-inset-top));padding-bottom:calc(28px + env(safe-area-inset-bottom));}
 body.shoot-mode .topbar,
 body.shoot-mode .editor-pane,
 body.shoot-mode .tabbar,
 body.shoot-mode .preview-head{display:none !important;}
 body.shoot-mode .layout{display:block;max-width:none;padding:0;}
 body.shoot-mode .preview-pane{display:block !important;position:static;}
-body.shoot-mode .preview-scroll{max-height:none;overflow:visible;border:0;border-radius:0;padding:10px 8px 30px;background:#eef1f6;}
+body.shoot-mode .preview-scroll{max-height:none;overflow:visible;border:0;border-radius:0;padding:0 8px;background:#eef1f6;}
 body.shoot-mode .sheet-fit{box-shadow:none;border-radius:0;}
-body.shoot-mode .shoot-float{display:block;}
-.shoot-btn{position:fixed;z-index:60;display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 12px;border-radius:999px;
-  font-size:12.5px;font-weight:900;border:1px solid rgba(15,23,42,.18);box-shadow:0 4px 14px rgba(15,23,42,.22);opacity:.92;}
-#btnExitShoot{top:calc(10px + env(safe-area-inset-top));right:10px;background:#fff;color:var(--navy);}
-#btnPngShoot{bottom:calc(14px + env(safe-area-inset-bottom));right:10px;background:var(--accent);color:#fff;border-color:transparent;}
+/* 버튼은 카드 위에 띄우지 않고, 카드 완전히 아래의 빈 공간에 나란히 둔다(일반 흐름) */
+body.shoot-mode .shoot-float{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;padding:24px 12px 0;background:#eef1f6;}
+.shoot-btn{position:static;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:42px;padding:0 16px;border-radius:999px;
+  font-size:13.5px;font-weight:900;border:1px solid rgba(15,23,42,.18);box-shadow:0 2px 8px rgba(15,23,42,.10);}
+#btnExitShoot{background:#fff;color:var(--navy);}
+#btnPngShoot{background:var(--accent);color:#fff;border-color:transparent;box-shadow:0 2px 8px rgba(224,93,26,.25);}
 
 /* ---- 이미지 저장 모달 / 토스트 ---- */
 .modal{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(15,23,42,.62);}
