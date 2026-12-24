@@ -47,17 +47,16 @@ button{cursor:pointer;}
 .presets{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:13px 13px 12px;
   box-shadow:0 4px 14px rgba(15,23,42,.05);}
 .presets-label{font-size:12.5px;font-weight:800;color:var(--navy);margin:0 2px 8px;}
-.preset-row{display:flex;flex-direction:column;gap:8px;}
-.preset{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;
-  padding:11px 13px;border-radius:13px;border:1.5px solid var(--line);background:var(--soft);}
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.preset{display:block;width:100%;text-align:left;padding:10px 11px 9px;border-radius:13px;border:1.5px solid var(--line);background:var(--soft);}
 .preset:active{transform:scale(.995);}
-.preset b{display:block;font-size:14.5px;font-weight:900;color:var(--ink);letter-spacing:-0.02em;}
-.preset span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.45;}
-.preset em{font-style:normal;font-weight:800;color:var(--accent);}
-.preset::after{content:'›';flex:0 0 auto;font-size:20px;font-weight:900;color:var(--accent);}
+.preset .p-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px;}
+.preset b{display:block;font-size:13.5px;font-weight:900;color:var(--ink);letter-spacing:-0.02em;line-height:1.3;word-break:keep-all;}
+.preset em{flex:0 0 auto;font-style:normal;font-weight:900;color:var(--accent);font-size:13px;white-space:nowrap;letter-spacing:-0.02em;}
+.preset .p-desc{display:block;font-size:11px;color:var(--muted);margin-top:4px;line-height:1.45;word-break:keep-all;}
 .preset[data-preset="elem"]{border-color:#cfe0d0;background:#f6fbf5;}
-.preset[data-preset="mid"]{border-color:#f0dfba;background:#fffaf0;}
-.preset[data-preset="high"]{border-color:#f3cfc1;background:#fff7f3;}
+.preset[data-preset^="mid"]{border-color:#f0dfba;background:#fffaf0;}
+.preset[data-preset^="high"]{border-color:#f3cfc1;background:#fff7f3;}
 .howto{margin:10px 2px 0;font-size:11.8px;color:var(--muted);line-height:1.6;}
 .howto b{color:var(--navy);}
 
@@ -89,6 +88,14 @@ textarea{resize:vertical;line-height:1.55;font-size:14px;}
 .sub-check{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:800;cursor:pointer;min-height:34px;flex:1 1 auto;min-width:0;}
 .sub-check input{width:21px;height:21px;accent-color:var(--accent);margin:0;flex:0 0 auto;}
 .sub-check span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.grp-title{display:flex;align-items:baseline;gap:6px;font-size:12px;font-weight:900;color:var(--navy);margin:3px 2px 0;}
+.grp-title:first-child{margin-top:0;}
+.grp-title small{font-size:11px;font-weight:700;color:var(--muted);}
+.row.elective{background:#f7f9fc;border-style:dashed;}
+.seg{display:inline-flex;flex:0 0 auto;border:1.5px solid #d9d3c6;border-radius:9px;overflow:hidden;background:#fff;}
+.seg-btn{border:0;background:#fff;padding:6px 6px;font-size:11.5px;font-weight:800;color:var(--muted);line-height:1.2;white-space:nowrap;}
+.seg-btn + .seg-btn{border-left:1.5px solid #d9d3c6;}
+.seg-btn.on{background:var(--navy);color:#fff;}
 .money-wrap{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto;}
 .money-wrap input.money{width:118px;text-align:right;padding:8px 9px;font-variant-numeric:tabular-nums;font-weight:800;font-size:15px;letter-spacing:-0.01em;}
 .money-wrap .unit{font-size:12.5px;font-weight:700;color:var(--muted);}
@@ -269,6 +276,7 @@ body.capturing .sheet-fit{width:auto !important;height:auto !important;overflow:
   .toast{bottom:104px;}
 }
 @media (max-width:520px){
+  .preset-grid{grid-template-columns:1fr;}
   input[type=text],select,textarea,.money-wrap input.money{font-size:16px;}
   .money-wrap input.money{width:112px;}
   .extra-row{grid-template-columns:minmax(0,1fr) 112px 34px;grid-template-areas:"lbl lbl del" "amt kind kind";padding:8px;}
@@ -296,15 +304,30 @@ body.capturing .sheet-fit{width:auto !important;height:auto !important;overflow:
 
     <div class="presets" id="presets">
       <div class="presets-label">① 샘플 한 번에 채우기 (눌러 보세요)</div>
-      <div class="preset-row">
+      <div class="preset-grid">
         <button type="button" class="preset" data-preset="elem">
-          <span><b>초등부 종합 샘플</b><span>초6 · 국과사+영어+수학 · <em data-total="elem">600,000원</em></span></span>
+          <span class="p-top"><b>초등 종합</b><em data-total="elem">600,000원</em></span>
+          <span class="p-desc">초6 · 국과사 + 영어 + 수학</span>
         </button>
-        <button type="button" class="preset" data-preset="mid">
-          <span><b>중등부 종합 + 특강 전체</b><span>중1 · 종합 780,000 −10% + 영어·수학 특강 · <em data-total="mid">902,000원</em></span></span>
+        <button type="button" class="preset" data-preset="mid12">
+          <span class="p-top"><b>중1·2 종합 + 특강</b><em data-total="mid12">863,000원</em></span>
+          <span class="p-desc">중1 · 국영수과 −15% + 영어·수학 특강</span>
         </button>
-        <button type="button" class="preset" data-preset="high">
-          <span><b>고등부 종합 + 특강 전체</b><span>고1 · 종합 1,200,000 −15% + 국어·영어·수학 특강 · <em data-total="high">1,340,000원</em></span></span>
+        <button type="button" class="preset" data-preset="mid3">
+          <span class="p-top"><b>중3 종합 + 특강</b><em data-total="mid3">999,000원</em></span>
+          <span class="p-desc">중3 · 국영수과 −15% + 영어·수학 특강</span>
+        </button>
+        <button type="button" class="preset" data-preset="high1">
+          <span class="p-top"><b>고1 종합 + 특강</b><em data-total="high1">1,340,000원</em></span>
+          <span class="p-desc">고1 · 국영수과 −15% + 국어·영어·수학 특강</span>
+        </button>
+        <button type="button" class="preset" data-preset="high2">
+          <span class="p-top"><b>고2 종합 + 기하 + 생명 + 특강</b><em data-total="high2">1,565,000원</em></span>
+          <span class="p-desc">고2 · 국·영·수 −10% + 기하·생명(할인 제외) + 국·영·수 특강</span>
+        </button>
+        <button type="button" class="preset" data-preset="high3">
+          <span class="p-top"><b>고3 종합 + 미적분 + 특강</b><em data-total="high3">1,240,000원</em></span>
+          <span class="p-desc">고3 · 국·영·수 −10% + 미적분(할인 제외) + 국어 특강</span>
         </button>
       </div>
       <div class="howto">① 프리셋을 누르면 내역서가 바로 채워져요(폰은 미리보기로 넘어가요). ② 바꿀 <b>이름·과목·금액</b>은 <b>✏️ 수정하기</b>에서 고치세요. ③ <b>🖼️ PNG 저장</b> 또는 <b>📷 캡처</b>로 학부모님께 바로 보내요.</div>
@@ -388,6 +411,7 @@ body.capturing .sheet-fit{width:auto !important;height:auto !important;overflow:
       <label class="all-check" id="specialAllWrap"><input type="checkbox" id="specialAll"> 특강 전체 선택</label>
       <div class="rows" id="specialRows"></div>
       <p class="hint" id="specialEmptyHint" hidden>초등부는 방학 특강 항목이 기본으로 없어요. 필요하면 아래 <b>＋ 항목 추가</b>로 넣어 주세요.</p>
+      <p class="hint" id="specialGradeHint" hidden></p>
 
       <div class="block-title">자유 추가 항목 <small>교재비(파랑) · 정규특강 · 할인(빨강 −)</small></div>
       <div class="rows" id="extraRows"></div>
@@ -473,71 +497,153 @@ body.capturing .sheet-fit{width:auto !important;height:auto !important;overflow:
 var DEFAULT_TITLE = '2027년 1월분 교육비 안내';
 var NOTICE_DEFAULT = '※ 겨울방학 특강은 2027년 1월 교육비 내역에 일괄 적용해 안내드릴 예정이오니, 수강 계획이 없으시면 연락 주시면 감사하겠습니다.';
 
-var GUIDE = {
-  elem: {
-    title: '◆ 초등부 단과 및 종합반 수강료 안내',
-    lines: ['초등 국과사 : 100,000원 / 초등 영어·수학 : 각 250,000원 / 초등 종합 : 600,000원']
-  },
-  mid: {
-    title: '◆ 중등부 단과 및 종합반 수강료 안내',
-    lines: [
-      '중1,2,3 국어·과학 : 각 120,000원 / 중1,2 영어·수학 : 각 270,000원 / 중3 영어 : 300,000원 / 중3 수학 : 350,000원',
-      '중1,2 종합(국영수과) : 780,000원 → 702,000원 / 중3 종합(국영수과) : 890,000원 → 801,000원',
-      '중등부 겨울방학 특강 : 영어 80,000원 / 수학 120,000원'
-    ]
-  },
-  high: {
-    title: '◆ 고등부 단과 및 종합반 수강료 안내',
-    lines: [
-      '고등 국어 : 300,000원 / 고등 영어 : 350,000원 / 고등 수학 : 400,000원 / 고등 과학 : 150,000원',
-      '고1 종합(국영수과) : 1,200,000원 → 1,020,000원 / 고2,3 일부종합(국영수) : 1,050,000원 → 945,000원',
-      '고등부 겨울방학 특강 : 국어 90,000원 / 영어 80,000원 / 수학 150,000원'
-    ]
-  }
+var GUIDE_ELEM = {
+  title: '◆ 초등부 단과 및 종합반 수강료 안내',
+  lines: ['초등 국과사 : 100,000원 / 초등 영어·수학 : 각 250,000원 / 초등 종합 : 600,000원']
 };
+var GUIDE_GRADE = {};
+GUIDE_GRADE['초5'] = GUIDE_ELEM;
+GUIDE_GRADE['초6'] = GUIDE_ELEM;
+GUIDE_GRADE['중1'] = {
+  title: '◆ 중1·2 단과 및 종합반 수강료 안내',
+  lines: [
+    '중1·2 국어·과학 : 각 120,000원 / 영어·수학 : 각 270,000원',
+    '중1·2 종합반(국·영·수·과) : 780,000원 → 15% 할인 663,000원',
+    '중1·2 겨울방학 특강 : 영어 80,000원 / 수학 120,000원'
+  ]
+};
+GUIDE_GRADE['중2'] = GUIDE_GRADE['중1'];
+GUIDE_GRADE['중3'] = {
+  title: '◆ 중3 단과 및 종합반 수강료 안내',
+  lines: [
+    '중3 국어·과학 : 각 120,000원 / 영어·수학 : 각 350,000원',
+    '중3 종합반(국·영·수·과) : 940,000원 → 15% 할인 799,000원',
+    '중3 겨울방학 특강 : 영어 80,000원 / 수학 120,000원'
+  ]
+};
+GUIDE_GRADE['고1'] = {
+  title: '◆ 고1 단과 및 종합반 수강료 안내',
+  lines: [
+    '고1 국어 300,000원 / 영어 350,000원 / 수학 400,000원 / 과학 150,000원',
+    '고1 종합반(국·영·수·과) : 1,200,000원 → 15% 할인 1,020,000원',
+    '고1 겨울방학 특강 : 국어 90,000원 / 영어 80,000원 / 수학 150,000원'
+  ]
+};
+GUIDE_GRADE['고2'] = {
+  title: '◆ 고2 단과 및 종합반 수강료 안내',
+  lines: [
+    '고2 국어 300,000원 / 영어 350,000원 / 수학(대수) 400,000원',
+    '고2 종합반(국·영·수) : 1,050,000원 → 10% 할인 945,000원',
+    '고2 선택 과목(할인 제외) : 기하·과학(생명·화학·물리) 각 150,000원',
+    '고2 겨울방학 특강 : 국어 90,000원 / 영어 80,000원 / 수학(대수) 150,000원'
+  ]
+};
+GUIDE_GRADE['고3'] = {
+  title: '◆ 고3 단과 및 종합반 수강료 안내',
+  lines: [
+    '고3 국어 300,000원 / 영어 주2회 300,000원·주1회 180,000원 / 수학(확통) 400,000원',
+    '고3 종합반(국·영·수) : 10% 할인 (주2회 1,000,000원 → 900,000원 · 주1회 880,000원 → 792,000원)',
+    '고3 선택 과목(할인 제외) : 미적분 250,000원',
+    '고3 겨울방학 특강 : 국어 90,000원'
+  ]
+};
+var GUIDE = GUIDE_GRADE;
 
 var GRADE_DEPT = { '초5':'elem', '초6':'elem', '중1':'mid', '중2':'mid', '중3':'mid', '고1':'high', '고2':'high', '고3':'high' };
 var DEPT_KR = { elem:'초등부', mid:'중등부', high:'고등부' };
-var SUBJECT_ORDER = { elem:['국과사','영어','수학'], mid:['국어','영어','수학','과학'], high:['국어','영어','수학','과학'] };
-var SPECIAL_ORDER = { elem:[], mid:['영어','수학'], high:['국어','영어','수학'] };
 
-function subjectPrices(grade){
-  var dept = GRADE_DEPT[grade];
-  if (dept === 'elem') return { '국과사':100000, '영어':250000, '수학':250000 };
-  if (dept === 'mid'){
-    if (grade === '중3') return { '국어':120000, '영어':300000, '수학':350000, '과학':120000 };
-    return { '국어':120000, '영어':270000, '수학':270000, '과학':120000 };
-  }
-  return { '국어':300000, '영어':350000, '수학':400000, '과학':150000 };
+/* 학년별 과목 단가 — core:true 는 종합반 할인 대상, core:false 는 선택 과목(할인 제외) */
+function subjDef(key, amount, extra){
+  var o = { key:key, amount:amount, core:true };
+  if (extra) for (var k in extra) o[k] = extra[k];
+  return o;
 }
-function specialPrices(dept){
-  if (dept === 'mid') return { '영어':80000, '수학':120000 };
-  if (dept === 'high') return { '국어':90000, '영어':80000, '수학':150000 };
-  return {};
+var GRADE_SUBJECTS = {
+  '초5': [subjDef('국과사',100000), subjDef('영어',250000), subjDef('수학',250000)],
+  '초6': [subjDef('국과사',100000), subjDef('영어',250000), subjDef('수학',250000)],
+  '중1': [subjDef('국어',120000), subjDef('영어',270000), subjDef('수학',270000), subjDef('과학',120000)],
+  '중2': [subjDef('국어',120000), subjDef('영어',270000), subjDef('수학',270000), subjDef('과학',120000)],
+  '중3': [subjDef('국어',120000), subjDef('영어',350000), subjDef('수학',350000), subjDef('과학',120000)],
+  '고1': [subjDef('국어',300000), subjDef('영어',350000), subjDef('수학',400000), subjDef('과학',150000)],
+  '고2': [
+    subjDef('국어',300000), subjDef('영어',350000), subjDef('수학(대수)',400000),
+    subjDef('기하',150000,{core:false}),
+    subjDef('과학(생명)',150000,{core:false, short:'생명'}),
+    subjDef('과학(화학)',150000,{core:false, short:'화학'}),
+    subjDef('과학(물리)',150000,{core:false, short:'물리'})
+  ],
+  '고3': [
+    subjDef('국어',300000),
+    subjDef('영어',300000,{ freq:'주2회', freqOptions:[{label:'주2회',amount:300000},{label:'주1회',amount:180000}] }),
+    subjDef('수학(확통)',400000),
+    subjDef('미적분',250000,{core:false})
+  ]
+};
+
+var GRADE_SPECIALS = {
+  '초5': [],
+  '초6': [],
+  '중1': [{key:'영어',amount:80000},{key:'수학',amount:120000}],
+  '중2': [{key:'영어',amount:80000},{key:'수학',amount:120000}],
+  '중3': [{key:'영어',amount:80000},{key:'수학',amount:120000}],
+  '고1': [{key:'국어',amount:90000},{key:'영어',amount:80000},{key:'수학',amount:150000}],
+  '고2': [{key:'국어',amount:90000},{key:'영어',amount:80000},{key:'수학(대수)',amount:150000}],
+  '고3': [{key:'국어',amount:90000},{key:'영어',amount:80000},{key:'수학',amount:150000}]
+};
+
+/* 종합반 할인 규칙 — require:'all' 은 전 과목, require:'core' 는 국·영·수(할인 대상)만 다 채웠을 때 */
+var GRADE_RULE = {
+  '초5': { rate:0, require:'none' },
+  '초6': { rate:0, require:'none' },
+  '중1': { rate:15, require:'all' },
+  '중2': { rate:15, require:'all' },
+  '중3': { rate:15, require:'all' },
+  '고1': { rate:15, require:'all' },
+  '고2': { rate:10, require:'core', hasElective:true },
+  '고3': { rate:10, require:'core', hasElective:true }
+};
+
+function cloneSubject(def, checked){
+  var o = { key:def.key, checked:!!checked, amount:def.amount, core:def.core !== false };
+  if (def.short) o.short = def.short;
+  if (def.freq){
+    o.freq = def.freq;
+    o.freqOptions = def.freqOptions.map(function(f){ return { label:f.label, amount:f.amount }; });
+  }
+  return o;
 }
 
 /* =============================== 상태 =============================== */
 function makeState(grade){
   var dept = GRADE_DEPT[grade];
-  var sp = subjectPrices(grade), spp = specialPrices(dept);
   return {
     title: DEFAULT_TITLE, school: '', grade: grade, name: '', period: '01.01~01.31',
-    subjects: SUBJECT_ORDER[dept].map(function(k){ return { key:k, checked:false, amount:sp[k] }; }),
+    subjects: GRADE_SUBJECTS[grade].map(function(d){ return cloneSubject(d, false); }),
     discountMode: 'none', discountCustom: 0,
-    specials: SPECIAL_ORDER[dept].map(function(k){ return { key:k, checked:false, amount:spp[k] }; }),
+    specials: GRADE_SPECIALS[grade].map(function(d){ return { key:d.key, checked:false, amount:d.amount }; }),
     extras: [],
     noticeOn: dept !== 'elem', noticeText: NOTICE_DEFAULT,
-    guideOn: true, guideTitle: GUIDE[dept].title, guideLines: GUIDE[dept].lines.join('\n'),
+    guideOn: true, guideTitle: GUIDE[grade].title, guideLines: GUIDE[grade].lines.join('\n'),
     subjectsOverride: false, subjectsText: ''
   };
 }
 
 var PRESETS = {
-  elem: { grade:'초6', school:'신현', name:'김민수', checked:['국과사','영어','수학'], discount:'none', specials:[] },
-  mid:  { grade:'중1', school:'신현', name:'이서연', checked:['국어','영어','수학','과학'], discount:'10', specials:['영어','수학'] },
-  high: { grade:'고1', school:'신현', name:'박지훈', checked:['국어','영어','수학','과학'], discount:'15', specials:['국어','영어','수학'] }
+  elem:  { grade:'초6', school:'신현', name:'김민수', checked:['국과사','영어','수학'], discount:'none', specials:[] },
+  mid12: { grade:'중1', school:'신현', name:'이서연', checked:['국어','영어','수학','과학'], discount:'15', specials:['영어','수학'] },
+  mid3:  { grade:'중3', school:'신현', name:'정하윤', checked:['국어','영어','수학','과학'], discount:'15', specials:['영어','수학'] },
+  high1: { grade:'고1', school:'신현', name:'박지훈', checked:['국어','영어','수학','과학'], discount:'15', specials:['국어','영어','수학'] },
+  high2: { grade:'고2', school:'신현', name:'최우진', checked:['국어','영어','수학(대수)','기하','과학(생명)'], discount:'10', specials:['국어','영어','수학(대수)'] },
+  high3: { grade:'고3', school:'신현', name:'한서준', checked:['국어','영어','수학(확통)','미적분'], discount:'10', specials:['국어'] }
 };
-var PRESET_LABEL = { elem:'초등부 종합', mid:'중등부 종합 + 특강 전체', high:'고등부 종합 + 특강 전체' };
+var PRESET_LABEL = {
+  elem:'초등 종합', mid12:'중1·2 종합 + 특강', mid3:'중3 종합 + 특강',
+  high1:'고1 종합 + 특강', high2:'고2 종합 + 기하 + 생명 + 특강', high3:'고3 종합 + 미적분 + 특강'
+};
+var PRESET_KEYS = ['elem','mid12','mid3','high1','high2','high3'];
+function guideTextOf(grade){
+  return GUIDE[grade].title + '\n' + GUIDE[grade].lines.join('\n');
+}
 
 function presetState(key){
   var p = PRESETS[key];
@@ -556,47 +662,55 @@ var st = null;
 function num(v){ var n = Number(v); return isFinite(n) ? n : 0; }
 function discountAmount(s, base){
   if (s.discountMode === 'none') return 0;
-  if (s.discountMode === 'custom') return Math.max(0, Math.round(num(s.discountCustom)));
-  var rate = parseInt(s.discountMode, 10) || 0;
-  return Math.round(base * rate / 100);
+  var raw;
+  if (s.discountMode === 'custom') raw = Math.max(0, Math.round(num(s.discountCustom)));
+  else {
+    var rate = parseInt(s.discountMode, 10) || 0;
+    raw = Math.round(base * rate / 100);
+  }
+  return Math.max(0, Math.min(raw, base));
 }
 function calc(s){
   var items = s.subjects.filter(function(x){ return x.checked; });
-  var base = items.reduce(function(a,x){ return a + num(x.amount); }, 0);
-  var disc = discountAmount(s, base);
+  var coreItems = items.filter(function(x){ return x.core !== false; });
+  var electiveItems = items.filter(function(x){ return x.core === false; });
+  var coreBase = coreItems.reduce(function(a,x){ return a + num(x.amount); }, 0);
+  var electiveTotal = electiveItems.reduce(function(a,x){ return a + num(x.amount); }, 0);
+  var base = coreBase + electiveTotal;
+  /* 종합반 할인은 국·영·수(할인 대상 과목) 합계에만 적용 — 선택 과목은 할인 제외 */
+  var disc = discountAmount(s, coreBase);
   var exDisc = s.extras.filter(function(e){ return e.kind === 'discount'; }).reduce(function(a,e){ return a + Math.abs(num(e.amount)); }, 0);
-  var regular = base - disc - exDisc;
+  var regular = coreBase - disc + electiveTotal - exDisc;
   var sps = s.specials.filter(function(x){ return x.checked; });
   var spTotal = sps.reduce(function(a,x){ return a + num(x.amount); }, 0);
   var extraTotal = s.extras.filter(function(e){ return e.kind !== 'discount'; }).reduce(function(a,e){ return a + num(e.amount); }, 0);
   var charge = regular + spTotal + extraTotal;
-  return { items:items, base:base, disc:disc, exDisc:exDisc, regular:regular, sps:sps, spTotal:spTotal, extraTotal:extraTotal, charge:charge };
+  return { items:items, coreItems:coreItems, electiveItems:electiveItems, base:base, coreBase:coreBase, electiveTotal:electiveTotal, disc:disc, exDisc:exDisc, regular:regular, sps:sps, spTotal:spTotal, extraTotal:extraTotal, charge:charge };
 }
 function autoDiscountMode(s){
-  var dept = GRADE_DEPT[s.grade];
-  var keys = s.subjects.filter(function(x){ return x.checked; }).map(function(x){ return x.key; });
-  var has = function(k){ return keys.indexOf(k) >= 0; };
-  if (dept === 'elem') return 'none';
-  var core4 = ['국어','영어','수학','과학'].every(has);
-  var core3 = ['국어','영어','수학'].every(has);
-  if (dept === 'mid') return core4 ? '10' : 'none';
-  if (core4) return '15';
-  if (core3) return '10';
-  return 'none';
+  var rule = GRADE_RULE[s.grade] || { rate:0, require:'none' };
+  if (!rule.rate) return 'none';
+  var checked = s.subjects.filter(function(x){ return x.checked; });
+  var has = function(k){ return checked.some(function(x){ return x.key === k; }); };
+  var ok = false;
+  if (rule.require === 'core'){
+    var coreDefs = GRADE_SUBJECTS[s.grade].filter(function(d){ return d.core !== false; });
+    ok = coreDefs.length > 0 && coreDefs.every(function(d){ return has(d.key); });
+  } else {
+    ok = s.subjects.length > 0 && checked.length === s.subjects.length;
+  }
+  return ok ? String(rule.rate) : 'none';
 }
 function discountLabel(s){
   if (s.discountMode === 'custom') return '할인';
-  var dept = GRADE_DEPT[s.grade];
-  var keys = s.subjects.filter(function(x){ return x.checked; }).map(function(x){ return x.key; });
-  var has = function(k){ return keys.indexOf(k) >= 0; };
-  var all4 = ['국어','영어','수학','과학'].every(has);
-  var core3 = ['국어','영어','수학'].every(has);
+  var rule = GRADE_RULE[s.grade] || {};
   var r = s.discountMode + '%';
-  if (dept === 'elem') return '할인 ' + r;
-  if (dept === 'high' && core3 && !all4) return '일부종합 할인 ' + r;
-  if (all4) return '종합반 할인 ' + r;
+  if (rule.hasElective) return '종합반 할인 ' + r + ' (국·영·수 기준)';
+  if (rule.rate && String(rule.rate) === s.discountMode) return '종합반 할인 ' + r;
   return '할인 ' + r;
 }
+function subjectName(x){ return x.key + (x.freq ? '(' + x.freq + ')' : ''); }
+function subjectShort(x){ return (x.short || x.key) + (x.freq ? '(' + x.freq + ')' : ''); }
 
 /* =============================== 형식 =============================== */
 function esc(v){
@@ -654,20 +768,22 @@ function ln(cls, label, amount){
 
 function sheetHTML(s){
   var dept = GRADE_DEPT[s.grade];
+  var rule = GRADE_RULE[s.grade] || {};
   var c = calc(s);
-  var unit = dept === 'high' ? '고등부' : '중등부';
+  var unit = dept === 'high' ? '고등부' : (dept === 'mid' ? '중등부' : '초등부');
   var parts = [];
 
   if (!c.items.length){
     parts.push('<div class="ln item"><span class="lb">· 수강 과목을 체크해 주세요</span><span class="am">0원</span></div>');
   }
-  c.items.forEach(function(x){ parts.push(ln('item', '· ' + s.grade + ' ' + x.key + ' 단과', x.amount)); });
-  parts.push(ln('total', '수강료 합계', c.base));
+  c.coreItems.forEach(function(x){ parts.push(ln('item', '· ' + s.grade + ' ' + subjectName(x) + ' 단과', x.amount)); });
+  if (c.coreItems.length) parts.push(ln('total', rule.hasElective ? '수강료 합계 (국·영·수)' : '수강료 합계', c.coreBase));
   if (c.disc > 0) parts.push(ln('discount', '· ' + discountLabel(s), -c.disc));
   s.extras.filter(function(e){ return e.kind === 'discount'; }).forEach(function(e){
     var lab = String(e.label || '').trim() || '할인';
     parts.push(ln('discount', '· ' + lab, -Math.abs(num(e.amount))));
   });
+  c.electiveItems.forEach(function(x){ parts.push(ln('item', '· ' + s.grade + ' ' + subjectName(x) + ' 선택 (할인 제외)', x.amount)); });
   parts.push(ln('regular', '1월 정규 수강료', c.regular));
   if (c.sps.length){
     parts.push(ln('special_head', '★겨울방학 특강 (1월 4주분)'));
@@ -689,7 +805,7 @@ function sheetHTML(s){
 
   var subjText;
   if (s.subjectsOverride) subjText = s.subjectsText;
-  else subjText = c.items.map(function(x){ return x.key; }).join(', ') || '—';
+  else subjText = c.items.map(function(x){ return subjectShort(x); }).join(', ') || '—';
 
   var nameLine = [String(s.school || '').trim(), s.grade, String(s.name || '').trim()].filter(Boolean).join(' ') + ' 원생';
 
@@ -778,7 +894,7 @@ function fitSheet(){
 /* =============================== 편집 패널 렌더 =============================== */
 function currentSubjectsText(){
   var items = st.subjects.filter(function(x){ return x.checked; });
-  return items.length ? items.map(function(x){ return x.key; }).join(', ') : '';
+  return items.length ? items.map(function(x){ return subjectShort(x); }).join(', ') : '';
 }
 function syncSubjectsInput(){
   var inp = $('#fSubjects');
@@ -808,12 +924,31 @@ function moneyInputHTML(attr, idx, value, aria){
 }
 function renderSubjectRows(){
   var box = $('#subjectRows');
-  box.innerHTML = st.subjects.map(function(x, i){
-    return '<div class="row sub-row">' +
+  var rule = GRADE_RULE[st.grade] || {};
+  var html = [], electiveOpen = false, coreOpen = false;
+  st.subjects.forEach(function(x, i){
+    if (x.core !== false && rule.hasElective && !coreOpen){
+      coreOpen = true;
+      html.push('<div class="grp-title">종합반 과목 <small>국·영·수 합계에 10% 할인</small></div>');
+    }
+    if (x.core === false && !electiveOpen){
+      electiveOpen = true;
+      html.push('<div class="grp-title">선택 과목 <small>할인 제외 · 과목당 별도 추가</small></div>');
+    }
+    var seg = '';
+    if (x.freqOptions && x.freqOptions.length){
+      seg = '<span class="seg" role="group" aria-label="' + esc(x.key) + ' 수업 횟수">' +
+        x.freqOptions.map(function(f){
+          return '<button type="button" class="seg-btn' + (x.freq === f.label ? ' on' : '') + '" data-sub-freq="' + i + '" data-freq-label="' + esc(f.label) + '">' + esc(f.label) + '</button>';
+        }).join('') + '</span>';
+    }
+    html.push('<div class="row sub-row' + (x.core === false ? ' elective' : '') + '">' +
       '<label class="sub-check"><input type="checkbox" data-sub-chk="' + i + '"' + (x.checked ? ' checked' : '') + '><span>' + esc(x.key) + '</span></label>' +
+      seg +
       moneyInputHTML('data-sub-amt', i, x.amount, x.key + ' 금액') +
-      '</div>';
-  }).join('');
+      '</div>');
+  });
+  box.innerHTML = html.join('');
 }
 function renderSpecialRows(){
   var dept = GRADE_DEPT[st.grade];
@@ -826,7 +961,13 @@ function renderSpecialRows(){
   }).join('');
   $('#specialAllWrap').hidden = st.specials.length === 0;
   $('#specialEmptyHint').hidden = st.specials.length > 0;
-  $('#specialUnit').textContent = DEPT_KR[dept];
+  $('#specialUnit').textContent = st.grade + ' · ' + DEPT_KR[dept];
+  var note = $('#specialGradeHint');
+  if (note){
+    var isG3 = st.grade === '고3';
+    note.hidden = !isG3;
+    if (isG3) note.innerHTML = '고3은 <b>국어 특강(90,000원)</b>을 기본으로 안내해요. 영어·수학 특강은 해당할 때만 체크해 주세요.';
+  }
   syncSpecialAll();
 }
 function syncSpecialAll(){
@@ -861,9 +1002,13 @@ function updateDiscountUI(){
   $('#discountMode').value = st.discountMode;
   $('#deptBadge').textContent = DEPT_KR[GRADE_DEPT[st.grade]];
   var c = calc(st);
+  var rule = GRADE_RULE[st.grade] || {};
+  var baseLabel = rule.hasElective ? '국·영·수 합계' : '수강료 합계';
   var txt;
   if (c.disc > 0){
-    txt = '적용: −' + fmtNum(c.disc) + '원' + (st.discountMode === 'custom' ? '' : ' (' + st.discountMode + '%) · 수강료 합계 ' + fmtNum(c.base) + '원 기준');
+    txt = '적용: −' + fmtNum(c.disc) + '원' + (st.discountMode === 'custom' ? '' : ' (' + st.discountMode + '%)') +
+      ' · ' + baseLabel + ' ' + fmtNum(c.coreBase) + '원 기준' +
+      (c.electiveItems.length ? ' · 선택 과목 ' + fmtNum(c.electiveTotal) + '원은 할인 제외' : '');
   } else {
     txt = st.discountMode === 'custom' && num(st.discountCustom) === 0 ? '할인 금액 0원' : '할인 없음';
   }
@@ -892,16 +1037,17 @@ function changeGrade(g){
   var oldAuto = autoDiscountMode(st);
   var checkedSub = st.subjects.filter(function(x){ return x.checked; }).map(function(x){ return x.key; });
   var checkedSp = st.specials.filter(function(x){ return x.checked; }).map(function(x){ return x.key; });
-  var sp = subjectPrices(g), spp = specialPrices(newDept);
+  var curGuide = (st.guideTitle || '') + '\n' + String(st.guideLines || '').split('\n').map(function(x){ return x.trim(); }).filter(Boolean).join('\n');
+  var oldGuide = guideTextOf(st.grade);
   st.grade = g;
-  st.subjects = SUBJECT_ORDER[newDept].map(function(k){ return { key:k, checked: checkedSub.indexOf(k) >= 0, amount: sp[k] }; });
-  st.specials = SPECIAL_ORDER[newDept].map(function(k){ return { key:k, checked: checkedSp.indexOf(k) >= 0, amount: spp[k] }; });
+  st.subjects = GRADE_SUBJECTS[g].map(function(d){ return cloneSubject(d, checkedSub.indexOf(d.key) >= 0); });
+  st.specials = GRADE_SPECIALS[g].map(function(d){ return { key:d.key, checked: checkedSp.indexOf(d.key) >= 0, amount:d.amount }; });
   if (st.discountMode !== 'custom' && st.discountMode === oldAuto) st.discountMode = autoDiscountMode(st);
-  if (oldDept !== newDept){
-    st.guideTitle = GUIDE[newDept].title;
-    st.guideLines = GUIDE[newDept].lines.join('\n');
-    st.noticeOn = newDept !== 'elem';
+  if (curGuide === oldGuide){
+    st.guideTitle = GUIDE[g].title;
+    st.guideLines = GUIDE[g].lines.join('\n');
   }
+  if (oldDept !== newDept) st.noticeOn = newDept !== 'elem';
   renderAllEditor();
   scheduleSheet();
 }
@@ -930,6 +1076,26 @@ function bindStatic(){
     if (!t.matches('[data-sub-chk]')) return;
     st.subjects[+t.dataset.subChk].checked = t.checked;
     if (st.discountMode !== 'custom') st.discountMode = autoDiscountMode(st);
+    if (!st.subjectsOverride) syncSubjectsInput();
+    updateDiscountUI();
+    scheduleSheet();
+  });
+  $('#subjectRows').addEventListener('click', function(e){
+    var b = e.target.closest('[data-sub-freq]');
+    if (!b) return;
+    var i = +b.dataset.subFreq;
+    var x = st.subjects[i];
+    if (!x || !x.freqOptions) return;
+    var opt = null;
+    x.freqOptions.forEach(function(f){ if (f.label === b.dataset.freqLabel) opt = f; });
+    if (!opt) return;
+    x.freq = opt.label;
+    x.amount = opt.amount;
+    if (!x.checked){
+      x.checked = true;
+      if (st.discountMode !== 'custom') st.discountMode = autoDiscountMode(st);
+    }
+    renderSubjectRows();
     if (!st.subjectsOverride) syncSubjectsInput();
     updateDiscountUI();
     scheduleSheet();
@@ -1166,7 +1332,7 @@ function closeModal(){
 
 /* =============================== 시작 =============================== */
 function fillPresetTotals(){
-  ['elem', 'mid', 'high'].forEach(function(k){
+  PRESET_KEYS.forEach(function(k){
     var el = document.querySelector('[data-total="' + k + '"]');
     if (el) el.textContent = fmtNum(calc(presetState(k)).charge) + '원';
   });
@@ -1175,7 +1341,7 @@ function fillPresetTotals(){
 function init(){
   fillPresetTotals();
   bindStatic();
-  st = presetState('high');
+  st = presetState('high1');
   document.body.dataset.tab = 'edit';
   renderAllEditor();
   renderSheetNow();
