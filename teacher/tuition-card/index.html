@@ -378,8 +378,8 @@ body.capturing .sheet-fit{width:auto !important;height:auto !important;overflow:
           <span class="p-desc">고2 · 국·영·수 −10% + 기하·생명(할인 제외) + 국·영·수 특강</span>
         </button>
         <button type="button" class="preset" data-preset="high3">
-          <span class="p-top"><b>고3 국·수 종합 + 영어 주2회 + 특강</b><em data-total="high3">1,270,000원</em></span>
-          <span class="p-desc">고3 · 국·수 −10% + 영어 주2회(할인 제외) + 미적분(할인 제외) + 국어 특강</span>
+          <span class="p-top"><b>고3 국·수 + 영어 주2회 + 특강</b><em data-total="high3">1,340,000원</em></span>
+          <span class="p-desc">고3 · 국·수 + 영어 주2회(할인 제외) + 미적분(할인 제외) + 국어 특강 · 종합할인 없음(영어 정규 아님)</span>
         </button>
       </div>
       <div class="howto">① 프리셋을 누르면 내역서가 바로 채워져요(폰은 미리보기로 넘어가요). ② 바꿀 <b>이름·과목·금액</b>은 <b>✏️ 수정하기</b>에서 고치세요. ③ <b>🖼️ PNG 저장</b> 또는 <b>📷 캡처</b>로 학부모님께 바로 보내요.</div>
@@ -610,19 +610,34 @@ GUIDE_GRADE['고3'] = {
   lines: [
     '고3 국어 300,000원 / 수학(확통) 400,000원',
     '고3 영어 : 정규 350,000원(종합할인 포함) / 주2회 300,000원 · 주1회 180,000원(별도 · 할인 제외)',
-    '고3 종합반(국·영·수) : 10% 할인 (영어 정규 1,050,000원 → 945,000원 · 영어 주2회·주1회는 국·수 700,000원 → 630,000원)',
+    '고3 종합반(국·영 정규·수) : 1,050,000원 → 10% 할인 945,000원 (영어 주2회·주1회는 종합할인 미적용)',
     '고3 선택 과목(할인 제외) : 미적분 250,000원',
     '고3 겨울방학 특강 : 국어 90,000원'
   ]
 };
 var GUIDE = GUIDE_GRADE;
-/* 이전 버전 저장값에 남아 있을 수 있는 고3 안내문(영어 주2회·주1회까지 할인되던 때의 문구) — 복원 시 새 안내문으로 교체 */
+/* 이전 버전 저장값에 남아 있을 수 있는 고3 안내문 — 복원 시 새 안내문으로 교체
+   ① 영어 주2회·주1회까지 종합할인 되던 때 ② 주2회·주1회도 국·수 10% 할인으로 계산하던 때 */
 var LEGACY_GUIDE_G3_LINES = [
-  '고3 국어 300,000원 / 영어 주2회 300,000원·주1회 180,000원 / 수학(확통) 400,000원',
-  '고3 종합반(국·영·수) : 10% 할인 (주2회 1,000,000원 → 900,000원 · 주1회 880,000원 → 792,000원)',
-  '고3 선택 과목(할인 제외) : 미적분 250,000원',
-  '고3 겨울방학 특강 : 국어 90,000원'
-].join('\n');
+  [
+    '고3 국어 300,000원 / 영어 주2회 300,000원·주1회 180,000원 / 수학(확통) 400,000원',
+    '고3 종합반(국·영·수) : 10% 할인 (주2회 1,000,000원 → 900,000원 · 주1회 880,000원 → 792,000원)',
+    '고3 선택 과목(할인 제외) : 미적분 250,000원',
+    '고3 겨울방학 특강 : 국어 90,000원'
+  ].join('\n'),
+  [
+    '고3 국어 300,000원 / 수학(확통) 400,000원',
+    '고3 영어 : 정규 350,000원(종합할인 포함) / 주2회 300,000원 · 주1회 180,000원(별도 · 할인 제외)',
+    '고3 종합반(국·영·수) : 10% 할인 (영어 정규 1,050,000원 → 945,000원 · 영어 주2회·주1회는 국·수 700,000원 → 630,000원)',
+    '고3 선택 과목(할인 제외) : 미적분 250,000원',
+    '고3 겨울방학 특강 : 국어 90,000원'
+  ].join('\n')
+];
+function isLegacyGuideG3(text){
+  var n = String(text || '').split('\n').map(function(x){ return x.trim(); }).filter(Boolean).join('\n');
+  for (var i = 0; i < LEGACY_GUIDE_G3_LINES.length; i++) if (n === LEGACY_GUIDE_G3_LINES[i]) return true;
+  return false;
+}
 
 var GRADE_DEPT = { '초5':'elem', '초6':'elem', '중1':'mid', '중2':'mid', '중3':'mid', '고1':'high', '고2':'high', '고3':'high' };
 var DEPT_KR = { elem:'초등부', mid:'중등부', high:'고등부' };
@@ -670,7 +685,8 @@ var GRADE_SPECIALS = {
   '고3': [{key:'국어',amount:90000},{key:'영어',amount:80000},{key:'수학',amount:150000}]
 };
 
-/* 종합반 할인 규칙 — require:'all' 은 전 과목, require:'core' 는 국·영·수(할인 대상)만 다 채웠을 때 */
+/* 종합반 할인 규칙 — require:'all' 은 전 과목, require:'core' 는 국·영·수(할인 대상)만 다 채웠을 때
+   freqStrict:true(고3) 는 수업 유형이 있는 할인 대상 과목(영어)이 '할인 포함(정규)' 유형일 때만 종합반 할인 성립 — 주2회·주1회·미체크는 자동 0% */
 var GRADE_RULE = {
   '초5': { rate:0, require:'none' },
   '초6': { rate:0, require:'none' },
@@ -679,7 +695,7 @@ var GRADE_RULE = {
   '중3': { rate:10, require:'all' },
   '고1': { rate:15, require:'all' },
   '고2': { rate:10, require:'core', hasElective:true },
-  '고3': { rate:10, require:'core', hasElective:true }
+  '고3': { rate:10, require:'core', hasElective:true, freqStrict:true }
 };
 
 function cloneSubject(def, checked){
@@ -714,11 +730,11 @@ var PRESETS = {
   mid3:  { grade:'중3', school:'신현', name:'정하윤', checked:['국어','영어','수학','과학'], discount:'10', specials:['영어','수학'] },
   high1: { grade:'고1', school:'신현', name:'박지훈', checked:['국어','영어','수학','과학'], discount:'15', specials:['국어','영어','수학'] },
   high2: { grade:'고2', school:'신현', name:'최우진', checked:['국어','영어','수학(대수)','기하','과학(생명)'], discount:'10', specials:['국어','영어','수학(대수)'] },
-  high3: { grade:'고3', school:'신현', name:'한서준', checked:['국어','영어','수학(확통)','미적분'], discount:'10', specials:['국어'], freq:{ '영어':'주2회' } }
+  high3: { grade:'고3', school:'신현', name:'한서준', checked:['국어','영어','수학(확통)','미적분'], discount:'none', specials:['국어'], freq:{ '영어':'주2회' } }
 };
 var PRESET_LABEL = {
   elem:'초등 종합', mid12:'중1·2 종합 + 특강', mid3:'중3 종합 + 특강',
-  high1:'고1 종합 + 특강', high2:'고2 종합 + 기하 + 생명 + 특강', high3:'고3 국·수 종합 + 영어 주2회 + 특강'
+  high1:'고1 종합 + 특강', high2:'고2 종합 + 기하 + 생명 + 특강', high3:'고3 국·수 + 영어 주2회 + 특강'
 };
 var PRESET_KEYS = ['elem','mid12','mid3','high1','high2','high3'];
 function guideTextOf(grade){
@@ -772,7 +788,7 @@ function normalizeState(raw){
   ['title','school','name','period','noticeText','guideTitle','guideLines','subjectsText'].forEach(function(k){
     if (typeof raw[k] === 'string') s[k] = raw[k];
   });
-  if (raw.grade === '고3' && s.guideLines === LEGACY_GUIDE_G3_LINES){
+  if (raw.grade === '고3' && isLegacyGuideG3(s.guideLines)){
     s.guideTitle = GUIDE_GRADE['고3'].title;
     s.guideLines = GUIDE_GRADE['고3'].lines.join('\n');
   }
@@ -804,6 +820,8 @@ function normalizeState(raw){
       return def;
     });
   }
+  /* 자동 할인(수동 선택이 아닌 값)은 새 규칙으로 다시 계산 — 고3 영어가 정규가 아니면 옛 자동 10% → 0% */
+  if (!s.discountManual && s.discountMode !== 'custom') s.discountMode = autoDiscountMode(s);
   if (Array.isArray(raw.customSubjects)){
     s.customSubjects = raw.customSubjects.filter(function(x){ return x && typeof x === 'object'; }).map(function(x){
       var kind = (x.kind === 'special' || x.kind === 'elective') ? x.kind : 'regular';
@@ -901,11 +919,15 @@ function autoDiscountMode(s){
   var rule = GRADE_RULE[s.grade] || { rate:0, require:'none' };
   if (!rule.rate) return 'none';
   var checked = s.subjects.filter(function(x){ return x.checked; });
-  var has = function(k){ return checked.some(function(x){ return x.key === k; }); };
   var ok = false;
   if (rule.require === 'core'){
+    /* 할인 대상 과목(고3: 국어·영어·수학(확통))이 모두 선택되고, 수업 유형이 있는 과목(고3 영어)은
+       '할인 포함(정규)' 유형일 때만 종합반 할인 성립 — 주2회·주1회면 국·수가 있어도 자동 0% */
     var coreDefs = GRADE_SUBJECTS[s.grade].filter(function(d){ return d.core !== false; });
-    ok = coreDefs.length > 0 && coreDefs.every(function(d){ return has(d.key); });
+    ok = coreDefs.length > 0 && coreDefs.every(function(d){
+      var item = checked.filter(function(x){ return x.key === d.key; })[0];
+      return !!item && subjectDiscounted(item);
+    });
   } else {
     ok = s.subjects.length > 0 && checked.length === s.subjects.length;
   }
@@ -1172,7 +1194,13 @@ function renderSubjectRows(){
     if (x.core !== false && rule.hasElective && !coreOpen){
       coreOpen = true;
       var basis = freqExcluded ? '국·수' : '국·영·수';
-      html.push('<div class="grp-title">종합반 과목 <small>' + basis + ' 합계에 ' + (rule.rate || 10) + '% 할인 · 별도 표시 과목은 제외</small></div>');
+      var titleSmall = basis + ' 합계에 ' + (rule.rate || 10) + '% 할인 · 별도 표시 과목은 제외';
+      if (rule.freqStrict){
+        titleSmall = freqExcluded
+          ? '영어 주2회·주1회는 종합할인 미적용 · ' + basis + ' ' + (rule.rate || 10) + '%는 10% 버튼을 직접 눌렀을 때만'
+          : '국어 + 영어(정규) + 수학(확통) 3과목 모두 선택 시 ' + (rule.rate || 10) + '% 자동 할인 · 별도 표시 과목은 제외';
+      }
+      html.push('<div class="grp-title">종합반 과목 <small>' + titleSmall + '</small></div>');
     }
     if (x.core === false && !electiveOpen){
       electiveOpen = true;
@@ -1194,7 +1222,7 @@ function renderFreqRow(x, i){
   var excl = !subjectDiscounted(x);
   var badge = excl
     ? '<span class="freq-badge excl">별도 · 할인 제외</span>'
-    : '<span class="freq-badge incl">종합할인 포함</span>';
+    : '<span class="freq-badge incl">종합할인 대상</span>';
   var seg = '<div class="seg seg-freq" role="group" aria-label="' + esc(x.key) + ' 수업 유형">' +
     x.freqOptions.map(function(f){
       return '<button type="button" class="seg-btn' + (x.freq === f.label ? ' on' : '') + '" data-sub-freq="' + i + '" data-freq-label="' + esc(f.label) + '">' +
@@ -1301,8 +1329,9 @@ function updateDiscountUI(){
   var rule = GRADE_RULE[st.grade] || {};
   var baseLabel = (rule.hasElective && !c.customDisc.length) ? (c.freqExcludedItems.length ? '국·수 합계' : '국·영·수 합계') : '할인 대상 합계';
   var defRate = rule.rate || 0;
+  var autoOff = !!(rule.freqStrict && defRate && !st.discountManual && autoDiscountMode(st) === 'none');
   var tag = $('#discountTag');
-  if (tag) tag.textContent = st.discountManual ? '직접 선택' : (defRate ? '학년 기본 ' + defRate + '%' : '학년 기본 없음');
+  if (tag) tag.textContent = st.discountManual ? '직접 선택' : (autoOff ? '종합할인 조건 미충족' : (defRate ? '학년 기본 ' + defRate + '%' : '학년 기본 없음'));
   var txt;
   if (c.disc > 0){
     var rateTxt;
@@ -1311,6 +1340,8 @@ function updateDiscountUI(){
     txt = '적용: −' + fmtNum(c.disc) + '원 (' + rateTxt + ')' +
       ' · ' + baseLabel + ' ' + fmtNum(c.coreBase) + '원 기준' +
       (c.electiveTotal ? ' · 별도 과목 ' + fmtNum(c.electiveTotal) + '원은 할인 제외' : '');
+  } else if (autoOff){
+    txt = '할인 없음 — 고3 종합반 할인은 국어 + 영어(정규 350,000) + 수학(확통) 3과목을 모두 선택해야 ' + defRate + '% 적용 (영어 주2회·주1회·미체크는 미적용 · 10% 버튼으로 직접 적용 가능)';
   } else {
     txt = st.discountMode === 'custom' && num(st.discountCustom) === 0 ? '할인 금액 0원' : '할인 없음';
   }
@@ -1343,12 +1374,13 @@ function changeGrade(g){
   var checkedSp = st.specials.filter(function(x){ return x.checked; }).map(function(x){ return x.key; });
   var curGuide = (st.guideTitle || '') + '\n' + String(st.guideLines || '').split('\n').map(function(x){ return x.trim(); }).filter(Boolean).join('\n');
   var oldGuide = guideTextOf(st.grade);
+  var curGuideLegacyG3 = (st.grade === '고3' && isLegacyGuideG3(st.guideLines));
   st.grade = g;
   st.subjects = GRADE_SUBJECTS[g].map(function(d){ return cloneSubject(d, checkedSub.indexOf(d.key) >= 0); });
   st.specials = GRADE_SPECIALS[g].map(function(d){ return { key:d.key, checked: checkedSp.indexOf(d.key) >= 0, amount:d.amount }; });
   st.discountManual = false;
   st.discountMode = autoDiscountMode(st);
-  if (curGuide === oldGuide){
+  if (curGuide === oldGuide || curGuideLegacyG3){
     st.guideTitle = GUIDE[g].title;
     st.guideLines = GUIDE[g].lines.join('\n');
   }
@@ -1420,10 +1452,9 @@ function bindStatic(){
     if (!opt) return;
     x.freq = opt.label;
     x.amount = opt.amount;
-    if (!x.checked){
-      x.checked = true;
-      if (!st.discountManual) st.discountMode = autoDiscountMode(st);
-    }
+    x.checked = true;
+    /* 정규 ↔ 주2회·주1회 전환도 자동 종합반 할인을 다시 계산 (정규 10% ↔ 그 외 0%, 수동 선택은 유지) */
+    if (!st.discountManual) st.discountMode = autoDiscountMode(st);
     renderSubjectRows();
     if (!st.subjectsOverride) syncSubjectsInput();
     updateDiscountUI();
