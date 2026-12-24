@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>수정형 교육비 내역서 편집기 · CLS에듀케이션</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f3efe6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="교육비 내역서">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<script src="html2canvas.min.js"></script>
+<style>
+/* =====================================================================
+   편집기 화면 (CLS 선생님 도구 공통 톤)
+   ===================================================================== */
+:root{
+  --bg:#f3efe6; --card:#ffffff; --ink:#1f2937; --muted:#6b7280; --line:#e4ded1;
+  --navy:#0f3460; --accent:#e05d1a; --soft:#fffdf6; --radius:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);line-height:1.5;-webkit-text-size-adjust:100%;
+  font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;}
+button,input,select,textarea{font-family:inherit;font-size:14px;color:inherit;}
+button{cursor:pointer;}
+[hidden]{display:none !important;}
+
+/* ---- 상단 바 ---- */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;
+  padding:10px 16px;background:rgba(243,239,230,.96);border-bottom:1px solid var(--line);}
+.topbar .back{flex:0 0 auto;display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:999px;
+  background:#fff;border:1px solid var(--line);color:var(--navy);font-weight:800;font-size:13px;text-decoration:none;}
+.topbar h1{margin:0;font-size:17.5px;font-weight:900;color:var(--navy);letter-spacing:-0.02em;}
+.topbar p{margin:1px 0 0;font-size:12px;color:var(--muted);}
+.topbar p b{color:var(--accent);}
+
+/* ---- 레이아웃 ---- */
+.layout{display:flex;gap:18px;align-items:flex-start;max-width:1500px;margin:0 auto;padding:16px 16px 48px;}
+.editor-pane{width:500px;flex:0 0 500px;min-width:0;display:flex;flex-direction:column;gap:12px;}
+.preview-pane{flex:1 1 auto;min-width:0;position:sticky;top:72px;}
+
+/* ---- 프리셋 ---- */
+.presets{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:13px 13px 12px;
+  box-shadow:0 4px 14px rgba(15,23,42,.05);}
+.presets-label{font-size:12.5px;font-weight:800;color:var(--navy);margin:0 2px 8px;}
+.preset-row{display:flex;flex-direction:column;gap:8px;}
+.preset{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;
+  padding:11px 13px;border-radius:13px;border:1.5px solid var(--line);background:var(--soft);}
+.preset:active{transform:scale(.995);}
+.preset b{display:block;font-size:14.5px;font-weight:900;color:var(--ink);letter-spacing:-0.02em;}
+.preset span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.45;}
+.preset em{font-style:normal;font-weight:800;color:var(--accent);}
+.preset::after{content:'›';flex:0 0 auto;font-size:20px;font-weight:900;color:var(--accent);}
+.preset[data-preset="elem"]{border-color:#cfe0d0;background:#f6fbf5;}
+.preset[data-preset="mid"]{border-color:#f0dfba;background:#fffaf0;}
+.preset[data-preset="high"]{border-color:#f3cfc1;background:#fff7f3;}
+.howto{margin:10px 2px 0;font-size:11.8px;color:var(--muted);line-height:1.6;}
+.howto b{color:var(--navy);}
+
+/* ---- 편집 카드 ---- */
+.ed-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 14px 15px;
+  box-shadow:0 4px 14px rgba(15,23,42,.04);}
+.ed-card h2{margin:0 0 10px;font-size:14.5px;font-weight:900;color:var(--navy);letter-spacing:-0.02em;display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.ed-card h2 .tag{font-size:11px;font-weight:700;color:var(--muted);background:#f6f3ec;border:1px solid var(--line);border-radius:999px;padding:1px 8px;}
+label.fld{display:block;font-size:12px;font-weight:800;color:#374151;margin:0 0 4px 2px;}
+input[type=text],input[type=number],select,textarea{width:100%;border:1.5px solid #d9d3c6;border-radius:10px;background:#fff;padding:9px 11px;font-size:15px;font-weight:600;color:var(--ink);outline:none;}
+input[type=text]:focus,select:focus,textarea:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(15,52,96,.10);}
+input:disabled{background:#f3f1ec;color:#8a8f98;}
+textarea{resize:vertical;line-height:1.55;font-size:14px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
+.field{margin-top:10px;}
+.field:first-child{margin-top:0;}
+.hint{font-size:11.5px;color:var(--muted);line-height:1.55;margin:6px 2px 0;}
+.hint b{color:var(--ink);}
+.inline-check{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:var(--navy);cursor:pointer;user-select:none;}
+.inline-check input{width:19px;height:19px;accent-color:var(--accent);margin:0;}
+.subj-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;}
+.subj-head .t{font-size:12px;font-weight:800;color:#374151;}
+.subjects-box{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);}
+
+/* ---- 과목/특강/추가 항목 행 ---- */
+.rows{display:flex;flex-direction:column;gap:7px;}
+.row{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 10px;border:1.5px solid var(--line);border-radius:12px;background:#fcfbf8;}
+.sub-row{justify-content:space-between;}
+.sub-check{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:800;cursor:pointer;min-height:34px;flex:1 1 auto;min-width:0;}
+.sub-check input{width:21px;height:21px;accent-color:var(--accent);margin:0;flex:0 0 auto;}
+.sub-check span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.money-wrap{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto;}
+.money-wrap input.money{width:118px;text-align:right;padding:8px 9px;font-variant-numeric:tabular-nums;font-weight:800;font-size:15px;letter-spacing:-0.01em;}
+.money-wrap .unit{font-size:12.5px;font-weight:700;color:var(--muted);}
+.all-check{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;color:var(--navy);margin:10px 2px 7px;cursor:pointer;min-height:32px;}
+.all-check input{width:21px;height:21px;accent-color:var(--accent);margin:0;}
+.block-title{font-size:12.5px;font-weight:900;color:#374151;margin:14px 2px 7px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.block-title small{font-size:11px;font-weight:700;color:var(--muted);}
+.dept-badge{font-size:11px;font-weight:800;color:#fff;background:var(--navy);border-radius:999px;padding:1px 9px;}
+
+/* ---- 종합반 할인 ---- */
+.discount-box{margin-top:11px;padding:10px 11px;border:1.5px solid var(--line);border-radius:12px;background:#fffdf6;}
+.discount-head{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.discount-head b{font-size:13.5px;font-weight:900;color:var(--ink);}
+.discount-head select{width:150px;padding:8px 9px;font-size:14px;font-weight:800;}
+.discount-custom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:12.5px;font-weight:800;color:#374151;}
+.discount-custom .money-wrap input.money{width:140px;}
+
+/* ---- 자유 추가 항목 ---- */
+.extra-row{display:grid;grid-template-columns:minmax(0,1fr) 122px 126px 34px;grid-template-areas:"lbl amt kind del";gap:6px;align-items:center;padding:7px 8px;}
+.extra-row .ex-label{grid-area:lbl;padding:8px 9px;font-size:14px;}
+.extra-row .money-wrap{grid-area:amt;}
+.extra-row .money-wrap input.money{width:100%;}
+.extra-row .ex-kind{grid-area:kind;padding:8px 6px;font-size:12.5px;font-weight:700;}
+.extra-row .ex-del{grid-area:del;width:34px;height:34px;border-radius:9px;border:1.5px solid #ead5cf;background:#fff5f2;color:#b42318;font-weight:900;font-size:14px;padding:0;}
+.ghost{width:100%;margin-top:8px;padding:10px;border-radius:12px;border:1.5px dashed #c9c1af;background:#fbf9f4;font-size:14px;font-weight:800;color:var(--navy);}
+.ghost:active{background:#f3efe6;}
+
+/* ---- 공지·안내 ---- */
+.chk-row{display:flex;align-items:center;gap:8px;min-height:32px;margin:0 0 6px 2px;font-size:13px;font-weight:800;color:var(--ink);cursor:pointer;}
+.chk-row input{width:20px;height:20px;accent-color:var(--accent);margin:0;}
+.guide-sep{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);}
+#guideTitle{margin-bottom:7px;font-weight:800;}
+
+/* ---- 저장 버튼 ---- */
+.save-card{display:flex;flex-direction:column;gap:9px;}
+.btn-primary,.btn-outline,.btn-dark{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:50px;padding:0 16px;border-radius:14px;font-size:16px;font-weight:900;letter-spacing:-0.02em;text-decoration:none;border:0;}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(224,93,26,.28);}
+.btn-primary:active{background:#c94f12;}
+.btn-dark{background:var(--navy);color:#fff;}
+.btn-dark:active{background:#0a2547;}
+.btn-outline{background:#fff;border:1.5px solid #c9c1af;color:var(--navy);}
+.btn-primary:disabled,.btn-dark:disabled,.btn-outline:disabled{opacity:.55;}
+.btn-mini{min-height:36px;padding:0 11px;border-radius:10px;font-size:12.5px;font-weight:900;border:0;display:inline-flex;align-items:center;gap:4px;}
+.btn-mini.primary{background:var(--accent);color:#fff;}
+.btn-mini.dark{background:var(--navy);color:#fff;}
+
+/* ---- 미리보기 ---- */
+.preview-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px;flex-wrap:wrap;}
+.preview-head b{font-size:14px;font-weight:900;color:var(--navy);}
+.pv-sub{font-size:11.5px;color:var(--muted);margin-left:4px;}
+.pv-actions{display:flex;gap:6px;}
+.preview-scroll{background:#dfe3ea;border:1px solid #cfd3da;border-radius:16px;padding:12px;
+  max-height:calc(100vh - 128px);overflow:auto;-webkit-overflow-scrolling:touch;}
+.sheet-fit{position:relative;overflow:hidden;margin:0 auto;border-radius:6px;box-shadow:0 6px 22px rgba(15,23,42,.14);}
+.sheet-scaler{transform-origin:top left;width:900px;}
+
+/* ---- 하단 탭(모바일) ---- */
+.tabbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:45;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.97);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(15,23,42,.08);}
+.tabbar button{flex:1 1 0;min-height:48px;border-radius:13px;border:1.5px solid var(--line);background:#fff;font-size:14.5px;font-weight:900;color:var(--navy);}
+.tabbar button.on{background:var(--navy);border-color:var(--navy);color:#fff;}
+
+/* ---- 캡처 전용 전체화면 ---- */
+.shoot-float{display:none;}
+body.shoot-mode{background:#eef1f6;}
+body.shoot-mode .topbar,
+body.shoot-mode .editor-pane,
+body.shoot-mode .tabbar,
+body.shoot-mode .preview-head{display:none !important;}
+body.shoot-mode .layout{display:block;max-width:none;padding:0;}
+body.shoot-mode .preview-pane{display:block !important;position:static;}
+body.shoot-mode .preview-scroll{max-height:none;overflow:visible;border:0;border-radius:0;padding:10px 8px 30px;background:#eef1f6;}
+body.shoot-mode .sheet-fit{box-shadow:none;border-radius:0;}
+body.shoot-mode .shoot-float{display:block;}
+.shoot-btn{position:fixed;z-index:60;display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 12px;border-radius:999px;
+  font-size:12.5px;font-weight:900;border:1px solid rgba(15,23,42,.18);box-shadow:0 4px 14px rgba(15,23,42,.22);opacity:.92;}
+#btnExitShoot{top:calc(10px + env(safe-area-inset-top));right:10px;background:#fff;color:var(--navy);}
+#btnPngShoot{bottom:calc(14px + env(safe-area-inset-bottom));right:10px;background:var(--accent);color:#fff;border-color:transparent;}
+
+/* ---- 이미지 저장 모달 / 토스트 ---- */
+.modal{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(15,23,42,.62);}
+.modal.show{display:flex;}
+.modal-box{width:100%;max-width:540px;max-height:94vh;overflow:auto;background:#fff;border-radius:18px;padding:15px 15px 14px;}
+.modal-title{font-size:16.5px;font-weight:900;color:var(--navy);}
+.modal-desc{margin:5px 0 10px;font-size:12.5px;color:var(--muted);line-height:1.55;word-break:break-all;}
+.modal-box img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#eef1f6;}
+.modal-actions{display:flex;gap:8px;margin-top:12px;}
+.modal-actions .btn-primary,.modal-actions .btn-outline{flex:1 1 0;min-height:46px;font-size:14.5px;}
+.toast{position:fixed;left:50%;bottom:88px;z-index:90;transform:translate(-50%,14px);max-width:86vw;
+  background:rgba(17,24,39,.94);color:#fff;font-size:13px;font-weight:700;padding:10px 16px;border-radius:999px;
+  opacity:0;pointer-events:none;transition:opacity .18s ease, transform .18s ease;text-align:center;}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+
+/* ---- html2canvas 캡처 중(내역서만 남기고 원래 크기로) ---- */
+body.capturing .topbar,
+body.capturing .editor-pane,
+body.capturing .tabbar,
+body.capturing .preview-head,
+body.capturing .shoot-float{display:none !important;}
+body.capturing .layout{display:block !important;max-width:none !important;padding:0 !important;}
+body.capturing .preview-pane{display:block !important;position:static !important;}
+body.capturing .preview-scroll{max-height:none !important;overflow:visible !important;padding:0 !important;border:0 !important;border-radius:0 !important;background:#eef1f6 !important;}
+body.capturing .sheet-scaler{transform:none !important;}
+body.capturing .sheet-fit{width:auto !important;height:auto !important;overflow:visible !important;margin:0 !important;border-radius:0 !important;box-shadow:none !important;}
+
+/* =====================================================================
+   내역서 카드 (work/CLS_새양식/build.py 의 CSS 그대로)
+   ===================================================================== */
+.page{width:900px;padding:26px 28px 30px;background:#eef1f6;text-align:left;
+  font-family:'Pretendard','Noto Sans CJK KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:#16181d;-webkit-font-smoothing:antialiased;}
+.page *{box-sizing:border-box;margin:0;padding:0;}
+.page .card{background:#ffffff;padding:28px 30px 22px;border-radius:3px;box-shadow:0 2px 12px rgba(42,54,76,.08);}
+.page .banner{background:#d9cfaf;text-align:center;font-size:31px;font-weight:800;letter-spacing:-0.035em;color:#17191e;padding:14px 8px 14px;}
+.page .meta{margin-top:20px;}
+.page .meta-row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;}
+.page .meta-row .student{font-size:21px;font-weight:800;letter-spacing:-0.025em;white-space:nowrap;}
+.page .meta-row .period{font-size:19px;font-weight:700;letter-spacing:-0.015em;white-space:nowrap;padding-top:2px;}
+.page .subjects{margin-top:8px;font-size:18px;font-weight:700;letter-spacing:-0.015em;}
+.page .sec-title{font-size:19px;font-weight:800;letter-spacing:-0.025em;margin:25px 0 10px 4px;}
+.page table.main{width:100%;border-collapse:collapse;table-layout:fixed;}
+.page table.main td{border:1px solid #aeb5bf;}
+.page td.pink{width:132px;background:#fbeaea;text-align:center;font-weight:800;font-size:20px;line-height:1.45;letter-spacing:-0.035em;vertical-align:middle;}
+.page td.amount{width:222px;background:#fbeaea;text-align:center;font-weight:800;font-size:36px;letter-spacing:-0.035em;white-space:nowrap;vertical-align:middle;}
+.page td.detail{padding:0;vertical-align:top;}
+.page .detail-head{background:#e5e7eb;text-align:center;font-weight:800;font-size:18px;letter-spacing:-0.02em;padding:9px 6px 9px;border-bottom:1px solid #aeb5bf;}
+.page .detail-body{padding:6px 18px 0;font-size:16.8px;}
+.page .ln{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:4px 0;line-height:1.42;}
+.page .ln .lb{white-space:normal;word-break:keep-all;line-height:1.35;}
+.page .ln .am{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:-0.01em;}
+.page .ln.item{padding-left:0;font-weight:500;}
+.page .ln.total{border-top:1px solid #cfd5dd;margin-top:6px;padding-top:8px;font-weight:700;}
+.page .ln.discount{color:#b42318;font-weight:700;padding-top:3px;padding-bottom:3px;}
+.page .ln.regular{border-top:1px solid #cfd5dd;border-bottom:1px solid #cfd5dd;margin-top:5px;padding-top:8px;padding-bottom:9px;font-weight:800;}
+.page .ln.special_head{padding-top:11px;padding-bottom:2px;font-weight:800;color:#984815;letter-spacing:-0.015em;}
+.page .ln.special_item{padding-left:4px;font-weight:500;padding-top:3px;padding-bottom:3px;}
+.page .ln.special_sum{border-top:1px solid #cfd5dd;margin-top:4px;padding-top:8px;padding-bottom:8px;font-weight:700;}
+.page .ln.book{padding-top:8px;padding-bottom:8px;color:#1e40af;font-weight:700;}
+.page .ln.book.pos{color:#1e40af;}
+.page .ln.addon{border-top:1px solid #cfd5dd;margin-top:4px;padding-top:8px;padding-bottom:6px;font-weight:800;color:#984815;letter-spacing:-0.015em;}
+.page .ln.dnote{font-size:13.2px;color:#6b7280;font-weight:600;letter-spacing:-0.01em;padding-top:0;padding-bottom:4px;}
+.page .ln.final{border-top:2px solid #20242b;margin-top:7px;padding-top:11px;padding-bottom:12px;font-weight:800;font-size:17.5px;}
+.page .ln.prorate{border-top:1px solid #cfd5dd;margin-top:5px;padding-top:8px;padding-bottom:8px;font-weight:700;}
+.page .ln.prorate .lb{color:#1e40af;}
+.page .ln.prorate .am{color:#1e40af;}
+.page .guide{margin-top:16px;border:1px solid #e4e0d3;background:#fffdf7;padding:11px 16px 12px;}
+.page .guide-title{font-size:15.5px;font-weight:800;letter-spacing:-0.02em;color:#2d2b25;margin-bottom:5px;}
+.page .guide-line{font-size:14.2px;font-weight:600;letter-spacing:-0.02em;line-height:1.62;color:#3d3b34;word-break:keep-all;}
+.page .notice{margin-top:12px;border:1px solid #e5decc;background:#f8f6ef;padding:11px 16px;font-size:13.6px;font-weight:600;letter-spacing:-0.025em;line-height:1.5;color:#4b483d;word-break:keep-all;}
+.page table.pay{width:100%;border-collapse:collapse;table-layout:fixed;}
+.page table.pay td{border:1px solid #aeb5bf;font-size:15.5px;padding:10px 12px;vertical-align:middle;line-height:1.46;letter-spacing:-0.015em;}
+.page table.pay td.lbl{width:126px;background:#efe8c9;text-align:center;font-weight:800;font-size:16.5px;padding:10px 4px;letter-spacing:-0.02em;}
+.page table.pay .sm{font-size:14px;color:#4b5563;}
+.page table.pay strong{font-weight:800;}
+.page .warn{text-align:center;font-size:14.2px;font-weight:700;letter-spacing:-0.02em;color:#1f2937;margin:15px 0 11px;}
+.page .footer{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #d8dde3;padding-top:13px;}
+.page .logo{display:flex;align-items:center;gap:10px;}
+.page .logo .txt strong{display:block;font-size:18.5px;font-weight:800;letter-spacing:-0.015em;}
+.page .logo .txt span{display:block;font-size:10.5px;font-weight:600;color:#4b5563;letter-spacing:0.055em;margin-top:1px;}
+.page .addr{text-align:right;font-size:12.7px;line-height:1.52;color:#20242b;}
+.page .addr strong{font-size:14.2px;font-weight:800;}
+
+/* =====================================================================
+   반응형 (모바일·좁은 화면)
+   ===================================================================== */
+@media (max-width:1099px){
+  .layout{display:block;padding:10px 10px 92px;}
+  .editor-pane{width:auto;flex:none;}
+  .preview-pane{position:static;display:none;}
+  body[data-tab="preview"] .editor-pane{display:none;}
+  body[data-tab="preview"] .preview-pane{display:block;}
+  .tabbar{display:flex;}
+  .preview-scroll{max-height:none;overflow:visible;padding:8px;border-radius:14px;}
+  .topbar{padding:9px 12px;}
+  .topbar h1{font-size:16px;}
+  .topbar p{font-size:11.5px;}
+  .toast{bottom:104px;}
+}
+@media (max-width:520px){
+  input[type=text],select,textarea,.money-wrap input.money{font-size:16px;}
+  .money-wrap input.money{width:112px;}
+  .extra-row{grid-template-columns:minmax(0,1fr) 112px 34px;grid-template-areas:"lbl lbl del" "amt kind kind";padding:8px;}
+  .extra-row .ex-kind{width:100%;}
+  .money-wrap input.money{width:106px;}
+  .grid2{gap:8px;}
+  .btn-primary,.btn-dark{font-size:15.5px;}
+  .modal-actions{flex-direction:column;}
+}
+</style>
+</head>
+<body data-tab="edit">
+
+<header class="topbar">
+  <a class="back" href="../">← 선생님 도구</a>
+  <div>
+    <h1>🧾 수정형 교육비 내역서</h1>
+    <p>프리셋 → 이름·금액 고치기 → <b>PNG 저장</b></p>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- ===================== 편집 패널 ===================== -->
+  <section class="editor-pane" id="editorPane">
+
+    <div class="presets" id="presets">
+      <div class="presets-label">① 샘플 한 번에 채우기 (눌러 보세요)</div>
+      <div class="preset-row">
+        <button type="button" class="preset" data-preset="elem">
+          <span><b>초등부 종합 샘플</b><span>초6 · 국과사+영어+수학 · <em data-total="elem">600,000원</em></span></span>
+        </button>
+        <button type="button" class="preset" data-preset="mid">
+          <span><b>중등부 종합 + 특강 전체</b><span>중1 · 종합 780,000 −10% + 영어·수학 특강 · <em data-total="mid">902,000원</em></span></span>
+        </button>
+        <button type="button" class="preset" data-preset="high">
+          <span><b>고등부 종합 + 특강 전체</b><span>고1 · 종합 1,200,000 −15% + 국어·영어·수학 특강 · <em data-total="high">1,340,000원</em></span></span>
+        </button>
+      </div>
+      <div class="howto">① 프리셋을 누르면 내역서가 바로 채워져요(폰은 미리보기로 넘어가요). ② 바꿀 <b>이름·과목·금액</b>은 <b>✏️ 수정하기</b>에서 고치세요. ③ <b>🖼️ PNG 저장</b> 또는 <b>📷 캡처</b>로 학부모님께 바로 보내요.</div>
+    </div>
+
+    <div class="ed-card">
+      <h2>기본 정보 <span class="tag">내역서 맨 위에 표시</span></h2>
+      <div class="field">
+        <label class="fld" for="fTitle">배너 제목</label>
+        <input type="text" id="fTitle" value="2027년 1월분 교육비 안내" autocomplete="off">
+      </div>
+      <div class="grid2">
+        <div>
+          <label class="fld" for="fSchool">학교명 (이름 앞)</label>
+          <input type="text" id="fSchool" placeholder="예: 신현" autocomplete="off">
+        </div>
+        <div>
+          <label class="fld" for="fGrade">학년</label>
+          <select id="fGrade">
+            <optgroup label="초등부">
+              <option value="초5">초5</option>
+              <option value="초6">초6</option>
+            </optgroup>
+            <optgroup label="중등부">
+              <option value="중1">중1</option>
+              <option value="중2">중2</option>
+              <option value="중3">중3</option>
+            </optgroup>
+            <optgroup label="고등부">
+              <option value="고1">고1</option>
+              <option value="고2">고2</option>
+              <option value="고3">고3</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <label class="fld" for="fName">학생명</label>
+          <input type="text" id="fName" placeholder="예: 김민수" autocomplete="off">
+        </div>
+        <div>
+          <label class="fld" for="fPeriod">수강기간</label>
+          <input type="text" id="fPeriod" placeholder="01.01~01.31" autocomplete="off">
+        </div>
+      </div>
+      <div class="subjects-box">
+        <div class="subj-head">
+          <span class="t">수강과목 표시</span>
+          <label class="inline-check"><input type="checkbox" id="subjOverride"> 직접 수정</label>
+        </div>
+        <input type="text" id="fSubjects" disabled autocomplete="off">
+        <p class="hint">체크한 과목 이름이 자동으로 들어갑니다. ‘직접 수정’을 켜면 원하는 문구로 바꿀 수 있어요.</p>
+      </div>
+    </div>
+
+    <div class="ed-card">
+      <h2>수강 과목 · 금액 <span class="dept-badge" id="deptBadge">고등부</span></h2>
+      <div class="rows" id="subjectRows"></div>
+      <p class="hint">체크한 과목만 내역서에 들어가요. 금액 칸은 누르고 바로 숫자만 바꿔 주세요.</p>
+
+      <div class="discount-box">
+        <div class="discount-head">
+          <label for="discountMode"><b>종합반 할인</b></label>
+          <select id="discountMode">
+            <option value="none">없음</option>
+            <option value="5">5%</option>
+            <option value="10">10%</option>
+            <option value="15">15%</option>
+            <option value="custom">직접 금액 입력</option>
+          </select>
+        </div>
+        <div class="discount-custom" id="discountCustomWrap" hidden>
+          <span>할인 금액 (빼는 금액)</span>
+          <span class="money-wrap"><input type="text" inputmode="numeric" class="money" id="discountCustom" value="0" aria-label="직접 할인 금액"><span class="unit">원</span></span>
+        </div>
+        <div class="hint" id="discountHint">할인 없음</div>
+      </div>
+
+      <div class="block-title">겨울방학 특강 <small id="specialUnit">고등부</small></div>
+      <label class="all-check" id="specialAllWrap"><input type="checkbox" id="specialAll"> 특강 전체 선택</label>
+      <div class="rows" id="specialRows"></div>
+      <p class="hint" id="specialEmptyHint" hidden>초등부는 방학 특강 항목이 기본으로 없어요. 필요하면 아래 <b>＋ 항목 추가</b>로 넣어 주세요.</p>
+
+      <div class="block-title">자유 추가 항목 <small>교재비(파랑) · 정규특강 · 할인(빨강 −)</small></div>
+      <div class="rows" id="extraRows"></div>
+      <p class="hint" id="extraEmpty">추가 항목이 없어요. 교재비·클라라 정규특강·형제 할인 등이 필요하면 <b>＋ 항목 추가</b>를 눌러 주세요.</p>
+      <button type="button" class="ghost" id="addExtra">＋ 항목 추가</button>
+      <datalist id="extraSuggest">
+        <option value="교재비"></option>
+        <option value="교재비 정산"></option>
+        <option value="클라라 정규특강"></option>
+        <option value="일할 조정"></option>
+        <option value="형제 할인 5%"></option>
+        <option value="지인 할인"></option>
+      </datalist>
+    </div>
+
+    <div class="ed-card">
+      <h2>하단 안내 문구</h2>
+      <label class="chk-row"><input type="checkbox" id="noticeOn"> 공지 문구 표시</label>
+      <textarea id="noticeText" rows="2"></textarea>
+      <div class="guide-sep">
+        <label class="chk-row"><input type="checkbox" id="guideOn"> 단가 안내 박스 표시</label>
+        <input type="text" id="guideTitle" autocomplete="off">
+        <textarea id="guideLines" rows="3" placeholder="한 줄에 하나씩 입력"></textarea>
+        <p class="hint">학년을 바꾸면 그 부서의 기본 단가 안내가 자동으로 채워져요. 직접 고쳐도 됩니다.</p>
+      </div>
+    </div>
+
+    <div class="ed-card save-card">
+      <button type="button" class="btn-primary" data-action="png">🖼️ PNG 이미지로 저장</button>
+      <button type="button" class="btn-dark" data-action="shoot">📷 캡처 전용 전체화면 보기</button>
+      <p class="hint">저장 파일명: <b id="fnamePreview">신현_고1_박지훈_교육비안내.png</b><br>내역서 카드만 깔끔하게 저장되고 편집 화면은 찍히지 않아요.</p>
+    </div>
+  </section>
+
+  <!-- ===================== 미리보기 ===================== -->
+  <section class="preview-pane" id="previewPane">
+    <div class="preview-head">
+      <div><b>👀 내역서 미리보기</b><span class="pv-sub">고치는 대로 바로 바뀝니다</span></div>
+      <div class="pv-actions">
+        <button type="button" class="btn-mini primary" data-action="png">🖼️ PNG 저장</button>
+        <button type="button" class="btn-mini dark" data-action="shoot">📷 캡처</button>
+      </div>
+    </div>
+    <div class="preview-scroll" id="previewScroll">
+      <div class="sheet-fit" id="sheetFit">
+        <div class="sheet-scaler" id="sheetScaler">
+          <div class="page" id="sheet"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar" id="tabbar">
+  <button type="button" data-tab="edit" class="on">✏️ 수정하기</button>
+  <button type="button" data-tab="preview">👀 미리보기 · 저장</button>
+</nav>
+
+<div class="shoot-float">
+  <button type="button" class="shoot-btn" id="btnExitShoot">✏️ 다시 수정</button>
+  <button type="button" class="shoot-btn" id="btnPngShoot" data-action="png">🖼️ PNG 저장</button>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="이미지 저장 완료">
+  <div class="modal-box">
+    <div class="modal-title" id="modalTitle">🖼️ 이미지가 저장되었어요</div>
+    <p class="modal-desc" id="modalDesc">아래 이미지를 길게 눌러 ‘이미지 저장’을 해도 됩니다.</p>
+    <img id="modalImg" alt="저장된 교육비 내역서 이미지">
+    <div class="modal-actions">
+      <a class="btn-primary" id="modalDl" download>⬇️ 다시 저장</a>
+      <button type="button" class="btn-outline" id="modalClose">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* =============================== 기준 단가 =============================== */
+var DEFAULT_TITLE = '2027년 1월분 교육비 안내';
+var NOTICE_DEFAULT = '※ 겨울방학 특강은 2027년 1월 교육비 내역에 일괄 적용해 안내드릴 예정이오니, 수강 계획이 없으시면 연락 주시면 감사하겠습니다.';
+
+var GUIDE = {
+  elem: {
+    title: '◆ 초등부 단과 및 종합반 수강료 안내',
+    lines: ['초등 국과사 : 100,000원 / 초등 영어·수학 : 각 250,000원 / 초등 종합 : 600,000원']
+  },
+  mid: {
+    title: '◆ 중등부 단과 및 종합반 수강료 안내',
+    lines: [
+      '중1,2,3 국어·과학 : 각 120,000원 / 중1,2 영어·수학 : 각 270,000원 / 중3 영어 : 300,000원 / 중3 수학 : 350,000원',
+      '중1,2 종합(국영수과) : 780,000원 → 702,000원 / 중3 종합(국영수과) : 890,000원 → 801,000원',
+      '중등부 겨울방학 특강 : 영어 80,000원 / 수학 120,000원'
+    ]
+  },
+  high: {
+    title: '◆ 고등부 단과 및 종합반 수강료 안내',
+    lines: [
+      '고등 국어 : 300,000원 / 고등 영어 : 350,000원 / 고등 수학 : 400,000원 / 고등 과학 : 150,000원',
+      '고1 종합(국영수과) : 1,200,000원 → 1,020,000원 / 고2,3 일부종합(국영수) : 1,050,000원 → 945,000원',
+      '고등부 겨울방학 특강 : 국어 90,000원 / 영어 80,000원 / 수학 150,000원'
+    ]
+  }
+};
+
+var GRADE_DEPT = { '초5':'elem', '초6':'elem', '중1':'mid', '중2':'mid', '중3':'mid', '고1':'high', '고2':'high', '고3':'high' };
+var DEPT_KR = { elem:'초등부', mid:'중등부', high:'고등부' };
+var SUBJECT_ORDER = { elem:['국과사','영어','수학'], mid:['국어','영어','수학','과학'], high:['국어','영어','수학','과학'] };
+var SPECIAL_ORDER = { elem:[], mid:['영어','수학'], high:['국어','영어','수학'] };
+
+function subjectPrices(grade){
+  var dept = GRADE_DEPT[grade];
+  if (dept === 'elem') return { '국과사':100000, '영어':250000, '수학':250000 };
+  if (dept === 'mid'){
+    if (grade === '중3') return { '국어':120000, '영어':300000, '수학':350000, '과학':120000 };
+    return { '국어':120000, '영어':270000, '수학':270000, '과학':120000 };
+  }
+  return { '국어':300000, '영어':350000, '수학':400000, '과학':150000 };
+}
+function specialPrices(dept){
+  if (dept === 'mid') return { '영어':80000, '수학':120000 };
+  if (dept === 'high') return { '국어':90000, '영어':80000, '수학':150000 };
+  return {};
+}
+
+/* =============================== 상태 =============================== */
+function makeState(grade){
+  var dept = GRADE_DEPT[grade];
+  var sp = subjectPrices(grade), spp = specialPrices(dept);
+  return {
+    title: DEFAULT_TITLE, school: '', grade: grade, name: '', period: '01.01~01.31',
+    subjects: SUBJECT_ORDER[dept].map(function(k){ return { key:k, checked:false, amount:sp[k] }; }),
+    discountMode: 'none', discountCustom: 0,
+    specials: SPECIAL_ORDER[dept].map(function(k){ return { key:k, checked:false, amount:spp[k] }; }),
+    extras: [],
+    noticeOn: dept !== 'elem', noticeText: NOTICE_DEFAULT,
+    guideOn: true, guideTitle: GUIDE[dept].title, guideLines: GUIDE[dept].lines.join('\n'),
+    subjectsOverride: false, subjectsText: ''
+  };
+}
+
+var PRESETS = {
+  elem: { grade:'초6', school:'신현', name:'김민수', checked:['국과사','영어','수학'], discount:'none', specials:[] },
+  mid:  { grade:'중1', school:'신현', name:'이서연', checked:['국어','영어','수학','과학'], discount:'10', specials:['영어','수학'] },
+  high: { grade:'고1', school:'신현', name:'박지훈', checked:['국어','영어','수학','과학'], discount:'15', specials:['국어','영어','수학'] }
+};
+var PRESET_LABEL = { elem:'초등부 종합', mid:'중등부 종합 + 특강 전체', high:'고등부 종합 + 특강 전체' };
+
+function presetState(key){
+  var p = PRESETS[key];
+  var s = makeState(p.grade);
+  s.school = p.school; s.name = p.name;
+  s.subjects.forEach(function(x){ x.checked = p.checked.indexOf(x.key) >= 0; });
+  s.specials.forEach(function(x){ x.checked = p.specials.indexOf(x.key) >= 0; });
+  s.discountMode = p.discount;
+  s.noticeOn = GRADE_DEPT[p.grade] !== 'elem';
+  return s;
+}
+
+var st = null;
+
+/* =============================== 계산 =============================== */
+function num(v){ var n = Number(v); return isFinite(n) ? n : 0; }
+function discountAmount(s, base){
+  if (s.discountMode === 'none') return 0;
+  if (s.discountMode === 'custom') return Math.max(0, Math.round(num(s.discountCustom)));
+  var rate = parseInt(s.discountMode, 10) || 0;
+  return Math.round(base * rate / 100);
+}
+function calc(s){
+  var items = s.subjects.filter(function(x){ return x.checked; });
+  var base = items.reduce(function(a,x){ return a + num(x.amount); }, 0);
+  var disc = discountAmount(s, base);
+  var exDisc = s.extras.filter(function(e){ return e.kind === 'discount'; }).reduce(function(a,e){ return a + Math.abs(num(e.amount)); }, 0);
+  var regular = base - disc - exDisc;
+  var sps = s.specials.filter(function(x){ return x.checked; });
+  var spTotal = sps.reduce(function(a,x){ return a + num(x.amount); }, 0);
+  var extraTotal = s.extras.filter(function(e){ return e.kind !== 'discount'; }).reduce(function(a,e){ return a + num(e.amount); }, 0);
+  var charge = regular + spTotal + extraTotal;
+  return { items:items, base:base, disc:disc, exDisc:exDisc, regular:regular, sps:sps, spTotal:spTotal, extraTotal:extraTotal, charge:charge };
+}
+function autoDiscountMode(s){
+  var dept = GRADE_DEPT[s.grade];
+  var keys = s.subjects.filter(function(x){ return x.checked; }).map(function(x){ return x.key; });
+  var has = function(k){ return keys.indexOf(k) >= 0; };
+  if (dept === 'elem') return 'none';
+  var core4 = ['국어','영어','수학','과학'].every(has);
+  var core3 = ['국어','영어','수학'].every(has);
+  if (dept === 'mid') return core4 ? '10' : 'none';
+  if (core4) return '15';
+  if (core3) return '10';
+  return 'none';
+}
+function discountLabel(s){
+  if (s.discountMode === 'custom') return '할인';
+  var dept = GRADE_DEPT[s.grade];
+  var keys = s.subjects.filter(function(x){ return x.checked; }).map(function(x){ return x.key; });
+  var has = function(k){ return keys.indexOf(k) >= 0; };
+  var all4 = ['국어','영어','수학','과학'].every(has);
+  var core3 = ['국어','영어','수학'].every(has);
+  var r = s.discountMode + '%';
+  if (dept === 'elem') return '할인 ' + r;
+  if (dept === 'high' && core3 && !all4) return '일부종합 할인 ' + r;
+  if (all4) return '종합반 할인 ' + r;
+  return '할인 ' + r;
+}
+
+/* =============================== 형식 =============================== */
+function esc(v){
+  return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){
+    return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+  });
+}
+function fmtNum(n){ return Math.round(num(n)).toLocaleString('ko-KR'); }
+function won(n){
+  var v = Math.round(num(n));
+  return v < 0 ? '\u2212' + Math.abs(v).toLocaleString('ko-KR') + '원' : v.toLocaleString('ko-KR') + '원';
+}
+function parseMoney(v){
+  var s = String(v == null ? '' : v).replace(/[^\d-]/g, '');
+  var neg = /^-/.test(s);
+  var n = Number(s.replace(/-/g, '')) || 0;
+  return neg ? -n : n;
+}
+function fileName(){
+  var parts = [String(st.school || '').trim(), st.grade, String(st.name || '').trim()].filter(Boolean);
+  var base = parts.join('_') || '교육비내역서';
+  base = base.replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ');
+  return base + '_교육비안내.png';
+}
+
+/* =============================== 내역서 HTML =============================== */
+var PAY_BLOCK = '  <div class="sec-title">◆ 결제 안내</div>\n' +
+'  <table class="pay">\n' +
+'    <colgroup><col style="width:126px"><col></colgroup>\n' +
+'    <tr><td class="lbl">모바일결제</td><td>학원으로 방문하지 않고 비대면 모바일 청구서 <strong>‘결제선생’</strong>으로 직접 납부</td></tr>\n' +
+'    <tr><td class="lbl">계좌이체</td><td>계좌번호 : <strong>국민은행 575701-01-447877</strong><br>예금주 : 최금란(씨엘에스(CLS)에듀케이션) <span class="sm">※ 학생이름으로 송금.</span></td></tr>\n' +
+'    <tr><td class="lbl">서울페이</td><td>비대면 서울페이 온라인 결제 가능<br><span class="sm">※ 결제하시고 학원으로 확인문자 꼭! 부탁드립니다.</span></td></tr>\n' +
+'  </table>\n' +
+'  <div class="warn">수강료 미납학생의 경우 익월 학사일정에 불이익을 받을 수 있음을 많은 양해 바랍니다.</div>\n' +
+'  <div class="footer">\n' +
+'    <div class="logo">\n' +
+'      <svg width="50" height="41" viewBox="0 0 64 52" fill="none" xmlns="http://www.w3.org/2000/svg">\n' +
+'        <path d="M32 4L4 17L32 30L60 17L32 4Z" stroke="#E05D1A" stroke-width="5" stroke-linejoin="round"/>\n' +
+'        <path d="M14 23V37C14 42 22 46 32 46C42 46 50 42 50 37V23" stroke="#E05D1A" stroke-width="5" stroke-linecap="round"/>\n' +
+'        <path d="M56 19V35" stroke="#E05D1A" stroke-width="4" stroke-linecap="round"/>\n' +
+'      </svg>\n' +
+'      <div class="txt"><strong>CLS EDUCATION</strong><span>CLS LEARNING SCHOOL</span></div>\n' +
+'    </div>\n' +
+'    <div class="addr">\n' +
+'      <strong>CLS에듀케이션학원</strong><br>\n' +
+'      서울시 중랑구 봉화산로 218, 영창빌딩 7층<br>\n' +
+'      ☎ 02-493-8899\n' +
+'    </div>\n' +
+'  </div>';
+
+function ln(cls, label, amount){
+  if (amount === undefined) return '<div class="ln ' + cls + '"><span class="lb">' + esc(label) + '</span></div>';
+  return '<div class="ln ' + cls + '"><span class="lb">' + esc(label) + '</span><span class="am">' + won(amount) + '</span></div>';
+}
+
+function sheetHTML(s){
+  var dept = GRADE_DEPT[s.grade];
+  var c = calc(s);
+  var unit = dept === 'high' ? '고등부' : '중등부';
+  var parts = [];
+
+  if (!c.items.length){
+    parts.push('<div class="ln item"><span class="lb">· 수강 과목을 체크해 주세요</span><span class="am">0원</span></div>');
+  }
+  c.items.forEach(function(x){ parts.push(ln('item', '· ' + s.grade + ' ' + x.key + ' 단과', x.amount)); });
+  parts.push(ln('total', '수강료 합계', c.base));
+  if (c.disc > 0) parts.push(ln('discount', '· ' + discountLabel(s), -c.disc));
+  s.extras.filter(function(e){ return e.kind === 'discount'; }).forEach(function(e){
+    var lab = String(e.label || '').trim() || '할인';
+    parts.push(ln('discount', '· ' + lab, -Math.abs(num(e.amount))));
+  });
+  parts.push(ln('regular', '1월 정규 수강료', c.regular));
+  if (c.sps.length){
+    parts.push(ln('special_head', '★겨울방학 특강 (1월 4주분)'));
+    c.sps.forEach(function(x){ parts.push(ln('special_item', '· ' + unit + ' ' + x.key + ' 특강', x.amount)); });
+    parts.push(ln('special_sum', '특강 소계', c.spTotal));
+  }
+  s.extras.filter(function(e){ return e.kind !== 'discount'; }).forEach(function(e){
+    var lab = String(e.label || '').trim();
+    var amt = num(e.amount);
+    if (e.kind === 'book'){
+      if (!lab) lab = amt < 0 ? '교재비 정산' : '교재비';
+      parts.push(ln('book', lab, amt));
+    } else {
+      if (!lab) lab = '추가 항목';
+      parts.push(ln('addon', lab, amt));
+    }
+  });
+  parts.push(ln('final', '이번달 납부금액', c.charge));
+
+  var subjText;
+  if (s.subjectsOverride) subjText = s.subjectsText;
+  else subjText = c.items.map(function(x){ return x.key; }).join(', ') || '—';
+
+  var nameLine = [String(s.school || '').trim(), s.grade, String(s.name || '').trim()].filter(Boolean).join(' ') + ' 원생';
+
+  var guideHtml = '';
+  if (s.guideOn){
+    var glines = String(s.guideLines || '').split('\n').map(function(x){ return x.trim(); }).filter(Boolean);
+    guideHtml = '<div class="guide">\n    <div class="guide-title">' + esc(s.guideTitle || '') + '</div>\n' +
+      glines.map(function(l){ return '    <div class="guide-line">' + esc(l) + '</div>'; }).join('\n') + '\n  </div>';
+  }
+  var noticeHtml = '';
+  var ntxt = String(s.noticeText || '').trim();
+  if (s.noticeOn && ntxt){
+    noticeHtml = '<div class="notice">' + esc(ntxt).replace(/\n/g, '<br>') + '</div>\n';
+  }
+
+  return '<div class="card">\n' +
+'  <div class="banner">' + esc(s.title || DEFAULT_TITLE) + '</div>\n' +
+'  <div class="meta">\n' +
+'    <div class="meta-row">\n' +
+'      <span class="student">' + esc(nameLine) + '</span>\n' +
+'      <span class="period">수강기간 : ' + esc(s.period || '01.01~01.31') + '</span>\n' +
+'    </div>\n' +
+'    <div class="subjects">수강과목 : ' + esc(subjText) + '</div>\n' +
+'  </div>\n' +
+'\n' +
+'  <div class="sec-title">◆ 수강료 내역</div>\n' +
+'  <table class="main">\n' +
+'    <colgroup><col style="width:132px"><col style="width:222px"><col></colgroup>\n' +
+'    <tr>\n' +
+'      <td class="pink">이번달<br>납부금액</td>\n' +
+'      <td class="amount">' + won(c.charge) + '</td>\n' +
+'      <td class="detail">\n' +
+'        <div class="detail-head">세부내역 및 단과수강료 안내</div>\n' +
+'        <div class="detail-body">\n' +
+'        ' + parts.join('\n        ') + '\n' +
+'        </div>\n' +
+'      </td>\n' +
+'    </tr>\n' +
+'  </table>\n' +
+'\n' +
+'  ' + guideHtml + '\n' +
+'  ' + noticeHtml + PAY_BLOCK + '\n' +
+'</div>';
+}
+
+/* =============================== DOM 도우미 =============================== */
+function $(sel){ return document.querySelector(sel); }
+function $$(sel){ return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+
+var toastTimer = null;
+function toast(msg){
+  var t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2300);
+}
+
+/* =============================== 내역서 렌더 / 크기 맞춤 =============================== */
+function renderSheetNow(){
+  var sheet = $('#sheet');
+  sheet.innerHTML = sheetHTML(st);
+  var fp = $('#fnamePreview');
+  if (fp) fp.textContent = fileName();
+  fitSheet();
+}
+var rafId = 0;
+function scheduleSheet(){
+  if (rafId) return;
+  rafId = requestAnimationFrame(function(){ rafId = 0; renderSheetNow(); });
+}
+function fitSheet(){
+  if (document.body.classList.contains('capturing')) return;
+  var wrap = $('#previewScroll'), fit = $('#sheetFit'), scaler = $('#sheetScaler'), sheet = $('#sheet');
+  if (!wrap || !wrap.clientWidth) return;
+  var cs = window.getComputedStyle(wrap);
+  var avail = wrap.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
+  if (avail <= 0) return;
+  var k = Math.min(1, avail / 900);
+  if (window.innerWidth < 680) k = Math.min(1, avail / 900);
+  fit.style.width = Math.round(900 * k) + 'px';
+  fit.style.height = Math.round(sheet.offsetHeight * k) + 'px';
+  scaler.style.transform = 'scale(' + k + ')';
+}
+
+/* =============================== 편집 패널 렌더 =============================== */
+function currentSubjectsText(){
+  var items = st.subjects.filter(function(x){ return x.checked; });
+  return items.length ? items.map(function(x){ return x.key; }).join(', ') : '';
+}
+function syncSubjectsInput(){
+  var inp = $('#fSubjects');
+  inp.disabled = !st.subjectsOverride;
+  inp.value = st.subjectsOverride ? st.subjectsText : currentSubjectsText();
+}
+function syncBasicInputs(){
+  $('#fTitle').value = st.title;
+  $('#fSchool').value = st.school;
+  $('#fGrade').value = st.grade;
+  $('#fName').value = st.name;
+  $('#fPeriod').value = st.period;
+  $('#subjOverride').checked = st.subjectsOverride;
+  syncSubjectsInput();
+  $('#discountMode').value = st.discountMode;
+  $('#discountCustom').value = fmtNum(st.discountCustom);
+  $('#noticeOn').checked = st.noticeOn;
+  $('#noticeText').value = st.noticeText;
+  $('#guideOn').checked = st.guideOn;
+  $('#guideTitle').value = st.guideTitle;
+  $('#guideLines').value = st.guideLines;
+}
+function moneyInputHTML(attr, idx, value, aria){
+  var v = (value === null || value === undefined || value === '') ? '' : fmtNum(value);
+  return '<span class="money-wrap"><input type="text" inputmode="numeric" class="money" ' + attr + '="' + idx + '" value="' + v + '"' +
+    (aria ? ' aria-label="' + esc(aria) + '"' : '') + ' placeholder="0" autocomplete="off"><span class="unit">원</span></span>';
+}
+function renderSubjectRows(){
+  var box = $('#subjectRows');
+  box.innerHTML = st.subjects.map(function(x, i){
+    return '<div class="row sub-row">' +
+      '<label class="sub-check"><input type="checkbox" data-sub-chk="' + i + '"' + (x.checked ? ' checked' : '') + '><span>' + esc(x.key) + '</span></label>' +
+      moneyInputHTML('data-sub-amt', i, x.amount, x.key + ' 금액') +
+      '</div>';
+  }).join('');
+}
+function renderSpecialRows(){
+  var dept = GRADE_DEPT[st.grade];
+  var box = $('#specialRows');
+  box.innerHTML = st.specials.map(function(x, i){
+    return '<div class="row sub-row">' +
+      '<label class="sub-check"><input type="checkbox" data-sp-chk="' + i + '"' + (x.checked ? ' checked' : '') + '><span>' + esc(x.key) + ' 특강</span></label>' +
+      moneyInputHTML('data-sp-amt', i, x.amount, x.key + ' 특강 금액') +
+      '</div>';
+  }).join('');
+  $('#specialAllWrap').hidden = st.specials.length === 0;
+  $('#specialEmptyHint').hidden = st.specials.length > 0;
+  $('#specialUnit').textContent = DEPT_KR[dept];
+  syncSpecialAll();
+}
+function syncSpecialAll(){
+  var all = $('#specialAll');
+  if (!st.specials.length){ all.checked = false; all.indeterminate = false; return; }
+  var n = st.specials.filter(function(x){ return x.checked; }).length;
+  all.checked = n === st.specials.length;
+  all.indeterminate = n > 0 && n < st.specials.length;
+}
+function renderExtraRows(){
+  var box = $('#extraRows');
+  box.innerHTML = st.extras.map(function(e, i){
+    return '<div class="row extra-row">' +
+      '<input type="text" class="ex-label" data-ex-label="' + i + '" list="extraSuggest" placeholder="항목 이름 (예: 교재비)" value="' + esc(e.label) + '" autocomplete="off">' +
+      moneyInputHTML('data-ex-amt', i, e.amount) +
+      '<select class="ex-kind" data-ex-kind="' + i + '" aria-label="표시 종류">' +
+        '<option value="addon"' + (e.kind === 'addon' ? ' selected' : '') + '>추가 항목</option>' +
+        '<option value="book"' + (e.kind === 'book' ? ' selected' : '') + '>교재비(파랑)</option>' +
+        '<option value="discount"' + (e.kind === 'discount' ? ' selected' : '') + '>할인(빨강 −)</option>' +
+      '</select>' +
+      '<button type="button" class="ex-del" data-ex-del="' + i + '" aria-label="항목 삭제">✕</button>' +
+      '</div>';
+  }).join('');
+  $('#extraEmpty').hidden = st.extras.length > 0;
+}
+function updateDiscountUI(){
+  var custom = st.discountMode === 'custom';
+  $('#discountCustomWrap').hidden = !custom;
+  var dc = $('#discountCustom');
+  if (custom && document.activeElement !== dc) dc.value = fmtNum(st.discountCustom);
+  if (!custom) dc.value = fmtNum(st.discountCustom);
+  $('#discountMode').value = st.discountMode;
+  $('#deptBadge').textContent = DEPT_KR[GRADE_DEPT[st.grade]];
+  var c = calc(st);
+  var txt;
+  if (c.disc > 0){
+    txt = '적용: −' + fmtNum(c.disc) + '원' + (st.discountMode === 'custom' ? '' : ' (' + st.discountMode + '%) · 수강료 합계 ' + fmtNum(c.base) + '원 기준');
+  } else {
+    txt = st.discountMode === 'custom' && num(st.discountCustom) === 0 ? '할인 금액 0원' : '할인 없음';
+  }
+  $('#discountHint').textContent = txt;
+}
+function renderAllEditor(){
+  syncBasicInputs();
+  renderSubjectRows();
+  renderSpecialRows();
+  renderExtraRows();
+  updateDiscountUI();
+  $('#fnamePreview').textContent = fileName();
+}
+
+/* =============================== 프리셋 · 학년 변경 =============================== */
+function applyPreset(key){
+  st = presetState(key);
+  renderAllEditor();
+  renderSheetNow();
+  toast(PRESET_LABEL[key] + ' 샘플을 불러왔어요');
+  if (window.innerWidth < 1100) setTab('preview');
+}
+function changeGrade(g){
+  if (!GRADE_DEPT[g]) return;
+  var oldDept = GRADE_DEPT[st.grade], newDept = GRADE_DEPT[g];
+  var oldAuto = autoDiscountMode(st);
+  var checkedSub = st.subjects.filter(function(x){ return x.checked; }).map(function(x){ return x.key; });
+  var checkedSp = st.specials.filter(function(x){ return x.checked; }).map(function(x){ return x.key; });
+  var sp = subjectPrices(g), spp = specialPrices(newDept);
+  st.grade = g;
+  st.subjects = SUBJECT_ORDER[newDept].map(function(k){ return { key:k, checked: checkedSub.indexOf(k) >= 0, amount: sp[k] }; });
+  st.specials = SPECIAL_ORDER[newDept].map(function(k){ return { key:k, checked: checkedSp.indexOf(k) >= 0, amount: spp[k] }; });
+  if (st.discountMode !== 'custom' && st.discountMode === oldAuto) st.discountMode = autoDiscountMode(st);
+  if (oldDept !== newDept){
+    st.guideTitle = GUIDE[newDept].title;
+    st.guideLines = GUIDE[newDept].lines.join('\n');
+    st.noticeOn = newDept !== 'elem';
+  }
+  renderAllEditor();
+  scheduleSheet();
+}
+
+/* =============================== 입력 이벤트 =============================== */
+function bindStatic(){
+  $('#presets').addEventListener('click', function(e){
+    var b = e.target.closest('.preset');
+    if (b) applyPreset(b.dataset.preset);
+  });
+  $('#fTitle').addEventListener('input', function(e){ st.title = e.target.value; scheduleSheet(); });
+  $('#fSchool').addEventListener('input', function(e){ st.school = e.target.value; scheduleSheet(); });
+  $('#fName').addEventListener('input', function(e){ st.name = e.target.value; scheduleSheet(); });
+  $('#fPeriod').addEventListener('input', function(e){ st.period = e.target.value; scheduleSheet(); });
+  $('#fGrade').addEventListener('change', function(e){ changeGrade(e.target.value); });
+  $('#subjOverride').addEventListener('change', function(e){
+    st.subjectsOverride = e.target.checked;
+    if (st.subjectsOverride && !st.subjectsText) st.subjectsText = currentSubjectsText();
+    syncSubjectsInput();
+    scheduleSheet();
+  });
+  $('#fSubjects').addEventListener('input', function(e){ st.subjectsText = e.target.value; scheduleSheet(); });
+
+  $('#subjectRows').addEventListener('change', function(e){
+    var t = e.target;
+    if (!t.matches('[data-sub-chk]')) return;
+    st.subjects[+t.dataset.subChk].checked = t.checked;
+    if (st.discountMode !== 'custom') st.discountMode = autoDiscountMode(st);
+    if (!st.subjectsOverride) syncSubjectsInput();
+    updateDiscountUI();
+    scheduleSheet();
+  });
+  $('#subjectRows').addEventListener('input', function(e){
+    var t = e.target;
+    if (!t.matches('[data-sub-amt]')) return;
+    st.subjects[+t.dataset.subAmt].amount = parseMoney(t.value);
+    if (!st.subjectsOverride) syncSubjectsInput();
+    updateDiscountUI();
+    scheduleSheet();
+  });
+
+  $('#discountMode').addEventListener('change', function(e){
+    st.discountMode = e.target.value;
+    updateDiscountUI();
+    scheduleSheet();
+  });
+  $('#discountCustom').addEventListener('input', function(e){
+    st.discountCustom = parseMoney(e.target.value);
+    updateDiscountUI();
+    scheduleSheet();
+  });
+
+  $('#specialAll').addEventListener('change', function(e){
+    st.specials.forEach(function(x){ x.checked = e.target.checked; });
+    renderSpecialRows();
+    scheduleSheet();
+  });
+  $('#specialRows').addEventListener('change', function(e){
+    var t = e.target;
+    if (!t.matches('[data-sp-chk]')) return;
+    st.specials[+t.dataset.spChk].checked = t.checked;
+    syncSpecialAll();
+    scheduleSheet();
+  });
+  $('#specialRows').addEventListener('input', function(e){
+    var t = e.target;
+    if (!t.matches('[data-sp-amt]')) return;
+    st.specials[+t.dataset.spAmt].amount = parseMoney(t.value);
+    scheduleSheet();
+  });
+
+  $('#addExtra').addEventListener('click', function(){
+    st.extras.push({ label: '', amount: null, kind: 'addon' });
+    renderExtraRows();
+    scheduleSheet();
+    var labs = $$('#extraRows .ex-label');
+    if (labs.length) labs[labs.length - 1].focus();
+  });
+  $('#extraRows').addEventListener('input', function(e){
+    var t = e.target;
+    if (t.matches('[data-ex-label]')){
+      st.extras[+t.dataset.exLabel].label = t.value;
+      scheduleSheet();
+    } else if (t.matches('[data-ex-amt]')){
+      st.extras[+t.dataset.exAmt].amount = parseMoney(t.value);
+      scheduleSheet();
+    }
+  });
+  $('#extraRows').addEventListener('change', function(e){
+    var t = e.target;
+    if (t.matches('[data-ex-kind]')){
+      st.extras[+t.dataset.exKind].kind = t.value;
+      scheduleSheet();
+    }
+  });
+  $('#extraRows').addEventListener('click', function(e){
+    var t = e.target.closest('[data-ex-del]');
+    if (!t) return;
+    st.extras.splice(+t.dataset.exDel, 1);
+    renderExtraRows();
+    scheduleSheet();
+  });
+
+  $('#noticeOn').addEventListener('change', function(e){ st.noticeOn = e.target.checked; scheduleSheet(); });
+  $('#noticeText').addEventListener('input', function(e){ st.noticeText = e.target.value; scheduleSheet(); });
+  $('#guideOn').addEventListener('change', function(e){ st.guideOn = e.target.checked; scheduleSheet(); });
+  $('#guideTitle').addEventListener('input', function(e){ st.guideTitle = e.target.value; scheduleSheet(); });
+  $('#guideLines').addEventListener('input', function(e){ st.guideLines = e.target.value; scheduleSheet(); });
+
+  /* 금액 칸: 포커스 중에는 숫자만, 빠지면 콤마 표시 */
+  document.addEventListener('focusin', function(e){
+    var el = e.target;
+    if (el.matches && el.matches('input.money')){
+      var raw = String(el.value).replace(/[^\d-]/g, '');
+      if (raw !== el.value) el.value = raw;
+      // 탭한 칸의 숫자를 전체 선택 → 숫자만 치면 바로 바뀜 (한 번 더 탭하면 그 자리에서 수정)
+      setTimeout(function(){ if (document.activeElement === el){ try { el.select(); } catch(_){} } }, 30);
+    }
+  });
+  document.addEventListener('focusout', function(e){
+    var el = e.target;
+    if (el.matches && el.matches('input.money')){
+      el.value = fmtNum(parseMoney(el.value));
+    }
+  });
+  document.addEventListener('input', function(e){
+    var el = e.target;
+    if (!(el.matches && el.matches('input.money'))) return;
+    var allowMinus = el.hasAttribute('data-ex-amt');
+    var v = el.value.replace(allowMinus ? /[^\d-]/g : /[^\d]/g, '');
+    if (allowMinus) v = v.replace(/(?!^)-/g, '');
+    if (v !== el.value) el.value = v;
+  });
+
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('[data-action]');
+    if (!b) return;
+    if (b.dataset.action === 'png') savePNG();
+    else if (b.dataset.action === 'shoot') enterShoot();
+  });
+  $('#btnExitShoot').addEventListener('click', exitShoot);
+  $('#tabbar').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-tab]');
+    if (b) setTab(b.dataset.tab);
+  });
+  $('#modalClose').addEventListener('click', closeModal);
+  $('#modal').addEventListener('click', function(e){ if (e.target === $('#modal')) closeModal(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape'){
+      if ($('#modal').classList.contains('show')) closeModal();
+      else if (document.body.classList.contains('shoot-mode')) exitShoot();
+    }
+  });
+}
+
+/* =============================== 모바일 탭 · 캡처 모드 =============================== */
+function setTab(tab){
+  document.body.dataset.tab = tab;
+  $$('#tabbar button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab === tab); });
+  if (tab === 'preview'){
+    requestAnimationFrame(function(){ fitSheet(); requestAnimationFrame(fitSheet); });
+  }
+  window.scrollTo(0, 0);
+}
+function enterShoot(){
+  document.body.classList.add('shoot-mode');
+  window.scrollTo(0, 0);
+  requestAnimationFrame(function(){ fitSheet(); requestAnimationFrame(fitSheet); });
+}
+function exitShoot(){
+  var wasShoot = document.body.classList.contains('shoot-mode');
+  document.body.classList.remove('shoot-mode');
+  if (wasShoot){
+    if (window.innerWidth < 1100){ document.body.dataset.tab = 'edit'; }
+    requestAnimationFrame(function(){ fitSheet(); });
+    window.scrollTo(0, 0);
+  }
+}
+
+/* =============================== PNG 저장 =============================== */
+var busy = false, lastUrl = null;
+
+function ensureH2C(){
+  return new Promise(function(resolve, reject){
+    if (typeof window.html2canvas === 'function') return resolve();
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+    s.onload = function(){ resolve(); };
+    s.onerror = function(){ reject(new Error('html2canvas load failed')); };
+    document.head.appendChild(s);
+  });
+}
+function setBusy(on){
+  $$('[data-action="png"]').forEach(function(b){ b.disabled = on; });
+}
+function nextFrame(){ return new Promise(function(r){ requestAnimationFrame(function(){ requestAnimationFrame(r); }); }); }
+
+async function savePNG(){
+  if (busy) return;
+  busy = true;
+  setBusy(true);
+  toast('이미지를 만드는 중이에요…');
+  var sx = window.scrollX, sy = window.scrollY;
+  try {
+    await ensureH2C();
+    if (document.fonts && document.fonts.ready){ try { await document.fonts.ready; } catch(_){ } }
+    document.body.classList.add('capturing');
+    window.scrollTo(0, 0);
+    await nextFrame();
+    var sheet = document.getElementById('sheet');
+    var canvas = await window.html2canvas(sheet, {
+      scale: 2,
+      backgroundColor: '#eef1f6',
+      useCORS: true,
+      logging: false,
+      width: sheet.offsetWidth,
+      height: sheet.offsetHeight,
+      windowWidth: Math.max(document.documentElement.clientWidth, 1000),
+      windowHeight: Math.max(window.innerHeight, sheet.offsetHeight + 200),
+      scrollX: 0,
+      scrollY: 0
+    });
+    document.body.classList.remove('capturing');
+    window.scrollTo(sx, sy);
+    fitSheet();
+
+    var name = fileName();
+    var blob = await new Promise(function(res){ canvas.toBlob(res, 'image/png'); });
+    if (!blob) throw new Error('toBlob failed');
+    var url = URL.createObjectURL(blob);
+    if (lastUrl) URL.revokeObjectURL(lastUrl);
+    lastUrl = url;
+
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+
+    document.getElementById('modalImg').src = url;
+    var dl = document.getElementById('modalDl');
+    dl.href = url; dl.download = name;
+    document.getElementById('modalTitle').textContent = '🖼️ 이미지 저장 완료';
+    document.getElementById('modalDesc').textContent = name + ' · 폰에서는 아래 이미지를 길게 눌러 ‘이미지 저장’을 해도 됩니다.';
+    document.getElementById('modal').classList.add('show');
+    toast('PNG 이미지로 저장했어요');
+  } catch (err) {
+    document.body.classList.remove('capturing');
+    window.scrollTo(sx, sy);
+    fitSheet();
+    toast('이미지 저장에 문제가 생겼어요. 잠시 후 다시 시도해 주세요.');
+    if (window.console && console.warn) console.warn('PNG save failed', err);
+  } finally {
+    busy = false;
+    setBusy(false);
+  }
+}
+function closeModal(){
+  var m = $('#modal');
+  m.classList.remove('show');
+  var img = $('#modalImg');
+  img.removeAttribute('src');
+}
+
+/* =============================== 시작 =============================== */
+function fillPresetTotals(){
+  ['elem', 'mid', 'high'].forEach(function(k){
+    var el = document.querySelector('[data-total="' + k + '"]');
+    if (el) el.textContent = fmtNum(calc(presetState(k)).charge) + '원';
+  });
+}
+
+function init(){
+  fillPresetTotals();
+  bindStatic();
+  st = presetState('high');
+  document.body.dataset.tab = 'edit';
+  renderAllEditor();
+  renderSheetNow();
+  window.addEventListener('resize', function(){ if (!document.body.classList.contains('capturing')) fitSheet(); });
+  if (window.ResizeObserver){
+    var ro = new ResizeObserver(function(){ if (!document.body.classList.contains('capturing')) fitSheet(); });
+    ro.observe($('#previewScroll'));
+    ro.observe($('#sheet'));
+  }
+  if (document.fonts && document.fonts.ready){
+    document.fonts.ready.then(function(){ requestAnimationFrame(fitSheet); });
+  }
+  window.addEventListener('load', function(){ requestAnimationFrame(fitSheet); });
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+})();
+</script>
+</body>
+</html>
