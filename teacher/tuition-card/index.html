@@ -348,8 +348,8 @@ body.capturing .sheet-fit{width:auto !important;height:auto !important;overflow:
           <span class="p-desc">중1 · 국영수과 −15% + 영어·수학 특강</span>
         </button>
         <button type="button" class="preset" data-preset="mid3">
-          <span class="p-top"><b>중3 종합 + 특강</b><em data-total="mid3">999,000원</em></span>
-          <span class="p-desc">중3 · 국영수과 −15% + 영어·수학 특강</span>
+          <span class="p-top"><b>중3 종합 + 특강</b><em data-total="mid3">1,001,000원</em></span>
+          <span class="p-desc">중3 · 국영수과 −10% + 영어·수학 특강</span>
         </button>
         <button type="button" class="preset" data-preset="high1">
           <span class="p-top"><b>고1 종합 + 특강</b><em data-total="high1">1,340,000원</em></span>
@@ -565,8 +565,8 @@ GUIDE_GRADE['중2'] = GUIDE_GRADE['중1'];
 GUIDE_GRADE['중3'] = {
   title: '◆ 중3 단과 및 종합반 수강료 안내',
   lines: [
-    '중3 국어·과학 : 각 120,000원 / 영어·수학 : 각 350,000원',
-    '중3 종합반(국·영·수·과) : 940,000원 → 15% 할인 799,000원',
+    '중3 국어·과학 : 각 120,000원 / 영어 300,000원 / 수학 350,000원',
+    '중3 종합반(국·영·수·과) : 890,000원 → 10% 할인 801,000원',
     '중3 겨울방학 특강 : 영어 80,000원 / 수학 120,000원'
   ]
 };
@@ -612,7 +612,7 @@ var GRADE_SUBJECTS = {
   '초6': [subjDef('국과사',100000), subjDef('영어',250000), subjDef('수학',250000)],
   '중1': [subjDef('국어',120000), subjDef('영어',270000), subjDef('수학',270000), subjDef('과학',120000)],
   '중2': [subjDef('국어',120000), subjDef('영어',270000), subjDef('수학',270000), subjDef('과학',120000)],
-  '중3': [subjDef('국어',120000), subjDef('영어',350000), subjDef('수학',350000), subjDef('과학',120000)],
+  '중3': [subjDef('국어',120000), subjDef('영어',300000), subjDef('수학',350000), subjDef('과학',120000)],
   '고1': [subjDef('국어',300000), subjDef('영어',350000), subjDef('수학',400000), subjDef('과학',150000)],
   '고2': [
     subjDef('국어',300000), subjDef('영어',350000), subjDef('수학(대수)',400000),
@@ -646,7 +646,7 @@ var GRADE_RULE = {
   '초6': { rate:0, require:'none' },
   '중1': { rate:15, require:'all' },
   '중2': { rate:15, require:'all' },
-  '중3': { rate:15, require:'all' },
+  '중3': { rate:10, require:'all' },
   '고1': { rate:15, require:'all' },
   '고2': { rate:10, require:'core', hasElective:true },
   '고3': { rate:10, require:'core', hasElective:true }
@@ -681,7 +681,7 @@ function makeState(grade){
 var PRESETS = {
   elem:  { grade:'초6', school:'신현', name:'김민수', checked:['국과사','영어','수학'], discount:'none', specials:[] },
   mid12: { grade:'중1', school:'신현', name:'이서연', checked:['국어','영어','수학','과학'], discount:'15', specials:['영어','수학'] },
-  mid3:  { grade:'중3', school:'신현', name:'정하윤', checked:['국어','영어','수학','과학'], discount:'15', specials:['영어','수학'] },
+  mid3:  { grade:'중3', school:'신현', name:'정하윤', checked:['국어','영어','수학','과학'], discount:'10', specials:['영어','수학'] },
   high1: { grade:'고1', school:'신현', name:'박지훈', checked:['국어','영어','수학','과학'], discount:'15', specials:['국어','영어','수학'] },
   high2: { grade:'고2', school:'신현', name:'최우진', checked:['국어','영어','수학(대수)','기하','과학(생명)'], discount:'10', specials:['국어','영어','수학(대수)'] },
   high3: { grade:'고3', school:'신현', name:'한서준', checked:['국어','영어','수학(확통)','미적분'], discount:'10', specials:['국어'] }
@@ -1136,7 +1136,7 @@ function updateDiscountUI(){
   if (c.disc > 0){
     var rateTxt;
     if (st.discountMode === 'custom') rateTxt = st.sibling ? '직접 금액 + 형제 5%p' : '직접 금액';
-    else rateTxt = st.sibling ? (rate + '% + 형제 5%p = ' + (rate + 5) + '%)') : (rate + '%');
+    else rateTxt = st.sibling ? (rate + '% + 형제 5%p = ' + (rate + 5) + '%') : (rate + '%');
     txt = '적용: −' + fmtNum(c.disc) + '원 (' + rateTxt + ')' +
       ' · ' + baseLabel + ' ' + fmtNum(c.coreBase) + '원 기준' +
       (c.electiveTotal ? ' · 별도 과목 ' + fmtNum(c.electiveTotal) + '원은 할인 제외' : '');
