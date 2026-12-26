@@ -2,313 +2,60 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>나눔 상담 사전 기초 설문 | 참인재미래교육협회</title>
-<meta name="description" content="참인재 나눔 상담(또는 온라인 편지 결과지)을 신청하신 학부모님·학생·성인·부모님께 전용 링크 또는 인증 코드로 제공되는 사전 설문입니다. 초등·중등·고등·성인·부모별 문항에 답하면 세 영역의 결과와 마음의 안전감·자신감 지수를 따뜻한 편지로 받아 보실 수 있습니다.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="refresh" content="1; url=index.html#sos">
+<title>내 마음을 닮은 고전문학으로 옮겨 갑니다 | 참인재미래교육협회</title>
+<meta name="description" content="기존 사전 설문은 닫았습니다. 1분 마음 체크로 나를 비추는 고전문학을 만나 보세요.">
 <meta name="theme-color" content="#F8F2E7">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233B5249'/%3E%3Cpath d='M32 47c0-11 5-18 15-21-1 12-6 19-15 21z' fill='%23F3EDE2'/%3E%3Cpath d='M32 47c0-8-4-14-13-16 1 9 5 15 13 16z' fill='%23C67D53'/%3E%3Cpath d='M32 47V30' stroke='%23F3EDE2' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/survey-adult-types.css?v=20261204a">
-<link rel="stylesheet" href="assets/survey.css?v=20261204a">
-<link rel="stylesheet" href="assets/sos-lock.css?v=20261205a">
-<script>
-  /* 운영자 전용 잠금 (2026-12-05) — 이 기기에서 운영자 인증(cjAdminUnlockedV1)이
-     없으면, 설문 인증 화면이 잠깐 스쳐 보이지 않도록 미리 감춥니다.
-     실제 안내 화면과 비밀번호 입력은 assets/sos-lock.js 가 그립니다. */
-  (function () {
-    try {
-      var ok = localStorage.getItem('cjAdminUnlockedV1') === '1' ||
-        sessionStorage.getItem('cjIssueUnlockedV1') === '1';
-      document.documentElement.className += ok ? ' cjl-ops-on' : ' cjl-ops-off';
-    } catch (e) {
-      document.documentElement.className += ' cjl-ops-off';
-    }
-    /* 안내 화면 스크립트를 못 불러온 경우(아주 드문 경우) 3초 뒤에는 원래 화면을 보여 줍니다. */
-    setTimeout(function () {
-      if (!document.getElementById('cjl-ops-lock')) {
-        document.documentElement.className = document.documentElement.className.replace(/\s*cjl-ops-off/g, '');
-      }
-    }, 3000);
-  })();
-</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
 <style>
-  /* ── 상담 신청자 전용 잠금 화면 (2026-11-30) ────────────────
-     유효한 인증 코드가 없으면 설문 문항을 그리지도 보여 주지도 않습니다.
-     JS가 코드를 확인해 body 에서 sv-locked 를 떼어야 설문이 열립니다. */
-  body.sv-locked .sv-tabs,
-  body.sv-locked .sv-progress,
-  body.sv-locked .branch-note,
-  body.sv-locked #survey > *:not(#sv-gate){display:none!important}
-  body:not(.sv-locked) #sv-gate{display:none!important}
-
-  #sv-gate{max-width:620px;margin:0 auto;padding:clamp(26px,5.6vw,58px) 20px 64px}
-  .sv-gate-card{
-    background:var(--ivory,#FAF7F2);
-    border:1px solid var(--line,rgba(70,54,42,.13));
-    border-radius:22px;
-    padding:clamp(26px,4.8vw,42px) clamp(22px,4.4vw,38px);
-    box-shadow:0 1px 2px rgba(44,42,41,.03),0 28px 54px -36px rgba(44,42,41,.42);
-    text-align:center;
+  :root{--cream:#F8F2E7;--forest:#3B5249;--forest-deep:#2C3D35;--terra:#C67D53;--terra-ink:#96522F;--ink:#2C2A29;--muted:#5E5A56;
+    --serif:"Noto Serif KR","Nanum Myeongjo",Georgia,serif;--sans:"Noto Sans KR","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;
+    padding:28px 16px;
+    background:radial-gradient(120% 70% at 50% 0%,#FFF9EE 0%,#FAF5EA 46%,var(--cream) 100%);
+    color:var(--ink);font-family:var(--sans);line-height:1.7;-webkit-text-size-adjust:100%;
   }
-  .sv-gate-icon{
-    display:inline-flex;align-items:center;justify-content:center;
-    width:52px;height:52px;margin:0 auto 16px;border-radius:50%;
-    background:var(--sage-tint,#E3E8DF);color:var(--forest,#3B5249);
+  .card{
+    width:min(560px,100%);padding:34px 26px 28px;text-align:center;word-break:keep-all;
+    background:#FCFAF5;border:1px solid rgba(70,54,42,.13);border-radius:24px;
+    box-shadow:0 1px 2px rgba(44,42,41,.03),0 30px 60px -44px rgba(44,42,41,.55);
   }
-  .sv-gate-icon svg{width:24px;height:24px}
-  .sv-gate-eyebrow{
-    margin:0 0 10px;font-size:11.5px;font-weight:600;letter-spacing:.16em;
-    color:var(--terra-ink,#96522F);text-transform:uppercase;
+  .eyebrow{margin:0 0 10px;font-size:.72rem;font-weight:800;letter-spacing:.14em;color:var(--terra-ink)}
+  .title{margin:0 0 14px;font-family:var(--serif);font-size:clamp(1.36rem,4.8vw,1.7rem);font-weight:600;line-height:1.48;letter-spacing:-.01em;color:var(--forest-deep)}
+  .lead{margin:0 auto 22px;max-width:26em;font-size:.95rem;color:var(--muted)}
+  .lead b{color:var(--forest-deep)}
+  .go{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;padding:15px 20px;border-radius:999px;text-decoration:none;
+    background:linear-gradient(135deg,#C67D53,#B4653C);color:#FFF9F4;
+    font-size:.95rem;font-weight:700;box-shadow:0 18px 30px -20px rgba(150,92,54,.9);
   }
-  .sv-gate-title{
-    margin:0 0 14px;font-family:var(--serif,"Noto Serif KR",Georgia,serif);
-    font-size:clamp(23px,4.3vw,30px);line-height:1.45;letter-spacing:-.01em;
-    color:var(--forest-deep,#2C3D35);word-break:keep-all;
-  }
-  .sv-gate-lead{
-    margin:0 auto 24px;max-width:26em;font-size:14.5px;line-height:1.78;
-    color:var(--muted,#5E5A56);word-break:keep-all;
-  }
-  .sv-gate-form{display:flex;flex-direction:column;gap:8px;text-align:left}
-  .sv-gate-label{
-    font-size:12.5px;font-weight:600;letter-spacing:.02em;color:var(--forest,#486456);
-  }
-  .sv-gate-row{display:flex;gap:8px}
-  .sv-gate-input{
-    flex:1 1 auto;min-width:0;height:48px;padding:0 14px;
-    border:1px solid var(--line,rgba(70,54,42,.22));border-radius:12px;
-    background:#fff;color:var(--ink,#2C2A29);
-    font-family:var(--sans,Pretendard,sans-serif);font-size:15.5px;letter-spacing:.08em;
-    transition:border-color .18s ease,box-shadow .18s ease;
-  }
-  .sv-gate-input:focus{outline:none;border-color:var(--sage,#486456);box-shadow:0 0 0 3px rgba(72,100,86,.14)}
-  .sv-gate-input::placeholder{color:#9A938C;letter-spacing:.04em}
-  .sv-gate-submit{
-    flex:0 0 auto;height:48px;padding:0 22px;
-    border:1px solid var(--forest,#3B5249);border-radius:12px;
-    background:var(--forest,#3B5249);color:#FBF7EF;
-    font-family:var(--sans,Pretendard,sans-serif);font-size:14.5px;font-weight:600;
-    cursor:pointer;transition:background .18s ease,border-color .18s ease;
-    white-space:nowrap;
-  }
-  .sv-gate-submit:hover{background:var(--forest-deep,#2C3D35);border-color:var(--forest-deep,#2C3D35)}
-  .sv-gate-submit:focus-visible{outline:2px solid var(--terra,#C67D53);outline-offset:2px}
-  .sv-gate-error{
-    margin:2px 0 0;padding:9px 12px;border-radius:10px;
-    background:#FBF0E8;border:1px solid rgba(150,82,47,.22);
-    color:var(--terra-ink,#96522F);font-size:13px;line-height:1.6;
-  }
-  .sv-gate-sos{
-    display:inline-flex;align-items:center;gap:6px;margin:22px auto 0;
-    font-size:14px;font-weight:600;color:var(--forest,#3B5249);text-decoration:none;
-    border-bottom:1px solid rgba(72,100,86,.35);padding-bottom:2px;
-  }
-  .sv-gate-sos:hover{color:var(--terra-ink,#96522F);border-color:rgba(150,82,47,.4)}
-  .sv-gate-sos svg{width:15px;height:15px}
-  .sv-gate-note{
-    margin:20px auto 0;max-width:27em;font-size:12.5px;line-height:1.7;color:#7B756F;
-    word-break:keep-all;
-  }
-  .sv-gate-noscript{
-    max-width:520px;margin:18px auto 0;padding:12px 16px;border-radius:12px;
-    background:#FBF0E8;border:1px solid rgba(150,82,47,.22);
-    color:var(--terra-ink,#96522F);font-size:13px;line-height:1.7;text-align:center;
-  }
-  @media (max-width:430px){
-    .sv-gate-row{flex-direction:column}
-    .sv-gate-submit{width:100%}
-  }
-  /* 모바일 글씨 크기 상향 — 2026-11-30 (회장 요청) */
-  @media (max-width:760px){
-    .sv-gate-eyebrow{font-size:13px;letter-spacing:.12em}
-    .sv-gate-lead{font-size:16px;line-height:1.8}
-    .sv-gate-label{font-size:15px}
-    .sv-gate-input{font-size:16px}
-    .sv-gate-submit{font-size:16px;height:52px}
-    .sv-gate-sos{font-size:15px}
-    .sv-gate-note{font-size:14px;line-height:1.72}
-    .sv-gate-error,.sv-gate-noscript{font-size:14.5px;line-height:1.7}
-  }
+  .go:hover{background:linear-gradient(135deg,#B9724A,#A2593A)}
+  .home{display:inline-block;margin-top:16px;font-size:.84rem;font-weight:600;color:var(--forest);text-decoration:none;border-bottom:1px solid rgba(59,82,73,.3)}
+  .note{margin:18px 0 0;font-size:.76rem;line-height:1.65;color:#8B8375}
 </style>
 </head>
-<body class="sv-locked">
-<a class="skip-link" href="#survey">본문으로 바로 가기</a>
-
-<!-- 지역본부(협력기관) 전용 화면 — ?branch=gwanak 처럼 들어왔을 때만 JS가 엽니다 -->
-<div class="branch-note" id="sv-branch" hidden>
-  <div class="branch-note-inner">
-    <p class="branch-note-tag" id="sv-branch-tag">예시 데모</p>
-    <p class="branch-note-text" id="sv-branch-text"></p>
-    <a class="branch-note-link" id="sv-branch-link" href="gwanak/">관악지역본부 페이지</a>
-  </div>
-</div>
-
-<header class="sv-header">
-  <div class="sv-header-inner">
-    <a class="sv-brand" href="index.html" aria-label="참인재미래교육협회 홈으로">
-      <svg class="sv-brand-mark" viewBox="0 0 64 64" aria-hidden="true">
-        <path d="M32 50c0-13 6-21 18-25-1 14-7 22-18 25z" fill="#4E6B5E"/>
-        <path d="M32 50c0-9-5-16-15-19 1 11 6 17 15 19z" fill="#C67D53"/>
-        <path d="M32 50V30" stroke="#3B5249" stroke-width="2.4" stroke-linecap="round"/>
-      </svg>
-      <span class="sv-brand-text">
-        <strong>참인재미래교육협회</strong>
-        <small>나눔 상담 사전 설문</small>
-      </span>
-    </a>
-    <a class="sv-header-link" href="index.html#sos">나눔 상담 안내</a>
-    <button class="sv-header-link sv-archive-btn" type="button" data-letter-archive>📬 나의 편지 보기</button>
-  </div>
-
-  <div class="sv-tabs" role="tablist" aria-label="설문 대상 선택">
-    <button class="sv-tab" role="tab" id="tab-elem" data-level="elem" aria-selected="true" aria-controls="survey">초등부</button>
-    <button class="sv-tab" role="tab" id="tab-mid" data-level="mid" aria-selected="false" aria-controls="survey">중고등 · 청소년</button>
-    <button class="sv-tab" role="tab" id="tab-adult" data-level="adult" aria-selected="false" aria-controls="survey">성인·부모</button>
-  </div>
-  <div class="sv-progress" aria-hidden="true"><span id="sv-progress-bar"></span></div>
-</header>
-
-<main id="survey">
-
-  <!-- ── 상담 신청자 전용 잠금 화면 (2026-11-30) ─────────────
-       유효한 ?code= 가 없거나 세션에 인증 기록이 없으면 이 화면만 보입니다.
-       설문 문항은 아예 그리지 않아, 잠긴 상태에서는 노출되지 않습니다. -->
-  <section class="sv-gate" id="sv-gate" aria-labelledby="sv-gate-title">
-    <div class="sv-gate-card">
-      <span class="sv-gate-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="4.5" y="10.5" width="15" height="9.5" rx="2.2"/>
-          <path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/>
-          <path d="M12 14.4v2.2"/>
-        </svg>
-      </span>
-      <p class="sv-gate-eyebrow">CHAMINJAE · 나눔 상담</p>
-      <h1 class="sv-gate-title" id="sv-gate-title">상담 신청자 전용<br>사전 설문</h1>
-      <p class="sv-gate-lead">나눔 상담을 신청하신 분께만 드리는 설문입니다. <strong>1차 서면상담(사전 설문)</strong>과 <strong>2차 심층 서면상담</strong> 모두 같은 코드로 입장합니다.</p>
-
-      <form class="sv-gate-form" id="sv-gate-form" novalidate>
-        <label class="sv-gate-label" for="sv-gate-code">인증 코드 입력</label>
-        <div class="sv-gate-row">
-          <input class="sv-gate-input" id="sv-gate-code" name="code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="예: NW-7K3Q-9C" aria-describedby="sv-gate-error">
-          <button class="sv-gate-submit" id="sv-gate-submit" type="submit">입장하기</button>
-        </div>
-        <p class="sv-gate-error" id="sv-gate-error" role="alert" hidden></p>
-      </form>
-
-      <a class="sv-gate-sos" href="index.html#sos">나눔 상담 먼저 신청하기
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
-      <p class="sv-gate-note">전용 링크를 받으셨다면 링크를 그대로 눌러 주시면 코드 입력 없이 열립니다. 코드가 기억나지 않으시면 협회(<span style="white-space:nowrap">02-493-8899</span>)로 연락해 주세요.</p>
-    </div>
-    <noscript>
-      <p class="sv-gate-noscript">인증 코드 입력에는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 켜 주시거나, 협회(<span style="white-space:nowrap">02-493-8899</span>)로 연락해 주세요.</p>
-    </noscript>
-  </section>
-
-  <section class="sv-hero">
-    <p class="sv-eyebrow">CHAMINJAE · 나눔 상담</p>
-    <h1 class="sv-title">아이의 지금을 함께 이해하는<br>첫 번째 질문</h1>
-    <p class="sv-lead" id="sv-level-lead">글자와 공부 습관이 만들어지는 시기입니다. 아이 마음이 어디서 편안하고 어디서 움츠러드는지 보호자가 본 대로 답해 주세요.</p>
-    <p class="sv-branch-line" id="sv-branch-line" hidden></p>
-    <div class="sv-booking" id="sv-booking" hidden>
-      <p class="sv-booking-row"><span class="sv-booking-label">예약 희망 일시</span><strong id="sv-booking-when">—</strong></p>
-      <p class="sv-booking-who" id="sv-booking-who"></p>
-    </div>
-    <p class="sv-mode" id="sv-mode"></p>
-    <div class="sv-notice" id="sv-notice">
-      <p><strong>이 설문은 정식 심리검사가 아닙니다.</strong> 병원의 지능검사와 달리 상담을 준비하는 <em>기초 현황 체크리스트</em>이며, 진단·판정·등급을 내리지 않습니다.</p>
-    </div>
-
-    <!-- 이미 1차를 마친 분 — 1차 문항을 건너뛰고 2차 심층으로 (2026-12-03) -->
-    <div class="sv-skip" id="sv-skip-deep">
-      <p class="sv-skip-q">이미 1차 설문을 마치셨나요?</p>
-      <p class="sv-skip-note">1차를 건너뛰고 2차 심층 서면상담으로 바로 이동할 수 있어요.</p>
-      <a class="sv-skip-btn" id="sv-skip-deep-link" href="survey.html?stage=2">1차 했어요 · 2차 심층 설문 바로 작성하기 <span aria-hidden="true">→</span></a>
-    </div>
-    <p class="sv-privacy" id="sv-privacy">
-      응답은 <strong>이 브라우저 안에서 계산됩니다.</strong> 개인정보 수집·이용 안내는 설문 맨 아래에 있습니다.
-    </p>
-  </section>
-
-  <noscript>
-    <div class="sv-card" style="border-color:#C67D53">
-      <h2 class="sv-h2">자바스크립트가 꺼져 있습니다</h2>
-      <p class="sv-body">이 설문은 답을 고르는 즉시 결과를 계산하기 위해 자바스크립트를 사용합니다. 브라우저 설정에서 자바스크립트를 켜 주시거나, 인쇄용 설문지(PDF)를 받아 협회(02-493-8899)로 보내 주세요.</p>
-    </div>
-  </noscript>
-
-  <form id="sv-form" novalidate>
-    <p class="sv-extra-banner" id="sv-extra-banner" hidden aria-live="polite"></p>
-    <div id="sv-sections"></div>
-
-    <section class="sv-card sv-card--email" id="sv-email-card">
-      <h2 class="sv-h2">결과지를 받으실 이메일</h2>
-      <p class="sv-body">결과지 편지와 매주 좋은 글(선택)을 보내 드릴 이메일입니다. <strong>꼭 적어 주세요.</strong></p>
-      <div class="sv-field">
-        <label for="f-email">이메일 <em class="sv-req">*</em></label>
-        <input class="sv-input" id="f-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="example@mail.com">
-        <span class="sv-help">이메일을 적어 주셔야 결과지와 주간 편지를 보내 드릴 수 있습니다.</span>
-      </div>
-    </section>
-
-    <section class="sv-card sv-consent-card">
-      <h2 class="sv-h2">개인정보 수집·이용 동의</h2>
-      <p class="sv-body" id="sv-consent-body">수집 항목: 학생 이름(가명 가능)·학년·학교(선택), 보호자 성함·연락처·이메일, 희망 상담 일시, 이 설문의 응답 내용.<br>
-        이용 목적: 나눔 상담 진행과 상담 기록 관리, 후속 안내.<br>
-        보유 기간: 상담 종료 후 1년(보호자 요청 시 즉시 파기).<br>
-        동의를 거부하실 수 있으나, 이 경우 상담 진행이 어렵습니다.</p>
-      <label class="sv-check">
-        <input type="checkbox" id="sv-consent" name="consent">
-        <span>위 개인정보 수집·이용 안내를 읽고 동의합니다. <em class="sv-req">*</em></span>
-      </label>
-      <label class="sv-check sv-check--weekly">
-        <input type="checkbox" id="sv-weekly" name="weekly" checked>
-        <span>매주 한 번, 협회의 따뜻한 좋은 글을 위 이메일로 받아보겠습니다. <em class="sv-weekly-opt">(선택 · 받지 않으시려면 해제)</em></span>
-      </label>
-    </section>
-
-    <div class="sv-submit-wrap">
-      <p class="sv-warn" id="sv-warn" hidden></p>
-      <button type="submit" class="sv-submit" id="sv-submit">결과지 편지 바로 보기</button>
-      <p class="sv-submit-note" id="sv-submit-note">제출하시면 세 영역의 결과를 편지로 정리해 바로 보여 드립니다.</p>
-    </div>
-  </form>
-
-  <section id="sv-limit" class="sv-limit" hidden aria-live="polite">
-    <p class="sv-limit-eyebrow">온라인 편지글 회차 안내</p>
-    <h2 id="sv-limit-title">온라인 편지글 기본 2회를 모두 받으셨습니다.</h2>
-    <p class="sv-limit-who" id="sv-limit-who">이 이름으로 온라인 편지글 2회를 이미 받으셨습니다.</p>
-    <p id="sv-limit-body">온라인 편지글은 기본 2회까지 제공되며, 3회차부터는 2회 신청 제한이 적용됩니다. 2회의 기록은 그대로 남아 있으니, 계속 이어서 살펴보고 싶으시면 아래 [편지글 2회 추가 신청하기]를 눌러 주세요. 추가 신청하시면 2회를 더 보내 드리고, 협회에서 그 사이의 상황을 함께 보며 관심과 완급을 조절해 드립니다.</p>
-    <div class="sv-limit-actions">
-      <button type="button" class="lc-btn" id="sv-extra-btn">편지글 2회 추가 신청하기 <span aria-hidden="true">+2회</span></button>
-      <a class="lc-btn lc-btn--ghost" href="index.html#sos">대면상담 예약하기 <span aria-hidden="true">→</span></a>
-    </div>
-  </section>
-
-  <section id="sv-result" class="sv-result" hidden aria-live="polite"></section>
-
-</main>
-
-<footer class="sv-footer">
-  <div class="sv-footer-inner">
-    <p><strong>사단법인 참인재미래교육협회</strong><br>서울시 중랑구 봉화산로 218, 7층(영창빌딩) · 상담 02-493-8899</p>
-    <p class="sv-footer-small" id="sv-footer-small">이 설문의 결과는 교육·가정 내 안내를 위한 참고 자료이며, 의학적 진단이 아닙니다. 급박한 위기 상황에서는 109(자살예방상담) · 1388(청소년상담) · 112로 연락해 주세요.</p>
-  </div>
-</footer>
-
-<script src="assets/branch.js?v=20261204b"></script>
-<script src="assets/gate-code.js?v=20261203a"></script>
-<script src="assets/letter-archive.js?v=20261203f"></script>
-<script src="assets/survey-letter.js?v=20261203a"></script>
-<script src="assets/survey-deep.js?v=20261203a"></script>
-<script src="assets/survey-adult-types.js?v=20261203a"></script>
-<script src="assets/survey-adult-types-single.js?v=20261203a"></script>
-<script src="assets/survey-adult-types-youth.js?v=20261203a"></script>
-<script src="assets/survey-teen-out.js?v=20261204a"></script>
-<script src="assets/sos-lock.js?v=20261205a"></script>
-<script src="assets/survey.js?v=20261204d"></script>
+<body>
+  <main class="card">
+    <p class="eyebrow">CHAMINJAE · 참인재미래교육협회</p>
+    <h1 class="title">깊은 사전 설문은 마무리하고,<br>이제 「📚 내 마음을 닮은 고전문학」으로</h1>
+    <p class="lead">무거운 상담이나 개인정보 없이, <b>1분 마음 체크</b>로 나를 비추는 고전문학을 만나 보세요. 잠시 후 그 자리로 옮겨 갑니다.</p>
+    <a class="go" href="index.html#sos">내 마음을 닮은 고전문학으로 가기 →</a>
+    <br>
+    <a class="home" href="index.html">협회 홈페이지로</a>
+    <p class="note">혼자 견디기 벅찬 순간엔 24시간 자살예방상담전화 <b>109</b> · 긴급 <b>112 / 119</b>로 언제든 연락하실 수 있습니다.</p>
+  </main>
+  <script>
+    /* 기존 설문 주소로 들어오신 분을 새 「내 마음을 닮은 고전문학」으로 안내합니다. (2026-12-26) */
+    setTimeout(function () { try { location.replace('index.html#sos'); } catch (e) {} }, 900);
+  </script>
 </body>
 </html>

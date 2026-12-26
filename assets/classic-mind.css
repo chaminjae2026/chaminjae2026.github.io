@@ -1,0 +1,335 @@
+/* ============================================================
+   참인재미래교육협회 — 📚 내 마음을 닮은 고전문학 (2026-12-26)
+
+   기존 「☀️ 함께 걷는 참인재 나눔 상담」의 민감한 설문·상담 접수 창구를
+   비우고 들어온 새 화면입니다.
+     · 가벼운 1분 마음 체크(3문항, 버튼 탭형)
+     · 답변 조합에 따른 고전문학 1순위 추천 + 짧은 이유 2줄
+     · 《운수 좋은 날》 성인판 인터랙티브 게임으로 바로 가는 길
+   개인정보 입력 칸 없음 · 서버 전송 0 — 100% 브라우저 안에서만 동작합니다.
+   색은 협회 홈페이지 팔레트(크림·숲색·테라코타·골드)를 그대로 씁니다.
+   ============================================================ */
+
+.cm{
+  --cm-ink:#2C3D35;
+  --cm-muted:#6B6257;
+  --cm-line:rgba(70,54,42,.14);
+  --cm-terra:#B4653C;
+  --cm-gold:#E9C868;
+  font-family:var(--sans,"Pretendard Variable",Pretendard,"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif);
+  color:var(--cm-ink);
+  word-break:keep-all;
+  overflow-wrap:break-word;
+}
+.cm *,.cm *::before,.cm *::after{box-sizing:border-box}
+.acc-sos-card .acc-body .cm .wrap{width:min(1060px,calc(100% - 44px))}
+
+/* ── 머리말 ─────────────────────────────────────────────── */
+.cm-intro{max-width:44em;margin:0 auto;text-align:center}
+.cm-eyebrow{
+  margin:0;
+  display:inline-flex;align-items:center;gap:7px;
+  padding:6px 14px 6px 12px;border-radius:999px;
+  border:1px solid rgba(198,125,83,.34);
+  background:rgba(255,253,248,.9);
+  font-size:.78rem;font-weight:700;letter-spacing:.01em;
+  color:var(--cm-terra);
+}
+.cm-eyebrow-icon{font-size:.95rem;line-height:1}
+.cm-title{
+  margin:14px 0 0;
+  font-family:var(--serif,"Noto Serif KR","Nanum Myeongjo",Georgia,serif);
+  font-weight:600;
+  font-size:clamp(1.34rem,2.3vw,1.84rem);
+  line-height:1.48;letter-spacing:-.01em;
+  color:#1F3A32;
+}
+.cm-title .cm-title-accent{color:var(--cm-terra)}
+.cm-sub{
+  margin:10px auto 0;max-width:34em;
+  font-size:.94rem;line-height:1.78;color:var(--cm-muted);
+}
+.cm-privacy{
+  display:inline-flex;align-items:flex-start;gap:6px;
+  margin:16px auto 0;padding:8px 14px;
+  border-radius:12px;
+  background:rgba(72,100,86,.075);
+  font-size:.78rem;line-height:1.6;font-weight:500;
+  color:#3F554B;text-align:left;
+}
+.cm-privacy svg{width:14px;height:14px;flex:none;margin-top:3px;opacity:.75}
+
+/* ── 1분 마음 체크 ──────────────────────────────────────── */
+.cm-quiz{
+  position:relative;
+  max-width:760px;margin:clamp(20px,2.6vw,30px) auto 0;
+  padding:clamp(18px,2.4vw,28px) clamp(16px,2.4vw,28px) clamp(18px,2.4vw,26px);
+  border-radius:22px;
+  border:1px solid rgba(198,125,83,.3);
+  background:
+    radial-gradient(120% 120% at 100% 0%, rgba(255,246,228,.9), rgba(255,246,228,0) 55%),
+    #FFFEFA;
+  box-shadow:0 24px 48px -40px rgba(150,92,54,.55), 0 1px 0 rgba(255,255,255,.9) inset;
+}
+.cm-steps{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  margin:0 0 6px;padding:0;list-style:none;
+}
+.cm-steps li{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:24px;height:24px;border-radius:50%;
+  border:1px solid rgba(59,82,73,.2);
+  background:#FBF7EF;
+  font-size:.72rem;font-weight:800;line-height:1;
+  color:#8B8A7A;
+  transition:background .25s, color .25s, border-color .25s, box-shadow .25s;
+}
+.cm-steps li + li::before{
+  content:"";display:block;width:18px;height:1px;margin:0 4px 0 -16px;
+  background:rgba(70,54,42,.18);
+}
+.cm-steps li.is-done{background:var(--forest);border-color:var(--forest);color:#FBF8F2}
+.cm-steps li.is-now{border-color:var(--cm-terra);color:var(--cm-terra);box-shadow:0 0 0 3px rgba(198,125,83,.16);background:#FFFDF8}
+
+.cm-step{padding:8px 0 0;animation:cm-in .32s var(--ease,cubic-bezier(.22,.68,.16,1)) both}
+.cm-step[hidden]{display:none !important}
+@keyframes cm-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.cm-step-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.cm-step-no{
+  font-size:.74rem;font-weight:800;letter-spacing:.14em;
+  color:var(--cm-terra);
+}
+.cm-step-count{font-size:.74rem;font-weight:600;color:#8B8375}
+.cm-q{
+  margin:0 0 14px;
+  font-family:var(--serif,"Noto Serif KR","Nanum Myeongjo",Georgia,serif);
+  font-weight:600;
+  font-size:clamp(1.08rem,1.8vw,1.3rem);
+  line-height:1.5;letter-spacing:-.01em;
+  color:#1F3A32;
+}
+.cm-opts{display:grid;gap:9px}
+.cm-opt{
+  display:flex;align-items:flex-start;gap:10px;
+  width:100%;margin:0;
+  padding:13px 16px;
+  border-radius:14px;
+  border:1.5px solid rgba(59,82,73,.16);
+  background:#FBF8F2;
+  color:var(--cm-ink);
+  font-family:inherit;
+  font-size:.93rem;font-weight:500;line-height:1.55;
+  text-align:left;
+  cursor:pointer;
+  transition:background .2s, border-color .2s, color .2s, box-shadow .2s, transform .12s;
+  word-break:keep-all;
+}
+.cm-opt:hover{border-color:rgba(198,125,83,.55);background:#FFF9F0;transform:translateY(-1px)}
+.cm-opt:focus-visible{outline:2px solid var(--cm-terra);outline-offset:2px}
+.cm-opt:active{transform:translateY(1px)}
+.cm-opt-no{flex:none;font-weight:700;color:var(--cm-terra);line-height:1.55}
+.cm-opt.is-on{
+  background:var(--forest);
+  border-color:var(--forest);
+  color:#FBF8F2;
+  box-shadow:0 16px 30px -22px rgba(59,82,73,.9);
+}
+.cm-opt.is-on .cm-opt-no{color:#F3D98F}
+.cm-opt[aria-pressed="true"]{background:var(--forest);border-color:var(--forest);color:#FBF8F2}
+.cm-opt[aria-pressed="true"] .cm-opt-no{color:#F3D98F}
+
+/* ── 추천 결과 카드 ─────────────────────────────────────── */
+.cm-result{max-width:760px;margin:clamp(16px,2.2vw,24px) auto 0;scroll-margin-top:calc(var(--header-h,84px) + 14px)}
+.cm-result[hidden]{display:none !important}
+.cm-result-card{
+  position:relative;
+  padding:clamp(20px,2.8vw,32px) clamp(18px,2.8vw,32px) clamp(18px,2.4vw,26px);
+  border-radius:22px;
+  border:1.5px solid rgba(198,125,83,.45);
+  background:
+    radial-gradient(120% 130% at 0% 0%, rgba(255,255,255,.96), rgba(255,255,255,0) 56%),
+    linear-gradient(160deg,#FFF9F1 0%,#FDF2E7 52%,#FBF7EF 100%);
+  box-shadow:0 30px 60px -46px rgba(150,92,54,.6), inset 0 1px 0 rgba(255,255,255,.9);
+  overflow:hidden;
+  animation:cm-pop .4s var(--ease,cubic-bezier(.22,.68,.16,1)) both;
+}
+@keyframes cm-pop{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+.cm-result-card::before{
+  content:"";position:absolute;inset:0 auto 0 0;width:5px;
+  background:linear-gradient(180deg,#D9A24A,#C67D53 55%,rgba(198,125,83,.3));
+  opacity:.88;pointer-events:none;
+}
+.cm-result-kicker{
+  display:flex;align-items:center;gap:6px;margin:0;
+  font-size:.78rem;font-weight:800;letter-spacing:.06em;color:var(--cm-terra);
+}
+.cm-result-title{
+  margin:10px 0 0;
+  font-family:var(--serif,"Noto Serif KR","Nanum Myeongjo",Georgia,serif);
+  font-weight:700;
+  font-size:clamp(1.5rem,2.8vw,2.06rem);
+  line-height:1.36;letter-spacing:-.015em;color:#1F3A32;
+}
+.cm-result-meta{
+  display:inline-block;margin-left:8px;vertical-align:middle;
+  font-family:var(--sans,"Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif);
+  font-size:.8rem;font-weight:600;color:#8A6A52;letter-spacing:0;
+}
+.cm-result-tagline{
+  margin:8px 0 0;font-size:.95rem;font-weight:600;line-height:1.65;color:#5C4A3B;
+}
+.cm-result-why{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:7px}
+.cm-result-why li{
+  position:relative;padding-left:17px;
+  font-size:.92rem;line-height:1.72;color:var(--cm-muted);
+}
+.cm-result-why li::before{
+  content:"";position:absolute;left:2px;top:.66em;
+  width:6px;height:6px;border-radius:50%;
+  background:var(--cm-terra);box-shadow:0 0 0 3px rgba(198,125,83,.16);
+}
+.cm-result-actions{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;
+  margin-top:20px;
+}
+.cm-result-cta{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px 22px;border-radius:999px;
+  background:linear-gradient(135deg,#C67D53,#B4653C);
+  color:#FFF9F4;text-decoration:none;
+  font-size:.92rem;font-weight:700;line-height:1.2;
+  box-shadow:0 18px 30px -20px rgba(150,92,54,.9);
+  transition:transform .2s, box-shadow .2s, background .2s;
+}
+.cm-result-cta:hover{transform:translateY(-2px);background:linear-gradient(135deg,#B9724A,#A2593A);box-shadow:0 22px 34px -20px rgba(150,92,54,.85)}
+.cm-result-cta:focus-visible{outline:2px solid var(--cm-terra);outline-offset:3px}
+.cm-result-again{
+  appearance:none;border:1px solid rgba(59,82,73,.24);
+  background:transparent;color:var(--forest,#3B5249);
+  padding:11px 18px;border-radius:999px;
+  font-family:inherit;font-size:.84rem;font-weight:600;line-height:1.2;
+  cursor:pointer;transition:background .2s, border-color .2s;
+}
+.cm-result-again:hover{background:rgba(72,100,86,.08);border-color:rgba(59,82,73,.4)}
+.cm-result-soon{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:11px 18px;border-radius:999px;
+  border:1px dashed rgba(198,125,83,.5);
+  background:rgba(255,253,248,.7);
+  font-size:.86rem;font-weight:700;color:#8A5A3A;
+}
+.cm-result-alt{
+  margin:14px 0 0;padding-top:12px;
+  border-top:1px dashed rgba(70,54,42,.18);
+  font-size:.82rem;line-height:1.65;color:#7A6A57;
+}
+.cm-result-alt a{color:var(--cm-terra);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+
+/* ── 항상 보이는 고전문학 서가 (4편) ────────────────────── */
+.cm-shelf{margin-top:clamp(26px,3.4vw,40px)}
+.cm-shelf-head{
+  display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;
+  gap:4px 16px;margin:0 0 12px;
+}
+.cm-shelf-title{
+  display:flex;align-items:center;gap:8px;margin:0;
+  font-family:var(--serif,"Noto Serif KR","Nanum Myeongjo",Georgia,serif);
+  font-weight:600;font-size:clamp(1.06rem,1.8vw,1.28rem);
+  line-height:1.4;letter-spacing:-.01em;color:#1F3A32;
+}
+.cm-shelf-title span{
+  font-family:var(--sans,"Pretendard Variable",Pretendard,"Noto Sans KR",sans-serif);
+  padding:2px 9px;border-radius:999px;
+  background:rgba(198,125,83,.14);
+  font-size:.72rem;font-weight:700;color:var(--cm-terra);letter-spacing:.02em;
+}
+.cm-shelf-note{margin:0;font-size:.8rem;line-height:1.6;color:#8B8375}
+.cm-works{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.4vw,16px);
+  margin:0;padding:0;list-style:none;
+}
+.cm-work{
+  display:flex;flex-direction:column;
+  padding:16px 16px 18px;
+  border-radius:18px;
+  border:1px solid rgba(59,82,73,.13);
+  background:rgba(255,254,250,.86);
+  box-shadow:0 18px 34px -32px rgba(59,82,73,.45);
+  min-width:0;
+}
+.cm-work--ready{
+  border-color:rgba(198,125,83,.45);
+  background:
+    radial-gradient(120% 120% at 100% 0%, rgba(255,241,220,.85), rgba(255,241,220,0) 60%),
+    #FFFEFA;
+  box-shadow:0 24px 44px -34px rgba(150,92,54,.6);
+}
+.cm-work-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.cm-work-status{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 10px;border-radius:999px;
+  border:1px solid rgba(70,54,42,.16);
+  background:#FBF7EF;
+  font-size:.7rem;font-weight:700;letter-spacing:.02em;color:#8B8375;
+}
+.cm-work-status--ready{
+  border-color:rgba(198,125,83,.4);
+  background:rgba(198,125,83,.14);
+  color:var(--cm-terra);
+}
+.cm-work-title{
+  margin:0;
+  font-family:var(--serif,"Noto Serif KR","Nanum Myeongjo",Georgia,serif);
+  font-weight:600;font-size:1.14rem;line-height:1.4;letter-spacing:-.01em;color:#1F3A32;
+}
+.cm-work-meta{margin:4px 0 0;font-size:.77rem;font-weight:600;color:#8A6A52}
+.cm-work-desc{margin:8px 0 0;font-size:.84rem;line-height:1.68;color:var(--cm-muted);flex:1 1 auto}
+.cm-work-go{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  margin-top:14px;padding:11px 16px;border-radius:999px;
+  background:linear-gradient(135deg,#C67D53,#B4653C);
+  color:#FFF9F4;text-decoration:none;
+  font-size:.84rem;font-weight:700;line-height:1.2;
+  box-shadow:0 16px 26px -18px rgba(150,92,54,.9);
+  transition:transform .2s, box-shadow .2s;
+}
+.cm-work-go:hover{transform:translateY(-2px);box-shadow:0 20px 30px -18px rgba(150,92,54,.85)}
+.cm-work-go:focus-visible{outline:2px solid var(--cm-terra);outline-offset:3px}
+
+/* ── 작고 조용한 안전 안내 ──────────────────────────────── */
+.cm-safety{
+  margin:clamp(20px,2.6vw,30px) auto 0;padding-top:14px;
+  max-width:46em;
+  border-top:1px dashed rgba(70,54,42,.18);
+  text-align:center;
+  font-size:.78rem;line-height:1.7;color:#7A6A57;
+}
+.cm-safety b{color:#5C4A3B;font-weight:800}
+
+/* ── 반응형 ─────────────────────────────────────────────── */
+@media (max-width:1000px){
+  .cm-works{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  .acc-sos-card .acc-body .cm .wrap{width:calc(100% - 26px)}
+  .cm-intro{text-align:left}
+  .cm-eyebrow{font-size:.74rem}
+  .cm-sub{font-size:.9rem}
+  .cm-privacy{margin-left:0;display:flex;width:100%}
+  .cm-quiz{padding:16px 14px 18px;border-radius:18px}
+  .cm-q{font-size:1.08rem;margin-bottom:12px}
+  .cm-opt{padding:12px 13px;font-size:.9rem;gap:8px}
+  .cm-result-card{padding:18px 16px 18px;border-radius:18px}
+  .cm-result-title{font-size:1.5rem}
+  .cm-result-meta{display:block;margin:4px 0 0}
+  .cm-result-actions{align-items:stretch}
+  .cm-result-cta{width:100%;padding:14px 18px}
+  .cm-result-again,.cm-result-soon{width:100%;justify-content:center;text-align:center}
+  .cm-works{grid-template-columns:1fr;gap:10px}
+  .cm-work{padding:15px 14px 16px;border-radius:16px}
+  .cm-safety{font-size:.76rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .cm-step,.cm-result-card{animation:none}
+  .cm-opt,.cm-result-cta,.cm-work-go{transition:none}
+}
