@@ -6,8 +6,9 @@
    · 서버 전송 0 · 저장 0 — 고른 내용은 이 화면(브라우저 메모리) 안에서만 쓰입니다.
      (fetch · XMLHttpRequest · localStorage 를 전혀 쓰지 않습니다.)
    · 모든 작품은 저작권이 만료된 고전문학입니다. (《소나기》 등 보호 중 작품 제외)
-   · 지금 바로 열려 있는 작품: 《운수 좋은 날》 성인판
-     https://chaminjae.or.kr/peopleworks/story/unsu-adult/
+   · 서가 10편(고전 소설 5편 + 근·현대 문학 5편) 모두 지금 열림:
+     https://chaminjae.or.kr/peopleworks/story/{slug}/
+     (추천 4편: unsu-adult · dongbaek · heosaeng · buckwheat)
    ============================================================ */
 (function () {
   'use strict';
@@ -15,7 +16,8 @@
   var root = document.querySelector('[data-cm]');
   if (!root) return;
 
-  var UNSU_URL = 'https://chaminjae.or.kr/peopleworks/story/unsu-adult/';
+  var STORY_BASE = 'https://chaminjae.or.kr/peopleworks/story/';
+  var UNSU_URL = STORY_BASE + 'unsu-adult/';
 
   /* Q1(요즘 마음이 머무는 장면) → 1순위 추천 고전문학.
      Q2·Q3 는 그 작품을 왜 지금 만나면 좋은지 — 짧은 이유 두 줄을 다듬습니다. */
@@ -23,9 +25,9 @@
     '1': {
       key: 'unsu',
       title: '운수 좋은 날',
+      genre: '근·현대 문학',
       meta: '현진건 · 1924',
       tagline: '아끼는 사람에게 자꾸 퉁명스러워질 때 — 거친 말 뒤에 숨은 내 마음을 비춰 보는 5분',
-      ready: true,
       href: UNSU_URL,
       q2: [
         '김 첨지는 아끼는 사람에게 오히려 거칠게 말하던 날의 마음을 비추는 거울입니다.',
@@ -41,10 +43,10 @@
     '2': {
       key: 'dongbaek',
       title: '동백꽃',
+      genre: '근·현대 문학',
       meta: '김유정 · 1936',
       tagline: '서툰 마음과 오해가 웃음으로 풀릴 때',
-      ready: false,
-      href: '',
+      href: STORY_BASE + 'dongbaek/',
       q2: [
         '서툰 말씨 뒤에 숨은 진심을, 동백꽃 속 두 사람의 이야기로 겹쳐 보게 해요.',
         '웃음으로 풀리는 오해 속에서, 내 서툰 마음도 괜찮다고 안심하게 해요.',
@@ -59,10 +61,10 @@
     '3': {
       key: 'heosaeng',
       title: '허생전',
+      genre: '고전 소설',
       meta: '박지원 · 1780',
       tagline: '욕심과 조급함 앞에서 나를 지키는 법',
-      ready: false,
-      href: '',
+      href: STORY_BASE + 'heosaeng/',
       q2: [
         '욕심에 흔들릴 때, 내 안의 거친 목소리를 먼저 다독이게 해요.',
         '잠시 멈춰 숨을 고르고, 내가 정말 원하는 게 무엇인지 웃으며 되묻게 해요.',
@@ -77,10 +79,10 @@
     '4': {
       key: 'memil',
       title: '메밀꽃 필 무렵',
+      genre: '근·현대 문학',
       meta: '이효석 · 1936',
       tagline: '지나간 인연과 그리움을 조용히 안고 갈 때',
-      ready: false,
-      href: '',
+      href: STORY_BASE + 'buckwheat/',
       q2: [
         '지나간 인연을 떠올리며, 그리움 뒤에 숨은 내 마음을 다독이게 해요.',
         '멈춰 서서 숨을 고르고, 그리움을 미소로 안아 보게 해요.',
@@ -136,9 +138,11 @@
     if (answers[2]) why.push(rec.q2[Number(answers[2]) - 1]);
     if (answers[3]) why.push(rec.q3[Number(answers[3]) - 1]);
 
+    var genreClass = rec.genre === '고전 소설' ? 'cm-genre--classic' : 'cm-genre--modern';
+
     var html = '<div class="cm-result-card">' +
-      '<p class="cm-result-kicker"><span aria-hidden="true">✨</span> 오늘의 마음을 닮은 고전문학</p>' +
-      '<h4 class="cm-result-title">《' + esc(rec.title) + '》<span class="cm-result-meta">' + esc(rec.meta) + '</span></h4>' +
+      '<p class="cm-result-kicker"><span aria-hidden="true">✨</span> 오늘의 마음을 닮은 고전·근현대 문학</p>' +
+      '<h4 class="cm-result-title">《' + esc(rec.title) + '》<span class="cm-genre ' + genreClass + '">' + esc(rec.genre) + '</span><span class="cm-result-meta">' + esc(rec.meta) + '</span></h4>' +
       '<p class="cm-result-tagline">' + esc(rec.tagline) + '</p>';
 
     if (why.length) {
@@ -147,19 +151,12 @@
       }).join('') + '</ul>';
     }
 
-    html += '<div class="cm-result-actions">';
-    if (rec.ready) {
-      html += '<a class="cm-result-cta" href="' + esc(rec.href) + '" target="_blank" rel="noopener">지금 5분 마음 산책 시작하기 ' + ARROW + '</a>';
-    } else {
-      html += '<span class="cm-result-soon"><span aria-hidden="true">⏳</span> 준비 중 — 곧 만나요</span>';
-    }
-    html += '<button class="cm-result-again" type="button" data-cm-reset>다시 체크하기</button>' +
+    html += '<div class="cm-result-actions">' +
+      '<a class="cm-result-cta" href="' + esc(rec.href) + '" target="_blank" rel="noopener">지금 5분 마음 산책 시작하기 ' + ARROW + '</a>' +
+      '<button class="cm-result-again" type="button" data-cm-reset>다시 체크하기</button>' +
+      '</div>' +
+      '<p class="cm-result-alt">서가에서 <a href="#cm-shelf-title">고전·근현대 문학 10편</a>을 모두 만나 보실 수 있어요.</p>' +
       '</div>';
-
-    if (!rec.ready) {
-      html += '<p class="cm-result-alt">지금 바로 열려 있는 <a href="' + esc(UNSU_URL) + '" target="_blank" rel="noopener">《운수 좋은 날》 성인판</a>도 만나 보세요 →</p>';
-    }
-    html += '</div>';
 
     result.innerHTML = html;
     var wasHidden = result.hidden;
