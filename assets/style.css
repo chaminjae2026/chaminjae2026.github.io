@@ -8379,6 +8379,7 @@ table tr:nth-child(even){background:#FAFBFC}
 .member-perk-copy{margin:0;font-size:.9rem;line-height:1.6;color:var(--ink);word-break:keep-all}
 .member-perk-copy strong{font-weight:700;color:var(--forest-deep)}
 .member-perk-sub{display:block;margin-top:2px;font-size:.78rem;line-height:1.55;color:var(--muted)}
+.member-perk-monthly{font-weight:700;color:var(--terra-ink)}
 .member-card-side{display:grid;gap:12px;align-content:start}
 .member-trust{
   margin:0;padding:14px 16px;border-radius:16px;
