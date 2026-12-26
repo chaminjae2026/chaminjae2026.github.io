@@ -333,3 +333,23 @@
   .cm-step,.cm-result-card{animation:none}
   .cm-opt,.cm-result-cta,.cm-work-go{transition:none}
 }
+
+/* ── 고전문학 서가 아래 · 참인재 회원(연 1만 원) 안내 한 줄 (2026-12-26) ── */
+.cm-member-link{margin:clamp(18px,2.4vw,26px) auto 0;max-width:46em;text-align:center}
+.cm-member-link a{
+  display:inline-block;
+  padding:10px 18px;border:1px dashed rgba(198,125,83,.45);border-radius:999px;
+  background:rgba(250,247,242,.72);
+  font-size:.86rem;font-weight:600;line-height:1.6;letter-spacing:-.01em;
+  color:#8A5233;text-decoration:none;word-break:keep-all;
+  transition:background .25s var(--ease,ease),border-color .25s var(--ease,ease),color .25s var(--ease,ease);
+}
+.cm-member-link a:hover{background:#FBF4E8;border-color:rgba(198,125,83,.75);color:#7A4226}
+.cm-member-link .cm-member-arrow{display:inline-block;font-weight:800;transition:transform .25s var(--ease,ease)}
+.cm-member-link a:hover .cm-member-arrow{transform:translateX(3px)}
+@media (max-width:760px){
+  .cm-member-link a{font-size:15px;padding:11px 15px;border-radius:18px;text-align:left}
+}
+@media (prefers-reduced-motion:reduce){
+  .cm-member-link a,.cm-member-link .cm-member-arrow{transition:none}
+}

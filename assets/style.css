@@ -8318,3 +8318,220 @@ table tr:nth-child(even){background:#FAFBFC}
 .sos-status.is-info{background:rgba(30,53,87,.07);color:#2B405C}
 /* 완료 카드의 항목 이름이 두 줄로 접히지 않게 */
 .sos-done--ok .sos-done-list dt{width:auto;min-width:3.6em;white-space:nowrap}
+
+/* ============================================================
+   2026-12-26 · 참인재 회원 (연 10,000원) 카드 + 인라인 가입 신청서
+   · #join 안, 회비 표 위에 놓이는 대표 가입 카드
+   · 회비 계좌 원클릭 복사(토스트 "복사되었어요") · FormSubmit 신청서
+   ============================================================ */
+.member-card{
+  position:relative;
+  margin:0 0 clamp(26px,3.2vw,38px);
+  padding:clamp(22px,3vw,36px);
+  border:1px solid rgba(198,125,83,.34);
+  border-radius:26px;
+  background:
+    radial-gradient(120% 120% at 0% 0%,rgba(198,125,83,.10),transparent 52%),
+    radial-gradient(100% 100% at 100% 0%,rgba(72,100,86,.08),transparent 58%),
+    #FFFCF7;
+  box-shadow:0 24px 50px -38px rgba(150,92,54,.55);
+  overflow:hidden;
+}
+.member-card::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:3px;
+  background:linear-gradient(90deg,var(--terra),#E2C46F 55%,var(--sage));
+  opacity:.8;
+}
+.member-card-top{
+  display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
+  gap:clamp(20px,3vw,40px);align-items:start;
+}
+.member-card .section-label{margin-bottom:12px}
+.member-card-title{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0;
+  font-family:var(--serif);font-weight:600;
+  font-size:clamp(1.42rem,2.5vw,1.95rem);line-height:1.35;letter-spacing:-.01em;
+  color:var(--ink);
+}
+.member-card-price{
+  display:inline-flex;align-items:baseline;gap:5px;
+  padding:5px 15px 6px;border-radius:999px;
+  background:rgba(198,125,83,.14);border:1px solid rgba(198,125,83,.32);
+  font-family:var(--sans);font-size:clamp(.98rem,1.5vw,1.12rem);
+  font-weight:800;letter-spacing:-.01em;color:var(--terra-ink);
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.member-card-lead{
+  margin:12px 0 0;font-size:.92rem;line-height:1.85;color:var(--muted);
+  word-break:keep-all;
+}
+.member-perks{display:grid;gap:10px;margin:20px 0 0;padding:0;list-style:none}
+.member-perk{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:13px 15px;border:1px solid var(--line-soft);border-radius:16px;
+  background:rgba(250,247,242,.9);
+}
+.member-perk-icon{
+  flex:none;display:inline-flex;align-items:center;justify-content:center;
+  width:38px;height:38px;border-radius:50%;
+  background:rgba(227,232,223,.9);font-size:1.12rem;line-height:1;
+}
+.member-perk-copy{margin:0;font-size:.9rem;line-height:1.6;color:var(--ink);word-break:keep-all}
+.member-perk-copy strong{font-weight:700;color:var(--forest-deep)}
+.member-perk-sub{display:block;margin-top:2px;font-size:.78rem;line-height:1.55;color:var(--muted)}
+.member-card-side{display:grid;gap:12px;align-content:start}
+.member-trust{
+  margin:0;padding:14px 16px;border-radius:16px;
+  border:1px solid rgba(138,106,42,.24);background:rgba(230,194,90,.16);
+  font-size:.84rem;line-height:1.75;font-weight:600;color:#6B5417;
+  word-break:keep-all;
+}
+.member-trust-icon{margin-right:6px}
+.member-account{
+  display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px 16px;
+  padding:16px 18px 17px;border:1px solid rgba(78,107,94,.24);border-radius:18px;
+  background:rgba(243,236,225,.6);
+}
+.member-account-main{min-width:0}
+.member-account-label{
+  margin:0 0 5px;font-family:var(--serif);font-size:.88rem;font-weight:600;
+  letter-spacing:-.01em;color:var(--forest);
+}
+.member-account-number{margin:0;font-size:.9rem;color:var(--muted);word-break:keep-all}
+.member-account-number strong{
+  font-size:1.06rem;letter-spacing:.01em;font-variant-numeric:tabular-nums;
+  color:var(--ink);
+}
+.member-account-holder{margin:3px 0 0;font-size:.78rem;color:var(--muted)}
+.member-account-btn{white-space:nowrap}
+.member-account-btn.is-copied{border-color:rgba(198,125,83,.5);color:var(--terra-ink)}
+.member-account-note{margin:0;padding:0 2px;font-size:.78rem;line-height:1.7;color:var(--muted);word-break:keep-all}
+
+.member-apply{
+  margin-top:clamp(20px,2.6vw,30px);padding-top:clamp(20px,2.6vw,28px);
+  border-top:1px dashed var(--line);
+}
+.member-apply-label{
+  margin:0 0 6px;font-family:var(--serif);font-size:1.06rem;font-weight:600;
+  letter-spacing:-.01em;color:var(--ink);
+}
+.member-apply-lead{margin:0;font-size:.86rem;line-height:1.75;color:var(--muted);word-break:keep-all}
+.member-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 16px;margin-top:18px}
+.member-field{display:grid;gap:6px;align-content:start;min-width:0}
+.member-field--wide{grid-column:1/-1}
+.member-field label,.member-field legend{font-size:.82rem;font-weight:700;color:var(--ink)}
+.member-field label span,.member-field legend span{margin-left:4px;font-size:.72rem;font-weight:600;color:#8A93A0}
+.member-field input[type="text"],
+.member-field input[type="email"],
+.member-field input[type="tel"]{
+  width:100%;padding:11px 13px;border:1px solid #DDE2E8;border-radius:10px;background:#fff;
+  font-family:inherit;font-size:.92rem;line-height:1.6;color:var(--ink);
+  transition:border-color .2s var(--ease),box-shadow .2s var(--ease);
+}
+.member-field input::placeholder{color:#A8B0BA}
+.member-field input:focus{outline:none;border-color:var(--forest);box-shadow:0 0 0 3px rgba(59,82,73,.1)}
+.member-field-help{margin:0;font-size:.75rem;line-height:1.55;color:#8A93A0;word-break:keep-all}
+.member-interests{margin:0;padding:0;border:0;min-width:0}
+.member-interests legend{padding:0;margin-bottom:8px}
+.member-checks{display:flex;flex-wrap:wrap;gap:8px}
+.member-check{
+  display:inline-flex;align-items:center;gap:8px;padding:10px 15px;
+  border:1px solid #DDE2E8;border-radius:999px;background:#fff;
+  font-size:.86rem;font-weight:600;color:var(--ink);cursor:pointer;
+  transition:border-color .2s var(--ease),background .2s var(--ease);
+}
+.member-check input{flex:none;width:16px;height:16px;margin:0;accent-color:var(--forest)}
+.member-check:hover{border-color:rgba(59,82,73,.4)}
+.member-check:has(input:checked){border-color:rgba(59,82,73,.5);background:rgba(227,232,223,.72)}
+.member-consent{
+  grid-column:1/-1;padding:14px 16px;
+  border:1px solid #DDE2E8;border-radius:12px;background:#fff;
+}
+.member-consent-check{
+  display:flex;align-items:flex-start;gap:9px;
+  font-size:.86rem;line-height:1.55;font-weight:700;color:var(--ink);cursor:pointer;
+}
+.member-consent-check input{flex:none;width:17px;height:17px;margin:2px 0 0;accent-color:var(--forest)}
+.member-consent-check em{font-style:normal;font-weight:600;font-size:.78rem;color:#8A93A0}
+.member-consent-detail{
+  margin:7px 0 0 26px;font-size:.78rem;line-height:1.65;color:var(--muted);
+  word-break:keep-all;
+}
+.member-actions{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:9px 16px}
+.member-submit{border:0;cursor:pointer;font-size:.96rem;padding:15px 28px}
+.member-submit[disabled]{opacity:.6;cursor:progress}
+.member-form-note{margin:0;font-size:.77rem;line-height:1.6;color:#8A93A0;word-break:keep-all}
+.member-form[hidden],.member-apply-head[hidden],.member-done[hidden]{display:none !important}
+.member-error{
+  grid-column:1/-1;margin-top:4px;padding:12px 14px;border-radius:12px;
+  background:#FBF1EC;border:1px solid rgba(198,125,83,.28);
+  font-size:.84rem;line-height:1.7;color:#8A4A2C;word-break:keep-all;
+}
+.member-done{
+  margin-top:16px;padding:18px;border-radius:14px;
+  border:1px solid rgba(47,107,79,.28);
+  background:linear-gradient(180deg,#F2F8F3 0%,#FDFCF7 75%,#FBF6EC 100%);
+  font-size:.94rem;line-height:1.75;font-weight:600;color:#264A39;
+  word-break:keep-all;
+}
+.member-done::before{
+  content:"✓";display:inline-flex;align-items:center;justify-content:center;
+  width:22px;height:22px;margin-right:8px;border-radius:50%;
+  background:#2F6B4F;color:#fff;font-size:.8rem;font-weight:800;vertical-align:2px;
+}
+
+/* 계좌번호 복사 토스트 */
+.copy-toast{
+  position:fixed;left:50%;bottom:92px;z-index:120;
+  transform:translate(-50%,14px);padding:12px 22px;border-radius:999px;
+  background:var(--forest-deep);color:#FBF8F2;font-size:.9rem;font-weight:600;
+  letter-spacing:-.01em;box-shadow:0 18px 34px -16px rgba(44,61,53,.75);
+  opacity:0;pointer-events:none;
+  transition:opacity .25s var(--ease),transform .25s var(--ease);
+}
+.copy-toast.is-on{opacity:1;transform:translate(-50%,0)}
+.copy-toast[hidden]{display:none}
+
+@media (max-width:960px){
+  .member-card-top{grid-template-columns:1fr;gap:18px}
+  .member-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .member-field--phone{grid-column:1/-1}
+}
+@media (max-width:760px){
+  .member-card{padding:20px 18px 22px;border-radius:20px}
+  .member-card-title{font-size:1.5rem}
+  .member-card-price{font-size:1rem}
+  .member-card-lead{font-size:15.5px;line-height:1.8}
+  .member-perk{padding:12px 13px;gap:10px}
+  .member-perk-copy{font-size:15px;line-height:1.6}
+  .member-perk-sub{font-size:14px}
+  .member-trust{font-size:15px;line-height:1.72;padding:13px 14px}
+  .member-account{grid-template-columns:1fr;gap:10px;padding:15px 15px 16px}
+  .member-account-btn{justify-self:start}
+  .member-account-number strong{font-size:1.05rem}
+  .member-account-holder{font-size:14px}
+  .member-account-note{font-size:14px}
+  .member-apply-label{font-size:1.12rem}
+  .member-apply-lead{font-size:15px}
+  .member-form{grid-template-columns:1fr;gap:13px}
+  .member-field--phone{grid-column:auto}
+  .member-field label,.member-field legend{font-size:15px}
+  .member-field label span,.member-field legend span{font-size:13px}
+  .member-field input[type="text"],
+  .member-field input[type="email"],
+  .member-field input[type="tel"]{font-size:16px;padding:12px 13px}
+  .member-field-help{font-size:13.5px}
+  .member-check{font-size:15px;padding:11px 15px}
+  .member-consent{padding:13px 14px}
+  .member-consent-check{font-size:15px}
+  .member-consent-check em{font-size:13px}
+  .member-consent-detail{font-size:14px;margin-left:0}
+  .member-submit{width:100%;justify-content:center;font-size:16px;padding:16px 20px}
+  .member-form-note{font-size:14px}
+  .member-error{font-size:15px}
+  .member-done{font-size:15.5px;line-height:1.75;padding:16px 15px}
+  .copy-toast{font-size:15px;bottom:110px}
+}
+@media (prefers-reduced-motion:reduce){
+  .copy-toast{transition:none}
+}
