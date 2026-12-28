@@ -168,7 +168,8 @@ textarea{resize:vertical;line-height:1.55;font-size:14px;}
 .rate-btn.rate-mini{min-height:34px;font-size:12.5px;font-weight:800;color:var(--muted);background:#fbf9f4;}
 .rate-btn.rate-mini.on{background:var(--navy);border-color:var(--navy);color:#fff;}
 .sibling-btn{width:100%;margin-top:8px;min-height:48px;border-radius:11px;border:1.5px solid #e7c98a;background:#fffaf0;color:#7a4a0a;
-  font-size:14.5px;font-weight:900;letter-spacing:-0.02em;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:4px 8px;}
+  font-size:14.5px;font-weight:900;letter-spacing:-0.02em;display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 7px;padding:5px 8px;line-height:1.3;}
+.sibling-btn .sb-hint{font-size:11.5px;font-weight:700;opacity:.82;letter-spacing:-0.01em;white-space:nowrap;}
 .sibling-btn .sb-state{font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;background:#f3e3c3;color:#7a4a0a;white-space:nowrap;}
 .sibling-btn.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 3px 10px rgba(224,93,26,.24);}
 .sibling-btn.on .sb-state{background:rgba(255,255,255,.24);color:#fff;}
@@ -339,6 +340,7 @@ body.capturing .sheet-fit{width:auto !important;height:auto !important;overflow:
 .page .ln.item{padding-left:0;font-weight:500;}
 .page .ln.total{border-top:1px solid #cfd5dd;margin-top:6px;padding-top:8px;font-weight:700;}
 .page .ln.discount{color:#b42318;font-weight:700;padding-top:3px;padding-bottom:3px;}
+.page .ln.discount .basis{font-weight:600;color:#9a5a52;letter-spacing:-0.01em;}
 .page .ln.regular{border-top:1px solid #cfd5dd;border-bottom:1px solid #cfd5dd;margin-top:5px;padding-top:8px;padding-bottom:9px;font-weight:800;}
 .page .ln.special_head{padding-top:11px;padding-bottom:2px;font-weight:800;color:#984815;letter-spacing:-0.015em;}
 .page .ln.special_item{padding-left:4px;font-weight:500;padding-top:3px;padding-bottom:3px;}
@@ -575,7 +577,7 @@ body.capturing .sheet-fit{width:auto !important;height:auto !important;overflow:
           <button type="button" class="rate-btn rate-mini" data-rate="5">5%</button>
           <button type="button" class="rate-btn rate-mini" data-rate="custom">직접 금액 입력</button>
         </div>
-        <button type="button" class="sibling-btn" id="siblingBtn" aria-pressed="false">🤝 형제할인 추가 +5%p <span class="sb-state" id="siblingState">OFF</span></button>
+        <button type="button" class="sibling-btn" id="siblingBtn" aria-pressed="false">🤝 형제할인 5% <span class="sb-hint">(할인 후 금액 기준)</span> <span class="sb-state" id="siblingState">OFF</span></button>
         <div class="discount-custom" id="discountCustomWrap" hidden>
           <span>할인 금액 (빼는 금액)</span>
           <span class="money-wrap"><input type="text" inputmode="numeric" class="money" id="discountCustom" value="0" aria-label="직접 할인 금액"><span class="unit">원</span></span>
@@ -1089,18 +1091,20 @@ function calc(s){
   var coreBase = coreItems.reduce(function(a,x){ return a + num(x.amount); }, 0) + sumAmt(customDisc);
   var electiveTotal = electiveItems.reduce(function(a,x){ return a + num(x.amount); }, 0) + freqExcludedItems.reduce(function(a,x){ return a + num(x.amount); }, 0) + sumAmt(customNoDisc) + sumAmt(customElec);
   var base = coreBase + electiveTotal;
-  /* 종합반 할인은 할인 대상 금액(coreBase)에만 적용 — 선택 과목은 할인 제외. 형제할인은 기존 할인율에 +5%p */
-  var discBase = 0, discSibling = 0;
+  /* 단계별 할인 — ① 종합반 할인(또는 직접 입력 금액)을 할인 대상 금액(coreBase)에서 먼저 빼고,
+     ② 그 할인 후 금액(afterCombo)의 5%를 형제할인으로 뺀다. 선택 과목은 둘 다 할인 제외.
+     예) 중3 종합 890,000원 → 종합반 10% −89,000원 = 801,000원 → 형제 5% −40,050원 = 760,950원 */
+  var discBase = 0, discSibling = 0, afterCombo = 0;
   if (s.discountMode === 'custom'){
     discBase = Math.max(0, Math.round(num(s.discountCustom)));
-    if (s.sibling) discSibling = Math.round(coreBase * 5 / 100);
   } else {
     var rate = discountRate(s);
     if (rate > 0) discBase = Math.round(coreBase * rate / 100);
-    if (s.sibling) discSibling = Math.round(coreBase * (rate + 5) / 100) - discBase;
   }
   discBase = Math.max(0, Math.min(discBase, coreBase));
-  discSibling = Math.max(0, Math.min(discSibling, coreBase - discBase));
+  afterCombo = coreBase - discBase;
+  if (s.sibling) discSibling = Math.round(afterCombo * 5 / 100);
+  discSibling = Math.max(0, Math.min(discSibling, afterCombo));
   var disc = discBase + discSibling;
   var exDisc = s.extras.filter(function(e){ return e.kind === 'discount'; }).reduce(function(a,e){ return a + Math.abs(num(e.amount)); }, 0);
   var regular = coreBase - disc + electiveTotal - exDisc;
@@ -1109,7 +1113,7 @@ function calc(s){
   var extraTotal = s.extras.filter(function(e){ return e.kind !== 'discount'; }).reduce(function(a,e){ return a + num(e.amount); }, 0);
   var charge = regular + spTotal + extraTotal;
   var res = { items:items, coreItems:coreItems, electiveItems:electiveItems, freqExcludedItems:freqExcludedItems, customDisc:customDisc, customNoDisc:customNoDisc, customElec:customElec, customSpecial:customSpecial,
-    base:base, coreBase:coreBase, electiveTotal:electiveTotal, discBase:discBase, discSibling:discSibling, disc:disc, exDisc:exDisc, regular:regular, sps:sps, spTotal:spTotal, extraTotal:extraTotal, charge:charge };
+    base:base, coreBase:coreBase, electiveTotal:electiveTotal, discBase:discBase, discSibling:discSibling, siblingBase:afterCombo, disc:disc, exDisc:exDisc, regular:regular, sps:sps, spTotal:spTotal, extraTotal:extraTotal, charge:charge };
   var pr = prorateInfo(s, res);
   res.prorate = pr;
   res.finalCharge = pr.valid ? pr.final : charge;
@@ -1382,9 +1386,10 @@ function sheetHTML(s){
   }
   if (c.discBase > 0) parts.push(ln('discount', '· ' + discountLabel(s, c), -c.discBase));
   if (c.discSibling > 0){
-    var sibRate = discountRate(s);
-    var sibLab = s.discountMode === 'custom' ? '형제할인 추가 5%' : (sibRate > 0 ? '형제할인 추가 5%p (합계 ' + (sibRate + 5) + '%)' : '형제할인 5%');
-    parts.push(ln('discount', '· ' + sibLab, -c.discSibling));
+    var sibBasis = c.discBase > 0
+      ? ' <span class="basis">(할인 후 ' + fmtNum(c.siblingBase) + '원 기준)</span>'
+      : '';
+    parts.push('<div class="ln discount"><span class="lb">· 형제할인 5%' + sibBasis + '</span><span class="am">' + won(-c.discSibling) + '</span></div>');
   }
   s.extras.filter(function(e){ return e.kind === 'discount'; }).forEach(function(e){
     var lab = String(e.label || '').trim() || '할인';
@@ -1687,7 +1692,7 @@ function updateDiscountUI(){
   sb.classList.toggle('on', !!st.sibling);
   sb.setAttribute('aria-pressed', st.sibling ? 'true' : 'false');
   var rate = discountRate(st);
-  $('#siblingState').textContent = st.sibling ? ('ON' + (rate > 0 ? ' · 합계 ' + (rate + 5) + '%' : ' · 5%')) : 'OFF';
+  $('#siblingState').textContent = st.sibling ? 'ON · 5%' : 'OFF';
   $('#deptBadge').textContent = DEPT_KR[GRADE_DEPT[st.grade]];
   var c = calc(st);
   var rule = GRADE_RULE[st.grade] || {};
@@ -1698,10 +1703,14 @@ function updateDiscountUI(){
   if (tag) tag.textContent = st.discountManual ? '직접 선택' : (autoOff ? '종합할인 조건 미충족' : (defRate ? '학년 기본 ' + defRate + '%' : '학년 기본 없음'));
   var txt;
   if (c.disc > 0){
-    var rateTxt;
-    if (st.discountMode === 'custom') rateTxt = st.sibling ? '직접 금액 + 형제 5%p' : '직접 금액';
-    else rateTxt = st.sibling ? (rate + '% + 형제 5%p = ' + (rate + 5) + '%') : (rate + '%');
-    txt = '적용: −' + fmtNum(c.disc) + '원 (' + rateTxt + ')' +
+    var stepTxt = [];
+    if (c.discBase > 0){
+      stepTxt.push((st.discountMode === 'custom' ? '직접 할인' : '종합반 ' + rate + '%') + ' −' + fmtNum(c.discBase) + '원 → 할인 후 ' + fmtNum(c.siblingBase) + '원');
+    }
+    if (c.discSibling > 0){
+      stepTxt.push('형제 5% −' + fmtNum(c.discSibling) + '원' + (c.discBase > 0 ? ' (' + fmtNum(c.siblingBase) + '원 기준)' : ''));
+    }
+    txt = '적용: ' + stepTxt.join(' · ') + ' · 합계 −' + fmtNum(c.disc) + '원' +
       ' · ' + baseLabel + ' ' + fmtNum(c.coreBase) + '원 기준' +
       (c.electiveTotal ? ' · 별도 과목 ' + fmtNum(c.electiveTotal) + '원은 할인 제외' : '');
   } else if (autoOff){
