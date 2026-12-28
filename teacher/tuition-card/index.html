@@ -100,8 +100,9 @@ button{cursor:pointer;}
 .ed-card h2{margin:0 0 10px;font-size:14.5px;font-weight:900;color:var(--navy);letter-spacing:-0.02em;display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
 .ed-card h2 .tag{font-size:11px;font-weight:700;color:var(--muted);background:#f6f3ec;border:1px solid var(--line);border-radius:999px;padding:1px 8px;}
 label.fld{display:block;font-size:12px;font-weight:800;color:#374151;margin:0 0 4px 2px;}
-input[type=text],input[type=number],select,textarea{width:100%;border:1.5px solid #d9d3c6;border-radius:10px;background:#fff;padding:9px 11px;font-size:15px;font-weight:600;color:var(--ink);outline:none;}
-input[type=text]:focus,select:focus,textarea:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(15,52,96,.10);}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;border:1.5px solid #d9d3c6;border-radius:10px;background:#fff;padding:9px 11px;font-size:15px;font-weight:600;color:var(--ink);outline:none;}
+input[type=date]{min-height:42px;}
+input[type=text]:focus,input[type=number]:focus,input[type=date]:focus,select:focus,textarea:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(15,52,96,.10);}
 input:disabled{background:#f3f1ec;color:#8a8f98;}
 textarea{resize:vertical;line-height:1.55;font-size:14px;}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
@@ -174,6 +175,35 @@ textarea{resize:vertical;line-height:1.55;font-size:14px;}
 .sibling-btn:active{transform:scale(.995);}
 .discount-custom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:12.5px;font-weight:800;color:#374151;}
 .discount-custom .money-wrap input.money{width:140px;}
+
+/* ---- 일할 정산 (중도 등록·기간 계산) ---- */
+.prorate-box{margin-top:11px;border:1.5px solid #cddff3;border-radius:12px;background:#f6faff;overflow:hidden;}
+.prorate-box.on{border-color:#9fc2e8;background:#f2f8ff;box-shadow:0 3px 10px rgba(15,52,96,.08);}
+.prorate-head{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;background:transparent;padding:12px 12px;text-align:left;}
+.prorate-head .pr-title{font-size:14px;font-weight:900;color:var(--navy);letter-spacing:-0.02em;display:inline-flex;align-items:baseline;gap:6px;flex-wrap:wrap;line-height:1.3;word-break:keep-all;}
+.prorate-head .pr-title small{font-size:11px;font-weight:700;color:var(--muted);}
+.prorate-head .pr-state{flex:0 0 auto;font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;background:#e3e9f1;color:#5b6b80;white-space:nowrap;}
+.prorate-box.on .pr-state{background:var(--navy);color:#fff;}
+.prorate-body{padding:0 12px 13px;border-top:1px dashed #cddff3;}
+.pr-quick-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.pr-chip{border:1.5px solid #9fc2e8;background:#fff;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:800;color:var(--navy);letter-spacing:-0.01em;}
+.pr-chip:active{background:#eaf3fd;}
+.pr-tabs{display:flex;gap:6px;margin-top:10px;}
+.pr-tab{flex:1 1 0;min-height:42px;border-radius:10px;border:1.5px solid #cddff3;background:#fff;font-size:12.5px;font-weight:800;color:var(--muted);padding:4px 6px;line-height:1.25;letter-spacing:-0.01em;word-break:keep-all;}
+.pr-tab.on{background:var(--navy);border-color:var(--navy);color:#fff;}
+#prDaysPane,#prCountPane{margin-top:10px;}
+.pr-days-auto{margin:8px 2px 0;font-size:12px;font-weight:700;color:var(--navy);line-height:1.55;word-break:keep-all;}
+.pr-days-auto b{color:var(--accent);}
+.pr-days-auto.warn{color:#b42318;}
+.pr-check{margin-top:9px;}
+.pr-row{margin-top:10px;}
+.pr-lab{display:block;font-size:12px;font-weight:800;color:#374151;margin:0 0 4px 2px;}
+.pr-seg{display:flex;flex:1 1 100%;}
+.pr-seg .seg-btn{flex:1 1 0;padding:8px 4px;font-size:11.8px;}
+.pr-preview{margin-top:11px;border:1.5px solid #b9d3ef;background:#fff;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:800;color:var(--navy);line-height:1.55;letter-spacing:-0.01em;word-break:keep-all;}
+.pr-preview .pr-line2{display:block;margin-top:3px;color:var(--accent);}
+.pr-preview .pr-sub{display:block;margin-top:2px;font-size:11.5px;font-weight:700;color:var(--muted);}
+.pr-preview .pr-err{color:#b42318;}
 
 /* ---- 과목 직접 추가 (중등↔고등 혼합 수강용) ---- */
 .custom-subj{margin-top:11px;padding-top:11px;border-top:1px dashed var(--line);}
@@ -321,6 +351,7 @@ body.capturing .sheet-fit{width:auto !important;height:auto !important;overflow:
 .page .ln.prorate{border-top:1px solid #cfd5dd;margin-top:5px;padding-top:8px;padding-bottom:8px;font-weight:700;}
 .page .ln.prorate .lb{color:#1e40af;}
 .page .ln.prorate .am{color:#1e40af;}
+.page .ln.prorate + .ln.dnote{padding-top:0;padding-bottom:2px;}
 .page .guide{margin-top:16px;border:1px solid #e4e0d3;background:#fffdf7;padding:11px 16px 12px;}
 .page .guide-title{font-size:15.5px;font-weight:800;letter-spacing:-0.02em;color:#2d2b25;margin-bottom:5px;}
 .page .guide-line{font-size:14.2px;font-weight:600;letter-spacing:-0.02em;line-height:1.62;color:#3d3b34;word-break:keep-all;}
@@ -356,7 +387,7 @@ body.capturing .sheet-fit{width:auto !important;height:auto !important;overflow:
 }
 @media (max-width:520px){
   .preset-grid{grid-template-columns:1fr;}
-  input[type=text],select,textarea,.money-wrap input.money{font-size:16px;}
+  input[type=text],input[type=number],input[type=date],select,textarea,.money-wrap input.money{font-size:16px;}
   .money-wrap input.money{width:112px;}
   .extra-row{grid-template-columns:minmax(0,1fr) 112px 34px;grid-template-areas:"lbl lbl del" "amt kind kind";padding:8px;}
   .extra-row .ex-kind{width:100%;}
@@ -550,6 +581,83 @@ body.capturing .sheet-fit{width:auto !important;height:auto !important;overflow:
           <span class="money-wrap"><input type="text" inputmode="numeric" class="money" id="discountCustom" value="0" aria-label="직접 할인 금액"><span class="unit">원</span></span>
         </div>
         <div class="hint" id="discountHint">할인 없음</div>
+      </div>
+
+      <!-- ===================== 일할 정산 (중도 등록·기간 계산) ===================== -->
+      <div class="prorate-box" id="prorateBox">
+        <button type="button" class="prorate-head" id="prorateToggle" aria-pressed="false" aria-expanded="false" aria-controls="prorateBody">
+          <span class="pr-title">📅 일할 정산 <small>중도 등록·기간 계산</small></span>
+          <span class="pr-state" id="prorateState">OFF</span>
+        </button>
+        <div class="prorate-body" id="prorateBody" hidden>
+          <div class="pr-tabs" role="group" aria-label="일할 계산 방식">
+            <button type="button" class="pr-tab on" data-pr-mode="days">① 날짜(달력 일수) 기준</button>
+            <button type="button" class="pr-tab" data-pr-mode="count">② 수업 횟수 (퇴원·중도 정산)</button>
+          </div>
+          <div id="prDaysPane">
+            <div class="pr-quick-row">
+              <button type="button" class="pr-chip" id="prQuickJan">⚡ 1/21~1/31 (11일/31일)</button>
+            </div>
+            <div class="grid2">
+              <div>
+                <label class="fld" for="prStart">시작일</label>
+                <input type="date" id="prStart">
+              </div>
+              <div>
+                <label class="fld" for="prEnd">종료일</label>
+                <input type="date" id="prEnd">
+              </div>
+            </div>
+            <div class="pr-days-auto" id="prDaysAuto"></div>
+            <label class="inline-check pr-check"><input type="checkbox" id="prUseDays"> 일수 직접 입력</label>
+            <div class="grid2" id="prManualDays" hidden>
+              <div>
+                <label class="fld" for="prTotalDays">그 달 전체 일수</label>
+                <input type="number" inputmode="numeric" id="prTotalDays" min="1" max="31" placeholder="예: 31" autocomplete="off">
+              </div>
+              <div>
+                <label class="fld" for="prUsedDays">이용 일수 (양끝 포함)</label>
+                <input type="number" inputmode="numeric" id="prUsedDays" min="0" max="31" placeholder="예: 11" autocomplete="off">
+              </div>
+            </div>
+          </div>
+          <div id="prCountPane" hidden>
+            <div class="grid2">
+              <div>
+                <label class="fld" for="prTotalCount">이번 달 총 회차</label>
+                <input type="number" inputmode="numeric" id="prTotalCount" min="1" placeholder="예: 8" autocomplete="off">
+              </div>
+              <div>
+                <label class="fld" for="prCount">수강 회차</label>
+                <input type="number" inputmode="numeric" id="prCount" min="0" placeholder="예: 3" autocomplete="off">
+              </div>
+            </div>
+            <p class="hint">주당 시수 기준 횟수 정산 (수강 회차 / 월 총 회차) — 월 교육비 × 수강 회차 ÷ 총 회차로 계산해요. 퇴원 시 주당 시수를 채웠는지에 따라 날짜와 관계없이 횟수로 정산해요.</p>
+          </div>
+
+          <div class="pr-row">
+            <span class="pr-lab">반올림(끝전)</span>
+            <div class="seg pr-seg" role="group" aria-label="반올림(끝전) 처리">
+              <button type="button" class="seg-btn on" data-pr-round="100">100원 미만 버림</button>
+              <button type="button" class="seg-btn" data-pr-round="1000">1,000원 미만 버림</button>
+              <button type="button" class="seg-btn" data-pr-round="1">원 단위</button>
+            </div>
+          </div>
+          <div class="pr-row">
+            <span class="pr-lab">적용 대상</span>
+            <div class="seg pr-seg" role="group" aria-label="일할 적용 대상">
+              <button type="button" class="seg-btn on" data-pr-base="regular">정규 교육비만 일할</button>
+              <button type="button" class="seg-btn" data-pr-base="all">전체 합계 일할</button>
+            </div>
+          </div>
+          <p class="hint" id="prBaseHint"></p>
+
+          <div class="field" style="margin-top:10px;">
+            <label class="fld" for="prMemo">내역서 한 줄 메모 (선택)</label>
+            <input type="text" id="prMemo" placeholder="예: 이전 납부(12/21~1/20) 이후 잔여 11일 일할 정산" autocomplete="off">
+          </div>
+          <div class="pr-preview" id="prPreview" aria-live="polite"></div>
+        </div>
       </div>
 
       <div class="block-title">겨울방학 특강 <small id="specialUnit">고등부</small></div>
@@ -792,7 +900,7 @@ function makeState(grade){
   return {
     title: DEFAULT_TITLE, school: '', grade: grade, name: '', period: '01.01~01.31',
     subjects: GRADE_SUBJECTS[grade].map(function(d){ return cloneSubject(d, false); }),
-    discountMode: 'none', discountCustom: 0, discountManual: false, sibling: false,
+    discountMode: 'none', discountCustom: 0, discountManual: false, sibling: false, prorate: defaultProrate(),
     customSubjects: [],
     specials: GRADE_SPECIALS[grade].map(function(d){ return { key:d.key, checked:false, amount:d.amount }; }),
     extras: [],
@@ -875,6 +983,16 @@ function normalizeState(raw){
   });
   if (ALLOWED_DISCOUNT[raw.discountMode]) s.discountMode = raw.discountMode;
   if (typeof raw.discountCustom === 'number' && isFinite(raw.discountCustom)) s.discountCustom = raw.discountCustom;
+  if (raw.prorate && typeof raw.prorate === 'object'){
+    var rp = raw.prorate, dp = defaultProrate();
+    if (rp.mode === 'days' || rp.mode === 'count') dp.mode = rp.mode;
+    ['start','end','memo'].forEach(function(k){ if (typeof rp[k] === 'string') dp[k] = rp[k]; });
+    ['on','useDays'].forEach(function(k){ if (typeof rp[k] === 'boolean') dp[k] = rp[k]; });
+    ['totalDays','usedDays','totalCount','count'].forEach(function(k){ if (typeof rp[k] === 'number' && isFinite(rp[k])) dp[k] = rp[k]; });
+    if (PR_ROUND_LABEL[rp.round]) dp.round = rp.round;
+    if (rp.baseMode === 'regular' || rp.baseMode === 'all') dp.baseMode = rp.baseMode;
+    s.prorate = dp;
+  }
   if (Array.isArray(raw.subjects)){
     var subMap = {};
     raw.subjects.forEach(function(x){ if (x && typeof x === 'object' && typeof x.key === 'string') subMap[x.key] = x; });
@@ -990,8 +1108,172 @@ function calc(s){
   var spTotal = sps.reduce(function(a,x){ return a + num(x.amount); }, 0) + sumAmt(customSpecial);
   var extraTotal = s.extras.filter(function(e){ return e.kind !== 'discount'; }).reduce(function(a,e){ return a + num(e.amount); }, 0);
   var charge = regular + spTotal + extraTotal;
-  return { items:items, coreItems:coreItems, electiveItems:electiveItems, freqExcludedItems:freqExcludedItems, customDisc:customDisc, customNoDisc:customNoDisc, customElec:customElec, customSpecial:customSpecial,
+  var res = { items:items, coreItems:coreItems, electiveItems:electiveItems, freqExcludedItems:freqExcludedItems, customDisc:customDisc, customNoDisc:customNoDisc, customElec:customElec, customSpecial:customSpecial,
     base:base, coreBase:coreBase, electiveTotal:electiveTotal, discBase:discBase, discSibling:discSibling, disc:disc, exDisc:exDisc, regular:regular, sps:sps, spTotal:spTotal, extraTotal:extraTotal, charge:charge };
+  var pr = prorateInfo(s, res);
+  res.prorate = pr;
+  res.finalCharge = pr.valid ? pr.final : charge;
+  return res;
+}
+
+/* =============================== 일할 정산 (중도 등록·기간 계산) =============================== */
+/* OFF(기본)일 때는 기존 계산·내역서가 100% 그대로 동작하고, ON일 때만 c.prorate.valid 가 켜져 finalCharge 가 바뀐다. */
+var PR_ROUND_LABEL = { '100':'100원 미만 버림', '1000':'1,000원 미만 버림', '1':'원 단위 반올림' };
+function defaultProrate(){
+  return {
+    on: false, mode: 'days',
+    start: '2027-01-21', end: '2027-01-31', useDays: false, totalDays: 31, usedDays: 11,
+    totalCount: 8, count: 3,
+    round: '100', baseMode: 'regular',
+    memo: ''
+  };
+}
+function parseYMD(v){
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v == null ? '' : v));
+  if (!m) return null;
+  var y = +m[1], mo = +m[2], d = +m[3];
+  var dt = new Date(y, mo - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+  return dt;
+}
+function daysInMonthOf(y, mo){ return new Date(y, mo, 0).getDate(); }
+function dateSpanInfo(p){
+  var out = { ok:false, err:'', total:0, used:0, ratio:0, sd:null, ed:null, crossMonth:false };
+  var sd = parseYMD(p.start), ed = parseYMD(p.end);
+  out.sd = sd; out.ed = ed;
+  if (!sd || !ed){ out.err = '시작일과 종료일을 모두 선택해 주세요.'; return out; }
+  if (ed < sd){ out.err = '종료일이 시작일보다 빨라요.'; return out; }
+  var same = sd.getFullYear() === ed.getFullYear() && sd.getMonth() === ed.getMonth();
+  if (same){
+    out.total = daysInMonthOf(sd.getFullYear(), sd.getMonth() + 1);
+    out.used = Math.round((ed - sd) / 86400000) + 1;
+  } else {
+    /* 다른 달에 걸치면 종료일이 속한 달을 정산 월로 보고, 그 달 안의 이용 일수만 센다 */
+    out.crossMonth = true;
+    out.total = daysInMonthOf(ed.getFullYear(), ed.getMonth() + 1);
+    var firstOfMonth = new Date(ed.getFullYear(), ed.getMonth(), 1);
+    var from = sd > firstOfMonth ? sd : firstOfMonth;
+    out.used = Math.round((ed - from) / 86400000) + 1;
+  }
+  if (out.total <= 0){ out.err = '날짜를 확인해 주세요.'; return out; }
+  if (out.used > out.total){ out.err = '이용 일수가 그 달 전체 일수보다 많아요.'; return out; }
+  if (out.used < 1){ out.err = '날짜를 확인해 주세요.'; return out; }
+  out.ok = true;
+  out.ratio = out.used / out.total;
+  return out;
+}
+function prorateRound(raw, mode){
+  if (mode === '1000') return Math.floor(raw / 1000) * 1000;
+  if (mode === '1') return Math.round(raw);
+  return Math.floor(raw / 100) * 100;
+}
+function pctTextOf(r){
+  var v = Math.round(r * 1000) / 10;
+  return (v === Math.round(v) ? String(Math.round(v)) : v.toFixed(1)) + '%';
+}
+function krDateRange(sd, ed){
+  var m1 = sd.getMonth() + 1, d1 = sd.getDate(), m2 = ed.getMonth() + 1, d2 = ed.getDate();
+  if (sd.getFullYear() !== ed.getFullYear()) return sd.getFullYear() + '년 ' + m1 + '월 ' + d1 + '일~' + ed.getFullYear() + '년 ' + m2 + '월 ' + d2 + '일';
+  if (m1 === m2) return m1 + '월 ' + d1 + '일~' + d2 + '일';
+  return m1 + '월 ' + d1 + '일~' + m2 + '월 ' + d2 + '일';
+}
+function dotDateRange(sd, ed){
+  var p2 = function(n){ return (n < 10 ? '0' : '') + n; };
+  var a = sd.getFullYear() + '.' + p2(sd.getMonth() + 1) + '.' + p2(sd.getDate());
+  var b = (sd.getFullYear() === ed.getFullYear() ? p2(ed.getMonth() + 1) : ed.getFullYear() + '.' + p2(ed.getMonth() + 1)) + '.' + p2(ed.getDate());
+  return a + '~' + b;
+}
+function prorateInfo(s, c){
+  var p = (s && s.prorate) ? s.prorate : null;
+  var out = {
+    on: !!(p && p.on), valid:false, err:'', mode:'days', unit:'일',
+    used:0, total:0, ratio:0, pctText:'', ratioText:'', spanText:'', editSpan:'',
+    baseMode:(p && p.baseMode === 'all') ? 'all' : 'regular',
+    round:(p && PR_ROUND_LABEL[p.round]) ? p.round : '100',
+    roundLabel:'', baseAmount:0, raw:0, adjusted:0, keep:0, final:(c ? c.charge : 0),
+    editLine1:'', editLine2:'', sheetLabel:'', calcLine:'', memo:'',
+    dateInfo:null, crossMonth:false
+  };
+  if (!out.on) return out;
+  out.roundLabel = PR_ROUND_LABEL[out.round];
+  out.memo = String(p.memo == null ? '' : p.memo).trim();
+  out.mode = (p.mode === 'count') ? 'count' : 'days';
+  if (out.mode === 'count'){
+    out.unit = '회';
+    out.total = Math.max(0, Math.round(num(p.totalCount)));
+    out.used = Math.max(0, Math.round(num(p.count)));
+    if (out.total <= 0) out.err = '이번 달 총 회차를 입력해 주세요.';
+    else if (out.used <= 0) out.err = '수강 회차를 입력해 주세요.';
+    else if (out.used > out.total) out.err = '수강 회차가 총 회차보다 많아요.';
+    else { out.valid = true; out.ratio = out.used / out.total; }
+  } else if (p.useDays){
+    out.total = Math.max(0, Math.round(num(p.totalDays)));
+    out.used = Math.max(0, Math.round(num(p.usedDays)));
+    if (out.total <= 0) out.err = '그 달 전체 일수를 입력해 주세요.';
+    else if (out.used <= 0) out.err = '이용 일수를 입력해 주세요.';
+    else if (out.used > out.total) out.err = '이용 일수가 전체 일수보다 많아요.';
+    else { out.valid = true; out.ratio = out.used / out.total; }
+  } else {
+    var di = dateSpanInfo(p);
+    out.dateInfo = di;
+    out.crossMonth = !!di.crossMonth;
+    if (!di.ok) out.err = di.err;
+    else { out.total = di.total; out.used = di.used; out.ratio = di.ratio; out.valid = true; }
+  }
+  if (!out.valid) return out;
+
+  var baseTxt = out.baseMode === 'all' ? '전체 합계' : '월 정규 교육비';
+  out.pctText = pctTextOf(out.ratio);
+  out.ratioText = out.used + out.unit + '/' + out.total + out.unit;
+  if (out.mode === 'count'){
+    out.spanText = '수강 ' + out.ratioText;
+    out.editSpan = out.ratioText;
+    out.sheetLabel = '일할 정산: 수강 ' + out.ratioText + ' (' + out.pctText + ') · ' + (out.baseMode === 'all' ? '전체 합계 기준' : '월 교육비 기준');
+  } else if (p.useDays){
+    out.spanText = out.ratioText;
+    out.editSpan = out.ratioText;
+    out.sheetLabel = '일할 정산: ' + out.ratioText + ' (' + out.pctText + ') · ' + (out.baseMode === 'all' ? '전체 합계 기준' : '월 교육비 기준');
+  } else {
+    var sd = out.dateInfo.sd, ed = out.dateInfo.ed;
+    out.spanText = dotDateRange(sd, ed);
+    out.editSpan = krDateRange(sd, ed) + ' (' + out.ratioText + ')';
+    out.sheetLabel = '일할 정산: ' + out.spanText + ' (' + out.ratioText + ', ' + out.pctText + ') · ' + (out.baseMode === 'all' ? '전체 합계 기준' : '월 교육비 기준');
+  }
+
+  out.baseAmount = Math.max(0, out.baseMode === 'all' ? c.charge : c.regular);
+  out.raw = out.baseAmount * out.ratio;
+  if (out.ratio >= 1) out.adjusted = out.baseAmount;
+  else out.adjusted = Math.max(0, Math.min(out.baseAmount, prorateRound(out.raw, out.round)));
+  out.keep = out.baseMode === 'all' ? 0 : Math.max(0, c.spTotal + c.extraTotal);
+  out.final = out.adjusted + out.keep;
+
+  var rawTxt = fmtNum(Math.round(out.raw));
+  var adjTxt = fmtNum(out.adjusted);
+  if (out.ratio >= 1){
+    out.calcLine = baseTxt + ' ' + fmtNum(out.baseAmount) + '원 · 전체 기간(100%)이라 그대로 적용';
+  } else if (rawTxt === adjTxt){
+    out.calcLine = baseTxt + ' ' + fmtNum(out.baseAmount) + '원 × ' + out.used + '/' + out.total + ' = ' + adjTxt + '원';
+  } else {
+    out.calcLine = baseTxt + ' ' + fmtNum(out.baseAmount) + '원 × ' + out.used + '/' + out.total + ' = ' + rawTxt + '원 → ' + out.roundLabel + ' ' + adjTxt + '원';
+  }
+
+  out.editLine1 = out.editSpan + ' · ' + out.pctText + ' → ' + (out.baseMode === 'all' ? '전체 합계' : '원래') + ' ' + fmtNum(out.baseAmount) + '원 → 일할 ' + adjTxt + '원';
+  if (out.baseMode === 'all'){
+    out.editLine2 = 'ⓘ 전체 합계에 일할 적용 → 이번달 납부 ' + fmtNum(out.final) + '원';
+  } else if (out.keep > 0){
+    out.editLine2 = 'ⓘ 특강·교재비 등 ' + fmtNum(out.keep) + '원은 그대로 → 이번달 납부 ' + fmtNum(out.final) + '원';
+  } else {
+    out.editLine2 = 'ⓘ 이번달 납부 ' + fmtNum(out.final) + '원';
+  }
+  return out;
+}
+function prorateSheetHTML(pr){
+  if (!pr || !pr.valid) return '';
+  var h = ln('prorate', pr.sheetLabel, pr.adjusted);
+  if (pr.crossMonth) h += ln('dnote', '※ 다른 달에 걸친 기간이라 종료일이 속한 달 기준으로 계산했어요.');
+  if (pr.calcLine) h += ln('dnote', '※ ' + pr.calcLine);
+  if (pr.memo) h += ln('dnote', '※ ' + pr.memo);
+  return h;
 }
 function autoDiscountMode(s){
   var rule = GRADE_RULE[s.grade] || { rate:0, require:'none' };
@@ -1083,6 +1365,7 @@ function sheetHTML(s){
   var dept = GRADE_DEPT[s.grade];
   var rule = GRADE_RULE[s.grade] || {};
   var c = calc(s);
+  var pr = c.prorate || { valid:false };
   var unit = dept === 'high' ? '고등부' : (dept === 'mid' ? '중등부' : '초등부');
   var parts = [];
 
@@ -1111,7 +1394,9 @@ function sheetHTML(s){
   c.freqExcludedItems.forEach(function(x){ parts.push(ln('item', '· ' + s.grade + ' ' + subjectName(x) + ' (별도 · 할인 제외)', x.amount)); });
   c.customNoDisc.forEach(function(x){ parts.push(ln('item', '· ' + customName(x) + ' (별도 · 할인 제외)', x.amount)); });
   c.customElec.forEach(function(x){ parts.push(ln('item', '· ' + customName(x) + ' 선택 (별도 · 할인 제외)', x.amount)); });
-  parts.push(ln('regular', '1월 정규 수강료', c.regular));
+  var prApplyRegular = !!(pr.valid && pr.baseMode !== 'all');
+  parts.push(ln('regular', prApplyRegular ? '1월 정규 수강료 (일할 전)' : '1월 정규 수강료', c.regular));
+  if (prApplyRegular) parts.push(prorateSheetHTML(pr));
   if (c.sps.length || c.customSpecial.length){
     parts.push(ln('special_head', '★겨울방학 특강 (1월 4주분)'));
     c.sps.forEach(function(x){ parts.push(ln('special_item', '· ' + unit + ' ' + x.key + ' 특강', x.amount)); });
@@ -1129,7 +1414,8 @@ function sheetHTML(s){
       parts.push(ln('addon', lab, amt));
     }
   });
-  parts.push(ln('final', '이번달 납부금액', c.charge));
+  if (pr.valid && pr.baseMode === 'all') parts.push(prorateSheetHTML(pr));
+  parts.push(ln('final', '이번달 납부금액', c.finalCharge));
 
   var subjText;
   if (s.subjectsOverride) subjText = s.subjectsText;
@@ -1171,7 +1457,7 @@ function sheetHTML(s){
 '    <colgroup><col style="width:132px"><col style="width:222px"><col></colgroup>\n' +
 '    <tr>\n' +
 '      <td class="pink">이번달<br>납부금액</td>\n' +
-'      <td class="amount">' + won(c.charge) + '</td>\n' +
+'      <td class="amount">' + won(c.finalCharge) + '</td>\n' +
 '      <td class="detail">\n' +
 '        <div class="detail-head">세부내역 및 단과수강료 안내</div>\n' +
 '        <div class="detail-body">\n' +
@@ -1211,7 +1497,7 @@ var rafId = 0;
 function scheduleSheet(){
   scheduleSave();
   if (rafId) return;
-  rafId = requestAnimationFrame(function(){ rafId = 0; renderSheetNow(); });
+  rafId = requestAnimationFrame(function(){ rafId = 0; updateProrateUI(); renderSheetNow(); });
 }
 function fitSheet(){
   if (document.body.classList.contains('capturing')) return;
@@ -1425,6 +1711,87 @@ function updateDiscountUI(){
   }
   $('#discountHint').textContent = txt;
 }
+
+/* =============================== 일할 정산 편집 UI =============================== */
+var PR_QUICK_JAN_MEMO = '이전 납부(12/21~1/20) 이후 잔여 11일 일할 정산';
+function prSetInput(sel, v){
+  var el = $(sel); if (!el) return;
+  if (document.activeElement === el) return;
+  el.value = (v === null || v === undefined) ? '' : String(v);
+}
+function prInt(v){
+  if (v === '' || v === null || v === undefined) return 0;
+  var n = Math.round(Number(v));
+  return isFinite(n) ? n : 0;
+}
+function updateProrateUI(){
+  var box = $('#prorateBox');
+  if (!box || !st.prorate) return;
+  var p = st.prorate;
+  box.classList.toggle('on', !!p.on);
+  var tg = $('#prorateToggle');
+  tg.setAttribute('aria-pressed', p.on ? 'true' : 'false');
+  tg.setAttribute('aria-expanded', p.on ? 'true' : 'false');
+  $('#prorateState').textContent = p.on ? 'ON' : 'OFF';
+  $('#prorateBody').hidden = !p.on;
+
+  $$('#prorateBody [data-pr-mode]').forEach(function(b){ b.classList.toggle('on', b.dataset.prMode === p.mode); });
+  $$('#prorateBody [data-pr-round]').forEach(function(b){ b.classList.toggle('on', b.dataset.prRound === p.round); });
+  $$('#prorateBody [data-pr-base]').forEach(function(b){ b.classList.toggle('on', b.dataset.prBase === p.baseMode); });
+  $('#prDaysPane').hidden = p.mode !== 'days';
+  $('#prCountPane').hidden = p.mode !== 'count';
+  $('#prManualDays').hidden = !p.useDays;
+  $('#prUseDays').checked = !!p.useDays;
+  prSetInput('#prStart', p.start);
+  prSetInput('#prEnd', p.end);
+  prSetInput('#prTotalDays', p.totalDays);
+  prSetInput('#prUsedDays', p.usedDays);
+  prSetInput('#prTotalCount', p.totalCount);
+  prSetInput('#prCount', p.count);
+  prSetInput('#prMemo', p.memo);
+  $('#prBaseHint').textContent = p.baseMode === 'all'
+    ? '이번 달 전체 합계(정규 + 특강 + 교재비 등)에 일할 비율을 적용해요.'
+    : '정규 교육비(할인 후)만 일할 계산하고, 특강·교재비 등은 그대로 더해요.';
+
+  var c = calc(st);
+  var pr = c.prorate;
+  var auto = $('#prDaysAuto');
+  if (p.useDays){
+    auto.innerHTML = '직접 입력한 일수로 계산해요 · <b>' + (pr.valid ? esc(pr.ratioText + ' (' + pr.pctText + ')') : '값을 확인해 주세요') + '</b>';
+    auto.classList.toggle('warn', !pr.valid);
+  } else {
+    var di = dateSpanInfo(p);
+    if (di.ok){
+      var refD = di.crossMonth ? di.ed : di.sd;
+      auto.innerHTML = refD.getFullYear() + '년 ' + (refD.getMonth() + 1) + '월은 ' + di.total + '일 · ' + esc(krDateRange(di.sd, di.ed)) + ' → <b>' + di.used + '일 / ' + di.total + '일 (' + pctTextOf(di.ratio) + ')</b>' + (di.crossMonth ? '<br>다른 달에 걸쳐 종료일이 속한 달 기준으로 셉니다.' : '');
+      auto.classList.remove('warn');
+    } else {
+      auto.textContent = di.err;
+      auto.classList.add('warn');
+    }
+  }
+
+  var pv = $('#prPreview');
+  if (!pr.valid){
+    pv.innerHTML = '<span class="pr-err">⚠ ' + esc(pr.err || '값을 확인해 주세요.') + '</span><span class="pr-sub">값이 올바르지 않으면 일할 정산을 적용하지 않고 원래 금액 그대로 계산해요.</span>';
+  } else {
+    pv.innerHTML = esc(pr.editLine1) +
+      '<span class="pr-line2">' + esc(pr.editLine2) + '</span>' +
+      '<span class="pr-sub">' + esc(pr.calcLine) + (pr.memo ? '<br>※ ' + esc(pr.memo) : '') + '</span>';
+  }
+}
+function applyProrateQuick(){
+  var p = st.prorate;
+  p.on = true;
+  p.mode = 'days';
+  p.useDays = false;
+  p.start = '2027-01-21';
+  p.end = '2027-01-31';
+  p.memo = PR_QUICK_JAN_MEMO;
+  updateProrateUI();
+  scheduleSheet();
+  toast('1/21~1/31 (11일/31일) 일할 정산을 채웠어요');
+}
 function renderAllEditor(){
   syncBasicInputs();
   renderSubjectRows();
@@ -1432,6 +1799,7 @@ function renderAllEditor(){
   renderSpecialRows();
   renderExtraRows();
   updateDiscountUI();
+  updateProrateUI();
   $('#fnamePreview').textContent = fileName();
 }
 
@@ -1563,6 +1931,50 @@ function bindStatic(){
   $('#discountCustom').addEventListener('input', function(e){
     st.discountCustom = parseMoney(e.target.value);
     updateDiscountUI();
+    scheduleSheet();
+  });
+
+  /* 일할 정산 (중도 등록·기간 계산) */
+  $('#prorateToggle').addEventListener('click', function(){
+    st.prorate.on = !st.prorate.on;
+    updateProrateUI();
+    scheduleSheet();
+  });
+  $('#prorateBody').addEventListener('click', function(e){
+    if (e.target.closest('#prQuickJan')){ applyProrateQuick(); return; }
+    var tab = e.target.closest('[data-pr-mode]');
+    if (tab){ st.prorate.mode = tab.dataset.prMode; updateProrateUI(); scheduleSheet(); return; }
+    var rd = e.target.closest('[data-pr-round]');
+    if (rd){ st.prorate.round = rd.dataset.prRound; updateProrateUI(); scheduleSheet(); return; }
+    var bs = e.target.closest('[data-pr-base]');
+    if (bs){ st.prorate.baseMode = bs.dataset.prBase; updateProrateUI(); scheduleSheet(); return; }
+  });
+  $('#prUseDays').addEventListener('change', function(e){
+    st.prorate.useDays = e.target.checked;
+    updateProrateUI();
+    scheduleSheet();
+  });
+  $('#prDaysPane').addEventListener('input', function(e){
+    var t = e.target;
+    if (t.id === 'prStart') st.prorate.start = t.value;
+    else if (t.id === 'prEnd') st.prorate.end = t.value;
+    else if (t.id === 'prTotalDays') st.prorate.totalDays = prInt(t.value);
+    else if (t.id === 'prUsedDays') st.prorate.usedDays = prInt(t.value);
+    else return;
+    updateProrateUI();
+    scheduleSheet();
+  });
+  $('#prCountPane').addEventListener('input', function(e){
+    var t = e.target;
+    if (t.id === 'prTotalCount') st.prorate.totalCount = prInt(t.value);
+    else if (t.id === 'prCount') st.prorate.count = prInt(t.value);
+    else return;
+    updateProrateUI();
+    scheduleSheet();
+  });
+  $('#prMemo').addEventListener('input', function(e){
+    st.prorate.memo = e.target.value;
+    updateProrateUI();
     scheduleSheet();
   });
 
