@@ -176,6 +176,18 @@ textarea{resize:vertical;line-height:1.55;font-size:14px;}
 .sibling-btn:active{transform:scale(.995);}
 .discount-custom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:12.5px;font-weight:800;color:#374151;}
 .discount-custom .money-wrap input.money{width:140px;}
+/* ---- 금액 할인 + 할인 사유 (종합반·형제할인 후 정액 차감) ---- */
+.amount-disc{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);}
+.amount-disc-head{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;}
+.amount-disc-head b{font-size:13px;font-weight:900;color:var(--ink);}
+.amount-disc-head small{font-size:11px;font-weight:700;color:var(--muted);}
+.amount-disc-grid{display:grid;grid-template-columns:minmax(140px,170px) 1fr;gap:8px;margin-top:7px;align-items:end;}
+.amount-disc-grid .ad-field{min-width:0;}
+.amount-disc-grid label.fld{margin:0 0 4px 2px;}
+.amount-disc-grid .money-wrap{display:flex;width:100%;}
+.amount-disc-grid .money-wrap input.money{width:100%;flex:1 1 auto;min-width:0;}
+.amount-disc-grid #amountDiscountReason{width:100%;}
+.amount-disc .hint{margin-top:6px;}
 
 /* ---- 일할 정산 (중도 등록·기간 계산) ---- */
 .prorate-box{margin-top:11px;border:1.5px solid #cddff3;border-radius:12px;background:#f6faff;overflow:hidden;}
@@ -395,6 +407,8 @@ body.capturing .sheet-fit{width:auto !important;height:auto !important;overflow:
   .extra-row .ex-kind{width:100%;}
   .money-wrap input.money{width:106px;}
   .grid2{gap:8px;}
+  .amount-disc-grid{grid-template-columns:1fr;}
+  .amount-disc-grid .money-wrap input.money{width:100%;}
   .btn-primary,.btn-dark{font-size:15.5px;}
   .modal-actions{flex-direction:column;}
 }
@@ -581,6 +595,20 @@ body.capturing .sheet-fit{width:auto !important;height:auto !important;overflow:
         <div class="discount-custom" id="discountCustomWrap" hidden>
           <span>할인 금액 (빼는 금액)</span>
           <span class="money-wrap"><input type="text" inputmode="numeric" class="money" id="discountCustom" value="0" aria-label="직접 할인 금액"><span class="unit">원</span></span>
+        </div>
+        <div class="amount-disc" id="amountDiscBox">
+          <div class="amount-disc-head"><b>금액 할인</b> <small>종합반·형제할인 후 금액에서 정액으로 추가 차감</small></div>
+          <div class="amount-disc-grid">
+            <div class="ad-field">
+              <label class="fld" for="amountDiscount">금액 할인 (원)</label>
+              <span class="money-wrap"><input type="text" inputmode="numeric" class="money" id="amountDiscount" value="0" placeholder="0" aria-label="금액 할인 (원)" autocomplete="off"><span class="unit">원</span></span>
+            </div>
+            <div class="ad-field">
+              <label class="fld" for="amountDiscountReason">할인 사유 (직접 입력)</label>
+              <input type="text" id="amountDiscountReason" placeholder="예: 신규 등록 이벤트" maxlength="40" autocomplete="off">
+            </div>
+          </div>
+          <p class="hint">사유를 비우면 내역서에 <b>금액 할인</b>으로 표시돼요. 0원이면 내역서에 나오지 않아요.</p>
         </div>
         <div class="hint" id="discountHint">할인 없음</div>
       </div>
@@ -903,6 +931,7 @@ function makeState(grade){
     title: DEFAULT_TITLE, school: '', grade: grade, name: '', period: '01.01~01.31',
     subjects: GRADE_SUBJECTS[grade].map(function(d){ return cloneSubject(d, false); }),
     discountMode: 'none', discountCustom: 0, discountManual: false, sibling: false, prorate: defaultProrate(),
+    amountDiscount: 0, amountDiscountReason: '',
     customSubjects: [],
     specials: GRADE_SPECIALS[grade].map(function(d){ return { key:d.key, checked:false, amount:d.amount }; }),
     extras: [],
@@ -985,6 +1014,8 @@ function normalizeState(raw){
   });
   if (ALLOWED_DISCOUNT[raw.discountMode]) s.discountMode = raw.discountMode;
   if (typeof raw.discountCustom === 'number' && isFinite(raw.discountCustom)) s.discountCustom = raw.discountCustom;
+  if (typeof raw.amountDiscount === 'number' && isFinite(raw.amountDiscount)) s.amountDiscount = Math.max(0, Math.round(raw.amountDiscount));
+  if (typeof raw.amountDiscountReason === 'string') s.amountDiscountReason = raw.amountDiscountReason;
   if (raw.prorate && typeof raw.prorate === 'object'){
     var rp = raw.prorate, dp = defaultProrate();
     if (rp.mode === 'days' || rp.mode === 'count') dp.mode = rp.mode;
@@ -1106,17 +1137,27 @@ function calc(s){
   if (s.sibling) discSibling = Math.round(afterCombo * 5 / 100);
   discSibling = Math.max(0, Math.min(discSibling, afterCombo));
   var disc = discBase + discSibling;
+  /* ③ 금액 할인 — 종합반·형제할인 후 남은 정규 수강료에서 정액을 뺀다. 남은 금액을 넘거나 합계가 0원 미만이 되지 않게 방어.
+     예) 중3 종합 890,000원 → 종합반 10% −89,000원 → 형제 5% −40,050원 = 760,950원 → 금액 할인 −20,000원 = 740,950원 */
+  var coreAfterCombo = Math.max(0, coreBase - disc);
+  var discAmountRaw = Math.max(0, Math.round(num(s.amountDiscount)));
+  var discAmount = Math.min(discAmountRaw, coreAfterCombo);
+  var discAmountClamped = discAmountRaw > discAmount;
+  var discAmountLabel = String(s.amountDiscountReason || '').trim() || '금액 할인';
+  var coreNet = coreAfterCombo - discAmount;
   var exDisc = s.extras.filter(function(e){ return e.kind === 'discount'; }).reduce(function(a,e){ return a + Math.abs(num(e.amount)); }, 0);
-  var regular = coreBase - disc + electiveTotal - exDisc;
+  var regular = Math.max(0, coreNet + electiveTotal - exDisc);
   var sps = s.specials.filter(function(x){ return x.checked; });
   var spTotal = sps.reduce(function(a,x){ return a + num(x.amount); }, 0) + sumAmt(customSpecial);
   var extraTotal = s.extras.filter(function(e){ return e.kind !== 'discount'; }).reduce(function(a,e){ return a + num(e.amount); }, 0);
   var charge = regular + spTotal + extraTotal;
   var res = { items:items, coreItems:coreItems, electiveItems:electiveItems, freqExcludedItems:freqExcludedItems, customDisc:customDisc, customNoDisc:customNoDisc, customElec:customElec, customSpecial:customSpecial,
-    base:base, coreBase:coreBase, electiveTotal:electiveTotal, discBase:discBase, discSibling:discSibling, siblingBase:afterCombo, disc:disc, exDisc:exDisc, regular:regular, sps:sps, spTotal:spTotal, extraTotal:extraTotal, charge:charge };
+    base:base, coreBase:coreBase, electiveTotal:electiveTotal, discBase:discBase, discSibling:discSibling, siblingBase:afterCombo, disc:disc,
+    coreAfterCombo:coreAfterCombo, discAmountRaw:discAmountRaw, discAmount:discAmount, discAmountClamped:discAmountClamped, discAmountLabel:discAmountLabel,
+    exDisc:exDisc, regular:regular, sps:sps, spTotal:spTotal, extraTotal:extraTotal, charge:charge };
   var pr = prorateInfo(s, res);
   res.prorate = pr;
-  res.finalCharge = pr.valid ? pr.final : charge;
+  res.finalCharge = Math.max(0, pr.valid ? pr.final : charge);
   return res;
 }
 
@@ -1391,6 +1432,7 @@ function sheetHTML(s){
       : '';
     parts.push('<div class="ln discount"><span class="lb">· 형제할인 5%' + sibBasis + '</span><span class="am">' + won(-c.discSibling) + '</span></div>');
   }
+  if (c.discAmount > 0) parts.push(ln('discount', '· ' + c.discAmountLabel, -c.discAmount));
   s.extras.filter(function(e){ return e.kind === 'discount'; }).forEach(function(e){
     var lab = String(e.label || '').trim() || '할인';
     parts.push(ln('discount', '· ' + lab, -Math.abs(num(e.amount))));
@@ -1543,6 +1585,8 @@ function syncBasicInputs(){
   $('#subjOverride').checked = st.subjectsOverride;
   syncSubjectsInput();
   $('#discountCustom').value = fmtNum(st.discountCustom);
+  $('#amountDiscount').value = fmtNum(st.amountDiscount);
+  $('#amountDiscountReason').value = st.amountDiscountReason || '';
   $('#noticeOn').checked = st.noticeOn;
   $('#noticeText').value = st.noticeText;
   $('#guideOn').checked = st.guideOn;
@@ -1702,7 +1746,8 @@ function updateDiscountUI(){
   var tag = $('#discountTag');
   if (tag) tag.textContent = st.discountManual ? '직접 선택' : (autoOff ? '종합할인 조건 미충족' : (defRate ? '학년 기본 ' + defRate + '%' : '학년 기본 없음'));
   var txt;
-  if (c.disc > 0){
+  var totalDisc = c.disc + c.discAmount;
+  if (totalDisc > 0){
     var stepTxt = [];
     if (c.discBase > 0){
       stepTxt.push((st.discountMode === 'custom' ? '직접 할인' : '종합반 ' + rate + '%') + ' −' + fmtNum(c.discBase) + '원 → 할인 후 ' + fmtNum(c.siblingBase) + '원');
@@ -1710,11 +1755,16 @@ function updateDiscountUI(){
     if (c.discSibling > 0){
       stepTxt.push('형제 5% −' + fmtNum(c.discSibling) + '원' + (c.discBase > 0 ? ' (' + fmtNum(c.siblingBase) + '원 기준)' : ''));
     }
-    txt = '적용: ' + stepTxt.join(' · ') + ' · 합계 −' + fmtNum(c.disc) + '원' +
+    if (c.discAmount > 0){
+      stepTxt.push(c.discAmountLabel + ' −' + fmtNum(c.discAmount) + '원' + (c.discAmountClamped ? ' (남은 정규 수강료까지만 적용)' : ''));
+    }
+    txt = '적용: ' + stepTxt.join(' · ') + ' · 합계 −' + fmtNum(totalDisc) + '원' +
       ' · ' + baseLabel + ' ' + fmtNum(c.coreBase) + '원 기준' +
       (c.electiveTotal ? ' · 별도 과목 ' + fmtNum(c.electiveTotal) + '원은 할인 제외' : '');
   } else if (autoOff){
     txt = '할인 없음 — 고3 종합반 할인은 국어 + 영어(정규 350,000) + 수학(확통) 3과목을 모두 선택해야 ' + defRate + '% 적용 (영어 주2회·주1회·미체크는 미적용 · 10% 버튼으로 직접 적용 가능)';
+  } else if (c.discAmountRaw > 0){
+    txt = '금액 할인 ' + fmtNum(c.discAmountRaw) + '원은 종합반·형제할인 후 남은 정규 수강료가 없어 적용되지 않았어요';
   } else {
     txt = st.discountMode === 'custom' && num(st.discountCustom) === 0 ? '할인 금액 0원' : '할인 없음';
   }
@@ -1939,6 +1989,17 @@ function bindStatic(){
   });
   $('#discountCustom').addEventListener('input', function(e){
     st.discountCustom = parseMoney(e.target.value);
+    updateDiscountUI();
+    scheduleSheet();
+  });
+  /* 금액 할인 + 할인 사유 (종합반·형제할인 후 정액 차감) */
+  $('#amountDiscount').addEventListener('input', function(e){
+    st.amountDiscount = Math.max(0, parseMoney(e.target.value));
+    updateDiscountUI();
+    scheduleSheet();
+  });
+  $('#amountDiscountReason').addEventListener('input', function(e){
+    st.amountDiscountReason = e.target.value;
     updateDiscountUI();
     scheduleSheet();
   });
