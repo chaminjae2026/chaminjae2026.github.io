@@ -1020,6 +1020,7 @@ function wrappedH(lines, lh){
   for (var i = 0; i < lines.length; i++) h += (lines[i] === null ? Math.round(lh * 0.42) : lh);
   return h;
 }
+/* 줄 배열을 그린 뒤 다음 줄이 시작될 y 좌표를 반환한다 (drawRows와 동일 규약) */
 function drawWrapped(ctx, lines, x, y, size, weight, color, lh){
   var yy = y;
   for (var i = 0; i < lines.length; i++) {
@@ -1027,7 +1028,7 @@ function drawWrapped(ctx, lines, x, y, size, weight, color, lh){
     ctext(ctx, lines[i], x, yy + lh * 0.75, size, weight, color);
     yy += lh;
   }
-  return yy - y;
+  return yy;
 }
 
 function classifyLine(s){
@@ -1291,7 +1292,7 @@ function drawCard(ctx, m, H){
         yy += 22 + 4;
         var lines = wrapPara(c, bl.text, bw2, 17.5, 500);
         if (draw) yy = drawWrapped(c, lines, bx2, yy, 17.5, 500, C.body, 24.5);
-        else yy += wrappedH(lines, 24.5);
+        else yy += wrappedH(lines, 24.5);  // 드라이런: 높이 누적
       });
       return yy - by2;
     });
