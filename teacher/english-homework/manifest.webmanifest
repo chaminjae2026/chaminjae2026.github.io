@@ -1,0 +1,35 @@
+{
+  "name": "CLS 영어 숙제 안내",
+  "short_name": "영어숙제",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#065F46",
+  "theme_color": "#065F46",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
