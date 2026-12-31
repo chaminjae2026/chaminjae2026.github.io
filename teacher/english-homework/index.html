@@ -63,15 +63,16 @@ button{cursor:pointer}
 
 /* ---------- tabs ---------- */
 .tabs{
-  position:sticky;top:0;z-index:30;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
-  padding:6px 8px;background:rgba(242,248,245,.95);backdrop-filter:blur(8px);
+  position:sticky;top:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;
+  padding:6px 6px;background:rgba(242,248,245,.95);backdrop-filter:blur(8px);
   border-bottom:1px solid var(--lineSoft);
 }
 .tab{
-  display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:6px 4px;
-  border:0;border-radius:12px;background:transparent;color:var(--muted);font-size:14px;font-weight:700;
-  white-space:nowrap;transition:background .15s,color .15s;
+  display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:6px 2px;
+  border:0;border-radius:12px;background:transparent;color:var(--muted);font-size:12.8px;font-weight:700;
+  white-space:nowrap;transition:background .15s,color .15s;letter-spacing:-.02em;
 }
+@media (max-width:380px){ .tab{font-size:11.5px;gap:2px} }
 .tab.on{background:var(--e800);color:#fff;box-shadow:0 4px 12px rgba(6,95,70,.22)}
 .tab:active{transform:scale(.98)}
 
@@ -228,7 +229,7 @@ textarea.inp{height:auto;min-height:48px;padding:10px 12px;line-height:1.5;resiz
 .preview-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .preview-head .pill{font-size:11.5px;font-weight:800;color:var(--e700);background:var(--e50);border:1px solid var(--e100);border-radius:999px;padding:3px 10px;white-space:nowrap}
 .canvas-wrap{background:#EEF7F2;border-radius:16px;padding:6px}
-#previewCanvas{width:100%;height:auto;display:block;border-radius:12px;box-shadow:0 6px 20px rgba(6,95,70,.16);background:#EEF7F2}
+#previewCanvas,#checklistCanvas{width:100%;height:auto;display:block;border-radius:12px;box-shadow:0 6px 20px rgba(6,95,70,.16);background:#EEF7F2}
 .actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
 @media (min-width:420px){ .actions{grid-template-columns:1fr 1fr} .actions .btn-primary{grid-column:1 / -1} .actions .btn-outline.strong{grid-column:1 / -1} }
 .hint{margin:10px 2px 0;font-size:11.5px;color:var(--faint);line-height:1.5}
@@ -340,6 +341,58 @@ textarea.inp{height:auto;min-height:48px;padding:10px 12px;line-height:1.5;resiz
 .modal-actions{display:flex;gap:8px;margin-top:14px}
 .modal-actions > *{flex:1 1 0}
 .modal-img{display:block;width:100%;height:auto;border-radius:12px;margin:4px 0 10px;background:#EEF7F2}
+
+/* ---------- 숙제 검사표 ---------- */
+.check-wrap{max-width:900px;margin:0 auto}
+.cl-scroll{overflow-x:auto;margin-top:10px;border:1.5px solid var(--line);border-radius:14px;background:#fff;-webkit-overflow-scrolling:touch}
+.cl-table{border-collapse:separate;border-spacing:0;width:100%}
+.cl-table th,.cl-table td{border-bottom:1px solid var(--lineSoft);border-right:1px solid var(--lineSoft);padding:0}
+.cl-table tr:last-child td{border-bottom:0}
+.cl-table th:last-child,.cl-table td:last-child{border-right:0}
+.cl-table thead th{background:var(--e50);color:var(--e800);font-size:12px;font-weight:800;padding:7px 5px;text-align:center;vertical-align:middle;min-width:64px;max-width:104px;line-height:1.25;word-break:keep-all}
+.cl-table thead th .cl-cs{display:block;font-size:11px;font-weight:700;color:var(--e700);margin-top:1px}
+.cl-table thead th.cl-name-h{position:sticky;left:0;z-index:3;min-width:86px;background:var(--e100);color:var(--e800)}
+.cl-table td.cl-name{position:sticky;left:0;z-index:1;background:#fff;min-width:86px;max-width:118px;border-right:1.5px solid var(--line)}
+.cl-table tr:nth-child(even) td.cl-name{background:#F8FCFA}
+.cl-name-btn{display:block;width:100%;min-height:46px;padding:0 8px;border:0;background:transparent;font-size:13.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.cl-name-btn:active{background:var(--e50)}
+.cl-cell{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;min-width:62px;padding:0 4px;border:0;background:transparent;font-size:16.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-cell:active{filter:brightness(.95)}
+.cl-cell.cl-ok{color:#059669;background:#F0FDF7}
+.cl-cell.cl-partial{color:#D97706;background:#FFFBEB}
+.cl-cell.cl-miss{color:#DC2626;background:#FEF2F2}
+.cl-cell.cl-custom{color:#1D4ED8;background:#EFF6FF}
+.cl-cell .cl-empty{color:#C4D6CE;font-weight:700}
+.cl-empty-cell{padding:16px 10px;font-size:12.5px;color:var(--muted);text-align:center;line-height:1.55;background:#fff}
+.cl-col-row{display:grid;grid-template-columns:20px minmax(0,1fr) 84px 50px;gap:6px;align-items:center;margin-top:8px}
+.cl-col-row .cl-col-no{font-size:12px;font-weight:800;color:var(--faint);text-align:center}
+.cl-col-row .inp{height:40px;padding:0 10px;font-size:15px}
+.cl-col-row .btn-mini{min-height:40px;padding:0 8px}
+.cl-col-actions{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.cl-details-sum{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none;font-size:14px;font-weight:800;color:var(--e800)}
+.cl-details-sum::-webkit-details-marker{display:none}
+.cl-details-sum .caret{font-size:11px;color:var(--faint);font-weight:700}
+details[open] .cl-details-sum .caret::before{content:"▾"}
+.cl-details-sum .caret::before{content:"▸"}
+.cl-sum-row{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:11px;margin-top:7px;background:#F8FCFA;border:1px solid var(--lineSoft);font-size:13px;line-height:1.5}
+.cl-sum-row b{flex:0 0 auto;font-weight:800;white-space:nowrap}
+.cl-sum-row span{min-width:0;color:var(--body);word-break:keep-all;overflow-wrap:anywhere}
+.cl-sum-ok b{color:#047857} .cl-sum-ok{background:#F0FDF7;border-color:#D1FAE5}
+.cl-sum-partial b{color:#B45309} .cl-sum-partial{background:#FFFBEB;border-color:#FDE9B8}
+.cl-sum-miss b{color:#B91C1C} .cl-sum-miss{background:#FEF2F2;border-color:#FBD5D5}
+.cl-sum-none b{color:var(--muted)}
+.cl-tally-wrap{margin-top:10px;padding-top:9px;border-top:1px dashed var(--line)}
+.cl-tally-title{margin:0 0 6px;font-size:12px;font-weight:800;color:var(--e700)}
+.cl-tally{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.cl-tally-item{padding:7px 9px;border-radius:10px;background:#fff;border:1px solid var(--lineSoft);font-size:12px;color:var(--muted);line-height:1.45}
+.cl-tally-item b{display:block;font-size:12.5px;color:var(--e800);font-weight:800;margin-bottom:2px}
+.cl-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px}
+.cl-q{min-height:52px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:22px;font-weight:800}
+.cl-q-ok{color:#059669;border-color:#A7F3D0;background:#F0FDF7}
+.cl-q-partial{color:#D97706;border-color:#FDE9B8;background:#FFFBEB}
+.cl-q-miss{color:#DC2626;border-color:#FBD5D5;background:#FEF2F2}
+.cl-q:active{transform:scale(.96)}
+.cl-nowrap{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -348,12 +401,13 @@ textarea.inp{height:auto;min-height:48px;padding:10px 12px;line-height:1.5;resiz
   <img class="appbar-mark" src="data:image/png;base64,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" alt="CLS에듀케이션">
   <div class="appbar-txt">
     <h1>CLS 영어 숙제 안내</h1>
-    <p>Josh쌤 · 숙제 이미지 &amp; 단톡 공지 문구</p>
+    <p>Josh쌤 · 숙제 이미지 · 숙제 검사표 · 단톡 공지 문구</p>
   </div>
 </header>
 
 <nav class="tabs" role="tablist" aria-label="메뉴">
   <button type="button" class="tab on" data-tab="write" role="tab" aria-selected="true">✍️ 숙제 작성</button>
+  <button type="button" class="tab" data-tab="checklist" role="tab" aria-selected="false">✅ 숙제 검사표</button>
   <button type="button" class="tab" data-tab="calendar" role="tab" aria-selected="false">📅 캘린더</button>
   <button type="button" class="tab" data-tab="manage" role="tab" aria-selected="false">👦 학생·반 관리</button>
 </nav>
@@ -520,6 +574,74 @@ textarea.inp{height:auto;min-height:48px;padding:10px 12px;line-height:1.5;resiz
     </div>
   </section>
 
+  <!-- ================= 숙제 검사표 ================= -->
+  <section id="tab-checklist" class="tabpane" role="tabpanel" hidden>
+    <div class="check-wrap">
+      <div class="card">
+        <h2 class="card-title">✅ 숙제 검사표</h2>
+        <p class="card-desc">수업 끝나고 학생별 숙제 검사 결과를 바로 적어 두세요. <b>칸을 누르면 미표시 → O → △ → X → 직접입력</b> 순서로 바뀌고, X나 직접입력 상태에서 다시 누르면 <b>직접입력 창</b>(예: -2, -5, OO, X→O)이 열려요.</p>
+        <div class="row2">
+          <div>
+            <label class="fld" for="clDate">날짜</label>
+            <input type="date" id="clDate" class="inp">
+          </div>
+          <div>
+            <label class="fld" for="clCls">반 이름</label>
+            <select id="clCls" class="inp" aria-label="검사표 반 이름"></select>
+          </div>
+        </div>
+        <p class="fhint">날짜·반은 <b>숙제 작성</b> 탭과 함께 바뀌어요. 같은 날·같은 반 검사표를 다시 열면 적어 둔 내용이 그대로 이어져요.</p>
+        <div class="cl-col-actions">
+          <button type="button" class="btn-ghost small" id="clSyncWrite">✍️ 숙제 작성 탭 값 가져오기</button>
+          <button type="button" class="btn-ghost small" id="clFillSample">예시 7명 · 검사값 채우기</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <details id="clColDetails">
+          <summary class="cl-details-sum"><span>📝 과제 항목(열) 정리 <span class="opt">이름·구분 수정, 추가·삭제</span></span><span class="caret"></span></summary>
+          <div id="clColList"></div>
+          <div class="cl-col-actions">
+            <button type="button" class="btn-ghost small" id="clColAdd">＋ 항목 추가</button>
+          </div>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="rec-head" style="margin-bottom:0">
+          <h2 class="card-title">🗂️ 학생별 검사</h2>
+          <span class="opt">이름을 누르면 이름 수정 · 삭제</span>
+        </div>
+        <div class="cl-scroll"><table class="cl-table" id="clTable" aria-label="숙제 검사표"></table></div>
+        <div id="clEmpty"></div>
+        <div class="stu-add">
+          <input type="text" id="clNewStu" class="inp" placeholder="학생 이름 바로 추가" autocomplete="off">
+          <button type="button" class="btn-ghost" id="clAddStu">추가</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">📊 검사 요약</h2>
+        <p class="card-desc">미제출·보완 필요 학생을 자동으로 모아 보여줘요. O만 있으면 <b>완료</b>, △나 직접입력(-2 등)이 있으면 <b>보완 필요</b>, X가 있으면 <b>미제출</b>, 빈칸이 남았으면 <b>미표시</b>예요.</p>
+        <div id="clSummary"></div>
+      </div>
+
+      <div class="card preview-card">
+        <div class="preview-head">
+          <h2 class="card-title">검사표 미리보기</h2>
+          <span class="pill" id="clPreviewMeta">1440px PNG</span>
+        </div>
+        <div class="canvas-wrap"><canvas id="checklistCanvas" aria-label="숙제 검사표 이미지 미리보기"></canvas></div>
+        <div class="actions">
+          <button type="button" class="btn-primary" id="clSavePng">⬇ 검사표 PNG 이미지 저장</button>
+          <button type="button" class="btn-outline" id="clCopyText">📋 검사표 텍스트 복사</button>
+          <button type="button" class="btn-outline strong" id="clSaveCal">📅 캘린더에 저장</button>
+        </div>
+        <p class="hint">이미지를 누르면 크게 볼 수 있어요. 입력한 내용은 이 기기에만 저장되고 어디로도 전송되지 않아요.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= 캘린더 ================= -->
   <section id="tab-calendar" class="tabpane" role="tabpanel" hidden>
     <div class="cal-wrap">
@@ -625,6 +747,41 @@ textarea.inp{height:auto;min-height:48px;padding:10px 12px;line-height:1.5;resiz
   </div>
 </div>
 
+<!-- 검사표 셀 직접입력 모달 -->
+<div class="modal" id="cellModal" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="cellModalTitle">
+    <h3 id="cellModalTitle">검사 결과 입력</h3>
+    <p>O / △ / X 를 누르거나, 아래에 직접 입력하세요. (예: <b>-2</b>, <b>-5</b>, <b>OO</b>, <b>X→O</b>)</p>
+    <div class="cl-quick" id="cellQuick">
+      <button type="button" class="cl-q cl-q-ok" data-q="O">O</button>
+      <button type="button" class="cl-q cl-q-partial" data-q="△">△</button>
+      <button type="button" class="cl-q cl-q-miss" data-q="X">X</button>
+    </div>
+    <label for="cellInput">직접 입력</label>
+    <input type="text" id="cellInput" class="inp" placeholder="예: -2, -5, OO, X→O" autocomplete="off">
+    <div class="modal-actions">
+      <button type="button" class="btn-primary" id="cellSave">저장</button>
+      <button type="button" class="btn-outline" id="cellClear">지우기</button>
+      <button type="button" class="btn-outline" id="cellCancel">취소</button>
+    </div>
+  </div>
+</div>
+
+<!-- 검사표 학생 이름 수정 모달 -->
+<div class="modal" id="stuModal" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="stuModalTitle">
+    <h3 id="stuModalTitle">학생 이름 수정</h3>
+    <p>이름을 고치거나 이 검사표에서 학생을 삭제할 수 있어요.</p>
+    <label for="stuModalName">학생 이름</label>
+    <input type="text" id="stuModalName" class="inp" placeholder="학생 이름" autocomplete="off">
+    <div class="modal-actions">
+      <button type="button" class="btn-primary" id="stuSave">저장</button>
+      <button type="button" class="btn-mini danger" id="stuDelete">삭제</button>
+      <button type="button" class="btn-outline" id="stuCancel">취소</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (function(){
 'use strict';
@@ -696,7 +853,7 @@ function loadJSON(k, fb){
   } catch (e) { return fb; }
 }
 
-var store = { classes: [], students: [], records: [], settings: { teacher: 'Josh쌤' } };
+var store = { classes: [], students: [], records: [], checklists: [], settings: { teacher: 'Josh쌤' } };
 
 function loadStore(){
   var cls = loadJSON('classes', null);
@@ -705,6 +862,8 @@ function loadStore(){
   store.students = Array.isArray(stu) ? stu.filter(function(s){ return s && s.name; }) : [];
   var rec = loadJSON('records', null);
   store.records = Array.isArray(rec) ? rec.filter(function(r){ return r && r.id && r.date; }) : [];
+  var ck = loadJSON('checklists', null);
+  store.checklists = Array.isArray(ck) ? ck.filter(function(r){ return r && r.date && Array.isArray(r.rows) && Array.isArray(r.columns); }) : [];
   var st = loadJSON('settings', null);
   store.settings = (st && typeof st === 'object') ? st : { teacher: 'Josh쌤' };
   if (!store.settings.teacher) store.settings.teacher = 'Josh쌤';
@@ -716,6 +875,7 @@ function saveRecords(){
   sset('records', JSON.stringify(store.records));
 }
 function saveSettings(){ sset('settings', JSON.stringify(store.settings)); }
+function saveChecklists(){ sset('checklists', JSON.stringify(store.checklists)); }
 
 /* ======================================================================
    유틸
@@ -1421,6 +1581,269 @@ function renderToCanvas(canvas, m){
 }
 
 /* ======================================================================
+   숙제 검사표 — 데이터·요약·캔버스 렌더
+   ====================================================================== */
+var CLW = 720;     // 검사표 설계 너비 (논리 px)
+var CLSCALE = 2;   // 720 × 2 = 1440px PNG
+
+var DEFAULT_CHECK_COLS = [
+  { title: '매일미션', sub: '28' },
+  { title: '매일미션', sub: '29' },
+  { title: '리딩튜터', sub: '4-1 V' },
+  { title: '리딩튜터', sub: '4-1 S' },
+  { title: '문법', sub: '' }
+];
+
+function clTitle(c){
+  var t = prune(c && c.title), s = prune(c && c.sub);
+  return (t || '항목') + (s ? ' ' + s : '');
+}
+/* 셀 상태: none(미표시) · ok(O) · partial(△) · miss(X) · custom(직접입력 -2 등) */
+function clStatus(v){
+  var s = prune(v);
+  if (!s) return 'none';
+  var u = s.toUpperCase();
+  if (u === 'O' || u === '○' || u === 'ㅇ') return 'ok';
+  if (u === '△' || u === '▲') return 'partial';
+  if (u === 'X' || u === '×') return 'miss';
+  return 'custom';
+}
+function clSummary(m){
+  var cols = (m && m.columns) || [], rows = (m && m.rows) || [];
+  var out = { ok: [], partial: [], miss: [], none: [], tallies: {}, total: { ok: 0, partial: 0, miss: 0, custom: 0, none: 0 } };
+  cols.forEach(function(c){ out.tallies[c.id] = { ok: 0, partial: 0, miss: 0, custom: 0, none: 0 }; });
+  rows.forEach(function(r){
+    var parts = { ok: [], partial: [], miss: [], custom: [], none: [] };
+    cols.forEach(function(c){
+      var v = r.cells ? r.cells[c.id] : '';
+      var st = clStatus(v);
+      out.tallies[c.id][st]++; out.total[st]++;
+      if (st !== 'ok') parts[st].push({ col: c, v: prune(v) });
+    });
+    var det = [];
+    parts.miss.concat(parts.partial, parts.custom).forEach(function(p){ det.push((p.v || '△') + ' ' + clTitle(p.col)); });
+    var name = r.name || '';
+    if (parts.miss.length) out.miss.push({ name: name, detail: det.join(', ') });
+    else if (parts.partial.length || parts.custom.length) out.partial.push({ name: name, detail: det.join(', ') });
+    else if (parts.none.length) out.none.push({ name: name, detail: '미표시 ' + parts.none.length + '항목' });
+    else out.ok.push({ name: name, detail: '' });
+  });
+  return out;
+}
+
+function drawCheckCard(ctx, m, H){
+  var dry = !H;
+  var cardX = 8, cardY = 8, cardW = CLW - 16, cardR = 22, padX = 18;
+  var cx = cardX + padX, cw = cardW - padX * 2;   // 26, 668
+
+  if (!dry) {
+    var bgGrad = ctx.createLinearGradient(0, 0, CLW, H);
+    bgGrad.addColorStop(0, '#E7F5EE'); bgGrad.addColorStop(1, '#F4FAF7');
+    ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, CLW, H);
+    ctx.save();
+    ctx.shadowColor = 'rgba(6,95,70,.16)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 4;
+    rr(ctx, cardX, cardY, cardW, H - cardY * 2, cardR); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+    ctx.restore();
+  }
+
+  /* ---------- 헤더 ---------- */
+  var hTop = cardY, hPadX = 20;
+  var hx = cardX + hPadX, hw = cardW - hPadX * 2;   // 28, 684
+  var hy = hTop + 12;
+  var plateH = 40;
+  var ratio = logo.ready && logo.h ? (logo.w / logo.h) : 6.83;
+  var logoH = 25, logoW = logoH * ratio;
+  var plateW = logoW + 28;
+  var clsSize = 32;
+  var tText = m.teacher || 'Josh쌤';
+  var tSize = 18, tPillH = 34;
+  var tW = mw(ctx, tText, tSize, 800) + 32;
+  var clsShow = m.cls || '반 이름';
+  var cs = fitSize(ctx, clsShow, hw - tW - 18, clsSize, 800, 18);
+  var clsTop = hy + plateH + 11;
+  var clsBaseline = clsTop + 30;
+  var dateStr = fmtDateLong(m.date);
+  var dateBaseline = clsBaseline + 27;
+  var headerBottom = dateBaseline + 15;
+
+  if (!dry) {
+    ctx.save();
+    rrPath(ctx, cardX, cardY, cardW, H - cardY * 2, cardR);
+    ctx.clip();
+    var g = ctx.createLinearGradient(cardX, hTop, cardX + cardW, headerBottom);
+    g.addColorStop(0, '#064E3B'); g.addColorStop(0.52, '#065F46'); g.addColorStop(1, '#059669');
+    ctx.fillStyle = g; ctx.fillRect(cardX, hTop, cardW, headerBottom - hTop);
+    ctx.fillStyle = 'rgba(255,255,255,.06)';
+    ctx.beginPath(); ctx.arc(cardX + cardW - 34, hTop + 22, 100, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cardX + 70, headerBottom + 8, 58, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  rr(ctx, hx, hy, plateW, plateH, 11); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+  if (logo.ready) ctx.drawImage(logo.el, hx + 14, hy + (plateH - logoH) / 2, logoW, logoH);
+
+  var bTxt = 'HOMEWORK CHECK', bSize = 12.5, bLS = '1.3px';
+  var btw = mw(ctx, bTxt, bSize, 800, bLS);
+  var bw = btw + 26, bh = 30;
+  var bx = hx + hw - bw, by = hy + (plateH - bh) / 2;
+  rr(ctx, bx, by, bw, bh, 15); ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.48)'; ctx.lineWidth = 1.2; ctx.stroke();
+  ctext(ctx, bTxt, bx + bw / 2, by + bh / 2 + 0.5, bSize, 800, '#FFFFFF', 'center', 'middle', bLS);
+
+  ctext(ctx, clsShow, hx, clsBaseline, cs, 800, '#FFFFFF', 'left');
+  var tX = hx + hw - tW, tY = clsTop - 1;
+  rr(ctx, tX, tY, tW, tPillH, tPillH / 2); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.2; ctx.stroke();
+  ctext(ctx, tText, tX + tW / 2, tY + tPillH / 2 + 0.5, tSize, 800, '#FFFFFF', 'center', 'middle');
+  ctext(ctx, dateStr, hx, dateBaseline, 18.5, 600, '#C9F1DF', 'left');
+
+  var y = headerBottom + 14;
+
+  /* ---------- 제목 ---------- */
+  drawHeading(ctx, cx, y, '숙제 검사표', cw, 'CHECK LIST');
+  y += 30;
+
+  /* ---------- 표 ---------- */
+  var cols = (m.columns || []).slice();
+  var rows = (m.rows || []).slice();
+  var nw = 128;
+  var colN = Math.max(cols.length, 1);
+  var cellW = (cw - nw) / colN;
+  var rowH = 46;
+
+  var tWraps = [], sWraps = [], headerH = 46;
+  cols.forEach(function(c){
+    var tl = wrapLine(ctx, c.title || '', cellW - 10, 16.5, 800);
+    var sl = prune(c.sub) ? wrapLine(ctx, c.sub, cellW - 10, 13.5, 700) : [];
+    tWraps.push(tl); sWraps.push(sl);
+    var hh = 9 + tl.length * 19 + (sl.length ? sl.length * 17 + 2 : 0) + 9;
+    if (hh > headerH) headerH = hh;
+  });
+  var bodyRows = rows.length ? rows : [{ _empty: true }];
+  var tableH = headerH + bodyRows.length * rowH;
+  var tx = cx, ty = y;
+
+  ctx.save();
+  rrPath(ctx, tx, ty, cw, tableH, 14); ctx.clip();
+  ctx.fillStyle = '#ECFDF5'; ctx.fillRect(tx, ty, cw, headerH);
+  ctx.fillStyle = '#D1FAE5'; ctx.fillRect(tx, ty, nw, headerH);
+  bodyRows.forEach(function(r, i){
+    var ry = ty + headerH + i * rowH;
+    ctx.fillStyle = i % 2 ? '#F8FCFA' : '#FFFFFF'; ctx.fillRect(tx, ry, cw, rowH);
+    ctx.fillStyle = i % 2 ? '#EEF8F3' : '#F5FBF8'; ctx.fillRect(tx, ry, nw, rowH);
+  });
+  ctx.strokeStyle = '#CDEBDD'; ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(tx, ty + headerH + 0.5); ctx.lineTo(tx + cw, ty + headerH + 0.5);
+  for (var ri = 1; ri < bodyRows.length; ri++) {
+    var ly = ty + headerH + ri * rowH + 0.5;
+    ctx.moveTo(tx, ly); ctx.lineTo(tx + cw, ly);
+  }
+  ctx.moveTo(tx + nw + 0.5, ty); ctx.lineTo(tx + nw + 0.5, ty + tableH);
+  for (var ci = 1; ci < cols.length; ci++) {
+    var lx = tx + nw + cellW * ci + 0.5;
+    ctx.moveTo(lx, ty); ctx.lineTo(lx, ty + tableH);
+  }
+  ctx.stroke();
+  ctx.restore();
+  /* 표 바깥 테두리 */
+  rr(ctx, tx, ty, cw, tableH, 14); ctx.strokeStyle = '#A7F3D0'; ctx.lineWidth = 1.5; ctx.stroke();
+
+  /* 헤더 텍스트 */
+  ctext(ctx, '학생', tx + 13, ty + headerH / 2 + 6, 16.5, 800, '#065F46');
+  cols.forEach(function(c, i){
+    var ccx = tx + nw + cellW * i + cellW / 2;
+    var tl = tWraps[i], sl = sWraps[i];
+    var blockH = tl.length * 19 + (sl.length ? sl.length * 17 + 2 : 0);
+    var base = ty + (headerH - blockH) / 2;
+    tl.forEach(function(l, k){
+      ctext(ctx, l, ccx, base + k * 19 + 14.5, 16.5, 800, '#065F46', 'center');
+    });
+    var sb = base + tl.length * 19 + (sl.length ? 2 : 0);
+    sl.forEach(function(l, k){
+      ctext(ctx, l, ccx, sb + k * 17 + 13, 13.5, 700, '#047857', 'center');
+    });
+  });
+
+  /* 행 */
+  if (!rows.length) {
+    ctext(ctx, '아직 학생이 없어요', tx + nw + (cw - nw) / 2, ty + headerH + rowH / 2 + 6, 17.5, 700, '#8FAEA2', 'center');
+  }
+  rows.forEach(function(r, i){
+    var ry = ty + headerH + i * rowH;
+    var nm = r.name || '';
+    var ns = fitSize(ctx, nm, nw - 22, 17.5, 800, 11);
+    ctext(ctx, nm, tx + 13, ry + rowH / 2 + 6.2, ns, 800, '#0F172A', 'left');
+    cols.forEach(function(c, j){
+      var v = prune(r.cells ? r.cells[c.id] : '');
+      var vx = tx + nw + cellW * j + cellW / 2;
+      if (!v) { ctext(ctx, '·', vx, ry + rowH / 2 + 6, 20, 800, '#C4D6CE', 'center'); return; }
+      var st = clStatus(v);
+      var col = st === 'ok' ? '#059669' : st === 'partial' ? '#D97706' : st === 'miss' ? '#DC2626' : '#1D4ED8';
+      var vs = fitSize(ctx, v, cellW - 10, 21, 800, 11.5);
+      ctext(ctx, v, vx, ry + rowH / 2 + 7.2, vs, 800, col, 'center');
+    });
+  });
+  y += tableH + 14;
+
+  /* ---------- 검사 요약 ---------- */
+  var sum = clSummary(m);
+  if (rows.length) {
+    y = boxSection(ctx, cx, y, cw, { bg: '#F3FBF7', border: C.e200, borderW: 1.5, radius: 16, padX: 14, padY: 11 }, function(c, bx2, by2, bw2, draw){
+      var yy = by2;
+      if (draw) ctext(c, '검사 요약', bx2, yy + 17, 17.5, 800, C.e800);
+      yy += 24;
+      var legend = 'O 완료 · △ 보완 필요 · X 미제출 · 직접입력(예: -2)은 파랑';
+      var ll = wrapLine(c, legend, bw2, 13.5, 600);
+      if (draw) drawWrapped(c, ll, bx2, yy, 13.5, 600, '#5B6B66', 18.5);
+      yy += ll.length * 18.5 + 6;
+      function fmt(list, withDetail){
+        return list.map(function(x){ return x.name + (withDetail && x.detail ? ' (' + x.detail + ')' : ''); }).join(', ');
+      }
+      var groups = [
+        { label: '완료', n: sum.ok.length, txt: fmt(sum.ok, false), color: '#047857' },
+        { label: '보완 필요', n: sum.partial.length, txt: fmt(sum.partial, true), color: '#B45309' },
+        { label: '미제출', n: sum.miss.length, txt: fmt(sum.miss, true), color: '#B91C1C' },
+        { label: '미표시', n: sum.none.length, txt: fmt(sum.none, false), color: '#5B6B66' }
+      ];
+      groups.forEach(function(gp){
+        var line = gp.label + ' ' + gp.n + '명' + (gp.n ? ': ' + gp.txt : '');
+        var ls = wrapPara(c, line, bw2, 15.5, 700);
+        if (draw) yy = drawWrapped(c, ls, bx2, yy, 15.5, 700, gp.color, 22);
+        else yy += wrappedH(ls, 22);
+        yy += 2;
+      });
+      return yy - by2;
+    });
+    y += 11;
+  }
+
+  /* ---------- 푸터 ---------- */
+  var footerH = 40;
+  var footerTop = dry ? (y + 4) : Math.max(y + 4, H - cardY - 10 - footerH);
+  if (!dry) {
+    ctx.strokeStyle = C.lineSoft; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx, footerTop); ctx.lineTo(cx + cw, footerTop); ctx.stroke();
+  }
+  ctext(ctx, 'CLS에듀케이션 · ' + PHONE + ' · ' + tText, cx + cw / 2, footerTop + 26, 15, 600, '#5B7A6E', 'center');
+  var end = footerTop + footerH;
+  return dry ? (end + 10 + cardY) : H;
+}
+
+var CHECK_MIN_H = 420;
+function renderCheckToCanvas(canvas, m){
+  var dryCtx = document.createElement('canvas').getContext('2d');
+  var need = drawCheckCard(dryCtx, m, 0);
+  var H = Math.max(Math.ceil(need), CHECK_MIN_H);
+  canvas.width = CLW * CLSCALE;
+  canvas.height = H * CLSCALE;
+  var ctx = canvas.getContext('2d');
+  ctx.setTransform(CLSCALE, 0, 0, CLSCALE, 0, 0);
+  ctx.clearRect(0, 0, CLW, H);
+  drawCheckCard(ctx, m, H);
+  return { w: canvas.width, h: canvas.height, logicalH: H };
+}
+
+/* ======================================================================
    미리보기 렌더 스케줄
    ====================================================================== */
 var renderTimer = null;
@@ -1591,12 +2014,13 @@ function switchTab(name){
     t.classList.toggle('on', on);
     t.setAttribute('aria-selected', on ? 'true' : 'false');
   });
-  ['write', 'calendar', 'manage'].forEach(function(n){
+  ['write', 'checklist', 'calendar', 'manage'].forEach(function(n){
     $('tab-' + n).hidden = (n !== name);
   });
   $('bottomBar').hidden = (name !== 'write');
   if (name === 'calendar') renderCalendar();
   if (name === 'manage') renderManage();
+  if (name === 'checklist') renderChecklist();
   if (name === 'write') schedulePreview();
 }
 
@@ -1658,6 +2082,8 @@ function saveBatchStudent(name){
 function openViewModal(){
   var c = freshPreviewCanvas();
   var url = c.toDataURL('image/png');
+  $('viewModalTitle').textContent = '숙제 안내 이미지';
+  $('viewImg').alt = '숙제 안내 이미지';
   $('viewImg').src = url;
   $('viewDl').href = url;
   $('viewDl').setAttribute('download', currentFileName());
@@ -1777,6 +2203,7 @@ function renderCalendar(){
   var todayS = todayStr();
   var byDate = {};
   store.records.forEach(function(r){ (byDate[r.date] = byDate[r.date] || []).push(r); });
+  store.checklists.forEach(function(c){ (byDate[c.date] = byDate[c.date] || []).push({ cls: c.cls }); });
   var html = '';
   for (var i = 0; i < startDow; i++) html += '<div class="cal-cell blank"></div>';
   for (var d = 1; d <= dim; d++) {
@@ -1796,6 +2223,10 @@ function renderCalendar(){
   store.records.forEach(function(r){
     var p = String(r.date).split('-');
     if (+p[0] === cal.y && +p[1] === cal.m + 1) inMonth[r.cls] = true;
+  });
+  store.checklists.forEach(function(c){
+    var p = String(c.date).split('-');
+    if (+p[0] === cal.y && +p[1] === cal.m + 1) inMonth[c.cls] = true;
   });
   var legendCls = Object.keys(inMonth);
   if (!legendCls.length) legendCls = store.classes.slice(0, 8);
@@ -1823,10 +2254,11 @@ function renderRecordList(){
   var ds = cal.sel;
   var d = parseYmd(ds) || new Date();
   var recs = store.records.filter(function(r){ return r.date === ds; });
+  var cks = store.checklists.filter(function(c){ return c.date === ds; });
   $('calSelTitle').textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WD[d.getDay()] + ')';
   var box = $('recList');
-  if (!recs.length) {
-    box.innerHTML = '<div class="rec-empty">이 날 저장된 숙제가 없어요.<br>숙제를 쓰고 <b>저장 후 캘린더에 기록</b>을 누르면 여기에 쌓여요.</div>';
+  if (!recs.length && !cks.length) {
+    box.innerHTML = '<div class="rec-empty">이 날 저장된 숙제가 없어요.<br>숙제를 쓰고 <b>저장 후 캘린더에 기록</b>을 누르거나, <b>✅ 숙제 검사표</b> 탭에서 <b>캘린더에 저장</b>을 누르면 여기에 쌓여요.</div>';
     return;
   }
   box.innerHTML = recs.map(function(r){
@@ -1842,6 +2274,22 @@ function renderRecordList(){
       + '<button type="button" class="btn-mini primary" data-act="load">불러오기·수정</button>'
       + '<button type="button" class="btn-mini" data-act="copy">다른 날짜로 복사</button>'
       + '<button type="button" class="btn-mini danger" data-act="del">삭제</button>'
+      + '</div></div></div>';
+  }).join('') + cks.map(function(c){
+    var s = clSummary(c);
+    var cnt = (c.rows || []).length;
+    var sum = '학생 ' + cnt + '명 · O ' + s.total.ok + ' · △ ' + s.total.partial + ' · X ' + s.total.miss + ' · 직접 ' + s.total.custom + ' · 미표시 ' + s.total.none;
+    var need = s.miss.concat(s.partial).map(function(x){ return x.name; });
+    if (need.length) sum += ' — 보완/미제출: ' + need.join(', ');
+    if (sum.length > 120) sum = sum.slice(0, 119) + '…';
+    return '<div class="rec clrec" data-cid="' + esc(c.id) + '">'
+      + '<span class="rec-bar" style="background:' + classColor(c.cls) + '"></span>'
+      + '<div class="rec-main">'
+      + '<div class="rec-top"><span class="rec-cls">' + esc(c.cls) + '</span><span class="rec-badge">✅ 숙제 검사표</span><span class="rec-date">' + esc(c.teacher || '') + '</span></div>'
+      + '<p class="rec-sum">' + esc(sum) + '</p>'
+      + '<div class="rec-actions">'
+      + '<button type="button" class="btn-mini primary" data-cact="load">불러오기·수정</button>'
+      + '<button type="button" class="btn-mini danger" data-cact="del">삭제</button>'
       + '</div></div></div>';
   }).join('');
 }
@@ -2067,7 +2515,7 @@ function removeStudent(id){
 function exportBackup(){
   var data = {
     app: 'cls-english-homework', version: 1, exportedAt: new Date().toISOString(),
-    classes: store.classes, students: store.students, records: store.records, settings: store.settings
+    classes: store.classes, students: store.students, records: store.records, checklists: store.checklists, settings: store.settings
   };
   var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   downloadBlob(blob, 'CLS_영어숙제_백업_' + todayStr() + '.json');
@@ -2079,28 +2527,467 @@ function importBackupFile(file){
   reader.onload = function(){
     var data = null;
     try { data = JSON.parse(String(reader.result)); } catch (e) { data = null; }
-    if (!data || typeof data !== 'object' || (!Array.isArray(data.classes) && !Array.isArray(data.students) && !Array.isArray(data.records))) {
+    if (!data || typeof data !== 'object' || (!Array.isArray(data.classes) && !Array.isArray(data.students) && !Array.isArray(data.records) && !Array.isArray(data.checklists))) {
       toast('백업 파일을 읽지 못했어요. 이 앱에서 내보낸 JSON 파일을 골라 주세요.');
       return;
     }
     var nc = Array.isArray(data.classes) ? data.classes.filter(function(c){ return typeof c === 'string' && c.trim(); }) : [];
     var ns = Array.isArray(data.students) ? data.students.filter(function(s){ return s && s.name; }) : [];
     var nr = Array.isArray(data.records) ? data.records.filter(function(r){ return r && r.date; }) : [];
-    var msg = '현재 데이터를 백업 파일 내용으로 바꿀까요?\n\n반 ' + nc.length + '개 · 학생 ' + ns.length + '명 · 숙제 기록 ' + nr.length + '건';
+    var nk = Array.isArray(data.checklists) ? data.checklists.filter(function(r){ return r && r.date && Array.isArray(r.rows) && Array.isArray(r.columns); }) : [];
+    var msg = '현재 데이터를 백업 파일 내용으로 바꿀까요?\n\n반 ' + nc.length + '개 · 학생 ' + ns.length + '명 · 숙제 기록 ' + nr.length + '건 · 검사표 ' + nk.length + '건';
     if (!window.confirm(msg)) return;
     store.classes = nc.length ? nc : DEFAULT_CLASSES.slice();
     store.students = ns;
     nr.forEach(function(r){ if (!r.id) r.id = uid(); });
+    nk.forEach(function(r){ if (!r.id) r.id = uid(); });
     store.records = nr;
+    store.checklists = nk;
     if (data.settings && typeof data.settings === 'object') store.settings = data.settings;
-    saveClasses(); saveStudents(); saveRecords(); saveSettings();
+    saveClasses(); saveStudents(); saveRecords(); saveChecklists(); saveSettings();
     if (store.classes.indexOf(form.cls) < 0) form.cls = store.classes[0] || '';
     form.teacher = store.settings.teacher || form.teacher || 'Josh쌤';
     syncFormToUI(); saveDraftSoon();
+    if (cl.inited) { clLoad(cl.date, cl.cls); clRenderAll(); }
     renderCalendar(); renderManage();
-    toast('백업을 불러왔어요 (기록 ' + nr.length + '건)');
+    toast('백업을 불러왔어요 (기록 ' + nr.length + '건 · 검사표 ' + nk.length + '건)');
   };
   reader.readAsText(file);
+}
+
+/* ======================================================================
+   숙제 검사표 — 상태 · UI
+   ====================================================================== */
+var cl = { inited: false, id: null, date: '', cls: '', teacher: 'Josh쌤', columns: [], rows: [] };
+var clEdit = { cellRow: null, cellCol: null, stuRow: null };
+var clSaveTimer = null;
+
+function clNewColumns(){
+  return DEFAULT_CHECK_COLS.map(function(c){ return { id: uid(), title: c.title, sub: c.sub }; });
+}
+function clFindRecord(date, cls){
+  for (var i = 0; i < store.checklists.length; i++) {
+    if (store.checklists[i].date === date && store.checklists[i].cls === cls) return store.checklists[i];
+  }
+  return null;
+}
+function clFindRow(id){
+  for (var i = 0; i < cl.rows.length; i++) if (cl.rows[i].id === id) return cl.rows[i];
+  return null;
+}
+function clFindCol(id){
+  for (var i = 0; i < cl.columns.length; i++) if (cl.columns[i].id === id) return cl.columns[i];
+  return null;
+}
+function clModel(){
+  return { date: cl.date, cls: cl.cls, teacher: cl.teacher || 'Josh쌤', columns: cl.columns, rows: cl.rows };
+}
+function clLoad(date, cls){
+  cl.date = date || todayStr();
+  cl.cls = cls || '';
+  var rec = clFindRecord(cl.date, cl.cls);
+  if (rec) {
+    var cp = JSON.parse(JSON.stringify(rec));
+    cl.id = cp.id;
+    cl.teacher = cp.teacher || prune(form.teacher) || 'Josh쌤';
+    cl.columns = cp.columns || clNewColumns();
+    cl.rows = cp.rows || [];
+  } else {
+    cl.id = null;
+    cl.teacher = prune(form.teacher) || 'Josh쌤';
+    cl.columns = clNewColumns();
+    cl.rows = store.students.filter(function(s){ return s.cls === cl.cls; }).map(function(s){ return { id: s.id, name: s.name, cells: {} }; });
+  }
+}
+function syncClToWrite(){
+  if (!cl.date) return;
+  form.date = cl.date;
+  if (cl.cls) form.cls = cl.cls;
+  if ($('fDate')) $('fDate').value = form.date;
+  if ($('fCls')) $('fCls').value = form.cls;
+  if (cl.cls) ensureClass(cl.cls);
+  renderClassChips(); renderPraiseRows(); renderTargetChips(); renderBatchList(); schedulePreview(); saveDraftSoon();
+}
+function clSwitch(date, cls){
+  clLoad(date, cls);
+  cl.inited = true;
+  syncClToWrite();
+  clRenderAll();
+}
+function clPersistSilent(){
+  if (!cl.date || !prune(cl.cls)) return null;
+  if (!cl.rows.length) return null;   // 학생이 없는 검사표는 저장하지 않음
+  var idx = -1, i;
+  if (cl.id) for (i = 0; i < store.checklists.length; i++) if (store.checklists[i].id === cl.id) { idx = i; break; }
+  if (idx < 0) for (i = 0; i < store.checklists.length; i++) if (store.checklists[i].date === cl.date && store.checklists[i].cls === cl.cls) { idx = i; break; }
+  var snap = JSON.parse(JSON.stringify({ date: cl.date, cls: cl.cls, teacher: cl.teacher || 'Josh쌤', columns: cl.columns, rows: cl.rows }));
+  if (idx >= 0) {
+    var rec = store.checklists[idx];
+    cl.id = rec.id;
+    rec.date = snap.date; rec.cls = snap.cls; rec.teacher = snap.teacher;
+    rec.columns = snap.columns; rec.rows = snap.rows; rec.updatedAt = Date.now();
+  } else {
+    var nr = { id: cl.id || uid(), date: snap.date, cls: snap.cls, teacher: snap.teacher, columns: snap.columns, rows: snap.rows, createdAt: Date.now(), updatedAt: Date.now() };
+    cl.id = nr.id;
+    store.checklists.push(nr);
+  }
+  saveChecklists();
+  return true;
+}
+function clSaveSoon(){
+  clearTimeout(clSaveTimer);
+  clSaveTimer = setTimeout(function(){ clPersistSilent(); }, 220);
+}
+function clDropRecordIfEmpty(){
+  if (cl.rows.length || !cl.id) return;
+  var id = cl.id;
+  store.checklists = store.checklists.filter(function(x){ return x.id !== id; });
+  cl.id = null;
+  saveChecklists();
+}
+function clRenderAll(){
+  renderClHead(); renderClCols(); renderClGrid(); renderClSummary(); renderClPreview();
+}
+function renderChecklist(){
+  if (!cl.inited) {
+    cl.inited = true;
+    clLoad(form.date || todayStr(), prune(form.cls) || store.classes[0] || '');
+  }
+  clRenderAll();
+}
+function renderClHead(){
+  if (!$('clDate')) return;
+  $('clDate').value = cl.date || '';
+  var names = store.classes.slice();
+  if (cl.cls && names.indexOf(cl.cls) < 0) names.unshift(cl.cls);
+  $('clCls').innerHTML = names.map(function(n){ return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('')
+    || '<option value="">반을 먼저 추가해 주세요</option>';
+  $('clCls').value = cl.cls || '';
+}
+function renderClCols(){
+  var box = $('clColList');
+  if (!box) return;
+  box.innerHTML = cl.columns.map(function(c, i){
+    return '<div class="cl-col-row" data-col="' + esc(c.id) + '">'
+      + '<span class="cl-col-no">' + (i + 1) + '</span>'
+      + '<input type="text" class="inp cl-col-title" data-col="' + esc(c.id) + '" data-field="title" value="' + esc(c.title) + '" placeholder="항목 이름 (예: 매일미션)" autocomplete="off" aria-label="' + (i + 1) + '번 항목 이름">'
+      + '<input type="text" class="inp cl-col-sub" data-col="' + esc(c.id) + '" data-field="sub" value="' + esc(c.sub) + '" placeholder="구분 (예: 28)" autocomplete="off" aria-label="' + (i + 1) + '번 항목 구분">'
+      + '<button type="button" class="btn-mini danger" data-delcol="' + esc(c.id) + '">삭제</button>'
+      + '</div>';
+  }).join('') || '<p class="empty-note">항목이 없어요. 아래 <b>＋ 항목 추가</b>를 눌러 주세요.</p>';
+  var det = $('clColDetails');
+  if (det) {
+    var sum = det.querySelector('summary');
+    if (sum) sum.firstChild.firstChild.textContent = '📝 과제 항목(열) 정리 · ' + cl.columns.length + '개 ';
+  }
+}
+function renderClGrid(){
+  var tbl = $('clTable');
+  if (!tbl) return;
+  var cols = cl.columns, rows = cl.rows;
+  var html = '<thead><tr><th class="cl-name-h">학생</th>' + cols.map(function(c){
+    return '<th><span class="cl-ct">' + esc(c.title || '항목') + '</span>' + (prune(c.sub) ? '<span class="cl-cs">' + esc(c.sub) + '</span>' : '') + '</th>';
+  }).join('') + '</tr></thead><tbody>';
+  if (!rows.length) {
+    html += '<tr><td class="cl-empty-cell" colspan="' + (cols.length + 1) + '">이 반에 등록된 학생이 없어요.<br>아래에서 학생을 추가하거나 <b>예시 7명 · 검사값 채우기</b>를 눌러 보세요.</td></tr>';
+  } else {
+    rows.forEach(function(r){
+      html += '<tr><td class="cl-name"><button type="button" class="cl-name-btn" data-rowbtn="' + esc(r.id) + '" title="이름 수정·삭제">' + esc(r.name) + '</button></td>';
+      cols.forEach(function(c){
+        var v = prune(r.cells ? r.cells[c.id] : '');
+        var st = clStatus(v);
+        html += '<td><button type="button" class="cl-cell cl-' + st + '" data-row="' + esc(r.id) + '" data-col="' + esc(c.id) + '" aria-label="' + esc(r.name + ' ' + clTitle(c)) + ' 결과">' + (v ? esc(v) : '<span class="cl-empty">·</span>') + '</button></td>';
+      });
+      html += '</tr>';
+    });
+  }
+  html += '</tbody>';
+  tbl.innerHTML = html;
+  var emp = $('clEmpty');
+  if (emp) {
+    emp.innerHTML = (rows.length && store.students.some(function(s){ return s.cls === cl.cls && !cl.rows.some(function(r){ return r.id === s.id || r.name === s.name; }); }))
+      ? '<div class="cl-col-actions"><button type="button" class="btn-ghost small" id="clPullStudents">👦 학생·반 관리의 ' + esc(cl.cls) + ' 학생 불러오기</button></div>'
+      : '';
+  }
+}
+function renderClSummary(){
+  var box = $('clSummary');
+  if (!box) return;
+  if (!cl.rows.length) {
+    box.innerHTML = '<p class="empty-note">학생을 추가하면 완료 · 보완 필요 · 미제출 현황이 여기에 자동으로 정리돼요.</p>';
+    return;
+  }
+  var s = clSummary(cl);
+  function flat(list, det){
+    return list.map(function(x){ return esc(x.name) + (det && x.detail ? ' <span class="opt">(' + esc(x.detail) + ')</span>' : ''); }).join(', ');
+  }
+  var html = '';
+  html += '<div class="cl-sum-row cl-sum-ok"><b>✅ 완료 ' + s.ok.length + '명</b><span>' + (s.ok.length ? flat(s.ok, false) : '없음') + '</span></div>';
+  html += '<div class="cl-sum-row cl-sum-partial"><b>🔺 보완 필요 ' + s.partial.length + '명</b><span>' + (s.partial.length ? flat(s.partial, true) : '없음') + '</span></div>';
+  html += '<div class="cl-sum-row cl-sum-miss"><b>❌ 미제출 ' + s.miss.length + '명</b><span>' + (s.miss.length ? flat(s.miss, true) : '없음') + '</span></div>';
+  html += '<div class="cl-sum-row cl-sum-none"><b>⬜ 미표시 ' + s.none.length + '명</b><span>' + (s.none.length ? flat(s.none, false) : '없음') + '</span></div>';
+  if (cl.columns.length) {
+    html += '<div class="cl-tally-wrap"><p class="cl-tally-title">항목별 집계</p><div class="cl-tally">';
+    cl.columns.forEach(function(c){
+      var t = s.tallies[c.id] || { ok: 0, partial: 0, miss: 0, custom: 0, none: 0 };
+      html += '<div class="cl-tally-item"><b>' + esc(clTitle(c)) + '</b>O ' + t.ok + ' · △ ' + t.partial + ' · X ' + t.miss + ' · 직접 ' + t.custom + ' · 미표시 ' + t.none + '</div>';
+    });
+    html += '</div></div>';
+  }
+  box.innerHTML = html;
+}
+function renderClPreview(){
+  var c = $('checklistCanvas');
+  if (!c) return;
+  var size = renderCheckToCanvas(c, clModel());
+  $('clPreviewMeta').textContent = size.w + '×' + size.h + 'px';
+}
+function clSetCell(rowId, colId, val){
+  var r = clFindRow(rowId);
+  if (!r) return;
+  if (!r.cells) r.cells = {};
+  var v = prune(val);
+  if (v) r.cells[colId] = v; else delete r.cells[colId];
+  renderClGrid(); renderClSummary(); renderClPreview(); clSaveSoon();
+}
+function clFileName(){
+  var safe = (prune(cl.cls) || '반').replace(/[\\/:*?"<>|\s]+/g, '_');
+  return 'CLS_영어숙제검사표_' + safe + '_' + (cl.date || todayStr()) + '.png';
+}
+function buildCheckText(m){
+  var L = [];
+  var cols = m.columns || [], rows = m.rows || [];
+  L.push('✅ 숙제 검사표 (' + fmtDateShort(m.date) + ')');
+  L.push('[' + (m.cls || '') + ' · ' + (m.teacher || 'Josh쌤') + ']');
+  L.push('');
+  L.push('■ 항목: ' + cols.map(clTitle).join(' / '));
+  L.push('');
+  if (!rows.length) L.push('(학생 없음)');
+  rows.forEach(function(r){
+    var arr = cols.map(function(c){ var v = prune(r.cells ? r.cells[c.id] : ''); return v || '·'; });
+    L.push(r.name + ': ' + arr.join(' / '));
+  });
+  if (rows.length) {
+    var s = clSummary(m);
+    function fmt(list, det){ return list.map(function(x){ return x.name + (det && x.detail ? '(' + x.detail + ')' : ''); }).join(', '); }
+    L.push('');
+    L.push('✅ 완료 ' + s.ok.length + '명' + (s.ok.length ? ': ' + fmt(s.ok, false) : ''));
+    L.push('🔺 보완 필요 ' + s.partial.length + '명' + (s.partial.length ? ': ' + fmt(s.partial, true) : ''));
+    L.push('❌ 미제출 ' + s.miss.length + '명' + (s.miss.length ? ': ' + fmt(s.miss, true) : ''));
+    L.push('⬜ 미표시 ' + s.none.length + '명' + (s.none.length ? ': ' + fmt(s.none, false) : ''));
+  }
+  L.push('');
+  L.push('—');
+  L.push('CLS에듀케이션 · ' + (m.teacher || 'Josh쌤'));
+  return L.join('\n');
+}
+function copyCheckText(){
+  var txt = buildCheckText(clModel());
+  function ok(){ toast('검사표 텍스트를 복사했어요! 단톡방에 붙여넣기 하세요.'); }
+  function fail(){ toast('복사가 안 됐어요. 잠시 후 다시 눌러 주세요.'); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(ok).catch(function(){ if (copyTextFallback(txt)) ok(); else fail(); });
+  } else { if (copyTextFallback(txt)) ok(); else fail(); }
+  return txt;
+}
+function saveCheckPng(silent){
+  if (!cl.rows.length) { toast('학생을 먼저 추가해 주세요'); return null; }
+  var c = document.createElement('canvas');
+  renderCheckToCanvas(c, clModel());
+  var name = clFileName();
+  canvasToBlob(c, function(blob){
+    if (!blob) { toast('이미지를 만들지 못했어요. 다시 시도해 주세요.'); return; }
+    downloadBlob(blob, name);
+    if (!silent) toast('검사표 PNG 이미지를 저장했어요 (' + c.width + '×' + c.height + 'px)');
+  });
+  return name;
+}
+function openChecklistViewModal(){
+  var c = document.createElement('canvas');
+  renderCheckToCanvas(c, clModel());
+  var url = c.toDataURL('image/png');
+  $('viewModalTitle').textContent = '숙제 검사표 이미지';
+  $('viewImg').alt = '숙제 검사표 이미지';
+  $('viewImg').src = url;
+  $('viewDl').href = url;
+  $('viewDl').setAttribute('download', clFileName());
+  var m = $('viewModal');
+  m.classList.add('open'); m.setAttribute('aria-hidden', 'false');
+}
+function clSaveToCalendar(){
+  if (!cl.rows.length) { toast('학생을 먼저 추가해 주세요'); return; }
+  if (!prune(cl.cls)) { toast('반 이름을 먼저 골라 주세요'); return; }
+  ensureClass(cl.cls);
+  clPersistSilent();
+  var d = parseYmd(cl.date);
+  if (d) { cal.y = d.getFullYear(); cal.m = d.getMonth(); cal.sel = cl.date; }
+  renderCalendar();
+  switchTab('calendar');
+  toast('캘린더에 저장했어요! ' + fmtDateShort(cl.date) + ' ' + cl.cls + ' 검사표');
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+}
+function clLoadRecord(id){
+  var rec = null;
+  for (var i = 0; i < store.checklists.length; i++) if (store.checklists[i].id === id) { rec = store.checklists[i]; break; }
+  if (!rec) return;
+  cl.inited = true;
+  cl.id = rec.id; cl.date = rec.date; cl.cls = rec.cls; cl.teacher = rec.teacher || 'Josh쌤';
+  cl.columns = JSON.parse(JSON.stringify(rec.columns || []));
+  cl.rows = JSON.parse(JSON.stringify(rec.rows || []));
+  syncClToWrite();
+  switchTab('checklist');
+  toast('검사표를 불러왔어요. 이어서 수정하세요.');
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+}
+function deleteChecklist(id){
+  var rec = null;
+  for (var i = 0; i < store.checklists.length; i++) if (store.checklists[i].id === id) { rec = store.checklists[i]; break; }
+  if (!rec) return;
+  if (!window.confirm(rec.cls + ' · ' + fmtDateShort(rec.date) + ' 숙제 검사표를 삭제할까요?\n되돌릴 수 없어요.')) return;
+  store.checklists = store.checklists.filter(function(x){ return x.id !== id; });
+  saveChecklists();
+  if (cl.inited && cl.id === id) { clLoad(cl.date, cl.cls); clRenderAll(); }
+  renderCalendar();
+  toast('검사표를 삭제했어요');
+}
+
+/* ----- 검사표 셀·학생 모달 ----- */
+function openCellModal(rowId, colId){
+  var r = clFindRow(rowId), c = clFindCol(colId);
+  if (!r || !c) return;
+  clEdit.cellRow = rowId; clEdit.cellCol = colId;
+  $('cellModalTitle').textContent = r.name + ' · ' + clTitle(c);
+  $('cellInput').value = prune(r.cells ? r.cells[colId] : '') || '';
+  var m = $('cellModal'); m.classList.add('open'); m.setAttribute('aria-hidden', 'false');
+  setTimeout(function(){ try { $('cellInput').focus(); $('cellInput').select(); } catch (e) {} }, 60);
+}
+function closeCellModal(){
+  var m = $('cellModal'); m.classList.remove('open'); m.setAttribute('aria-hidden', 'true');
+  clEdit.cellRow = null; clEdit.cellCol = null;
+}
+function openStuModal(rowId){
+  var r = clFindRow(rowId);
+  if (!r) return;
+  clEdit.stuRow = rowId;
+  $('stuModalName').value = r.name || '';
+  var m = $('stuModal'); m.classList.add('open'); m.setAttribute('aria-hidden', 'false');
+  setTimeout(function(){ try { $('stuModalName').focus(); $('stuModalName').select(); } catch (e) {} }, 60);
+}
+function closeStuModal(){
+  var m = $('stuModal'); m.classList.remove('open'); m.setAttribute('aria-hidden', 'true');
+  clEdit.stuRow = null;
+}
+function saveStuModal(){
+  var r = clFindRow(clEdit.stuRow);
+  if (!r) { closeStuModal(); return; }
+  var nn = prune($('stuModalName').value);
+  if (!nn) { toast('학생 이름을 입력해 주세요'); return; }
+  var dup = cl.rows.some(function(x){ return x.id !== r.id && x.name === nn; });
+  if (dup) { toast('같은 이름의 학생이 이미 검사표에 있어요'); return; }
+  r.name = nn;
+  var stu = null;
+  for (var i = 0; i < store.students.length; i++) if (store.students[i].id === r.id) { stu = store.students[i]; break; }
+  if (stu) { if (stu.name !== nn) { stu.name = nn; saveStudents(); } }
+  else {
+    var ex = null;
+    for (var j = 0; j < store.students.length; j++) if (store.students[j].name === nn) { ex = store.students[j]; break; }
+    if (ex) r.id = ex.id;
+    else { var ns = ensureStudent(nn, cl.cls); if (ns) r.id = ns.id; }
+  }
+  closeStuModal();
+  renderClGrid(); renderClSummary(); renderClPreview();
+  renderPraiseRows(); renderTargetChips(); renderBatchList(); schedulePreview();
+  clSaveSoon();
+  toast('이름을 「' + nn + '」으로 바꿨어요');
+}
+function deleteStuModal(){
+  var r = clFindRow(clEdit.stuRow);
+  if (!r) { closeStuModal(); return; }
+  if (!window.confirm('「' + r.name + '」 학생을 이 검사표에서 삭제할까요?\n학생·반 관리 목록에서도 함께 삭제돼요.')) return;
+  cl.rows = cl.rows.filter(function(x){ return x.id !== r.id; });
+  var before = store.students.length;
+  store.students = store.students.filter(function(s){ return s.id !== r.id; });
+  if (store.students.length !== before) saveStudents();
+  closeStuModal();
+  clDropRecordIfEmpty();
+  renderClGrid(); renderClSummary(); renderClPreview();
+  renderPraiseRows(); renderTargetChips(); renderBatchList(); schedulePreview();
+  if (cl.rows.length) clSaveSoon();
+  toast('학생을 삭제했어요');
+}
+function clAddStudentFromInput(){
+  var inp = $('clNewStu');
+  var name = prune(inp.value);
+  if (!name) { inp.focus(); return; }
+  if (!prune(cl.cls)) { toast('반 이름을 먼저 골라 주세요'); return; }
+  for (var i = 0; i < cl.rows.length; i++) if (cl.rows[i].name === name) { toast('「' + name + '」 학생은 이미 검사표에 있어요'); return; }
+  ensureClass(cl.cls);
+  var s = ensureStudent(name, cl.cls);
+  if (!s) return;
+  cl.rows.push({ id: s.id, name: s.name, cells: {} });
+  inp.value = '';
+  renderClGrid(); renderClSummary(); renderClPreview();
+  renderClassChips(); renderPraiseRows(); renderTargetChips(); renderBatchList(); schedulePreview();
+  clSaveSoon();
+  toast('「' + name + '」 학생을 추가했어요');
+}
+function clPullStudents(){
+  if (!prune(cl.cls)) return;
+  var added = 0;
+  store.students.filter(function(s){ return s.cls === cl.cls; }).forEach(function(s){
+    if (!cl.rows.some(function(r){ return r.id === s.id || r.name === s.name; })) { cl.rows.push({ id: s.id, name: s.name, cells: {} }); added++; }
+  });
+  if (!added) { toast('새로 불러올 학생이 없어요'); return; }
+  renderClGrid(); renderClSummary(); renderClPreview(); clSaveSoon();
+  toast(added + '명 학생을 불러왔어요');
+}
+function clAddColumn(){
+  if (cl.columns.length >= 12) { toast('항목은 12개까지 넣을 수 있어요'); return; }
+  var c = { id: uid(), title: '새 항목', sub: '' };
+  cl.columns.push(c);
+  renderClCols(); renderClGrid(); renderClSummary(); renderClPreview(); clSaveSoon();
+  var inp = $('clColList').querySelector('.cl-col-row[data-col="' + c.id + '"] .cl-col-title');
+  if (inp) { inp.focus(); inp.select(); }
+}
+function clDeleteColumn(colId){
+  var c = clFindCol(colId);
+  if (!c) return;
+  var used = cl.rows.some(function(r){ return r.cells && prune(r.cells[colId]); });
+  if (used && !window.confirm('「' + clTitle(c) + '」 항목에 입력한 검사 결과가 함께 지워져요.\n항목을 삭제할까요?')) return;
+  cl.columns = cl.columns.filter(function(x){ return x.id !== colId; });
+  cl.rows.forEach(function(r){ if (r.cells) delete r.cells[colId]; });
+  renderClCols(); renderClGrid(); renderClSummary(); renderClPreview(); clSaveSoon();
+  toast('항목을 삭제했어요');
+}
+function clFillSample(){
+  var hasData = cl.rows.some(function(r){ return r.cells && Object.keys(r.cells).some(function(k){ return prune(r.cells[k]); }); });
+  if ((cl.rows.length || hasData) && !window.confirm('지금 검사표 내용을 예시 7명(학생1~7)과 예시 검사값으로 바꿀까요?\n예시 이름은 가상 이름이고, 누른 뒤 이름을 눌러 실제 이름으로 고칠 수 있어요.')) return;
+  if (!prune(cl.cls)) { toast('반 이름을 먼저 골라 주세요'); return; }
+  ensureClass(cl.cls);
+  var sample = [
+    ['O', 'O', 'O', 'O', 'O'],
+    ['O', 'O', 'O', 'O', '-2'],
+    ['O', 'O', '△', 'O', 'O'],
+    ['O', 'X', 'O', 'O', 'X'],
+    ['O', 'O', 'O', 'O', 'O'],
+    ['O', 'O', 'O', '△', 'OO'],
+    ['O', 'O', 'O', 'O', '-5']
+  ];
+  var rows = [];
+  for (var i = 0; i < 7; i++) {
+    var nm = '학생' + (i + 1);
+    var s = ensureStudent(nm, cl.cls);
+    if (!s) continue;
+    var cells = {};
+    sample[i].forEach(function(v, j){ if (cl.columns[j] && prune(v)) cells[cl.columns[j].id] = v; });
+    rows.push({ id: s.id, name: s.name, cells: cells });
+  }
+  cl.rows = rows;
+  cl.id = null;
+  renderClGrid(); renderClSummary(); renderClPreview();
+  renderPraiseRows(); renderTargetChips(); renderBatchList(); schedulePreview();
+  clSaveSoon();
+  toast('예시 7명과 검사값을 채웠어요. 이름을 눌러 실제 이름으로 바꿔 보세요!');
 }
 
 /* ======================================================================
@@ -2266,6 +3153,15 @@ function bindEvents(){
   });
   $('btnSampleRecord').addEventListener('click', insertSampleRecord);
   $('recList').addEventListener('click', function(e){
+    var cb = e.target.closest ? e.target.closest('button[data-cact]') : null;
+    if (cb) {
+      var cel = cb.closest('.rec');
+      var cid = cel ? cel.getAttribute('data-cid') : null;
+      if (!cid) return;
+      if (cb.getAttribute('data-cact') === 'load') clLoadRecord(cid);
+      else if (cb.getAttribute('data-cact') === 'del') deleteChecklist(cid);
+      return;
+    }
     var b = e.target.closest ? e.target.closest('button[data-act]') : null;
     if (!b) return;
     var recEl = b.closest('.rec');
@@ -2290,6 +3186,86 @@ function bindEvents(){
     importBackupFile(f);
     this.value = '';
   });
+
+  /* ----- 숙제 검사표 ----- */
+  $('clDate').addEventListener('change', function(){
+    if (!this.value) return;
+    clSwitch(this.value, $('clCls').value || cl.cls);
+  });
+  $('clCls').addEventListener('change', function(){
+    clSwitch($('clDate').value || cl.date || todayStr(), this.value);
+  });
+  $('clSyncWrite').addEventListener('click', function(){
+    clSwitch(form.date || todayStr(), prune(form.cls) || cl.cls);
+    toast('숙제 작성 탭의 날짜·반을 가져왔어요');
+  });
+  $('clFillSample').addEventListener('click', clFillSample);
+  $('clColList').addEventListener('input', function(e){
+    var inp = e.target;
+    if (!inp || !inp.getAttribute) return;
+    var cid = inp.getAttribute('data-col'), fld = inp.getAttribute('data-field');
+    if (!cid || !fld) return;
+    var c = clFindCol(cid);
+    if (!c) return;
+    c[fld] = inp.value;
+    renderClGrid(); renderClSummary(); renderClPreview(); clSaveSoon();
+  });
+  $('clColList').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-delcol]') : null;
+    if (!b) return;
+    clDeleteColumn(b.getAttribute('data-delcol'));
+  });
+  $('clColAdd').addEventListener('click', clAddColumn);
+  $('clTable').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    var rb = b.getAttribute('data-rowbtn');
+    if (rb) { openStuModal(rb); return; }
+    var rid = b.getAttribute('data-row'), cid = b.getAttribute('data-col');
+    if (!rid || !cid) return;
+    var r = clFindRow(rid);
+    if (!r) return;
+    var cur = prune(r.cells ? r.cells[cid] : '');
+    var st = clStatus(cur);
+    if (st === 'none') clSetCell(rid, cid, 'O');
+    else if (st === 'ok') clSetCell(rid, cid, '△');
+    else if (st === 'partial' && cur === '△') clSetCell(rid, cid, 'X');
+    else openCellModal(rid, cid);
+  });
+  $('clEmpty').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('#clPullStudents') : null;
+    if (b) clPullStudents();
+  });
+  $('clAddStu').addEventListener('click', clAddStudentFromInput);
+  $('clNewStu').addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); clAddStudentFromInput(); } });
+  $('clSavePng').addEventListener('click', function(){ saveCheckPng(); });
+  $('clCopyText').addEventListener('click', copyCheckText);
+  $('clSaveCal').addEventListener('click', clSaveToCalendar);
+  $('checklistCanvas').addEventListener('click', openChecklistViewModal);
+
+  $('cellQuick').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('button[data-q]') : null;
+    if (!b) return;
+    if (clEdit.cellRow && clEdit.cellCol) clSetCell(clEdit.cellRow, clEdit.cellCol, b.getAttribute('data-q'));
+    closeCellModal();
+  });
+  $('cellSave').addEventListener('click', function(){
+    if (clEdit.cellRow && clEdit.cellCol) clSetCell(clEdit.cellRow, clEdit.cellCol, $('cellInput').value);
+    closeCellModal();
+  });
+  $('cellClear').addEventListener('click', function(){
+    if (clEdit.cellRow && clEdit.cellCol) clSetCell(clEdit.cellRow, clEdit.cellCol, '');
+    closeCellModal();
+  });
+  $('cellCancel').addEventListener('click', closeCellModal);
+  $('cellInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); $('cellSave').click(); } });
+  $('cellModal').addEventListener('click', function(e){ if (e.target === $('cellModal')) closeCellModal(); });
+
+  $('stuSave').addEventListener('click', saveStuModal);
+  $('stuDelete').addEventListener('click', deleteStuModal);
+  $('stuCancel').addEventListener('click', closeStuModal);
+  $('stuModalName').addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); saveStuModal(); } });
+  $('stuModal').addEventListener('click', function(e){ if (e.target === $('stuModal')) closeStuModal(); });
 }
 
 /* ======================================================================
@@ -2324,7 +3300,13 @@ function init(){
     noticeText: function(){ return buildNoticeText(currentModel()); },
     renderPreview: renderPreview,
     store: function(){ return store; },
-    form: function(){ return form; }
+    form: function(){ return form; },
+    cl: function(){ return cl; },
+    clModel: clModel,
+    clSummary: function(){ return clSummary(clModel()); },
+    checkText: function(){ return buildCheckText(clModel()); },
+    renderChecklist: renderChecklist,
+    saveChecklistNow: function(){ clearTimeout(clSaveTimer); return clPersistSilent(); }
   };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
