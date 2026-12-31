@@ -263,7 +263,7 @@ body[data-tab="preview"] .preview-pane{display:block}
           <input id="fName" class="inp" type="text" maxlength="12" autocomplete="off" placeholder="안나린">
         </div>
       </div>
-      <label class="fld" for="fDate">안내일 <span class="opt">(선택 · 비워 두면 표시하지 않아요)</span></label>
+      <label class="fld" for="fDate">배부일 <span class="opt">(선택 · 비워 두면 표시하지 않아요)</span></label>
       <input id="fDate" class="inp" type="text" maxlength="24" autocomplete="off" placeholder="예: 2027.01.05">
     </div>
 
@@ -849,7 +849,7 @@ function paintReceipt(ctx, d){
   ctext(ctx, '총 ' + d.count + '권', R, sy, 15.5, 700, COL.deep, 'right');
   var line2 = '교재과목 : ' + (d.subjectsLine || '없음');
   ctext(ctx, ellipsize(ctx, line2, CW - 196, 12.5, 500), L, sy + 21, 12.5, 500, COL.muted, 'left');
-  if (d.date) ctext(ctx, ellipsize(ctx, '안내일 : ' + d.date, 176, 12.5, 500), R, sy + 21, 12.5, 500, COL.muted, 'right');
+  if (d.date) ctext(ctx, ellipsize(ctx, '배부일 : ' + d.date, 176, 12.5, 500), R, sy + 21, 12.5, 500, COL.muted, 'right');
   ctx.fillStyle = COL.divider;
   ctx.fillRect(L, sy + 33, CW, 1);
 
