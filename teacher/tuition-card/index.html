@@ -809,6 +809,7 @@ GUIDE_GRADE['고1'] = {
   lines: [
     '고1 국어 300,000원 / 영어 350,000원 / 수학 400,000원 / 과학 150,000원',
     '고1 종합반(국·영·수·과) : 1,200,000원 → 15% 할인 1,020,000원',
+    '고등 선택 과목(할인 제외) : 기하 250,000원 · 미적분 250,000원',
     '고1 겨울방학 특강 : 국어 90,000원 / 영어 80,000원 / 수학 150,000원'
   ]
 };
@@ -817,7 +818,7 @@ GUIDE_GRADE['고2'] = {
   lines: [
     '고2 국어 300,000원 / 영어 350,000원 / 수학(대수) 400,000원',
     '고2 종합반(국·영·수) : 1,050,000원 → 10% 할인 945,000원',
-    '고2 선택 과목(할인 제외) : 기하 250,000원 / 과학(생명·화학·물리) 각 150,000원',
+    '고2 선택 과목(할인 제외) : 기하 250,000원 · 미적분 250,000원 / 과학(생명·화학·물리) 각 150,000원',
     '고2 겨울방학 특강 : 국어 90,000원 / 영어 80,000원 / 수학(대수) 150,000원'
   ]
 };
@@ -827,13 +828,13 @@ GUIDE_GRADE['고3'] = {
     '고3 국어 300,000원 / 수학(확통) 400,000원',
     '고3 영어 : 정규 350,000원(종합할인 포함) / 주2회 300,000원 · 주1회 180,000원(별도 · 할인 제외)',
     '고3 종합반(국·영 정규·수) : 1,050,000원 → 10% 할인 945,000원 (영어 주2회·주1회는 종합할인 미적용)',
-    '고3 선택 과목(할인 제외) : 미적분 250,000원',
+    '고3 선택 과목(할인 제외) : 기하 250,000원 · 미적분 250,000원',
     '고3 겨울방학 특강 : 국어 90,000원'
   ]
 };
 var GUIDE = GUIDE_GRADE;
 /* 이전 버전 저장값에 남아 있을 수 있는 고3 안내문 — 복원 시 새 안내문으로 교체
-   ① 영어 주2회·주1회까지 종합할인 되던 때 ② 주2회·주1회도 국·수 10% 할인으로 계산하던 때 */
+   ① 영어 주2회·주1회까지 종합할인 되던 때 ② 주2회·주1회도 국·수 10% 할인으로 계산하던 때 ③ 선택 과목에 기하·미적분을 함께 적기 전 */
 var LEGACY_GUIDE_G3_LINES = [
   [
     '고3 국어 300,000원 / 영어 주2회 300,000원·주1회 180,000원 / 수학(확통) 400,000원',
@@ -847,12 +848,42 @@ var LEGACY_GUIDE_G3_LINES = [
     '고3 종합반(국·영·수) : 10% 할인 (영어 정규 1,050,000원 → 945,000원 · 영어 주2회·주1회는 국·수 700,000원 → 630,000원)',
     '고3 선택 과목(할인 제외) : 미적분 250,000원',
     '고3 겨울방학 특강 : 국어 90,000원'
+  ].join('\n'),
+  [
+    '고3 국어 300,000원 / 수학(확통) 400,000원',
+    '고3 영어 : 정규 350,000원(종합할인 포함) / 주2회 300,000원 · 주1회 180,000원(별도 · 할인 제외)',
+    '고3 종합반(국·영 정규·수) : 1,050,000원 → 10% 할인 945,000원 (영어 주2회·주1회는 종합할인 미적용)',
+    '고3 선택 과목(할인 제외) : 미적분 250,000원',
+    '고3 겨울방학 특강 : 국어 90,000원'
   ].join('\n')
 ];
-function isLegacyGuideG3(text){
+/* 고1·고2 도 선택 과목에 기하·미적분을 함께 적기 전 기본 안내문이 저장돼 있으면 새 안내문으로 교체 */
+var LEGACY_GUIDE_LINES = {
+  '고1': [
+    [
+      '고1 국어 300,000원 / 영어 350,000원 / 수학 400,000원 / 과학 150,000원',
+      '고1 종합반(국·영·수·과) : 1,200,000원 → 15% 할인 1,020,000원',
+      '고1 겨울방학 특강 : 국어 90,000원 / 영어 80,000원 / 수학 150,000원'
+    ].join('\n')
+  ],
+  '고2': [
+    [
+      '고2 국어 300,000원 / 영어 350,000원 / 수학(대수) 400,000원',
+      '고2 종합반(국·영·수) : 1,050,000원 → 10% 할인 945,000원',
+      '고2 선택 과목(할인 제외) : 기하 250,000원 / 과학(생명·화학·물리) 각 150,000원',
+      '고2 겨울방학 특강 : 국어 90,000원 / 영어 80,000원 / 수학(대수) 150,000원'
+    ].join('\n')
+  ],
+  '고3': LEGACY_GUIDE_G3_LINES
+};
+function isLegacyGuideLines(grade, text){
+  var list = LEGACY_GUIDE_LINES[grade] || [];
   var n = String(text || '').split('\n').map(function(x){ return x.trim(); }).filter(Boolean).join('\n');
-  for (var i = 0; i < LEGACY_GUIDE_G3_LINES.length; i++) if (n === LEGACY_GUIDE_G3_LINES[i]) return true;
+  for (var i = 0; i < list.length; i++) if (n === list[i]) return true;
   return false;
+}
+function isLegacyGuideG3(text){
+  return isLegacyGuideLines('고3', text);
 }
 
 var GRADE_DEPT = { '초5':'elem', '초6':'elem', '중1':'mid', '중2':'mid', '중3':'mid', '고1':'high', '고2':'high', '고3':'high' };
@@ -1005,9 +1036,9 @@ function normalizeState(raw){
   ['title','school','name','period','noticeText','guideTitle','guideLines','subjectsText'].forEach(function(k){
     if (typeof raw[k] === 'string') s[k] = raw[k];
   });
-  if (raw.grade === '고3' && isLegacyGuideG3(s.guideLines)){
-    s.guideTitle = GUIDE_GRADE['고3'].title;
-    s.guideLines = GUIDE_GRADE['고3'].lines.join('\n');
+  if (isLegacyGuideLines(raw.grade, s.guideLines)){
+    s.guideTitle = GUIDE_GRADE[raw.grade].title;
+    s.guideLines = GUIDE_GRADE[raw.grade].lines.join('\n');
   }
   ['noticeOn','guideOn','subjectsOverride','discountManual','sibling'].forEach(function(k){
     if (typeof raw[k] === 'boolean') s[k] = raw[k];
@@ -1879,7 +1910,7 @@ function changeGrade(g){
   var checkedSp = st.specials.filter(function(x){ return x.checked; }).map(function(x){ return x.key; });
   var curGuide = (st.guideTitle || '') + '\n' + String(st.guideLines || '').split('\n').map(function(x){ return x.trim(); }).filter(Boolean).join('\n');
   var oldGuide = guideTextOf(st.grade);
-  var curGuideLegacyG3 = (st.grade === '고3' && isLegacyGuideG3(st.guideLines));
+  var curGuideLegacyG3 = isLegacyGuideLines(st.grade, st.guideLines);
   st.grade = g;
   st.subjects = GRADE_SUBJECTS[g].map(function(d){ return cloneSubject(d, checkedSub.indexOf(d.key) >= 0); });
   st.specials = GRADE_SPECIALS[g].map(function(d){ return { key:d.key, checked: checkedSp.indexOf(d.key) >= 0, amount:d.amount }; });
