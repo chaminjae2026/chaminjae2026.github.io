@@ -285,6 +285,48 @@ textarea.inp{height:auto;min-height:48px;padding:10px 12px;line-height:1.5;resiz
 .rec-sum{margin:5px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
 .rec-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
 .rec-empty{padding:18px 12px;border:1px dashed var(--e200);border-radius:13px;background:var(--e50);color:var(--muted);font-size:13px;text-align:center;line-height:1.6}
+.rec-empty.sub{margin-top:8px;padding:12px 10px;background:#F8FCFA}
+
+/* ---------- 캘린더 일정·메모 ---------- */
+.rec-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.btn-event{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 13px;border:0;border-radius:11px;background:var(--e800);color:#fff;font-size:12.8px;font-weight:800;letter-spacing:-.01em;box-shadow:0 3px 10px rgba(6,95,70,.2)}
+.btn-event:active{transform:scale(.97);filter:brightness(.95)}
+.cal-evlegend{margin-top:6px;padding-top:0;border-top:0}
+.cal-evlegend i.evmark{border-radius:2px}
+.cal-evlegend span.on{color:var(--e800);font-weight:800}
+.cal-cell .evmark{width:7px;height:7px;border-radius:2px;display:inline-block;margin-left:1px}
+.cal-cell .evmark.imp{transform:rotate(45deg);border-radius:1.5px}
+.cal-cell .evmark.done{opacity:.35}
+.cal-cell.sel .evmark{box-shadow:0 0 0 1px rgba(255,255,255,.8)}
+.cal-cell.hasev:not(.has):not(.sel){background:#FFF8EE}
+.cal-cell .evmore{color:#B45309}
+.cal-cell.sel .evmore{color:#fff}
+.ev-sep{display:flex;align-items:center;gap:7px;margin-top:14px;padding-top:11px;border-top:1px dashed var(--e200)}
+.ev-sep-t{font-size:13.5px;font-weight:800;color:var(--e800)}
+.ev-sep-n{font-size:11.5px;font-weight:700;color:var(--faint)}
+.ev-tag{display:inline-flex;align-items:center;border:1px solid transparent;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800;line-height:1.35}
+.ev-star{font-size:13px;line-height:1}
+.ev-done-tag{font-size:11px;font-weight:800;color:var(--e700);background:var(--e50);border:1px solid var(--e100);border-radius:999px;padding:2px 8px}
+.ev-who{font-size:12px;font-weight:700;color:var(--muted);margin-left:auto;text-align:right;min-width:0;overflow-wrap:anywhere}
+.ev-title{margin:6px 0 0;font-size:14px;font-weight:800;color:var(--ink);line-height:1.45;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.ev-body{margin:3px 0 0;font-size:12.8px;color:var(--body);line-height:1.55;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.rec.evrec.done{opacity:.58}
+.rec.evrec.done .ev-title{text-decoration:line-through}
+.ev-box > label,.ev-box > .ev-lbl{margin-top:10px}
+.ev-box > label:first-of-type{margin-top:0}
+.ev-lbl{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:10px 0 6px}
+.ev-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ev-chip{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 11px;border:1.5px solid #D7E3DD;border-radius:999px;background:#fff;color:#334155;font-size:12.5px;font-weight:700;white-space:nowrap}
+.ev-chip i{width:8px;height:8px;border-radius:50%;background:var(--c,#64748B);display:inline-block;flex:0 0 auto}
+.ev-chip.on{background:var(--c,#64748B);border-color:var(--c,#64748B);color:#fff}
+.ev-chip.on i{background:#fff}
+.ev-chip:active{transform:scale(.96)}
+.ev-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
+.ev-two > div{min-width:0}
+.ev-two select.inp{padding:0 8px;font-size:15px}
+.ev-box label.ev-imp{display:flex;align-items:center;gap:7px;margin-top:12px;margin-bottom:0;color:var(--ink);font-size:13.5px;font-weight:700;cursor:pointer}
+.ev-imp input{width:18px;height:18px;accent-color:var(--e700);margin:0}
+textarea.inp.ta{height:auto;min-height:92px;padding:10px 12px;line-height:1.5;resize:vertical;font-size:16px}
 
 /* ---------- manage ---------- */
 .manage-wrap{max-width:760px;margin:0 auto}
@@ -655,12 +697,16 @@ details[open] .cl-details-sum .caret::before{content:"▾"}
         <div class="cal-week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
         <div class="cal-grid" id="calGrid"></div>
         <div class="cal-legend" id="calLegend"></div>
+        <div class="cal-legend cal-evlegend" id="calEvLegend"></div>
       </div>
 
       <div class="card">
         <div class="rec-head">
           <h3 class="card-title" id="calSelTitle">12월 30일 (수)</h3>
-          <button type="button" class="btn-ghost small" id="btnSampleRecord">＋ 샘플 숙제 1건 넣기</button>
+          <div class="rec-tools">
+            <button type="button" class="btn-event" id="btnAddEvent">＋ 일정·메모 기록</button>
+            <button type="button" class="btn-ghost small" id="btnSampleRecord">＋ 샘플 숙제 1건 넣기</button>
+          </div>
         </div>
         <div id="recList"></div>
       </div>
@@ -704,7 +750,7 @@ details[open] .cl-details-sum .caret::before{content:"▾"}
           </label>
         </div>
         <div class="info-box">
-          <b>어디에 저장되나요?</b> — 반·학생·숙제 기록은 이 브라우저(기기)의 저장 공간에만 들어가고 외부 서버로 보내지 않아요. 브라우저 기록을 지우면 함께 사라지니 가끔 <b>JSON 백업</b>을 받아 두세요.
+          <b>어디에 저장되나요?</b> — 반·학생·숙제 기록·검사표·일정·메모는 이 브라우저(기기)의 저장 공간에만 들어가고 외부 서버로 보내지 않아요. 브라우저 기록을 지우면 함께 사라지니 가끔 <b>JSON 백업</b>을 받아 두세요.
         </div>
       </div>
     </div>
@@ -719,6 +765,35 @@ details[open] .cl-details-sum .caret::before{content:"▾"}
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 일정·메모 기록 모달 -->
+<div class="modal" id="eventModal" aria-hidden="true">
+  <div class="modal-box ev-box" role="dialog" aria-modal="true" aria-labelledby="eventModalTitle">
+    <h3 id="eventModalTitle">📌 일정·메모 기록</h3>
+    <label for="evDate">날짜</label>
+    <input type="date" id="evDate" class="inp">
+    <div class="ev-lbl" id="evCatLabel">구분</div>
+    <div class="ev-chips" id="evCats" role="radiogroup" aria-labelledby="evCatLabel"></div>
+    <div class="ev-two">
+      <div>
+        <label for="evCls">관련 반 <span class="opt">(선택)</span></label>
+        <select id="evCls" class="inp"></select>
+      </div>
+      <div>
+        <label for="evStudent">학생 이름 <span class="opt">(선택)</span></label>
+        <input type="text" id="evStudent" class="inp" placeholder="학생 이름" autocomplete="off" list="evStuList">
+        <datalist id="evStuList"></datalist>
+      </div>
+    </div>
+    <label for="evBody">제목·내용</label>
+    <textarea id="evBody" class="inp ta" rows="4" placeholder="예: 1월 5일(화) 수업 결석 예정 — 학원 행사 참석&#10;보충은 다음 주 월요일 예정"></textarea>
+    <label class="ev-imp" for="evImportant"><input type="checkbox" id="evImportant"> <span>⭐ 중요 표시</span></label>
+    <div class="modal-actions">
+      <button type="button" class="btn-primary" id="evSave">저장</button>
+      <button type="button" class="btn-outline" id="evCancel">취소</button>
+    </div>
+  </div>
+</div>
 
 <!-- 다른 날짜로 복사 모달 -->
 <div class="modal" id="copyModal" aria-hidden="true">
@@ -853,7 +928,7 @@ function loadJSON(k, fb){
   } catch (e) { return fb; }
 }
 
-var store = { classes: [], students: [], records: [], checklists: [], settings: { teacher: 'Josh쌤' } };
+var store = { classes: [], students: [], records: [], checklists: [], events: [], settings: { teacher: 'Josh쌤' } };
 
 function loadStore(){
   var cls = loadJSON('classes', null);
@@ -864,6 +939,8 @@ function loadStore(){
   store.records = Array.isArray(rec) ? rec.filter(function(r){ return r && r.id && r.date; }) : [];
   var ck = loadJSON('checklists', null);
   store.checklists = Array.isArray(ck) ? ck.filter(function(r){ return r && r.date && Array.isArray(r.rows) && Array.isArray(r.columns); }) : [];
+  var ev = loadJSON('events', null);
+  store.events = Array.isArray(ev) ? ev.filter(function(e){ return e && e.date && parseYmd(e.date); }).map(normEvent) : [];
   var st = loadJSON('settings', null);
   store.settings = (st && typeof st === 'object') ? st : { teacher: 'Josh쌤' };
   if (!store.settings.teacher) store.settings.teacher = 'Josh쌤';
@@ -876,6 +953,10 @@ function saveRecords(){
 }
 function saveSettings(){ sset('settings', JSON.stringify(store.settings)); }
 function saveChecklists(){ sset('checklists', JSON.stringify(store.checklists)); }
+function saveEvents(){
+  store.events.sort(function(a, b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.createdAt || 0) - (b.createdAt || 0); });
+  sset('events', JSON.stringify(store.events));
+}
 
 /* ======================================================================
    유틸
@@ -2204,6 +2285,8 @@ function renderCalendar(){
   var byDate = {};
   store.records.forEach(function(r){ (byDate[r.date] = byDate[r.date] || []).push(r); });
   store.checklists.forEach(function(c){ (byDate[c.date] = byDate[c.date] || []).push({ cls: c.cls }); });
+  var evByDate = {};
+  store.events.forEach(function(ev){ (evByDate[ev.date] = evByDate[ev.date] || []).push(ev); });
   var html = '';
   for (var i = 0; i < startDow; i++) html += '<div class="cal-cell blank"></div>';
   for (var d = 1; d <= dim; d++) {
@@ -2215,8 +2298,21 @@ function renderCalendar(){
     var dots = '';
     seen.slice(0, 3).forEach(function(cn){ dots += '<span class="dot" style="background:' + classColor(cn) + '"></span>'; });
     if (seen.length > 3) dots += '<span class="more">+' + (seen.length - 3) + '</span>';
-    html += '<button type="button" class="cal-cell' + (dow === 0 ? ' sun' : '') + (dow === 6 ? ' sat' : '') + (ds === todayS ? ' today' : '') + (ds === cal.sel ? ' sel' : '') + (recs.length ? ' has' : '') + '" data-date="' + ds + '" aria-label="' + (cal.m + 1) + '월 ' + d + '일">'
-      + '<span class="d">' + d + '</span><span class="dots">' + dots + '</span></button>';
+    /* 일정·메모: 숙제 점(둥근)과 구분되는 작은 사각 마커(중요=다이아몬드) */
+    var dayEvs = evByDate[ds] || [];
+    var evMarks = '';
+    var evCatKeys = [];
+    dayEvs.slice().sort(evSort).forEach(function(ev){ if (evCatKeys.indexOf(ev.cat) < 0) evCatKeys.push(ev.cat); });
+    evCatKeys.slice(0, 3).forEach(function(k){
+      var cc = evCat(k);
+      var same = dayEvs.filter(function(ev){ return ev.cat === k; });
+      var imp = same.some(function(ev){ return ev.important; });
+      var allDone = same.every(function(ev){ return ev.done; });
+      evMarks += '<span class="evmark' + (imp ? ' imp' : '') + (allDone ? ' done' : '') + '" style="background:' + cc.color + '" title="' + esc(cc.label) + '"></span>';
+    });
+    if (evCatKeys.length > 3) evMarks += '<span class="more evmore">+' + (evCatKeys.length - 3) + '</span>';
+    html += '<button type="button" class="cal-cell' + (dow === 0 ? ' sun' : '') + (dow === 6 ? ' sat' : '') + (ds === todayS ? ' today' : '') + (ds === cal.sel ? ' sel' : '') + (recs.length ? ' has' : '') + (dayEvs.length ? ' hasev' : '') + '" data-date="' + ds + '" aria-label="' + (cal.m + 1) + '월 ' + d + '일">'
+      + '<span class="d">' + d + '</span><span class="dots">' + dots + evMarks + '</span></button>';
   }
   $('calGrid').innerHTML = html;
   var inMonth = {};
@@ -2233,6 +2329,17 @@ function renderCalendar(){
   $('calLegend').innerHTML = legendCls.map(function(cn){
     return '<span><i style="background:' + classColor(cn) + '"></i>' + esc(cn) + '</span>';
   }).join('');
+  var evLeg = $('calEvLegend');
+  if (evLeg) {
+    var evInMonth = {};
+    store.events.forEach(function(ev){
+      var p = String(ev.date).split('-');
+      if (+p[0] === cal.y && +p[1] === cal.m + 1) evInMonth[ev.cat] = true;
+    });
+    evLeg.innerHTML = EV_CATS.map(function(c){
+      return '<span' + (evInMonth[c.key] ? ' class="on"' : '') + '><i class="evmark" style="background:' + c.color + '"></i>' + esc(c.label) + '</span>';
+    }).join('');
+  }
   renderRecordList();
 }
 function summaryOf(r){
@@ -2255,13 +2362,14 @@ function renderRecordList(){
   var d = parseYmd(ds) || new Date();
   var recs = store.records.filter(function(r){ return r.date === ds; });
   var cks = store.checklists.filter(function(c){ return c.date === ds; });
+  var evs = eventsOn(ds);
   $('calSelTitle').textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WD[d.getDay()] + ')';
   var box = $('recList');
-  if (!recs.length && !cks.length) {
-    box.innerHTML = '<div class="rec-empty">이 날 저장된 숙제가 없어요.<br>숙제를 쓰고 <b>저장 후 캘린더에 기록</b>을 누르거나, <b>✅ 숙제 검사표</b> 탭에서 <b>캘린더에 저장</b>을 누르면 여기에 쌓여요.</div>';
+  if (!recs.length && !cks.length && !evs.length) {
+    box.innerHTML = '<div class="rec-empty">이 날 저장된 숙제가 없어요.<br>숙제를 쓰고 <b>저장 후 캘린더에 기록</b>을 누르거나, <b>✅ 숙제 검사표</b> 탭에서 <b>캘린더에 저장</b>을 누르면 여기에 쌓여요.<br>일정·메모는 <b>＋ 일정·메모 기록</b> 버튼으로 남겨요.</div>';
     return;
   }
-  box.innerHTML = recs.map(function(r){
+  var html = recs.map(function(r){
     var n = (r.praises || []).length;
     return '<div class="rec" data-id="' + esc(r.id) + '">'
       + '<span class="rec-bar" style="background:' + classColor(r.cls) + '"></span>'
@@ -2292,6 +2400,172 @@ function renderRecordList(){
       + '<button type="button" class="btn-mini danger" data-cact="del">삭제</button>'
       + '</div></div></div>';
   }).join('');
+  if (!recs.length && !cks.length) {
+    html += '<div class="rec-empty sub">이 날 저장된 숙제 기록·검사표는 없어요.</div>';
+  }
+  if (evs.length) {
+    html += '<div class="ev-sep"><span class="ev-sep-t">📌 일정·메모</span><span class="ev-sep-n">' + evs.length + '건</span></div>'
+      + evs.map(evCardHtml).join('');
+  }
+  box.innerHTML = html;
+}
+
+/* ======================================================================
+   캘린더 — 직접 일정·메모 (localStorage: cls_eng_hw_v1_events)
+   ====================================================================== */
+var EV_CATS = [
+  { key: 'absent', label: '결석 예정자', color: '#EF4444', soft: '#FEF2F2', line: '#FCA5A5', text: '#B91C1C' },
+  { key: 'exam',   label: '시험 일정',   color: '#6366F1', soft: '#EEF2FF', line: '#C7D2FE', text: '#4338CA' },
+  { key: 'event',  label: '이벤트',      color: '#F59E0B', soft: '#FFF7E6', line: '#FCD34D', text: '#B45309' },
+  { key: 'issue',  label: '학생 이슈',   color: '#EC4899', soft: '#FDF2F8', line: '#F9A8D4', text: '#BE185D' },
+  { key: 'memo',   label: '기타 메모',   color: '#64748B', soft: '#F1F5F9', line: '#CBD5E1', text: '#334155' }
+];
+function evCat(key){
+  for (var i = 0; i < EV_CATS.length; i++) if (EV_CATS[i].key === key) return EV_CATS[i];
+  return EV_CATS[4];
+}
+function evValidCat(key){
+  for (var i = 0; i < EV_CATS.length; i++) if (EV_CATS[i].key === key) return key;
+  return 'memo';
+}
+function evUid(){ return 'e' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
+function evSort(a, b){
+  if (!!a.important !== !!b.important) return a.important ? -1 : 1;
+  if (!!a.done !== !!b.done) return a.done ? 1 : -1;
+  return (a.createdAt || 0) - (b.createdAt || 0);
+}
+function normEvent(e){
+  return {
+    id: e.id || evUid(),
+    date: String(e.date || '').slice(0, 10),
+    cat: evValidCat(e.cat),
+    cls: String(e.cls || '').trim(),
+    student: String(e.student || '').trim(),
+    body: String(e.body || '').replace(/\r/g, '').trim(),
+    important: !!e.important,
+    done: !!e.done,
+    createdAt: e.createdAt || Date.now(),
+    updatedAt: e.updatedAt || e.createdAt || Date.now()
+  };
+}
+function findEvent(id){
+  for (var i = 0; i < store.events.length; i++) if (store.events[i].id === id) return store.events[i];
+  return null;
+}
+function eventsOn(date){
+  return store.events.filter(function(e){ return e.date === date; }).sort(evSort);
+}
+function evCardHtml(e){
+  var c = evCat(e.cat);
+  var lines = String(e.body || '').split('\n');
+  var title = lines[0] || '';
+  var rest = lines.slice(1).join('\n').trim();
+  var tags = '<span class="ev-tag" style="background:' + c.soft + ';color:' + c.text + ';border-color:' + c.line + '">' + esc(c.label) + '</span>';
+  if (e.important) tags += '<span class="ev-star" title="중요" aria-label="중요">⭐</span>';
+  if (e.done) tags += '<span class="ev-done-tag">완료</span>';
+  var who = [e.cls, e.student].filter(Boolean).map(esc).join(' · ');
+  return '<div class="rec evrec' + (e.done ? ' done' : '') + '" data-eid="' + esc(e.id) + '">'
+    + '<span class="rec-bar" style="background:' + c.color + '"></span>'
+    + '<div class="rec-main">'
+    + '<div class="rec-top">' + tags + (who ? '<span class="ev-who">' + who + '</span>' : '') + '</div>'
+    + (title ? '<p class="ev-title">' + esc(title) + '</p>' : '')
+    + (rest ? '<p class="ev-body">' + esc(rest) + '</p>' : '')
+    + '<div class="rec-actions">'
+    + '<button type="button" class="btn-mini primary" data-eact="edit">수정</button>'
+    + '<button type="button" class="btn-mini" data-eact="done">' + (e.done ? '완료 취소' : '완료 체크') + '</button>'
+    + '<button type="button" class="btn-mini danger" data-eact="del">삭제</button>'
+    + '</div></div></div>';
+}
+var evForm = { editId: null, cat: 'memo' };
+function renderEvCats(){
+  var box = $('evCats');
+  if (!box) return;
+  box.innerHTML = EV_CATS.map(function(c){
+    var on = evForm.cat === c.key;
+    return '<button type="button" class="ev-chip' + (on ? ' on' : '') + '" data-cat="' + c.key + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '" style="--c:' + c.color + '"><i></i>' + esc(c.label) + '</button>';
+  }).join('');
+}
+function fillEvClsSelect(sel){
+  var s = $('evCls');
+  if (!s) return;
+  var opts = ['<option value="">선택 없음</option>'];
+  var list = store.classes.slice();
+  if (sel && list.indexOf(sel) < 0) list.push(sel);
+  list.forEach(function(cn){ opts.push('<option value="' + esc(cn) + '">' + esc(cn) + '</option>'); });
+  s.innerHTML = opts.join('');
+  s.value = sel || '';
+}
+function fillEvStuList(){
+  var dl = $('evStuList');
+  if (!dl) return;
+  dl.innerHTML = store.students.map(function(s){ return '<option value="' + esc(s.name) + '"></option>'; }).join('');
+}
+function openEventModal(id){
+  var ev = id ? findEvent(id) : null;
+  evForm.editId = ev ? ev.id : null;
+  evForm.cat = ev ? ev.cat : 'memo';
+  $('eventModalTitle').textContent = ev ? '📌 일정·메모 수정' : '📌 일정·메모 기록';
+  $('evDate').value = ev ? ev.date : (cal.sel || todayStr());
+  fillEvClsSelect(ev ? ev.cls : '');
+  fillEvStuList();
+  $('evStudent').value = ev ? ev.student : '';
+  $('evBody').value = ev ? ev.body : '';
+  $('evImportant').checked = ev ? !!ev.important : false;
+  renderEvCats();
+  var m = $('eventModal');
+  m.classList.add('open'); m.setAttribute('aria-hidden', 'false');
+}
+function closeEventModal(){
+  var m = $('eventModal');
+  m.classList.remove('open'); m.setAttribute('aria-hidden', 'true');
+  evForm.editId = null;
+}
+function saveEventModal(){
+  var date = $('evDate').value;
+  if (!parseYmd(date)) { toast('날짜를 골라 주세요'); return; }
+  var body = $('evBody').value.replace(/\r/g, '').trim();
+  if (!body) { toast('제목·내용을 입력해 주세요'); $('evBody').focus(); return; }
+  var now = Date.now();
+  var existing = evForm.editId ? findEvent(evForm.editId) : null;
+  if (existing) {
+    existing.date = date;
+    existing.cat = evValidCat(evForm.cat);
+    existing.cls = prune($('evCls').value);
+    existing.student = prune($('evStudent').value);
+    existing.body = body;
+    existing.important = !!$('evImportant').checked;
+    existing.updatedAt = now;
+  } else {
+    store.events.push({
+      id: evUid(), date: date, cat: evValidCat(evForm.cat),
+      cls: prune($('evCls').value), student: prune($('evStudent').value), body: body,
+      important: !!$('evImportant').checked, done: false, createdAt: now, updatedAt: now
+    });
+  }
+  saveEvents();
+  var d = parseYmd(date);
+  cal.y = d.getFullYear(); cal.m = d.getMonth(); cal.sel = date;
+  closeEventModal();
+  renderCalendar();
+  toast(existing ? '일정·메모를 수정했어요' : '일정·메모를 기록했어요');
+}
+function toggleEventDone(id){
+  var ev = findEvent(id);
+  if (!ev) return;
+  ev.done = !ev.done;
+  ev.updatedAt = Date.now();
+  saveEvents();
+  renderCalendar();
+  toast(ev.done ? '완료로 표시했어요' : '완료를 풀었어요');
+}
+function deleteEvent(id){
+  var ev = findEvent(id);
+  if (!ev) return;
+  if (!window.confirm(fmtDateShort(ev.date) + ' ' + evCat(ev.cat).label + ' 기록을 삭제할까요?\n되돌릴 수 없어요.')) return;
+  store.events = store.events.filter(function(x){ return x.id !== id; });
+  saveEvents();
+  renderCalendar();
+  toast('일정·메모를 삭제했어요');
 }
 function findRecord(id){
   for (var i = 0; i < store.records.length; i++) if (store.records[i].id === id) return store.records[i];
@@ -2514,8 +2788,8 @@ function removeStudent(id){
    ====================================================================== */
 function exportBackup(){
   var data = {
-    app: 'cls-english-homework', version: 1, exportedAt: new Date().toISOString(),
-    classes: store.classes, students: store.students, records: store.records, checklists: store.checklists, settings: store.settings
+    app: 'cls-english-homework', version: 2, exportedAt: new Date().toISOString(),
+    classes: store.classes, students: store.students, records: store.records, checklists: store.checklists, events: store.events, settings: store.settings
   };
   var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   downloadBlob(blob, 'CLS_영어숙제_백업_' + todayStr() + '.json');
@@ -2527,7 +2801,7 @@ function importBackupFile(file){
   reader.onload = function(){
     var data = null;
     try { data = JSON.parse(String(reader.result)); } catch (e) { data = null; }
-    if (!data || typeof data !== 'object' || (!Array.isArray(data.classes) && !Array.isArray(data.students) && !Array.isArray(data.records) && !Array.isArray(data.checklists))) {
+    if (!data || typeof data !== 'object' || (!Array.isArray(data.classes) && !Array.isArray(data.students) && !Array.isArray(data.records) && !Array.isArray(data.checklists) && !Array.isArray(data.events))) {
       toast('백업 파일을 읽지 못했어요. 이 앱에서 내보낸 JSON 파일을 골라 주세요.');
       return;
     }
@@ -2535,7 +2809,11 @@ function importBackupFile(file){
     var ns = Array.isArray(data.students) ? data.students.filter(function(s){ return s && s.name; }) : [];
     var nr = Array.isArray(data.records) ? data.records.filter(function(r){ return r && r.date; }) : [];
     var nk = Array.isArray(data.checklists) ? data.checklists.filter(function(r){ return r && r.date && Array.isArray(r.rows) && Array.isArray(r.columns); }) : [];
-    var msg = '현재 데이터를 백업 파일 내용으로 바꿀까요?\n\n반 ' + nc.length + '개 · 학생 ' + ns.length + '명 · 숙제 기록 ' + nr.length + '건 · 검사표 ' + nk.length + '건';
+    /* events 필드는 v2부터 — 이전 백업에 없으면 지금 일정·메모를 그대로 둔다 */
+    var hasEv = Array.isArray(data.events);
+    var nv = hasEv ? data.events.filter(function(e){ return e && e.date && parseYmd(e.date); }).map(normEvent) : [];
+    var msg = '현재 데이터를 백업 파일 내용으로 바꿀까요?\n\n반 ' + nc.length + '개 · 학생 ' + ns.length + '명 · 숙제 기록 ' + nr.length + '건 · 검사표 ' + nk.length + '건'
+      + (hasEv ? ' · 일정·메모 ' + nv.length + '건' : '\n\n※ 이전 백업 파일이라 일정·메모는 지금 것을 그대로 둬요.');
     if (!window.confirm(msg)) return;
     store.classes = nc.length ? nc : DEFAULT_CLASSES.slice();
     store.students = ns;
@@ -2543,14 +2821,15 @@ function importBackupFile(file){
     nk.forEach(function(r){ if (!r.id) r.id = uid(); });
     store.records = nr;
     store.checklists = nk;
+    if (hasEv) store.events = nv;
     if (data.settings && typeof data.settings === 'object') store.settings = data.settings;
-    saveClasses(); saveStudents(); saveRecords(); saveChecklists(); saveSettings();
+    saveClasses(); saveStudents(); saveRecords(); saveChecklists(); if (hasEv) saveEvents(); saveSettings();
     if (store.classes.indexOf(form.cls) < 0) form.cls = store.classes[0] || '';
     form.teacher = store.settings.teacher || form.teacher || 'Josh쌤';
     syncFormToUI(); saveDraftSoon();
     if (cl.inited) { clLoad(cl.date, cl.cls); clRenderAll(); }
     renderCalendar(); renderManage();
-    toast('백업을 불러왔어요 (기록 ' + nr.length + '건 · 검사표 ' + nk.length + '건)');
+    toast('백업을 불러왔어요 (기록 ' + nr.length + '건 · 검사표 ' + nk.length + '건' + (hasEv ? ' · 일정·메모 ' + store.events.length + '건' : '') + ')');
   };
   reader.readAsText(file);
 }
@@ -3152,7 +3431,28 @@ function bindEvents(){
     renderCalendar();
   });
   $('btnSampleRecord').addEventListener('click', insertSampleRecord);
+  $('btnAddEvent').addEventListener('click', function(){ openEventModal(null); });
+  $('evCats').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.ev-chip') : null;
+    if (!b) return;
+    evForm.cat = b.getAttribute('data-cat');
+    renderEvCats();
+  });
+  $('evSave').addEventListener('click', saveEventModal);
+  $('evCancel').addEventListener('click', closeEventModal);
+  $('eventModal').addEventListener('click', function(e){ if (e.target === $('eventModal')) closeEventModal(); });
   $('recList').addEventListener('click', function(e){
+    var eb = e.target.closest ? e.target.closest('button[data-eact]') : null;
+    if (eb) {
+      var evEl = eb.closest('.evrec');
+      var eid = evEl ? evEl.getAttribute('data-eid') : null;
+      if (!eid) return;
+      var eact = eb.getAttribute('data-eact');
+      if (eact === 'edit') openEventModal(eid);
+      else if (eact === 'done') toggleEventDone(eid);
+      else if (eact === 'del') deleteEvent(eid);
+      return;
+    }
     var cb = e.target.closest ? e.target.closest('button[data-cact]') : null;
     if (cb) {
       var cel = cb.closest('.rec');
@@ -3306,7 +3606,9 @@ function init(){
     clSummary: function(){ return clSummary(clModel()); },
     checkText: function(){ return buildCheckText(clModel()); },
     renderChecklist: renderChecklist,
-    saveChecklistNow: function(){ clearTimeout(clSaveTimer); return clPersistSilent(); }
+    saveChecklistNow: function(){ clearTimeout(clSaveTimer); return clPersistSilent(); },
+    events: function(){ return store.events; },
+    openEventModal: openEventModal
   };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
